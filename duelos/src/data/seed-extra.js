@@ -120,3 +120,11 @@ export const sugestoes = env.demo
 export const mensagens = env.demo
   ? [{ id: 'm1', nome: 'Paulo M.', email: 'paulo@exemplo.pt', assunto: 'sugestao', mensagem: 'Façam um duelo de praias: Comporta ou Algarve?', lida: false, createdAt: ha(240) }]
   : [];
+
+// Levantamentos dos criadores (pagamentos simulados)
+export const levantamentos = env.demo
+  ? [
+      { id: 'p1', criadorId: 'u-criador', handle: 'debatesdaines', euros: 30, estado: 'pago', pagoEm: ha(60 * 24 * 5), createdAt: ha(60 * 24 * 6) },
+      { id: 'p2', criadorId: 'u-criador-2', handle: 'ruidobairro', euros: 20, estado: 'pendente', createdAt: ha(60 * 5) },
+    ]
+  : [];

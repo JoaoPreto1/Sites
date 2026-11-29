@@ -20,6 +20,12 @@ export const REGRAS = {
   limiteDiarioMax: 50,
   idadeMinima: 18,
   diasPausa: 30,
+  // Criadores: parte de cada super-voto num duelo seu (o resto fica para o site)
+  comissaoCriador: 0.6,
+  comissaoCertificado: 0.7,
+  levantamentoMinimo: 20,
+  maxDuelosCriador: 3,
+  maxDuelosCertificado: 10,
   // Hora dupla de todos os dias, em hora de Lisboa
   horaDupla: { inicio: 21, fim: 22 },
 };

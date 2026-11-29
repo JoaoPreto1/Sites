@@ -21,3 +21,5 @@ export const activity = createRepository(extra.atividade);
 export const argumentsRepo = createRepository(extra.argumentos);
 export const suggestions = createRepository(extra.sugestoes);
 export const messages = createRepository(extra.mensagens);
+// Pedidos de levantamento dos criadores
+export const payouts = createRepository(extra.levantamentos);

@@ -14,6 +14,9 @@ export const users = [
   { id: 'u-equipa', name: 'Equipa Duelos', email: 'equipa@duelos.exemplo', nascimento: '1988-03-14', role: 'equipa', active: true, limiteDiario: 50, pausaAte: null, passwordHash: hash('duelos-equipa-2026') },
   { id: 'u-cliente', name: 'Rita Fontes', email: 'cliente@duelos.exemplo', nascimento: '1994-07-02', role: 'cliente', active: true, limiteDiario: 20, pausaAte: null, passwordHash: hash('duelos-cliente-2026') },
   // Pessoas de demonstração que "compram" super-votos quando o modo de demonstração está ligado
+  // Criadores da comunidade: a Inês está certificada; o Rui pediu a certificação e espera pela equipa
+  { id: 'u-criador', name: 'Inês Castro', email: 'criador@duelos.exemplo', nascimento: '1997-11-20', role: 'cliente', active: true, limiteDiario: 20, pausaAte: null, passwordHash: hash('duelos-criador-2026'), criador: { handle: 'debatesdaines', nome: 'Debates da Inês', bio: 'Cinema, séries e as discussões que acabam sempre em gritos ao jantar.', certificado: true, pedidoCertificacao: { estado: 'aceite', motivo: 'Faço vídeos de debates no TikTok.', data: iso(somarDias(dia, -40), 12) }, desde: iso(somarDias(dia, -60), 12) } },
+  { id: 'u-criador-2', name: 'Rui Matos', email: 'rui@duelos.exemplo', nascimento: '2000-04-08', role: 'cliente', active: true, limiteDiario: 20, pausaAte: null, passwordHash: hash('demo-rui-sem-acesso'), demo: true, criador: { handle: 'ruidobairro', nome: 'Rui do Bairro', bio: 'Jogos de telemóvel e polémicas de café.', certificado: false, pedidoCertificacao: { estado: 'pendente', motivo: 'Já tenho um duelo aprovado e quero publicar mais.', data: iso(somarDias(dia, -1), 18) }, desde: iso(somarDias(dia, -12), 12) } },
   ...['Tiago', 'Marta', 'Nuno', 'Carla', 'Hugo'].map((n, i) => ({ id: `u-demo-${i}`, name: n, email: `${n.toLowerCase()}@duelos.exemplo`, nascimento: '1990-01-01', role: 'cliente', active: true, limiteDiario: 50, pausaAte: null, passwordHash: hash(`demo-${n}-sem-acesso-${i}`), demo: true })),
 ];
 
@@ -56,6 +59,11 @@ const duelos = [
   // Cidades
   duelo('d-porto-lisboa', 'porto-vs-lisboa', 'cidades', 'semanal', 'Qual é a melhor cidade para viver?', { nome: 'Porto', sub: 'A Invicta', foto: 'porto' }, { nome: 'Lisboa', sub: 'A capital', foto: 'lisboa' }, ...semana(4, 3), t({ a: lado(35210, 880, 400), b: lado(33980, 1010) })),
   // Abrem na próxima semana
+  // Comunidade: criados por criadores ("criador" guarda uma cópia do nome e do selo)
+  duelo('d-c-aranha', 'tom-holland-vs-tobey-maguire', 'series', 'semanal', 'Qual é o melhor Homem-Aranha?', { nome: 'Tom Holland', sub: 'Marvel' }, { nome: 'Tobey Maguire', sub: 'Sam Raimi' }, ...semana(2, 5), t({ a: lado(7420, 47), b: lado(8130, 20) }), { criador: { id: 'u-criador', handle: 'debatesdaines', nome: 'Debates da Inês', certificado: true }, revisao: 'aprovado' }),
+  duelo('d-c-cola', 'coca-cola-vs-pepsi', 'comida', 'diario', 'Qual é o melhor refrigerante de cola?', { nome: 'Coca-Cola', sub: 'Desde 1886', marca: 'CC' }, { nome: 'Pepsi', sub: 'Desde 1893' }, iso(dia, 0), iso(somarDias(dia, 1), 0), t({ a: lado(5210, 0), b: lado(3880, 18) }), { criador: { id: 'u-criador', handle: 'debatesdaines', nome: 'Debates da Inês', certificado: true }, revisao: 'aprovado' }),
+  duelo('d-c-clash', 'clash-royale-vs-brawl-stars', 'jogos', 'semanal', 'Qual é o melhor jogo de telemóvel?', { nome: 'Clash Royale', sub: 'Supercell', marca: 'CR' }, { nome: 'Brawl Stars', sub: 'Supercell', marca: 'BS' }, ...semana(3, 4), t({ a: lado(4120, 15), b: lado(4630, 25) }), { criador: { id: 'u-criador-2', handle: 'ruidobairro', nome: 'Rui do Bairro', certificado: false }, revisao: 'aprovado' }),
+  duelo('d-c-sushi', 'sushi-vs-pizza', 'comida', 'semanal', 'Qual é a melhor comida para pedir em casa?', { nome: 'Sushi', sub: 'Japão' }, { nome: 'Pizza', sub: 'Itália' }, iso(dia, 0), iso(somarDias(dia, 7), 0), { a: zero(), b: zero() }, { criador: { id: 'u-criador-2', handle: 'ruidobairro', nome: 'Rui do Bairro', certificado: false }, revisao: 'pendente' }),
   duelo('d-bb-got', 'breaking-bad-vs-game-of-thrones', 'series', 'semanal', 'Qual é a melhor série de sempre?', { nome: 'Breaking Bad', sub: 'AMC', marca: 'BB' }, { nome: 'Game of Thrones', sub: 'HBO', marca: 'GOT' }, iso(somarDias(fimSemana, 1), 9), iso(somarDias(fimSemana, 7), 21), { a: zero(), b: zero() }),
   duelo('d-taylor-beyonce', 'taylor-swift-vs-beyonce', 'musica', 'semanal', 'Quem é a maior estrela pop?', { nome: 'Taylor Swift', sub: 'Estados Unidos' }, { nome: 'Beyoncé', sub: 'Estados Unidos' }, iso(somarDias(fimSemana, 1), 9), iso(somarDias(fimSemana, 7), 21), { a: zero(), b: zero() }),
 ];
@@ -92,5 +100,20 @@ export const orders = env.demo
       compra(1, 'd-federer-nadal', 'a', 5, iso(somarDias(fimSemana, -18), 19, 12)),
       compra(2, 'd-francesinha-bifana', 'a', 10, iso(somarDias(fimSemana, -10), 21, 30), true),
       compra(3, 'd-messi-ronaldo', 'b', 5, iso(somarDias(dia, -1), 13, 5)),
+      // Super-votos em duelos da comunidade: 70 % para a Inês (certificada), 60 % para o Rui
+      ...[
+        [4, 'd-c-aranha', 20, 2, 'u-criador', 0.7],
+        [5, 'd-c-aranha', 35, 1, 'u-criador', 0.7],
+        [6, 'd-c-cola', 18, 0, 'u-criador', 0.7],
+        [7, 'd-c-aranha', 12, 4, 'u-criador', 0.7],
+        [8, 'd-c-clash', 25, 2, 'u-criador-2', 0.6],
+        [9, 'd-c-clash', 15, 1, 'u-criador-2', 0.6],
+      ].map(([n, duelId, qtd, diasAtras, criadorId, taxa]) => ({
+        ...compra(n, duelId, n % 2 ? 'a' : 'b', qtd, iso(somarDias(dia, -diasAtras), 15, n)),
+        userId: `u-demo-${n % 5}`,
+        criadorId,
+        parteCriador: Math.round(qtd * taxa * 100) / 100,
+        partePlataforma: Math.round(qtd * (1 - taxa) * 100) / 100,
+      })),
     ]
   : [];

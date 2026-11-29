@@ -8,7 +8,10 @@ import { idade } from './auth.service.js';
 
 // ---------- Estado de cada duelo ----------
 
+// Duelos da comunidade: "revisao" até a equipa aprovar (os de criadores certificados entram logo)
 export function estado(duel, agora = Date.now()) {
+  if (duel.revisao === 'pendente') return 'revisao';
+  if (duel.revisao === 'rejeitado') return 'rejeitado';
   if (duel.encerradoEm || agora >= Date.parse(duel.fim)) return 'fechado';
   if (agora < Date.parse(duel.inicio)) return 'agendado';
   return 'aberto';
@@ -39,6 +42,7 @@ export function resumo(duel, agora = Date.now()) {
     categoriaNome: categoriaDe(duel.categoria)?.nome ?? duel.categoria,
     tipo: duel.tipo,
     destaque: Boolean(duel.destaque),
+    criador: duel.criador ?? null,
     pergunta: duel.pergunta,
     inicio: duel.inicio,
     fim: duel.encerradoEm ?? duel.fim,
@@ -58,9 +62,10 @@ function tubo(l, outro) {
   return { gratis: Math.round(gratis * 10) / 10, pago: Math.round((l.pontos * escala - gratis) * 10) / 10 };
 }
 
-export async function listar({ estado: filtro, categoria } = {}) {
+export async function listar({ estado: filtro, categoria, comunidade, criadorId, todos: incluirTodos = false } = {}) {
   const agora = Date.now();
-  const todos = await duels.findAll((d) => (!categoria || d.categoria === categoria) && (!filtro || estado(d, agora) === filtro));
+  const publico = (d) => incluirTodos || !['revisao', 'rejeitado'].includes(estado(d, agora));
+  const todos = await duels.findAll((d) => publico(d) && (!categoria || d.categoria === categoria) && (!filtro || estado(d, agora) === filtro) && (comunidade === undefined || Boolean(d.criador) === comunidade) && (!criadorId || d.criador?.id === criadorId));
   return todos.sort((x, y) => Date.parse(y.inicio) - Date.parse(x.inicio)).map((d) => resumo(d, agora));
 }
 
@@ -219,6 +224,7 @@ export async function comprarSuperVotos(userId, { slug, lado, qtd, metodo, telef
 
   const hd = await horaDupla();
   const pontos = qtd * REGRAS.pontosSuperVoto * hd.multiplicador;
+  const partes = await dividir(duel, euros);
   // Aqui entraria o prestador de pagamentos. No modo de teste o pagamento é aceite logo.
   const order = await orders.create({
     id: randomUUID(),
@@ -234,6 +240,7 @@ export async function comprarSuperVotos(userId, { slug, lado, qtd, metodo, telef
     telefone: metodo === 'mbway' ? telefone : undefined,
     estado: 'pago',
     teste: true,
+    ...partes,
   });
   await registarAtividade(duel.id, lado, 'super', qtd);
   const duelo = await somar(duel.id, lado, { super: qtd, euros, pontos });
@@ -308,6 +315,15 @@ export async function editarDuelo(id, { pergunta, fim }) {
   return resumo(await duels.update(id, mudancas));
 }
 
+// Quanto do super-voto vai para o criador do duelo e quanto fica para o site
+export async function dividir(duel, euros) {
+  if (!duel.criador) return { criadorId: null, parteCriador: 0, partePlataforma: euros };
+  const criador = await users.findById(duel.criador.id);
+  const taxa = criador?.criador?.certificado ? REGRAS.comissaoCertificado : REGRAS.comissaoCriador;
+  const parteCriador = Math.round(euros * taxa * 100) / 100;
+  return { criadorId: duel.criador.id, parteCriador, partePlataforma: Math.round((euros - parteCriador) * 100) / 100 };
+}
+
 export async function painel() {
   const todos = await orders.findAll((o) => o.estado === 'pago');
   const dia = hoje();
@@ -320,6 +336,8 @@ export async function painel() {
   });
   return {
     receitaTotal: soma(todos),
+    partePlataforma: Math.round(todos.reduce((s, o) => s + (o.partePlataforma ?? o.euros), 0) * 100) / 100,
+    parteCriadores: Math.round(todos.reduce((s, o) => s + (o.parteCriador ?? 0), 0) * 100) / 100,
     receitaHoje: soma(deHoje),
     comprasHoje: deHoje.length,
     pessoasHoje: new Set(deHoje.map((o) => o.userId)).size,
@@ -344,7 +362,8 @@ export function simularVotos() {
       const qtd = [1, 1, 2, 5, 10][Math.floor(Math.random() * 5)];
       const user = demoUsers[Math.floor(Math.random() * demoUsers.length)];
       const hd = await horaDupla();
-      await orders.create({ id: randomUUID(), numero: numeroFatura(), userId: user, duelId: d.id, lado, qtd, euros: qtd, pontos: qtd * REGRAS.pontosSuperVoto * hd.multiplicador, multiplicador: hd.multiplicador, metodo: 'cartao', estado: 'pago', teste: true, demo: true });
+      const duelo = await duels.findById(d.id);
+      await orders.create({ id: randomUUID(), numero: numeroFatura(), userId: user, duelId: d.id, lado, qtd, euros: qtd, pontos: qtd * REGRAS.pontosSuperVoto * hd.multiplicador, multiplicador: hd.multiplicador, metodo: 'cartao', estado: 'pago', teste: true, demo: true, ...(await dividir(duelo, qtd)) });
       await registarAtividade(d.id, lado, 'super', qtd);
       await somar(d.id, lado, { super: qtd, euros: qtd, pontos: qtd * REGRAS.pontosSuperVoto * hd.multiplicador });
     } else {

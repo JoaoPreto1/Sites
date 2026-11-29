@@ -9,6 +9,7 @@ import { validate } from '../middleware/validate.js';
 import { users } from '../repositories/index.js';
 import * as auth from '../services/auth.service.js';
 import * as comunidade from '../services/comunidade.service.js';
+import * as criadores from '../services/criadores.service.js';
 import * as duelos from '../services/duelos.service.js';
 import { body, email, id, oneOf, param, query, text, optionalText } from '../validation/common.js';
 import authRoutes from './auth.routes.js';
@@ -191,6 +192,63 @@ router.delete('/conta', requireUser, requireRole('cliente'), authLimiter, valida
   res.status(204).end();
 });
 
+// ---------- Criadores ----------
+
+const cliente = [requireUser, requireRole('cliente')];
+const perfilCriadorRules = [
+  text('nome', { min: 2, max: 40, message: 'O nome público precisa de 2 a 40 caracteres' }),
+  optionalText('bio', 160, 'A apresentação tem no máximo 160 caracteres'),
+];
+
+router.get('/criadores/destaques', async (req, res) => res.json({ criadores: await criadores.destaques() }));
+
+router.get('/criadores/:handle', validate([param('handle', 'Criador inválido').isString().matches(/^[a-z0-9_]{3,20}$/i)], 'params'), async (req, res) => {
+  res.json(await criadores.perfilPublico(req.valid.params.handle));
+});
+
+router.get('/criador', ...cliente, async (req, res) => res.json(await criadores.painel(req.user.id)));
+
+router.post(
+  '/criador',
+  ...cliente,
+  writeLimiter,
+  validate([
+    body('handle', 'O nome de criador tem 3 a 20 letras, números ou _').isString().trim().matches(/^[a-zA-Z0-9_]{3,20}$/),
+    ...perfilCriadorRules,
+    body('aceito', 'Aceite as regras dos criadores').isBoolean().toBoolean().equals('true'),
+  ]),
+  async (req, res) => {
+    res.status(201).json({ criador: await criadores.ativar(req.user.id, req.valid.body) });
+  },
+);
+
+router.patch('/criador', ...cliente, writeLimiter, validate(perfilCriadorRules), async (req, res) => {
+  res.json({ criador: await criadores.mudarPerfil(req.user.id, req.valid.body), message: 'Perfil de criador guardado' });
+});
+
+const dueloCriadorRules = [
+  text('pergunta', { min: 5, max: 90, message: 'A pergunta precisa de 5 a 90 caracteres' }),
+  oneOf('categoria', CATEGORIAS.map((c) => c.slug), 'Escolha uma categoria'),
+  oneOf('tipo', Object.keys(TIPOS), 'Escolha diário ou semanal'),
+  text('aNome', { min: 2, max: 40, message: 'Lado A: 2 a 40 caracteres' }),
+  optionalText('aSub', 40),
+  text('bNome', { min: 2, max: 40, message: 'Lado B: 2 a 40 caracteres' }),
+  optionalText('bSub', 40),
+  body('regras', 'Confirme que o duelo cumpre as regras').isBoolean().toBoolean().equals('true'),
+];
+
+router.post('/criador/duelos', ...cliente, writeLimiter, validate(dueloCriadorRules), async (req, res) => {
+  res.status(201).json({ duelo: await criadores.criarDuelo(req.user.id, req.valid.body) });
+});
+
+router.post('/criador/certificacao', ...cliente, writeLimiter, validate([text('motivo', { min: 10, max: 300, message: 'Conte-nos em 10 a 300 caracteres porque quer ser certificado' })]), async (req, res) => {
+  res.status(201).json({ pedido: await criadores.pedirCertificacao(req.user.id, req.valid.body.motivo) });
+});
+
+router.post('/criador/levantamentos', ...cliente, writeLimiter, validate([body('euros', 'Escreva um valor em euros').isFloat({ min: 0.01, max: 100000 }).toFloat()]), async (req, res) => {
+  res.status(201).json({ levantamento: await criadores.pedirLevantamento(req.user.id, req.valid.body.euros) });
+});
+
 // ---------- Equipa ----------
 
 const equipa = [requireUser, requireRole('equipa')];
@@ -226,6 +284,24 @@ const editarRules = [
 
 router.patch('/equipa/duelos/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate(editarRules), async (req, res) => {
   res.json({ duelo: await duelos.editarDuelo(req.valid.params.id, req.valid.body) });
+});
+
+router.get('/equipa/criadores', ...equipa, async (req, res) => res.json({ criadores: await criadores.listarParaEquipa() }));
+
+router.patch('/equipa/criadores/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate([body('certificado', 'Diga se fica certificado').isBoolean().toBoolean()]), async (req, res) => {
+  res.json({ criador: await criadores.certificar(req.valid.params.id, req.valid.body.certificado) });
+});
+
+router.get('/equipa/revisao', ...equipa, async (req, res) => res.json({ duelos: await criadores.porRever() }));
+
+router.post('/equipa/revisao/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate([oneOf('decisao', ['aprovar', 'rejeitar'], 'Escolha aprovar ou rejeitar')]), async (req, res) => {
+  res.json({ duelo: await criadores.rever(req.valid.params.id, req.valid.body.decisao === 'aprovar') });
+});
+
+router.get('/equipa/levantamentos', ...equipa, async (req, res) => res.json({ levantamentos: await criadores.levantamentos() }));
+
+router.post('/equipa/levantamentos/:id/pagar', ...equipa, writeLimiter, validate([id()], 'params'), async (req, res) => {
+  res.json({ levantamento: await criadores.pagarLevantamento(req.valid.params.id) });
 });
 
 router.get('/equipa/argumentos', ...equipa, async (req, res) => res.json({ argumentos: await comunidade.argumentosParaEquipa() }));
