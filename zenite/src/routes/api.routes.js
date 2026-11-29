@@ -107,7 +107,7 @@ staff.post('/sessoes/:id/cancelar', writeLimiter, validate([param('id').isString
   res.json(await program.cancelSession(req.params.id, req.valid.body.reason));
 });
 
-staff.post('/entrada', writeLimiter, validate([body('code', 'Escreva o código do bilhete').isString().trim().matches(/^(ZN-?)?[A-Za-z0-9]{4}$/)]), async (req, res) => {
+staff.post('/entrada', writeLimiter, validate([body('code', 'Escreva o código do bilhete').isString().trim().matches(/^(zn-?)?[a-z0-9]{4}$/i)]), async (req, res) => {
   res.json({ ticket: await program.checkIn(req.valid.body.code) });
 });
 

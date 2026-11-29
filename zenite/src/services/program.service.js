@@ -171,7 +171,9 @@ export async function cancelSession(id, reason) {
 }
 
 export async function checkIn(rawCode) {
-  const code = rawCode.trim().toUpperCase().replace(/^ZN-?/, 'ZN-');
+  const raw = rawCode.trim().toUpperCase();
+  // Aceita o código com ou sem o "ZN-" à frente (um código de 4 letras pode começar por ZN)
+  const code = `ZN-${raw.length > 4 ? raw.replace(/^ZN-?/, '') : raw}`;
   const r = await reservations.findOne((x) => x.code === code);
   if (!r) throw new HttpError(404, 'Não há nenhum bilhete com este código');
   const session = await getSession(r.sessionId);
