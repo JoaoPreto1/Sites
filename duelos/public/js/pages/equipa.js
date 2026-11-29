@@ -71,8 +71,8 @@ function preencherNovo(d) {
   novo.bNome.value = d.bNome;
   novo.aSub.value = d.aSub ?? '';
   novo.bSub.value = d.bSub ?? '';
-  if (d.aFoto) novo.aFoto.value = d.aFoto;
-  if (d.bFoto) novo.bFoto.value = d.bFoto;
+  novo.aFoto.value = d.aFoto ?? '';
+  novo.bFoto.value = d.bFoto ?? '';
   delete novo.slug.dataset.mexido;
   sugerirSlug();
   novo.dispatchEvent(new Event('change'));
@@ -134,7 +134,11 @@ novo.aNome.addEventListener('input', sugerirSlug);
 novo.bNome.addEventListener('input', sugerirSlug);
 novo.slug.addEventListener('input', () => (novo.slug.dataset.mexido = '1'));
 novo.addEventListener('change', () => {
-  for (const k of ['aFoto', 'bFoto']) document.querySelector(`[data-foto-prev="${k}"]`).src = `/img/fotos/${novo[k].value}-320.webp`;
+  for (const k of ['aFoto', 'bFoto']) {
+    const img = document.querySelector(`[data-foto-prev="${k}"]`);
+    img.hidden = !novo[k].value;
+    if (novo[k].value) img.src = `/img/fotos/${novo[k].value}-320.webp`;
+  }
 });
 
 novo.addEventListener('submit', async (e) => {

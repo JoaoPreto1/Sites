@@ -205,10 +205,10 @@ const dueloRules = [
   body('inicio', 'Escolha quando começa').isISO8601().custom((v) => Date.parse(v) > Date.now() - 3600000 && Date.parse(v) < Date.now() + 365 * 86400000).withMessage('O início tem de ser a partir de agora e até daqui a um ano'),
   text('aNome', { min: 2, max: 40, message: 'Nome do lado A: 2 a 40 caracteres' }),
   optionalText('aSub', 40),
-  oneOf('aFoto', Object.keys(FOTOS), 'Escolha a fotografia do lado A'),
+  oneOf('aFoto', ['', ...Object.keys(FOTOS)], 'Escolha a fotografia do lado A'),
   text('bNome', { min: 2, max: 40, message: 'Nome do lado B: 2 a 40 caracteres' }),
   optionalText('bSub', 40),
-  oneOf('bFoto', Object.keys(FOTOS), 'Escolha a fotografia do lado B'),
+  oneOf('bFoto', ['', ...Object.keys(FOTOS)], 'Escolha a fotografia do lado B'),
 ];
 
 router.post('/equipa/duelos', ...equipa, writeLimiter, validate(dueloRules), async (req, res) => {

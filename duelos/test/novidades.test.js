@@ -158,3 +158,23 @@ test('equipa: editar um duelo e ver a receita dos últimos 14 dias', async () =>
   const fechado = p.duelos.find((x) => x.estado === 'fechado');
   assert.equal((await call(`/api/equipa/duelos/${fechado.id}`, { method: 'PATCH', token, body: { pergunta: 'Outra pergunta qualquer' } })).status, 409);
 });
+
+test('temas novos: cartaz para quem não tem fotografia livre, novas categorias e duelos sem foto', async () => {
+  const pagina = (await call('/duelos/stableronaldo-vs-jasontheween')).data;
+  assert.match(pagina, /class="cartaz cartaz--a"[^>]*aria-label="Cartaz de StableRonaldo"/);
+  assert.match(pagina, /cartaz__i" aria-hidden="true">SR</);
+  assert.match(pagina, /Sem fotografias com licença livre/);
+  assert.match(pagina, /<meta property="og:image" content="[^"]*\/img\/og\.jpg">/, 'sem foto, a partilha usa a imagem geral');
+  const criadores = (await call('/api/duelos?categoria=criadores')).data.duelos.map((d) => d.slug).sort();
+  assert.deepEqual(criadores, ['stableronaldo-vs-jasontheween', 'wuant-vs-numeiro']);
+  assert.equal((await call('/api/duelos?categoria=nao-existe')).status, 400);
+  // O duelo da semana continua a ser o marcado como destaque
+  assert.match((await call('/')).data, /id="t-messi-vs-ronaldo"/);
+
+  const token = await staff();
+  const novo = { slug: 'kai-vs-speed', categoria: 'criadores', tipo: 'diario', pergunta: 'Qual é o streamer mais famoso?', inicio: new Date().toISOString(), aNome: 'Kai Cenat', aFoto: '', bNome: 'IShowSpeed', bFoto: '' };
+  const r = await call('/api/equipa/duelos', { method: 'POST', token, body: novo });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.duelo.a.foto, null);
+  assert.match((await call('/duelos/kai-vs-speed')).data, /cartaz__i" aria-hidden="true">KC</);
+});
