@@ -46,7 +46,7 @@
 .tabs { display: flex; border-bottom: 2px solid var(--tinta); margin-bottom: 32px; overflow-x: auto; }
 .tabs button { background: none; border: 0; padding: 14px 20px; font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
 .tabs [aria-selected='true'] { border-color: var(--vermelho); color: var(--vermelho-t); }
-.tabs__n:not(:empty) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--vermelho); color: #fff; font-size: 12px; margin-left: 6px; padding: 0 6px; }
+.tabs__n:not(:empty) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--vermelho-t); color: #fff; font-size: 12px; margin-left: 6px; padding: 0 6px; }
 .eq-g { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0; align-items: start; }
 .eq-g > div { grid-column: 1 / 9; padding-right: 32px; }
 .eq-g > form { grid-column: 9 / 13; padding-left: 28px; border-left: 1px solid var(--linha-f); }

@@ -10,7 +10,7 @@
 .mes__g { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 2px solid var(--tinta); }
 .mes__h { padding: 10px 0; color: var(--tinta2); border-bottom: 1px solid var(--linha-f); text-align: center; }
 .mes__d { display: grid; justify-items: center; gap: 6px; padding: 14px 0 12px; border-bottom: 1px solid var(--linha-f); }
-.mes__d--hoje { background: var(--vermelho); color: #fff; }
+.mes__d--hoje { background: var(--vermelho-t); color: #fff; }
 .mes__d--hoje .lua-svg__e { fill: #6d1606; }
 .mes__d .lua-svg { width: clamp(24px, 3.2vw, 36px); height: auto; }
 

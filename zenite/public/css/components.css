@@ -13,7 +13,7 @@
 .srow__go:hover { background: var(--tinta); color: var(--papel); transform: rotate(-45deg); }
 .srow__go--off { border-color: var(--linha-f); color: var(--tinta2); }
 .srow--off .srow__t, .srow--off .srow__tm { color: var(--tinta2); }
-.srow--hot { background: var(--vermelho); color: #fff; margin: 0 calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut); grid-template-columns: repeat(12, 1fr); border-color: var(--vermelho); }
+.srow--hot { background: var(--vermelho-t); color: #fff; margin: 0 calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut); grid-template-columns: repeat(12, 1fr); border-color: var(--vermelho-t); }
 .srow--hot .srow__t:hover { color: #fff; text-decoration: underline; }
 .srow--hot .lot { background: rgba(255, 255, 255, 0.32); }
 .srow--hot .lot i { background: #fff; }
