@@ -10,8 +10,8 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-d63aff?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-11%20a%20passar-3ddc84?style=flat-square)
-![Lighthouse](https://img.shields.io/badge/Lighthouse-99–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-12%20a%20passar-3ddc84?style=flat-square)
+![Lighthouse](https://img.shields.io/badge/Lighthouse-98–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
 [Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
 
@@ -32,7 +32,9 @@ Esta versão é uma **demonstração**:
 
 Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a sério não se mostram votos inventados a quem paga.
 
-**Pessoas e fotografias.** As pessoas dos duelos são figuras públicas reais e os pratos são reais. O site diz em todas as páginas que não tem ligação a elas e que não recebem dinheiro. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), todas com licença livre (CC BY, CC BY-SA ou CC0), e pertencem aos seus autores; o crédito aparece por baixo de cada duelo. Usar a imagem de pessoas famosas num site que cobra dinheiro pode levantar questões de direito à imagem: antes de lançar a sério, isto deve ser visto por um jurista.
+**Os temas.** Nove categorias: futebol (Messi vs Ronaldo), ténis (Federer vs Nadal), comida (francesinha vs bifana, sardinha vs bacalhau), doces (pastel de nata vs bola de Berlim), **streamers e YouTubers** (StableRonaldo vs JasonTheWeen, Wuant vs Numeiro), videojogos (PlayStation vs Xbox, FIFA vs PES), cidades (Porto vs Lisboa), animais (cão vs gato) e dia a dia (praia vs campo, café vs chá). Há ainda sugestões à espera, como Kai Cenat vs IShowSpeed e Minecraft vs GTA V.
+
+**Pessoas e fotografias.** As pessoas dos duelos são figuras públicas reais e os pratos são reais. O site diz em todas as páginas que não tem ligação a elas e que não recebem dinheiro. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), todas com licença livre (CC BY, CC BY-SA ou CC0), e pertencem aos seus autores; o crédito aparece por baixo de cada duelo. **Quem não tem fotografia com licença livre** (os streamers e YouTubers, as consolas e os temas do dia a dia) leva um **cartaz desenhado pelo site**: as iniciais em grande, em contorno, na cor do lado. Não se usam fotografias tiradas da internet sem licença. Usar a imagem de pessoas famosas num site que cobra dinheiro pode levantar questões de direito à imagem: antes de lançar a sério, isto deve ser visto por um jurista.
 
 ## ✨ Funcionalidades
 
@@ -49,7 +51,8 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
   - **duelo fechado:** o vencedor fica com uma faixa "Venceu" e o outro a cinzento, com a diferença de pontos;
   - **imagem "Eu votei"** (1080 × 1350) criada no próprio browser, para descarregar ou partilhar nas redes;
   - copiar a ligação, WhatsApp e o botão de partilhar do telemóvel.
-- **Todos os duelos** com filtro por categoria e o número de duelos de cada uma; **categorias** em mosaico na página inicial.
+- **Todos os duelos** com filtro pelas nove categorias e o número de duelos de cada uma; **categorias** em mosaico na página inicial (as que não têm fotografia levam o nome em contorno).
+- **Cartaz desenhado** para os lados sem fotografia com licença livre, também nos cartões, no arquivo, no super-voto e na imagem "Eu votei".
 - **Arquivo** com as fotografias dos dois lados, o vencedor, a barra final (com a parte paga às riscas) e filtro por categoria.
 - **Sugerir um duelo:** pergunta, dois lados e categoria. Na mesma página, as sugestões dos outros com um ＋ para as pedir também; as mais pedidas aparecem na página inicial.
 - **Como funciona:** regras, uma calculadora (quantos super-votos, se é hora dupla → quanto custa e quantos pontos dá), perguntas frequentes e "Gaste com calma".
@@ -72,7 +75,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 
 **Equipa**, em separadores:
 - **Resumo:** receita de hoje, compras e pessoas de hoje, receita total, próxima hora dupla e um gráfico de barras com a receita dos últimos 14 dias.
-- **Duelos:** todos, com o estado, os pontos e o dinheiro. Pode **editar** a pergunta e a hora de fecho, **encerrar** antes do tempo, **repetir** um duelo e **criar** novos (com as fotografias à vista e o endereço sugerido a partir dos nomes).
+- **Duelos:** todos, com o estado, os pontos e o dinheiro. Pode **editar** a pergunta e a hora de fecho, **encerrar** antes do tempo, **repetir** um duelo e **criar** novos (com as fotografias à vista, a opção "sem fotografia" para usar o cartaz e o endereço sugerido a partir dos nomes).
 - **Sugestões:** as dos visitantes por número de pedidos; "Usar" preenche logo o formulário do novo duelo.
 - **Argumentos:** os mais denunciados primeiro, com esconder e mostrar.
 - **Mensagens** do contacto, com lidas e por ler.
@@ -97,6 +100,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
   - Os votos grátis enchem com a cor do lado (azul-celeste ou dourado), com uma onda que se mexe à superfície.
   - Os super-votos ficam por cima, às riscas brancas, para se ver logo quanto do tubo é pago. As mesmas riscas aparecem nas barras dos cartões e do arquivo.
   - O lado que vai à frente fica a 90 % e o outro em proporção. Quando chegam votos, o tubo dá um pequeno salto.
+- **Cartazes** para quem não tem fotografia livre: as iniciais em Anton gigante, só em contorno, sobre riscas diagonais e um brilho azul (lado A) ou dourado (lado B), para os duelos de streamers ficarem com a mesma força dos de fotografia.
 - **Cartões dos duelos** com as duas fotografias cortadas na diagonal, o "VS" ao meio e o estado em cima ("Aberto · fecha em 2 h" com um ponto verde a pulsar, ou "🏆 Venceu Francesinha").
 - **Tipografia de cartaz de boxe.** Anton, alta e estreita, nos nomes, nas perguntas e nos títulos, sempre em maiúsculas. Manrope no resto.
 - **Cores:** preto azulado (`#07090d`), azul-celeste (`#6ec6ff`) para o lado A, dourado (`#f5c542`) para o lado B e para os super-votos, e um vermelho-laranja só para a hora dupla e o aviso 18+.
@@ -114,13 +118,17 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 
 | | |
 | --- | --- |
-| ![Duelo fechado: o vencedor com a faixa e o outro a cinzento](docs/duelo-fechado.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
-| ![Categorias e próximos duelos](docs/inicio-categorias.jpg) | ![Todos os duelos, com filtro por categoria](docs/duelos.jpg) |
-| ![Arquivo de resultados](docs/arquivo.jpg) | ![Sugerir um duelo](docs/sugerir.jpg) |
-| ![Como funciona: a calculadora](docs/como-funciona.jpg) | ![Contacto](docs/contacto.jpg) |
+| ![Duelo de streamers com cartazes: StableRonaldo contra JasonTheWeen](docs/duelo-streamers.jpg) | ![Wuant contra Numeiro no telemóvel](docs/streamers-telemovel.jpg) |
+
+| | |
+| --- | --- |
+| ![Porto contra Lisboa](docs/duelo-cidades.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
+| ![Duelo fechado: o vencedor com a faixa e o outro a cinzento](docs/duelo-fechado.jpg) | ![Categorias e próximos duelos](docs/inicio-categorias.jpg) |
+| ![Todos os duelos, com filtro por categoria](docs/duelos.jpg) | ![Arquivo de resultados](docs/arquivo.jpg) |
+| ![Sugerir um duelo](docs/sugerir.jpg) | ![Contacto](docs/contacto.jpg) |
+| ![Como funciona: a calculadora](docs/como-funciona.jpg) | ![Painel da equipa: sugestões dos visitantes](docs/equipa-sugestoes.jpg) |
 | ![A minha conta](docs/conta.jpg) | ![Painel da equipa: receita dos últimos 14 dias](docs/equipa.jpg) |
 
-![Painel da equipa: sugestões dos visitantes](docs/equipa-sugestoes.jpg)
 
 ## 🛠️ Tecnologias
 
@@ -135,7 +143,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 | **Fontes** | Anton e Manrope locais, com `font-display: optional` e fontes de recurso com medidas parecidas |
 | **Browser** | JavaScript em módulos ES, um por página, sem frameworks. Separadores acessíveis (setas, Home, End) e janela `<dialog>` para editar duelos |
 | **Dados** | Repositórios em memória (`findAll`, `findById`, `create`, `update`, `remove`). As datas dos duelos são calculadas a partir de hoje, em hora de Lisboa; o servidor guarda um ponto do gráfico de cada duelo aberto de 15 em 15 minutos |
-| **Testes** | `node:test` com os fluxos principais, em dois ficheiros (`npm test`, 11 testes) |
+| **Testes** | `node:test` com os fluxos principais, em dois ficheiros (`npm test`, 12 testes) |
 
 ## 🚀 SEO e desempenho
 
@@ -150,6 +158,8 @@ Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas �
 | --- | :-: | :-: |
 | Início (duelo da semana) | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Duelo aberto (Messi vs Ronaldo) | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Duelo com cartazes (StableRonaldo vs JasonTheWeen) | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Duelo de cidades (Porto vs Lisboa) | 98 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Duelo fechado (francesinha vs bifana) | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Todos os duelos | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Arquivo | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
@@ -244,5 +254,11 @@ Todas do Wikimedia Commons:
 - Bola de Berlim: mapa mundi (CC BY-SA 2.0)
 - Sardinhas: Duarte Briz (CC BY-SA 4.0)
 - Bacalhau com natas: Fpenteado (CC0)
+- Porto (Ribeira): Krzysztof Golik (CC BY-SA 4.0)
+- Lisboa (elétrico 28): Nikolai Maksimovich (CC BY 3.0)
+- Cão: Aciarium (CC BY 4.0)
+- Gato: AdinaVoicu (CC0)
+
+Streamers, YouTubers, consolas, jogos e os temas do dia a dia não têm fotografia: usam o cartaz desenhado pelo site.
 
 As fotografias foram recortadas.
