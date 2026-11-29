@@ -29,6 +29,11 @@ export const CATEGORIAS = [
   { slug: 'tenis', nome: 'Ténis', foto: 'nadal' },
   { slug: 'comida', nome: 'Comida', foto: 'francesinha' },
   { slug: 'doces', nome: 'Doces', foto: 'nata' },
+  { slug: 'criadores', nome: 'Streamers e YouTubers', foto: null },
+  { slug: 'jogos', nome: 'Videojogos', foto: null },
+  { slug: 'cidades', nome: 'Cidades', foto: 'porto' },
+  { slug: 'animais', nome: 'Animais', foto: 'gato' },
+  { slug: 'vida', nome: 'Dia a dia', foto: null },
 ];
 export const categoriaDe = (slug) => CATEGORIAS.find((c) => c.slug === slug) ?? null;
 

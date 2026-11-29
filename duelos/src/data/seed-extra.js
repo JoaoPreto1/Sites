@@ -72,6 +72,17 @@ export const argumentos = env.demo
       arg('g6', 'd-nata-berlim', 'b', 'u-demo-1', 'Marta', 'Na praia, depois de um mergulho, a bola de Berlim ganha sempre.', 71, 200),
       arg('g7', 'd-francesinha-bifana', 'a', 'u-demo-2', 'Nuno', 'É uma refeição inteira e o molho de cada casa é um mundo.', 230, 12000),
       arg('g8', 'd-francesinha-bifana', 'b', 'u-demo-0', 'Tiago', 'Barata, rápida e boa a qualquer hora. A bifana é do povo.', 198, 12500),
+      arg('g9', 'd-stable-jason', 'a', 'u-demo-3', 'Carla', 'Não há stream dele em que eu não me ria até às lágrimas.', 154, 300),
+      arg('g10', 'd-stable-jason', 'b', 'u-demo-4', 'Hugo', 'As reações em direto são as melhores. Nunca sabes o que vem a seguir.', 171, 420),
+      arg('g11', 'd-wuant-numeiro', 'a', 'u-demo-2', 'Nuno', 'Cresci a ver os vídeos dele. Foi dos primeiros a pôr o YouTube português no mapa.', 263, 900),
+      arg('g12', 'd-wuant-numeiro', 'b', 'u-demo-1', 'Marta', 'Os vídeos dele têm sempre uma ideia nova. Nunca é mais do mesmo.', 241, 1100),
+      arg('g13', 'd-porto-lisboa', 'a', 'u-demo-0', 'Tiago', 'Come-se melhor, as pessoas são mais diretas e a Ribeira ao fim da tarde não tem igual.', 388, 2000),
+      arg('g14', 'd-porto-lisboa', 'b', 'u-demo-3', 'Carla', 'Sol quase o ano todo, rio, praia a 20 minutos e sempre alguma coisa para fazer.', 356, 2300),
+      arg('g15', 'd-cao-gato', 'a', 'u-demo-4', 'Hugo', 'Faz a festa sempre que chegas a casa, mesmo que tenhas saído há cinco minutos.', 120, 90),
+      arg('g16', 'd-cao-gato', 'b', 'u-demo-1', 'Marta', 'Independente, limpo e não precisa de passear à chuva às sete da manhã.', 133, 150),
+      arg('g17', 'd-playstation-xbox', 'a', 'u-demo-2', 'Nuno', 'Os exclusivos fazem toda a diferença.', 98, 500),
+      arg('g18', 'd-playstation-xbox', 'b', 'u-demo-0', 'Tiago', 'Pagar uma mensalidade e ter centenas de jogos para experimentar é imbatível.', 87, 640),
+      arg('g19', 'd-fifa-pes', 'b', 'u-demo-3', 'Carla', 'Os jogos de PES na casa dos amigos depois das aulas eram outra coisa.', 176, 13000),
     ]
   : [];
 
@@ -84,6 +95,11 @@ export const sugestoes = env.demo
       sug('s3', 'Qual é o melhor prato de inverno?', 'Cozido à portuguesa', 'Arroz de pato', 'comida', 164, 7000),
       sug('s4', 'Qual é o melhor doce de festa?', 'Arroz doce', 'Leite creme', 'doces', 139, 9000),
       sug('s5', 'Qual é a melhor pastelaria?', 'Pão de Deus', 'Croissant', 'doces', 58, 400),
+      sug('s6', 'Qual é o streamer mais famoso?', 'Kai Cenat', 'IShowSpeed', 'criadores', 344, 1200),
+      sug('s7', 'Qual é o melhor jogo de sempre?', 'Minecraft', 'GTA V', 'jogos', 276, 2600),
+      sug('s8', 'Qual é a melhor cidade para estudar?', 'Coimbra', 'Braga', 'cidades', 121, 4000),
+      sug('s9', 'Qual é a melhor estação do ano?', 'Verão', 'Inverno', 'vida', 97, 800),
+      sug('s10', 'Qual é o melhor animal para ter num apartamento?', 'Coelho', 'Peixe', 'animais', 44, 300),
     ]
   : [];
 

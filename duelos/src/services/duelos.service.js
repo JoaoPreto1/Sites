@@ -38,6 +38,7 @@ export function resumo(duel, agora = Date.now()) {
     categoria: duel.categoria,
     categoriaNome: categoriaDe(duel.categoria)?.nome ?? duel.categoria,
     tipo: duel.tipo,
+    destaque: Boolean(duel.destaque),
     pergunta: duel.pergunta,
     inicio: duel.inicio,
     fim: duel.encerradoEm ?? duel.fim,
@@ -69,10 +70,10 @@ export async function porSlug(slug) {
   return d;
 }
 
-// O duelo em destaque: o semanal aberto; se não houver, o que fecha primeiro
+// O duelo em destaque: o marcado pela equipa; senão o semanal aberto; senão o que fecha primeiro
 export async function destaque() {
   const abertos = await listar({ estado: 'aberto' });
-  return abertos.find((d) => d.tipo === 'semanal') ?? abertos.sort((x, y) => Date.parse(x.fim) - Date.parse(y.fim))[0] ?? null;
+  return abertos.find((d) => d.destaque) ?? abertos.find((d) => d.tipo === 'semanal') ?? abertos.sort((x, y) => Date.parse(x.fim) - Date.parse(y.fim))[0] ?? null;
 }
 
 // ---------- Hora dupla ----------
@@ -266,8 +267,8 @@ export async function pausar(userId) {
 
 export async function criarDuelo({ slug, categoria, tipo, pergunta, inicio, aNome, aSub, aFoto, bNome, bSub, bFoto }) {
   if (await duels.findOne((d) => d.slug === slug)) throw new HttpError(409, 'Já existe um duelo com este endereço', [{ field: 'slug', message: 'Escolha outro endereço' }]);
-  if (!fotoExiste(aFoto) || !fotoExiste(bFoto)) throw new HttpError(400, 'Fotografia desconhecida');
-  if (aFoto === bFoto) throw new HttpError(400, 'Os dois lados precisam de fotografias diferentes', [{ field: 'bFoto', message: 'Escolha outra fotografia' }]);
+  if ((aFoto && !fotoExiste(aFoto)) || (bFoto && !fotoExiste(bFoto))) throw new HttpError(400, 'Fotografia desconhecida');
+  if (aFoto && aFoto === bFoto) throw new HttpError(400, 'Os dois lados precisam de fotografias diferentes', [{ field: 'bFoto', message: 'Escolha outra fotografia' }]);
   const comeca = new Date(inicio);
   const fim = new Date(comeca.getTime() + (tipo === 'diario' ? 1 : 7) * 86400000);
   return resumo(
@@ -276,8 +277,8 @@ export async function criarDuelo({ slug, categoria, tipo, pergunta, inicio, aNom
       categoria,
       tipo,
       pergunta,
-      a: { nome: aNome, sub: aSub ?? '', foto: aFoto, cor: 'celeste' },
-      b: { nome: bNome, sub: bSub ?? '', foto: bFoto, cor: 'ouro' },
+      a: { nome: aNome, sub: aSub ?? '', foto: aFoto || null },
+      b: { nome: bNome, sub: bSub ?? '', foto: bFoto || null },
       inicio: comeca.toISOString(),
       fim: fim.toISOString(),
       tally: { a: { gratis: 0, super: 0, euros: 0, pontos: 0 }, b: { gratis: 0, super: 0, euros: 0, pontos: 0 } },
