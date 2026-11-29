@@ -162,7 +162,7 @@ button { cursor: pointer; }
 
 /* Entradas ao rolar */
 .js .rv { opacity: 0; transform: translateY(28px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.js .rv.vis { opacity: 1; transform: none; }
+.js .rv.visto { opacity: 1; transform: none; }
 
 @media (max-width: 1000px) {
   .cab__nav, .cab__conta { display: none; }

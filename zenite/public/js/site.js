@@ -38,7 +38,7 @@ if (!calmo && 'IntersectionObserver' in window) {
     (lista) => {
       for (const e of lista) {
         if (!e.isIntersecting) continue;
-        e.target.classList.add('vis');
+        e.target.classList.add('visto');
         io.unobserve(e.target);
       }
     },
