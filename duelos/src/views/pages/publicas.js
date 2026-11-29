@@ -1,5 +1,5 @@
 import { ASSUNTOS, CATEGORIAS, REGRAS } from '../../config/site.js';
-import { arena, barra, cabSec, cartoes, categoriasGrelha, esc, estatisticas, foto, grafico, ha, num, vazio } from '../html.js';
+import { arena, barra, cabSec, cartoes, categoriasGrelha, esc, estatisticas, grafico, ha, num, retrato, vazio } from '../html.js';
 import { dataCurta } from '../../utils/dates.js';
 
 const lista = (duelos, texto) => (duelos.length ? cartoes(duelos) : vazio(texto));
@@ -139,7 +139,7 @@ export function arquivoBody({ fechados, categoria }) {
   const chip = (slug, nome) => `<a class="chip" href="/arquivo${slug ? `?categoria=${slug}` : ''}"${(categoria ?? '') === slug ? ' aria-current="page"' : ''}>${nome}</a>`;
   const linha = (d) => {
     const v = d.vencedor && d.vencedor !== 'empate' ? d.vencedor : null;
-    const lado = (k) => `<span class="arq__lado arq__lado--${k}${v === k ? ' arq__lado--v' : v ? ' arq__lado--p' : ''}">${foto(d[k].foto, { sizes: '72px', alt: '' })}<span><b>${esc(d[k].nome)}</b><small>${num(d[k].pontos)} pontos</small></span>${v === k ? '<span class="arq__coroa" aria-label="vencedor">🏆</span>' : ''}</span>`;
+    const lado = (k) => `<span class="arq__lado arq__lado--${k}${v === k ? ' arq__lado--v' : v ? ' arq__lado--p' : ''}">${retrato(d[k], k, { sizes: '72px', alt: '' })}<span><b>${esc(d[k].nome)}</b><small>${num(d[k].pontos)} pontos</small></span>${v === k ? '<span class="arq__coroa" aria-label="vencedor">🏆</span>' : ''}</span>`;
     return `<li class="arq"><a href="/duelos/${d.slug}">
       <span class="arq__cab"><small>${esc(d.categoriaNome)} · fechou ${esc(dataCurta(d.fim))}</small><b>${esc(d.pergunta)}</b></span>
       <span class="arq__lados">${lado('a')}<span class="arq__vs" aria-hidden="true">VS</span>${lado('b')}</span>

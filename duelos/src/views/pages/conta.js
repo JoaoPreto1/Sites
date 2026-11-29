@@ -1,6 +1,6 @@
 import { CATEGORIAS, REGRAS, TIPOS } from '../../config/site.js';
 import { FOTOS } from '../../config/fotos.js';
-import { esc, foto, initialData } from '../html.js';
+import { esc, foto, initialData, retrato } from '../html.js';
 
 const field = ({ id, name, label, type = 'text', auto, extra = '', hint = '' }) =>
   `<div class="campo"><label for="${id}">${label}</label><input id="${id}" name="${name}" type="${type}"${auto ? ` autocomplete="${auto}"` : ''}${hint ? ` aria-describedby="${id}-h"` : ''} ${extra}>${hint ? `<span class="campo__h" id="${id}-h">${hint}</span>` : ''}<span class="campo__e" data-error="${name}"></span></div>`;
@@ -56,7 +56,7 @@ export const superBody = ({ duelo, lado }) => `${initialData({ a: duelo.a.pontos
     <fieldset class="lados"><legend>1. Escolha o lado</legend>
       ${['a', 'b']
         .map(
-          (k) => `<label class="lado lado--${k}"><input type="radio" name="lado" value="${k}"${k === lado ? ' checked' : ''}>${foto(duelo[k].foto, { sizes: '160px', alt: '' })}<span><b>${esc(duelo[k].nome)}</b><small data-lado-pct="${k}">${String(duelo[k].pct).replace('.', ',')}% dos pontos</small></span></label>`,
+          (k) => `<label class="lado lado--${k}"><input type="radio" name="lado" value="${k}"${k === lado ? ' checked' : ''}>${retrato(duelo[k], k, { sizes: '160px', alt: '' })}<span><b>${esc(duelo[k].nome)}</b><small data-lado-pct="${k}">${String(duelo[k].pct).replace('.', ',')}% dos pontos</small></span></label>`,
         )
         .join('')}
       <span class="campo__e" data-error="lado"></span>
@@ -158,7 +158,7 @@ export const clientBody = () => `<section class="area">
   )}
 </section>`;
 
-const opcoesFotos = (sel) => Object.keys(FOTOS).map((f) => `<option value="${f}"${f === sel ? ' selected' : ''}>${f}</option>`).join('');
+const opcoesFotos = (sel) => `<option value="">Sem fotografia (cartaz com as iniciais)</option>${Object.keys(FOTOS).map((f) => `<option value="${f}"${f === sel ? ' selected' : ''}>${f}</option>`).join('')}`;
 
 export const staffBody = () => `<section class="area area--eq">
   <header class="area__cab"><p class="topo__k">Painel da equipa</p><h1 class="topo__t">Bastidores</h1><button class="bt bt--linha" type="button" data-sair>Sair</button></header>

@@ -41,7 +41,7 @@
 .lados { grid-template-columns: 1fr 1fr; }
 .lados legend, .pacotes legend, .lados > .campo__e, .pacotes > .campo__e { grid-column: 1 / -1; }
 .lado { display: grid; grid-template-columns: 90px 1fr; gap: 14px; align-items: center; background: var(--fundo2); border: 2px solid var(--linha); border-radius: 18px; padding: 10px; cursor: pointer; }
-.lado img { width: 90px; height: 112px; object-fit: cover; border-radius: 12px; }
+.lado img, .lado .cartaz { width: 90px; height: 112px; object-fit: cover; border-radius: 12px; }
 .lado b { display: block; font: 400 26px/1 var(--titulo); text-transform: uppercase; }
 .lado small { color: var(--suave); font-size: 13px; }
 .lado input, .pacote input, .metodo input { position: absolute; opacity: 0; pointer-events: none; }
@@ -119,7 +119,7 @@
   .pacotes { grid-template-columns: 1fr 1fr 1fr; }
   .linha2 { grid-template-columns: 1fr; }
   .lado { grid-template-columns: 70px 1fr; }
-  .lado img { width: 70px; height: 88px; }
+  .lado img, .lado .cartaz { width: 70px; height: 88px; }
 }
 
 /* Separadores (conta e painel) */

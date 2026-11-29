@@ -247,7 +247,11 @@ async function criarImagem() {
     img.onerror = falha;
     img.src = src;
   });
-  const [ia, ib] = await Promise.all(['a', 'b'].map((k) => carregar(arena.querySelector(`.foto--${k} img`).currentSrc)));
+  // Quem não tem fotografia (cartaz) fica com um fundo da cor do lado e as iniciais
+  const [ia, ib] = await Promise.all(['a', 'b'].map((k) => {
+    const img = arena.querySelector(`.foto--${k} img`);
+    return img ? carregar(img.currentSrc) : Promise.resolve({ cartaz: arena.querySelector(`.foto--${k} .cartaz__i`)?.textContent ?? '', lado: k });
+  }));
   g.fillStyle = '#07090d';
   g.fillRect(0, 0, 1080, 1350);
   const desenhar = (img, x, apagado) => {
@@ -255,6 +259,21 @@ async function criarImagem() {
     g.beginPath();
     g.rect(x, 0, 540, 760);
     g.clip();
+    if (img.cartaz !== undefined) {
+      const fundo = g.createLinearGradient(x, 0, x + 540, 760);
+      fundo.addColorStop(0, img.lado === 'a' ? '#15466b' : '#5a4209');
+      fundo.addColorStop(1, '#07090d');
+      g.fillStyle = fundo;
+      g.globalAlpha = apagado ? 0.45 : 1;
+      g.fillRect(x, 0, 540, 760);
+      g.strokeStyle = 'rgba(255,255,255,.6)';
+      g.lineWidth = 4;
+      g.font = '400 300px Anton, Impact';
+      g.textAlign = 'center';
+      g.strokeText(img.cartaz, x + 270, 470);
+      g.restore();
+      return;
+    }
     const escala = Math.max(540 / img.width, 760 / img.height);
     g.filter = apagado ? 'grayscale(1) brightness(0.5)' : 'none';
     g.drawImage(img, x + (540 - img.width * escala) / 2, 0, img.width * escala, img.height * escala);

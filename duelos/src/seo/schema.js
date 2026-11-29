@@ -33,7 +33,7 @@ export const duelo = (d) => ({
   url: absolute(`/duelos/${d.slug}`),
   datePublished: d.inicio,
   author: { '@type': 'Organization', name: SITE.name, url: absolute('/') },
-  image: absolute(`/img/fotos/${d.a.foto}-800.webp`),
+  image: absolute(d.a.foto ? `/img/fotos/${d.a.foto}-800.webp` : '/img/og.jpg'),
   interactionStatistic: [
     { '@type': 'InteractionCounter', interactionType: 'https://schema.org/VoteAction', userInteractionCount: d.a.gratis + d.b.gratis + d.a.super + d.b.super },
   ],

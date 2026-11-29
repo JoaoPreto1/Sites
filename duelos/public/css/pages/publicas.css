@@ -38,8 +38,8 @@
 .arq__lados { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
 .arq__lado { position: relative; display: flex; gap: 12px; align-items: center; }
 .arq__lado--b { flex-direction: row-reverse; text-align: right; }
-.arq__lado img { width: 64px; height: 80px; object-fit: cover; border-radius: 12px; }
-.arq__lado--p img { filter: grayscale(1) brightness(.7); }
+.arq__lado img, .arq__lado .cartaz { width: 64px; height: 80px; object-fit: cover; border-radius: 12px; flex: none; }
+.arq__lado--p img, .arq__lado--p .cartaz { filter: grayscale(1) brightness(.7); }
 .arq__lado b { display: block; font-size: 18px; }
 .arq__lado small { color: var(--suave); font-variant-numeric: tabular-nums; }
 .arq__lado--v b { color: var(--b); }

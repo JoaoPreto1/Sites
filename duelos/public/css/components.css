@@ -109,7 +109,7 @@
 .bar__r { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
 /* Categorias */
-.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px; }
 .cat { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; text-decoration: none; border: 1px solid var(--linha); }
 .cat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform .5s; }
 .cat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 9, 13, .95), rgba(7, 9, 13, .1) 65%); }
@@ -173,3 +173,21 @@
   .arena__bts { grid-template-columns: 1fr; }
   .relogio__n span { min-width: 50px; }
 }
+
+/* Cartaz desenhado para quem não tem fotografia com licença livre */
+.cartaz { position: relative; display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 4 / 5; overflow: hidden; container-type: inline-size; background: radial-gradient(circle at 30% 18%, var(--c1), transparent 62%), repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 14px, transparent 14px 28px), linear-gradient(160deg, var(--c2), #07090d 85%); }
+.cartaz--a { --c1: rgba(110, 198, 255, .55); --c2: #15466b; }
+.cartaz--b { --c1: rgba(245, 197, 66, .5); --c2: #5a4209; }
+.cartaz__i { font: 400 64cqw/.8 var(--titulo); letter-spacing: -2cqw; color: rgba(255, 255, 255, .07); -webkit-text-stroke: max(1px, .5cqw) rgba(255, 255, 255, .6); text-transform: uppercase; }
+.cartaz__n { position: absolute; left: 8%; right: 8%; bottom: 7%; font: 400 9cqw/1 var(--titulo); text-transform: uppercase; color: rgba(255, 255, 255, .8); text-align: center; overflow-wrap: anywhere; }
+@container (max-width: 150px) { .cartaz__n { display: none; } }
+.foto .cartaz { place-items: start center; padding-top: 16%; }
+.foto .cartaz__i { font-size: 52cqw; }
+.foto .cartaz__n { display: none; }
+.foto--perdeu .cartaz { filter: grayscale(1) brightness(.6); }
+.dc__img .cartaz { aspect-ratio: auto; }
+.dc__img--b .cartaz { padding-left: 22%; }
+.dc__img--a .cartaz { padding-right: 22%; }
+.dc__img .cartaz__i { font-size: 46cqw; }
+.cat { container-type: inline-size; }
+.cat__sem { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 10%; white-space: nowrap; font: 400 min(90px, calc(150cqw / var(--n, 6)))/1 var(--titulo); text-transform: uppercase; color: rgba(255, 255, 255, .06); -webkit-text-stroke: 1.5px rgba(255, 255, 255, .4); background: radial-gradient(circle at 20% 20%, rgba(110, 198, 255, .35), transparent 55%), radial-gradient(circle at 85% 85%, rgba(245, 197, 66, .3), transparent 55%), repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 14px, transparent 14px 28px), #0f141d; }

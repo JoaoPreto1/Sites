@@ -64,7 +64,7 @@ export function documentHtml({ page, body, path, scripts = [], data = '', bodyCl
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  ${preload.map((p) => `<link rel="preload" as="image" href="${p.href}"${p.srcset ? ` imagesrcset="${p.srcset}" imagesizes="${p.sizes}"` : ''} fetchpriority="high">`).join('\n  ')}
+  ${preload.filter(Boolean).map((p) => `<link rel="preload" as="image" href="${p.href}"${p.srcset ? ` imagesrcset="${p.srcset}" imagesizes="${p.sizes}"` : ''} fetchpriority="high">`).join('\n  ')}
   <link rel="stylesheet" href="/css/app.css?v=${VERSION}">
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>

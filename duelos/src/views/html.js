@@ -41,7 +41,25 @@ const base = (nome) => (larguras[nome].includes(800) ? 800 : larguras[nome].at(-
 export function foto(nome, { sizes = '50vw', eager = false, cls = '', alt } = {}) {
   return `<img${cls ? ` class="${cls}"` : ''} src="/img/fotos/${nome}-${base(nome)}.webp" srcset="${srcsetOf(nome)}" sizes="${sizes}" width="800" height="1000" alt="${esc(alt ?? FOTOS[nome]?.alt ?? '')}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
-export const preloadFoto = (nome, sizes) => ({ href: `/img/fotos/${nome}-${base(nome)}.webp`, srcset: srcsetOf(nome), sizes });
+export const preloadFoto = (nome, sizes) => (nome ? { href: `/img/fotos/${nome}-${base(nome)}.webp`, srcset: srcsetOf(nome), sizes } : null);
+
+// Iniciais para o cartaz: "StableRonaldo" → SR, "JasonTheWeen" → JW, "Pastel de nata" → PN
+export function iniciais(nome) {
+  const palavras = String(nome).split(/\s+/).filter((p) => p.length > 2 || /^[A-Z]/.test(p));
+  const letras = palavras.length > 1 ? palavras.map((p) => p[0]) : (String(nome).match(/[A-ZÀ-Ý0-9]/g) ?? [String(nome)[0]]);
+  const r = letras.length > 2 ? [letras[0], letras.at(-1)] : letras;
+  return r.join('').toUpperCase().slice(0, 2);
+}
+
+// Quem não tem fotografia com licença livre leva um cartaz desenhado: iniciais grandes na cor do lado
+export function cartaz(l, chave, { alt } = {}) {
+  const decorativo = alt === '';
+  return `<span class="cartaz cartaz--${chave}"${decorativo ? ' aria-hidden="true"' : ` role="img" aria-label="${esc(alt ?? `Cartaz de ${l.nome}`)}"`}><span class="cartaz__i" aria-hidden="true">${esc(l.marca ?? iniciais(l.nome))}</span><span class="cartaz__n" aria-hidden="true">${esc(l.nome)}</span></span>`;
+}
+
+// Fotografia do lado, ou o cartaz quando não há
+export const retrato = (l, chave, opts = {}) => (l.foto ? foto(l.foto, opts) : cartaz(l, chave, opts));
+const creditos = (d) => [d.a.foto, d.b.foto].filter(Boolean).map(creditoFoto).join(' · ');
 
 // ---------- O duelo: duas fotografias e dois tubos que enchem ----------
 
@@ -86,7 +104,7 @@ export function arena(d, { titulo = 'h1', eager = false, horaDupla } = {}) {
     const l = d[chave];
     const fim = d.estado === 'fechado' && d.vencedor && d.vencedor !== 'empate' ? (d.vencedor === chave ? ' foto--venceu' : ' foto--perdeu') : '';
     return `<div class="foto foto--${chave}${fim}">
-    ${foto(l.foto, { sizes: '(max-width: 820px) 50vw, 40vw', eager })}
+    ${retrato(l, chave, { sizes: '(max-width: 820px) 50vw, 40vw', eager })}
     ${fim === ' foto--venceu' ? '<span class="faixa-venceu" aria-hidden="true">Venceu</span>' : ''}
     <p class="foto__nome${l.nome.length > 9 ? ' foto__nome--longo' : ''}"><small>${esc(l.sub)}</small><span>${esc(l.nome)}</span></p>
   </div>`;
@@ -114,7 +132,7 @@ export function arena(d, { titulo = 'h1', eager = false, horaDupla } = {}) {
     <div class="arena__extra" data-depois-voto hidden><button class="bt bt--peq bt--linha" type="button" data-imagem>Criar imagem para partilhar</button></div>
   </div>
   ${lado('b')}
-  <p class="arena__cred">Fotos: ${esc(creditoFoto(d.a.foto))} · ${esc(creditoFoto(d.b.foto))}</p>
+  ${creditos(d) ? `<p class="arena__cred">Fotos: ${esc(creditos(d))}</p>` : '<p class="arena__cred">Sem fotografias com licença livre: cartazes desenhados pelo Duelos.</p>'}
 </section>`;
 }
 
@@ -144,8 +162,8 @@ export function cartao(d, { h = 'h3' } = {}) {
   return `<li class="dc dc--${d.estado}">
     <a href="/duelos/${d.slug}" class="dc__a">
       <span class="dc__f" aria-hidden="true">
-        <span class="dc__img dc__img--a">${foto(d.a.foto, { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
-        <span class="dc__img dc__img--b">${foto(d.b.foto, { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
+        <span class="dc__img dc__img--a">${retrato(d.a, 'a', { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
+        <span class="dc__img dc__img--b">${retrato(d.b, 'b', { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
         <span class="dc__vs">VS</span>
         ${estadoChip(d)}
       </span>
@@ -164,7 +182,7 @@ export const cartoes = (lista, opts) => `<ul class="dcs">${lista.map((d) => cart
 // Mosaico das categorias, com uma fotografia e quantos duelos tem cada uma
 export function categoriasGrelha(contagem) {
   return `<ul class="cats">${CATEGORIAS.map(
-    (c) => `<li><a class="cat" href="/duelos?categoria=${c.slug}">${foto(c.foto, { sizes: '(max-width: 700px) 50vw, 300px', alt: '' })}<span class="cat__tx"><b>${esc(c.nome)}</b><small>${contagem[c.slug]?.abertos ? `${contagem[c.slug].abertos} ${contagem[c.slug].abertos === 1 ? 'duelo aberto' : 'duelos abertos'}` : `${contagem[c.slug]?.total ?? 0} ${contagem[c.slug]?.total === 1 ? 'duelo' : 'duelos'}`}</small></span></a></li>`,
+    (c) => `<li><a class="cat" href="/duelos?categoria=${c.slug}">${c.foto ? foto(c.foto, { sizes: '(max-width: 700px) 50vw, 300px', alt: '' }) : ((p) => `<span class="cat__sem" aria-hidden="true" style="--n:${p.length}">${esc(p)}</span>`)(c.nome.includes(' e ') ? c.nome.split(' ')[0] : c.nome)}<span class="cat__tx"><b>${esc(c.nome)}</b><small>${contagem[c.slug]?.abertos ? `${contagem[c.slug].abertos} ${contagem[c.slug].abertos === 1 ? 'duelo aberto' : 'duelos abertos'}` : `${contagem[c.slug]?.total ?? 0} ${contagem[c.slug]?.total === 1 ? 'duelo' : 'duelos'}`}</small></span></a></li>`,
   ).join('')}</ul>`;
 }
 
