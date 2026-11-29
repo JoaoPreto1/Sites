@@ -23,7 +23,7 @@ export function skyline() {
       <text class="sky__n" x="${cx}" y="${base + 26}" text-anchor="middle">${esc(e.name)}</text>
     </a>`;
   }).join('');
-  return `<svg class="sky" viewBox="0 0 ${W} ${H + 10}" role="list" aria-label="As cinco montanhas por altitude">${peaks}<line class="sky__chao" x1="0" y1="${base}" x2="${W}" y2="${base}"/></svg>`;
+  return `<svg class="sky" viewBox="0 0 ${W} ${H + 10}"><title>As cinco montanhas por altitude</title>${peaks}<line class="sky__chao" x1="0" y1="${base}" x2="${W}" y2="${base}"/></svg>`;
 }
 
 export const expeditionCard = (e, next) => `<li class="exp">
@@ -67,7 +67,7 @@ export function homeBody({ upcoming, next, nextByslug }) {
 <section class="subida" id="subida" aria-labelledby="subida-t" data-subida>
   <h2 class="sr" id="subida-t">Como é o dia do cume</h2>
   <div class="subida__fixo" aria-hidden="true">
-    ${STEPS.map((s, i) => `<div class="subida__f${i === 0 ? ' on' : ''}" data-foto="${i}">${photo(s.ph, { sizes: '100vw', alt: '' })}</div>`).join('')}
+    ${STEPS.map((s, i) => `<div class="subida__f${i === 0 ? ' on' : ''}" data-foto="${i}">${photo(s.ph, { sizes: '100vw', alt: '' }).replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=')}</div>`).join('')}
     <div class="subida__veu"></div>
     <div class="subida__alt"><span class="mono">Altitude</span><b data-alt>${metres(STEPS[0].alt)}</b><span class="subida__reg"><i data-reg></i></span></div>
   </div>

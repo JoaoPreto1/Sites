@@ -1,6 +1,6 @@
 /* ——— O nome atrás da montanha ——— */
 .heroi { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: linear-gradient(180deg, #0062ae 0%, #127bc3 55%, #1a8bd2 100%); color: #fff; }
-.heroi__nome { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); margin: 0; font-weight: 900; font-stretch: 125%; font-size: min(25vw, 42svh); line-height: 0.8; letter-spacing: -0.02em; color: #fff; white-space: nowrap; z-index: 1; will-change: transform; }
+.heroi__nome { font-family: 'Archivo-CUME', var(--sans); position: absolute; left: 50%; top: 14%; transform: translateX(-50%); margin: 0; font-weight: 900; font-stretch: 125%; font-size: min(25vw, 42svh); line-height: 0.8; letter-spacing: -0.02em; color: #fff; white-space: nowrap; z-index: 1; will-change: transform; }
 .heroi__m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; z-index: 2; will-change: transform; }
 .heroi::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 3; background: linear-gradient(transparent, rgba(8, 22, 42, 0.82)); pointer-events: none; }
 .heroi__tx { position: absolute; left: var(--gut); bottom: clamp(36px, 6vh, 64px); z-index: 4; max-width: 520px; }

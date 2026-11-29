@@ -72,7 +72,6 @@ router.get('/expedicoes', async (req, res) => {
       path: '/expedicoes',
       schema: [breadcrumbs([['Início', '/'], ['Expedições', '/expedicoes']])],
     },
-    preload: [preloadPhoto('glaciar')],
     body: listBody({ level, nextByslug: await nextBySlug() }),
   });
 });

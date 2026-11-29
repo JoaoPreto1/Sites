@@ -4,7 +4,7 @@ import { departureRow, expeditionCard } from './home.js';
 
 export function listBody({ level, nextByslug }) {
   const shown = level ? EXPEDITIONS.filter((e) => e.level === level) : EXPEDITIONS;
-  return `${pageHead({ kicker: 'Expedições', title: 'Do primeiro<br>trilho ao<br>Mont Blanc.', lead: 'Cinco montanhas, cada uma com o seu nível. Escolhe pela altura, pelos dias ou pelo que já fizeste antes.', crumbs: [['Expedições']], photo: 'glaciar' })}
+  return `${pageHead({ kicker: 'Expedições', title: 'Do primeiro<br>trilho ao<br>Mont Blanc.', lead: 'Cinco montanhas, cada uma com o seu nível. Escolhe pela altura, pelos dias ou pelo que já fizeste antes.', crumbs: [['Expedições']] })}
 <section class="sec sec--claro">
   <div class="filtros" role="group" aria-label="Nível">
     <a class="chip${!level ? ' chip--on' : ''}" href="/expedicoes"${!level ? ' aria-current="true"' : ''}>Todas</a>

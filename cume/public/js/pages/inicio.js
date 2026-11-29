@@ -14,6 +14,22 @@ const reg = document.querySelector('[data-reg]');
 const ALT_MIN = 2732;
 const ALT_MAX = 4061;
 
+// As fotografias da subida só se pedem quando a secção se aproxima, para não atrasar a primeira imagem
+// (ao primeiro scroll, ou dois segundos depois de a página carregar)
+let pedidas = false;
+function pedirFotos() {
+  if (pedidas || !subida) return;
+  pedidas = true;
+  subida.querySelectorAll('img[data-src]').forEach((img) => {
+    img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+  });
+}
+addEventListener('scroll', pedirFotos, { once: true, passive: true });
+const depois = () => setTimeout(pedirFotos, 2000);
+if (document.readyState === 'complete') depois();
+else addEventListener('load', depois, { once: true });
+
 let pedido = false;
 let ativo = 0;
 
