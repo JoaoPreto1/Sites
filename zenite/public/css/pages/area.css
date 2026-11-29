@@ -60,6 +60,7 @@
 .eq-s__lot { display: grid; gap: 4px; }
 .eq-s > .lk, .eq-s > .estado { justify-self: end; }
 .eq-s--off { opacity: 0.55; }
+.eq-ok[hidden] { display: none; }
 .eq-ok { padding: 16px; background: #13603a; color: #fff; display: grid; gap: 4px; font-size: 14px; }
 .eq-ok strong { font: 500 18px var(--mono); }
 .eq-prog { border-top: 2px solid var(--tinta); }

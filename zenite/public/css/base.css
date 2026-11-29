@@ -2,7 +2,7 @@
 @font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 100 800; font-display: optional; }
 /* Letras de recurso com medidas parecidas, para a página não saltar quando a fonte chega */
 @font-face { font-family: 'Inter-recurso'; src: local('Arial'); size-adjust: 107%; ascent-override: 90%; descent-override: 22%; }
-@font-face { font-family: 'Mono-recurso'; src: local('Courier New'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; }
+@font-face { font-family: 'Mono-recurso'; src: local('Consolas'), local('Menlo'), local('DejaVu Sans Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; }
 
 :root {
   --papel: #f1efe9;
@@ -16,7 +16,7 @@
   --gut: clamp(16px, 2.3vw, 32px);
   --col: calc((100vw - var(--gut) * 2) / 12);
   --sans: 'Inter', 'Inter-recurso', Arial, sans-serif;
-  --mono: 'JetBrains Mono', 'Mono-recurso', 'Courier New', monospace;
+  --mono: 'JetBrains Mono', 'Mono-recurso', Consolas, monospace;
   --raio: 0;
 }
 
