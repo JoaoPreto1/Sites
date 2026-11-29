@@ -1,0 +1,52 @@
+/* ——— Observatório ——— */
+.obs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0; align-items: start; }
+.obs__im { grid-column: 1 / 7; background: #0b0d14; aspect-ratio: 4 / 3; position: sticky; top: 90px; }
+.obs__im img { width: 100%; height: 100%; object-fit: cover; }
+.obs__tx { grid-column: 8 / 13; display: grid; gap: 20px; font-size: 17px; line-height: 1.55; }
+.obs__tx h2 { margin-top: 16px; color: var(--vermelho-t); }
+.tempo { display: grid; gap: 6px; padding: 20px 22px; border: 2px solid var(--tinta); position: relative; }
+.tempo strong { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; display: flex; align-items: center; gap: 12px; }
+.tempo strong::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #1d8a4f; }
+.tempo--nuvens strong::before { background: #c98a00; }
+.tempo--tapado strong::before { background: var(--vermelho); }
+.tempo p { font-size: 15px; color: var(--tinta2); }
+
+/* ——— Escolas ——— */
+.ciclos { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--tinta); }
+.ciclos li { display: grid; gap: 12px; align-content: start; padding: 24px 22px 30px; border-right: 1px solid var(--linha-f); }
+.ciclos li:first-child { padding-left: 0; }
+.ciclos li:last-child { border-right: 0; padding-right: 0; }
+.ciclos .num { color: var(--vermelho-t); }
+.ciclos h3 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+.ciclos p { font-size: 15px; color: var(--tinta2); }
+.ciclos .lk { justify-self: start; font-size: 14px; margin-top: 6px; }
+.form--esc { grid-template-columns: repeat(2, 1fr); gap: 18px 24px; max-width: 860px; margin-left: calc(100% / 6); }
+.form--esc .form__erro, .form--esc .campo--l, .form--esc .bt { grid-column: 1 / -1; }
+.form--esc .bt { justify-self: start; min-width: 220px; }
+.form-ok { max-width: 860px; margin-left: calc(100% / 6); padding: 28px; background: var(--tinta); color: var(--papel); }
+.form-ok strong { display: block; font-size: 32px; letter-spacing: -0.04em; margin-bottom: 8px; }
+
+/* ——— Visitar ——— */
+.vis { display: grid; grid-template-columns: repeat(12, 1fr); gap: 40px 0; }
+.vis > div:first-child { grid-column: 1 / 6; }
+.vis > div:last-child { grid-column: 7 / 13; }
+.vis h2 { color: var(--vermelho-t); margin-bottom: 16px; }
+.vis__m { font-size: clamp(26px, 3vw, 40px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 18px; }
+
+@media (max-width: 1000px) {
+  .obs { display: block; }
+  .obs__im { position: static; margin-bottom: 32px; }
+  .ciclos { grid-template-columns: 1fr 1fr; }
+  .ciclos li:nth-child(n) { padding: 22px 16px 26px 0; }
+  .ciclos li:nth-child(2n) { padding-left: 16px; border-right: 0; }
+  .ciclos li:nth-child(-n + 2) { border-bottom: 1px solid var(--linha-f); }
+  .form--esc, .form-ok { margin-left: 0; }
+  .vis { display: block; }
+  .vis > div + div { margin-top: 48px; }
+}
+@media (max-width: 640px) {
+  .ciclos { grid-template-columns: 1fr; }
+  .ciclos li:nth-child(n) { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--linha-f); }
+  .form--esc { grid-template-columns: 1fr; }
+  .form--esc .bt { width: 100%; }
+}

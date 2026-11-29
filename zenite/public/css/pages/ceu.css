@@ -1,0 +1,52 @@
+/* ——— O céu hoje ——— */
+.ceu-hoje { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; gap: 0; }
+.ceu-hoje__lua { grid-column: 2 / 7; display: grid; place-items: center; }
+.lua-svg--grande { width: min(100%, 360px); height: auto; }
+.lua-svg--grande .lua-svg__e { fill: #111; }
+.ceu-hoje .dados { grid-column: 8 / 13; }
+
+.mes__t { font-size: clamp(28px, 3.4vw, 48px); font-weight: 800; letter-spacing: -0.05em; margin-bottom: 18px; }
+.mes__t::first-letter { text-transform: uppercase; }
+.mes__g { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 2px solid var(--tinta); }
+.mes__h { padding: 10px 0; color: var(--tinta2); border-bottom: 1px solid var(--linha-f); text-align: center; }
+.mes__d { display: grid; justify-items: center; gap: 6px; padding: 14px 0 12px; border-bottom: 1px solid var(--linha-f); }
+.mes__d--hoje { background: var(--vermelho); color: #fff; }
+.mes__d--hoje .lua-svg__e { fill: #6d1606; }
+.mes__d .lua-svg { width: clamp(24px, 3.2vw, 36px); height: auto; }
+
+.fases__g { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; }
+.fd { grid-column: 1 / 7; width: 100%; max-width: 560px; }
+.fd__raios path { stroke: var(--vermelho); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.fd__orb { fill: none; stroke: var(--linha-f); stroke-dasharray: 3 4; }
+.fd__e { fill: #111; }
+.fd__l { fill: #fdfcf8; stroke: #111; stroke-width: 1; }
+.fd__terra { fill: var(--papel); stroke: var(--tinta); stroke-width: 1.5; }
+.fd__tx { font: 500 11px var(--mono); fill: var(--tinta2); text-transform: uppercase; }
+.fd__tx--b { fill: var(--tinta); }
+.fases__l { grid-column: 8 / 13; border-top: 2px solid var(--tinta); counter-reset: f; }
+.fases__l li { padding: 16px 0 16px 40px; border-bottom: 1px solid var(--linha-f); position: relative; font-size: 15px; }
+.fases__l li::before { counter-increment: f; content: '0' counter(f); position: absolute; left: 0; top: 19px; font: 500 11px var(--mono); color: var(--vermelho-t); }
+
+.procura { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--tinta); }
+.procura li { padding: 24px 22px 30px 0; border-right: 1px solid var(--linha-f); display: grid; gap: 10px; align-content: start; }
+.procura li + li { padding-left: 22px; }
+.procura li:last-child { border-right: 0; }
+.procura .num { color: var(--vermelho-t); }
+.procura h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.procura p { font-size: 15px; color: var(--tinta2); }
+
+@media (max-width: 1000px) {
+  .ceu-hoje, .fases__g { display: block; }
+  .ceu-hoje__lua { margin-bottom: 32px; }
+  .fd { margin: 0 auto 32px; }
+  .procura { grid-template-columns: 1fr 1fr; }
+  .procura li:nth-child(2) { border-right: 0; }
+  .procura li:nth-child(3) { padding-left: 0; }
+  .procura li:nth-child(-n + 2) { border-bottom: 1px solid var(--linha-f); }
+}
+@media (max-width: 640px) {
+  .procura { grid-template-columns: 1fr; }
+  .procura li, .procura li + li { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--linha-f); }
+  .mes__d { padding: 10px 0 8px; }
+  .mes__d .num { font-size: 10px; }
+}
