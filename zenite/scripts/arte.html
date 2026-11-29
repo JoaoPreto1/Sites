@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Arte do Zénite</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('/public/fonts/inter.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JB'; src: url('/public/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 100 800; }
+html, body { margin: 0; background: transparent; }
+#palco { position: absolute; left: 0; top: 0; }
+#palco canvas { display: block; }
+.og { width: 1200px; height: 630px; background: #f1efe9; position: relative; overflow: hidden; font-family: Inter; color: #111; }
+.og i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(17,17,17,.12); }
+.og h1 { position: absolute; left: 56px; top: 150px; margin: 0; font-size: 150px; line-height: .84; letter-spacing: -.065em; font-weight: 800; }
+.og p { position: absolute; left: 60px; top: 70px; margin: 0; font: 500 18px JB; color: #e63312; letter-spacing: .04em; }
+.og b { position: absolute; left: 60px; bottom: 56px; font-size: 26px; font-weight: 500; letter-spacing: -.02em; }
+.og b span { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #e63312; margin-right: 10px; vertical-align: -1px; }
+.og img { position: absolute; right: -40px; top: -45px; width: 720px; height: 720px; }
+.icone { width: 512px; height: 512px; background: #111; display: grid; place-items: center; }
+.icone div { width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle at 62% 40%, #f1efe9 0 49.5%, transparent 50.5%), #e63312; }
+</style>
+</head>
+<body>
+<div id="palco"></div>
+<script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+import { createMoon } from '/public/js/ceu/lua3d.js';
+
+const palco = document.getElementById('palco');
+const W = 1200, H = 900;
+
+function canvas2d(w = W, h = H) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  palco.replaceChildren(c);
+  return c.getContext('2d');
+}
+function glCanvas(w = W, h = H) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.style.width = `${w}px`; c.style.height = `${h}px`;
+  palco.replaceChildren(c);
+  return c;
+}
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+const gauss = (r) => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+function starfield(ctx, n, seed, { w = W, h = H, max = 1.4, tint = true } = {}) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h, m = Math.pow(r(), 6);
+    const rad = 0.3 + m * max;
+    const c = tint ? (r() < 0.2 ? '255,214,180' : r() < 0.4 ? '190,210,255' : '255,255,255') : '255,255,255';
+    ctx.fillStyle = `rgba(${c},${0.25 + m * 0.75})`;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    if (m > 0.6) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad * 6);
+      g.addColorStop(0, `rgba(${c},.35)`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+function spikes(ctx, x, y, len, color = '255,255,255', a = 0.9) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, len * 0.35);
+  g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, len * 0.35, 0, Math.PI * 2); ctx.fill();
+  for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    const l = ctx.createLinearGradient(x - dx * len, y - dy * len, x + dx * len, y + dy * len);
+    l.addColorStop(0, `rgba(${color},0)`); l.addColorStop(0.5, `rgba(${color},${a})`); l.addColorStop(1, `rgba(${color},0)`);
+    ctx.strokeStyle = l; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x - dx * len, y - dy * len); ctx.lineTo(x + dx * len, y + dy * len); ctx.stroke();
+  }
+}
+const bgCanvas = (ctx, w = W, h = H, a = '#05070d', b = '#0b1324') => {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+};
+
+// ——— Lua em fases (fundo transparente) ———
+function fase(k) {
+  const c = glCanvas(1200, 1200);
+  const m = createMoon(THREE, { canvas: c, angle: (k / 8) * Math.PI * 2, detail: 256, dpr: 1 });
+  m.render();
+}
+
+// ——— Saturno ———
+function saturno() {
+  const c = glCanvas();
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H, false);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 100); cam.position.set(0, 2.6, 17.5); cam.lookAt(0, 0.15, 0);
+  const L = new THREE.Vector3(-1, 0.25, 0.55).normalize();
+  const tilt = new THREE.Group(); tilt.rotation.set(0.42, 0, -0.32); scene.add(tilt);
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(2, 128, 96), new THREE.ShaderMaterial({
+    uniforms: { L: { value: L } },
+    vertexShader: `varying vec3 vp;varying vec3 wn;void main(){vp=position;wn=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform vec3 L;varying vec3 vp;varying vec3 wn;
+      float hs(float x){return fract(sin(x*127.1)*43758.5);}
+      float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hs(i),hs(i+1.),f);}
+      void main(){float lat=vp.y/2.;float b=n1(lat*14.+n1(vp.x*1.3+vp.z)*0.6)*.6+n1(lat*40.)*.25+n1(lat*90.)*.15;
+      vec3 c1=vec3(.86,.74,.52),c2=vec3(.72,.56,.36),c3=vec3(.93,.86,.68);vec3 col=mix(c2,c1,b);col=mix(col,c3,smoothstep(.75,1.,b));
+      col=mix(col,vec3(.66,.64,.58),smoothstep(.8,.98,abs(lat)));
+      float d=max(dot(wn,L),0.);float term=smoothstep(-.02,.25,dot(wn,L));
+      // sombra dos anéis no planeta
+      gl_FragColor=vec4(col*(pow(d,.8)*1.15*term+.015),1.);}`,
+  }));
+  tilt.add(planet);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.45, 4.7, 256, 1), new THREE.ShaderMaterial({
+    transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { L: { value: L } },
+    vertexShader: `varying vec3 lp;varying vec3 wp;void main(){lp=position;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform vec3 L;varying vec3 lp;varying vec3 wp;
+      float hs(float x){return fract(sin(x*127.1)*43758.5);}
+      float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hs(i),hs(i+1.),f);}
+      void main(){float r=length(lp.xy);float u=(r-2.45)/2.25;
+      float dens=.55+.45*n1(u*60.)*n1(u*13.+3.);dens*=smoothstep(0.,.05,u)*(1.-smoothstep(.93,1.,u));
+      dens*=1.-.92*smoothstep(.555,.565,u)*(1.-smoothstep(.6,.61,u));
+      dens*=1.-.6*smoothstep(.83,.835,u)*(1.-smoothstep(.845,.85,u));
+      dens*=mix(.35,1.,smoothstep(.0,.25,u));
+      vec3 col=mix(vec3(.78,.68,.52),vec3(.95,.9,.78),n1(u*30.));
+      // sombra do planeta nos anéis: raio do ponto até ao Sol passa pela esfera?
+      float b=dot(wp,L);float c=dot(wp,wp)-4.;float disc=b*b-c;float sh=(b<0.)?mix(1.,.08,smoothstep(-.15,.15,disc)):1.;
+      gl_FragColor=vec4(col*sh*1.05,dens*.92);}`,
+  }));
+  ring.rotation.x = -Math.PI / 2;
+  tilt.add(ring);
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  const bctx = bg.getContext('2d'); bgCanvas(bctx, W, H, '#03050a', '#080b14'); starfield(bctx, 500, 7, { max: 1.1 });
+  const tex = new THREE.CanvasTexture(bg); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+  r.render(scene, cam);
+}
+
+// ——— Andrómeda ———
+function andromeda() {
+  const c = glCanvas();
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+  r.setPixelRatio(1); r.setSize(W, H, false);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); cam.position.set(0, 0, 11);
+  const R = rng(31), N = 140000;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const core = new THREE.Color('#ffe2b0'), arm = new THREE.Color('#9fc2ff'), pink = new THREE.Color('#ff8fb0'), dust = new THREE.Color('#2b1a14');
+  for (let i = 0; i < N; i++) {
+    const t = Math.pow(R(), 1.6);
+    const rad = 0.08 + t * 4.6;
+    const armN = R() < 0.5 ? 0 : Math.PI;
+    const ang = armN + rad * 1.55 + gauss(R) * (0.18 + 0.25 * (1 - t));
+    const inCore = R() < 0.18;
+    const rr = inCore ? Math.abs(gauss(R)) * 0.55 : rad;
+    const aa = inCore ? R() * Math.PI * 2 : ang;
+    pos[i * 3] = Math.cos(aa) * rr + gauss(R) * 0.06;
+    pos[i * 3 + 1] = gauss(R) * (inCore ? 0.18 : 0.05);
+    pos[i * 3 + 2] = Math.sin(aa) * rr + gauss(R) * 0.06;
+    const cc = inCore || rr < 0.9 ? core.clone().lerp(arm, Math.min(1, rr / 2)) : arm.clone().lerp(core, R() * 0.3);
+    if (!inCore && R() < 0.04) cc.copy(pink);
+    const b = inCore ? 0.55 : 0.35 + R() * 0.4;
+    col[i * 3] = cc.r * b; col[i * 3 + 1] = cc.g * b; col[i * 3 + 2] = cc.b * b;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.028, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const grp = new THREE.Group(); grp.add(pts); grp.rotation.set(0.3, 0, 0.5); scene.add(grp);
+  // núcleo
+  const glow = document.createElement('canvas'); glow.width = glow.height = 256;
+  const gx = glow.getContext('2d'); const rg = gx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  rg.addColorStop(0, 'rgba(255,240,210,1)'); rg.addColorStop(0.2, 'rgba(255,214,160,.55)'); rg.addColorStop(1, 'rgba(255,200,150,0)');
+  gx.fillStyle = rg; gx.fillRect(0, 0, 256, 256);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glow), blending: THREE.AdditiveBlending, depthWrite: false }));
+  sp.scale.set(3.2, 2.2, 1); scene.add(sp);
+  for (const [x, y, s] of [[1.6, 1.1, 0.5], [-2.2, -1.4, 0.75]]) {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glow), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6 }));
+    m.position.set(x, y, 0); m.scale.set(s, s * 0.8, 1); scene.add(m);
+  }
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  const bctx = bg.getContext('2d'); bgCanvas(bctx, W, H, '#020309', '#06070f'); starfield(bctx, 900, 11, { max: 1.2 });
+  const tex = new THREE.CanvasTexture(bg); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+  r.render(scene, cam);
+}
+
+// ——— Crateras em luz rasante ———
+function luaPerto() {
+  const c = glCanvas();
+  const m = createMoon(THREE, { canvas: c, angle: Math.PI * 0.5, detail: 320, dpr: 1 });
+  m.moon.rotation.set(0.1, 0.4, 0);
+  m.moon.position.set(-0.9, -0.6, 4.6);
+  m.render();
+  const ctx2 = document.createElement('canvas');
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const o = out.getContext('2d'); bgCanvas(o, W, H, '#030406', '#07080b'); starfield(o, 160, 3, { max: 0.9, tint: false });
+  o.drawImage(c, 0, 0);
+  palco.replaceChildren(out);
+}
+
+// ——— Nebulosa ———
+function nebulosa() {
+  const c = glCanvas();
+  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H, false);
+  const scene = new THREE.Scene(); const cam = new THREE.Camera();
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { res: { value: new THREE.Vector2(W, H) } },
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader: `varying vec2 v;uniform vec2 res;
+      float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
+      float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=n(p)*a;p=p*2.02+vec2(1.7,9.2);a*=.5;}return s;}
+      void main(){vec2 p=(v-.5)*vec2(res.x/res.y,1.)*3.;
+      vec2 q=vec2(fbm(p+vec2(0.,0.)),fbm(p+vec2(5.2,1.3)));
+      vec2 rr=vec2(fbm(p+4.*q+vec2(1.7,9.2)),fbm(p+4.*q+vec2(8.3,2.8)));
+      float f=fbm(p+3.5*rr);
+      float shape=smoothstep(1.9,.2,length(p*vec2(.8,1.1)-vec2(.3,-.1)));
+      vec3 deep=vec3(.01,.02,.05);
+      vec3 teal=vec3(.05,.42,.52),orange=vec3(1.,.45,.15),gold=vec3(1.,.82,.5);
+      vec3 col=mix(deep,teal,smoothstep(.25,.7,f)*shape);
+      col=mix(col,orange,smoothstep(.45,.85,length(rr))*shape*.85);
+      col+=gold*pow(smoothstep(.55,1.,f*length(q)*1.5),3.)*shape;
+      col-=vec3(.06,.04,.03)*smoothstep(.55,.7,fbm(p*3.+rr*2.))*shape;
+      gl_FragColor=vec4(max(col,0.)*1.1,1.);}`,
+  })));
+  r.render(scene, cam);
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const o = out.getContext('2d'); o.drawImage(c, 0, 0);
+  o.globalCompositeOperation = 'lighter';
+  starfield(o, 700, 21, { max: 1.1 });
+  const R = rng(5);
+  for (let i = 0; i < 7; i++) spikes(o, 200 + R() * 800, 150 + R() * 600, 24 + R() * 40, R() < 0.5 ? '190,215,255' : '255,235,210', 0.9);
+  palco.replaceChildren(out);
+}
+
+// ——— Constelação de Orionte ———
+function estrelas() {
+  const o = canvas2d();
+  const g = o.createRadialGradient(W * 0.55, H * 0.55, 50, W * 0.5, H * 0.5, W * 0.8);
+  g.addColorStop(0, '#0f1a33'); g.addColorStop(1, '#03050b'); o.fillStyle = g; o.fillRect(0, 0, W, H);
+  starfield(o, 1100, 41, { max: 1.0 });
+  // posições aproximadas das estrelas principais, em ascensão reta e declinação (graus)
+  const S = { betelgeuse: [88.8, 7.4], bellatrix: [81.3, 6.35], meissa: [83.8, 9.9], alnitak: [85.2, -1.94], alnilam: [84.05, -1.2], mintaka: [83.0, -0.3], saiph: [86.9, -9.67], rigel: [78.6, -8.2], m42: [83.8, -5.4] };
+  const px = ([ra, de]) => [W * 0.5 - (ra - 83.8) * 34, H * 0.5 - (de + 0.5) * 34];
+  o.strokeStyle = 'rgba(230,51,18,.75)'; o.lineWidth = 1.6; o.setLineDash([]);
+  const lines = [['meissa', 'betelgeuse'], ['meissa', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'], ['alnitak', 'alnilam'], ['alnilam', 'mintaka'], ['alnitak', 'saiph'], ['mintaka', 'rigel']];
+  for (const [a, b] of lines) { const [x1, y1] = px(S[a]); const [x2, y2] = px(S[b]); o.beginPath(); o.moveTo(x1, y1); o.lineTo(x2, y2); o.stroke(); }
+  const neb = px(S.m42); const ng = o.createRadialGradient(neb[0], neb[1], 0, neb[0], neb[1], 46);
+  ng.addColorStop(0, 'rgba(255,170,200,.75)'); ng.addColorStop(0.5, 'rgba(160,120,255,.22)'); ng.addColorStop(1, 'rgba(120,120,255,0)');
+  o.fillStyle = ng; o.beginPath(); o.arc(neb[0], neb[1], 46, 0, 7); o.fill();
+  const big = { betelgeuse: ['255,170,110', 46], rigel: ['185,210,255', 50], bellatrix: ['200,220,255', 30], saiph: ['200,220,255', 28], alnitak: ['200,220,255', 30], alnilam: ['200,220,255', 32], mintaka: ['200,220,255', 28], meissa: ['220,230,255', 20] };
+  for (const [k, [c, len]] of Object.entries(big)) { const [x, y] = px(S[k]); o.fillStyle = `rgb(${c})`; o.beginPath(); o.arc(x, y, len / 9, 0, 7); o.fill(); spikes(o, x, y, len, c, 1); }
+  o.font = '500 15px JB'; o.fillStyle = 'rgba(241,239,233,.75)';
+  for (const [k, n, dx, dy] of [['betelgeuse', 'BETELGEUSE', 14, -12], ['rigel', 'RIGEL', 14, 18], ['m42', 'M42', 18, 6], ['alnilam', 'CINTO', -60, -16]]) { const [x, y] = px(S[k]); o.fillText(n, x + dx, y + dy); }
+}
+
+// ——— Rastos de estrelas por cima do observatório ———
+function telescopio() {
+  const o = canvas2d();
+  const g = o.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#03040a'); g.addColorStop(0.7, '#0c1430'); g.addColorStop(1, '#1d2440');
+  o.fillStyle = g; o.fillRect(0, 0, W, H);
+  const cx = W * 0.62, cy = H * 0.18, R = rng(9);
+  o.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 1400; i++) {
+    const rad = 6 + Math.pow(R(), 0.8) * 1250, a0 = R() * Math.PI * 2, len = 0.55 + R() * 0.1;
+    const m = Math.pow(R(), 4);
+    const c = R() < 0.25 ? '255,200,150' : R() < 0.5 ? '170,200,255' : '235,240,255';
+    o.strokeStyle = `rgba(${c},${0.12 + m * 0.7})`; o.lineWidth = 0.6 + m * 1.8;
+    o.beginPath(); o.arc(cx, cy, rad, a0, a0 + len); o.stroke();
+  }
+  o.globalCompositeOperation = 'source-over';
+  // horizonte e o edifício com a cúpula aberta
+  o.fillStyle = '#05060a';
+  o.beginPath(); o.moveTo(0, H * 0.86); o.bezierCurveTo(W * 0.25, H * 0.82, W * 0.5, H * 0.88, W, H * 0.84); o.lineTo(W, H); o.lineTo(0, H); o.fill();
+  const bx = W * 0.28, by = H * 0.86;
+  o.fillRect(bx - 120, by - 150, 240, 150);
+  o.beginPath(); o.arc(bx, by - 150, 120, Math.PI, 0); o.fill();
+  o.fillStyle = '#1d2440'; o.fillRect(bx - 16, by - 268, 32, 118);
+  o.fillStyle = '#05060a'; o.save(); o.translate(bx, by - 190); o.rotate(-0.5); o.fillRect(-10, -70, 20, 110); o.restore();
+  o.fillStyle = 'rgba(230,51,18,.9)'; o.fillRect(bx + 60, by - 60, 22, 30);
+}
+
+// ——— Interior da cúpula ———
+function cupula() {
+  const o = canvas2d();
+  o.fillStyle = '#030408'; o.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.62, R = 760;
+  o.save(); o.beginPath(); o.arc(cx, cy, R, 0, Math.PI * 2); o.clip();
+  const g = o.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, '#0a1230'); g.addColorStop(0.8, '#060a1c'); g.addColorStop(1, '#3a1d18');
+  o.fillStyle = g; o.fillRect(0, 0, W, H);
+  starfield(o, 1600, 77, { max: 1.2 });
+  o.strokeStyle = 'rgba(241,239,233,.16)'; o.lineWidth = 1;
+  for (let k = 1; k <= 6; k++) { o.beginPath(); o.arc(cx, cy, (R * k) / 6.2, 0, Math.PI * 2); o.stroke(); }
+  for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; o.beginPath(); o.moveTo(cx, cy); o.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); o.stroke(); }
+  // Via Láctea a atravessar
+  o.globalCompositeOperation = 'lighter';
+  const Rr = rng(3);
+  for (let i = 0; i < 9000; i++) { const t = Rr(); const x = cx - R + t * 2 * R; const y = cy - 180 + Math.sin(t * 3) * 120 + gauss(Rr) * 55; o.fillStyle = `rgba(200,210,255,${0.05 + Rr() * 0.12})`; o.fillRect(x, y, 1.2, 1.2); }
+  o.globalCompositeOperation = 'source-over';
+  o.restore();
+  // cadeiras em silhueta na parte de baixo
+  o.fillStyle = '#020204';
+  for (let k = 0; k < 15; k++) { const x = 40 + k * 82; o.beginPath(); o.ellipse(x, H - 30, 36, 46, -0.2, 0, Math.PI * 2); o.fill(); }
+  o.fillStyle = 'rgba(230,51,18,.95)'; o.beginPath(); o.arc(cx, cy, 7, 0, 7); o.fill();
+}
+
+const ARTS = { saturno, andromeda, lua: luaPerto, nebulosa, estrelas, telescopio, cupula };
+
+window.desenhar = async (nome) => {
+  await document.fonts.load('500 15px JB');
+  await document.fonts.load('800 150px Inter');
+  if (nome.startsWith('lua-fase-')) fase(Number(nome.slice(9)));
+  else if (nome === 'og') {
+    const c = glCanvas(1200, 1200); createMoon(THREE, { canvas: c, angle: Math.PI * 0.82, detail: 256, dpr: 1 }).render();
+    const url = c.toDataURL('image/png');
+    palco.innerHTML = `<div class="og">${Array.from({ length: 13 }, (_, i) => `<i style="left:${32 + i * ((1200 - 64) / 12)}px"></i>`).join('')}<p>PLANETÁRIO DE COIMBRA — 40°12′N 8°25′W</p><h1>A Lua<br>esta<br>noite.</h1><b><span></span>Zénite</b><img src="${url}"></div>`;
+    await new Promise((r) => setTimeout(r, 200));
+  } else if (nome === 'icone') palco.innerHTML = '<div class="icone"><div></div></div>';
+  else ARTS[nome]();
+  const el = palco.firstElementChild;
+  return { w: el.offsetWidth, h: el.offsetHeight };
+};
+window.pronto = true;
+</script>
+</body>
+</html>

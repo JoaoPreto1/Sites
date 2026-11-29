@@ -1,0 +1,105 @@
+/* ——— Lista de sessões ——— */
+.sched { border-top: 1px solid var(--tinta); }
+.srow { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; min-height: 84px; padding: 16px 0; border-bottom: 1px solid var(--tinta); position: relative; transition: background 0.2s; }
+.srow__tm { grid-column: 1 / 3; font: 400 clamp(22px, 2.3vw, 30px) var(--mono); letter-spacing: -0.04em; }
+.srow__tm small { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta2); }
+.srow__t { grid-column: 3 / 8; font-size: clamp(20px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; text-decoration: none; padding-right: 20px; }
+.srow__t:hover { color: var(--vermelho-t); }
+.srow__ty { grid-column: 8 / 10; padding-right: 12px; }
+.srow__lot { grid-column: 10 / 12; display: grid; gap: 6px; padding-right: 20px; }
+.lot { display: block; height: 8px; background: var(--linha); position: relative; }
+.lot i { position: absolute; inset: 0 auto 0 0; background: var(--tinta); }
+.srow__go { grid-column: 12 / 13; justify-self: end; width: 46px; height: 46px; border: 1px solid var(--tinta); border-radius: 50%; display: grid; place-items: center; text-decoration: none; font-size: 18px; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.srow__go:hover { background: var(--tinta); color: var(--papel); transform: rotate(-45deg); }
+.srow__go--off { border-color: var(--linha-f); color: var(--tinta2); }
+.srow--off .srow__t, .srow--off .srow__tm { color: var(--tinta2); }
+.srow--hot { background: var(--vermelho); color: #fff; margin: 0 calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut); grid-template-columns: repeat(12, 1fr); border-color: var(--vermelho); }
+.srow--hot .srow__t:hover { color: #fff; text-decoration: underline; }
+.srow--hot .lot { background: rgba(255, 255, 255, 0.32); }
+.srow--hot .lot i { background: #fff; }
+.srow--hot .srow__go { border-color: #fff; background: #fff; color: var(--vermelho-t); }
+.srow--hot .srow__go:hover { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.srow--hot .srow__tm small { color: rgba(255, 255, 255, 0.85); }
+
+/* ——— Oito noites ——— */
+.noites { display: grid; grid-template-columns: repeat(8, 1fr); border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); }
+.noite { display: grid; justify-items: center; gap: 8px; padding: 26px 8px 22px; border-right: 1px solid var(--linha-f); position: relative; text-align: center; }
+.noite:last-child { border-right: 0; }
+.noite .lua-svg { width: clamp(40px, 5vw, 64px); height: auto; }
+.noite__p { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.noite__t { position: absolute; top: 8px; right: 8px; color: var(--vermelho-t); font-size: 10px; }
+.noite--hoje { background: var(--tinta); color: var(--papel); }
+.noite--hoje .noite__t { color: #ff8a70; }
+/* A parte escura da Lua a tinta, a parte acesa em papel claro */
+.lua-svg__e { fill: #111; }
+.lua-svg__l { fill: #fdfcf8; }
+.noite--hoje .lua-svg__e { fill: #3a3a3a; }
+.noite--hoje .lua-svg__l { fill: var(--papel); }
+
+/* ——— Espetáculos ——— */
+.esps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--tinta); }
+.esp { border-bottom: 1px solid var(--tinta); border-right: 1px solid var(--linha-f); }
+.esp:nth-child(3n) { border-right: 0; }
+.esp a { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; padding: 20px 20px 26px; text-decoration: none; height: 100%; }
+.esp:nth-child(3n + 1) a { padding-left: 0; }
+.esp:nth-child(3n) a { padding-right: 0; }
+.esp__im { grid-column: 1 / -1; overflow: hidden; background: #0b0d14; aspect-ratio: 4 / 3; margin-bottom: 8px; }
+.esp__im img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.esp a:hover .esp__im img { transform: scale(1.05); }
+.esp__n { color: var(--vermelho-t); padding-top: 6px; }
+.esp__t { font-size: clamp(20px, 2vw, 28px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; }
+.esp a:hover .esp__t { color: var(--vermelho-t); }
+.esp__m { grid-column: 2; color: var(--tinta2); }
+
+/* ——— Dias e filtros ——— */
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); margin-bottom: 28px; }
+.dia { display: grid; gap: 2px; padding: 16px 14px; border-right: 1px solid var(--linha-f); text-decoration: none; transition: background 0.2s; }
+.dia:last-child { border-right: 0; }
+.dia b { font-size: clamp(30px, 4vw, 56px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
+.dia .num:last-child { color: var(--tinta2); }
+a.dia:hover { background: var(--papel2); }
+.dia--on { background: var(--tinta); color: var(--papel); }
+.dia--on .num:last-child { color: rgba(241, 239, 233, 0.75); }
+a.dia--on:hover { background: var(--tinta); }
+.dia--off { color: var(--tinta2); background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--linha) 6px 7px); }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+.chip { padding: 9px 16px; border: 1px solid var(--tinta); text-decoration: none; font-size: 14px; border-radius: 40px; }
+.chip:hover { background: var(--papel2); }
+.chip--on { background: var(--tinta); color: var(--papel); }
+.chip--on:hover { background: var(--tinta); }
+.prog__dia { font-size: clamp(24px, 3vw, 40px); font-weight: 700; letter-spacing: -0.04em; margin-bottom: 18px; }
+.prog__dia::first-letter { text-transform: uppercase; }
+
+/* ——— Estado de um bilhete ou pedido ——— */
+.estado { display: inline-block; padding: 3px 9px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid currentColor; white-space: nowrap; }
+.estado--confirmada, .estado--aprovado, .estado--aberta { color: #13603a; }
+.estado--usada { color: var(--tinta2); }
+.estado--cancelada, .estado--recusado { color: var(--vermelho-t); }
+.estado--pendente { color: #8a5a00; }
+
+@media (max-width: 1000px) {
+  .srow { grid-template-columns: 74px 1fr 54px; gap: 4px 12px; }
+  .srow__tm { grid-column: 1; grid-row: 1 / 3; align-self: start; font-size: 20px; padding-top: 3px; }
+  .srow__t { grid-column: 2; padding: 0; font-size: 21px; }
+  .srow__ty { grid-column: 2; grid-row: 2; }
+  .srow__lot { grid-column: 2; grid-row: 3; padding: 0; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+  .srow__go { grid-column: 3; grid-row: 1 / 4; }
+  .srow--hot { grid-template-columns: 74px 1fr 54px; }
+  .esps { grid-template-columns: 1fr 1fr; }
+  .esp:nth-child(n) a { padding: 18px 14px 24px; }
+  .esp:nth-child(n) { border-right: 1px solid var(--linha-f); }
+  .esp:nth-child(2n) { border-right: 0; }
+  .esp:nth-child(2n + 1) a { padding-left: 0; }
+  .esp:nth-child(2n) a { padding-right: 0; }
+  .noites { grid-template-columns: repeat(4, 1fr); }
+  .noite:nth-child(4) { border-right: 0; }
+  .noite:nth-child(-n + 4) { border-bottom: 1px solid var(--linha-f); }
+}
+@media (max-width: 640px) {
+  .esps { grid-template-columns: 1fr; }
+  .esp:nth-child(n) { border-right: 0; }
+  .esp:nth-child(n) a { padding: 18px 0 24px; }
+  .dias { grid-template-columns: repeat(7, minmax(64px, 1fr)); overflow-x: auto; scrollbar-width: none; margin-left: calc(var(--gut) * -1); margin-right: calc(var(--gut) * -1); padding: 0 var(--gut); }
+  .dia { padding: 12px 10px; }
+  .dia .num:last-child { font-size: 9px; }
+}
