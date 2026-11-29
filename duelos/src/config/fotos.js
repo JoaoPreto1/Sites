@@ -71,6 +71,34 @@ export const FOTOS = {
     alt: 'Bacalhau com natas gratinado num tabuleiro',
     foco: 0.5,
   },
+  porto: {
+    ficheiro: 'Ribeira_from_Dom_Luis_I_bridge_(3).jpg',
+    autor: 'Krzysztof Golik',
+    licenca: 'CC BY-SA 4.0',
+    alt: 'A Ribeira do Porto vista da ponte D. Luís I, com as casas coloridas junto ao Douro',
+    foco: 0.5,
+  },
+  lisboa: {
+    ficheiro: 'Tram_№28_Estrela_-_Martim_Moniz,_Alfama,_Largo_Graça,_Lisboa,_Portugal_-_panoramio.jpg',
+    autor: 'Nikolai Maksimovich',
+    licenca: 'CC BY 3.0',
+    alt: 'O elétrico 28 amarelo numa rua estreita de Lisboa',
+    foco: 0.5,
+  },
+  cao: {
+    ficheiro: 'DSC09611a_Search_and_Rescue_Dog,_Austrian_Red_Cross_Perchtoldsdorf,_2024-10.jpg',
+    autor: 'Aciarium',
+    licenca: 'CC BY 4.0',
+    alt: 'Cão de busca e salvamento sentado, a olhar para a câmara',
+    foco: 0.35,
+  },
+  gato: {
+    ficheiro: 'Tabby_cat_with_blue_eyes-3336579.jpg',
+    autor: 'AdinaVoicu',
+    licenca: 'CC0',
+    alt: 'Gato malhado de olhos azuis',
+    foco: 0.35,
+  },
 };
 
 // Recorte 4:5 (retrato). Larguras geradas: 320, 480, 800 e 1200 px (só até à largura do original)
