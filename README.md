@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-12-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-13-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -17,13 +17,31 @@
 
 Cada site é um negócio inventado, com um design pensado para esse negócio e não um modelo repetido. Todos trazem backend completo (login com JWT, rotas, validação e permissões por perfil) e funcionam sem base de dados: os dados ficam em memória com exemplos, prontos a trocar por uma base de dados real. Cada pasta tem o seu `README.md` com capturas, funcionalidades e como pôr a correr.
 
+## 🗂️ Todos os sites
+
+| | Site | O que é | Feito a | Porta |
+|---|---|---|---|:-:|
+| 13 | [Zénite](zenite/) | Planetário e observatório em Coimbra, com a Lua desta noite em 3D | 29 nov 2026 | 3013 |
+| 12 | [Arriba](arriba/) | Hotel de 14 quartos em Sagres, com um quadro de chaves em 3D | 25 nov 2026 | 3012 |
+| 11 | [Pilha](pilha/) | Estúdio de marcas e sites em Lisboa, com serviços em blocos para arrastar | 25 nov 2026 | 3011 |
+| 10 | [Fôlego](folego/) | Estúdio de yoga e respiração, com uma luz líquida que respira (só a parte visual) | 25 nov 2026 | 3010 |
+| 9 | [Amparo](amparo/) | Plataforma de doações entre pessoas, desenhada como um talão | 24 nov 2026 | 3009 |
+| 8 | [Freixo de Espada à Cinta](freixo/) | Proposta de redesign do site de uma câmara municipal | 22 nov 2026 | 3008 |
+| 7 | [Planta](planta/) | Atelier de arquitetura, com a página inicial em forma de planta | 20 nov 2026 | 3007 |
+| 6 | [Fechadura](fechadura/) | Escape rooms no Porto, com um site que abre trancado | 18 nov 2026 | 3006 |
+| 5 | [Bairro](bairro/) | Estúdio de design no Porto, com o site feito como um ambiente de trabalho antigo | 17 nov 2026 | 3005 |
+| 4 | [Rotação](rotacao/) | Loja de discos e salas de ensaio em Lisboa, com um gira-discos 3D | 15 nov 2026 | 3000 |
+| 3 | [Cepa](cepa/) | Garrafeira no Porto, desenhada como uma carta de vinhos | 12 nov 2026 | 3000 |
+| 2 | [Lente Studio](lente/) | Estúdio de fotografia e vídeo no Porto | 11 nov 2026 | 3000 |
+| 1 | [Maré](mare/) | Casas de férias em Lagos, com reservas diretas | 11 nov 2026 | 3000 |
+
 ## 🎯 Meta semanal
 
 Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba | 4 / 3 | ✅ Cumprida |
+| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite | 5 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
 
@@ -32,6 +50,14 @@ Três sites por semana, de segunda a domingo.
 O mais recente primeiro.
 
 <table>
+  <tr>
+    <td width="50%"><a href="zenite/"><img src="zenite/docs/capa.jpg" alt="Zénite" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Domingo, 29 nov 2026</strong></p>
+      <h3><a href="zenite/">Zénite</a></h3>
+      <p>Planetário e observatório em Coimbra (fictício), em estilo suíço: a grelha de 12 colunas desenhada no fundo, títulos enormes em Inter e só três cores. A página inicial abre com a Lua desta noite em 3D (three.js, crateras e mares feitos num shader), com a sombra do lado certo para a fase do dia, calculada pelo site. Programa da semana com lugares livres, página de cada espetáculo, o céu hoje com o calendário das fases do mês e um diagrama de porque é que a Lua muda, observatório no telhado, escolas e visitar. Os lugares escolhem-se num mapa da sala com cinco anéis de cadeiras. Área do visitante com bilhetes e cancelamento, e painel da equipa (entradas por código, sessões, escolas e o céu no telhado). As imagens do espaço são todas geradas pelo próprio site. Lighthouse 99 a 100.</p>
+    </td>
+  </tr>
   <tr>
     <td width="50%"><a href="arriba/"><img src="arriba/docs/capa.jpg" alt="Arriba" width="100%"></a></td>
     <td>
@@ -132,7 +158,7 @@ O mais recente primeiro.
 
 ### ⏳ Próximo
 
-Ainda por escolher. Faltam 2 para cumprir a meta desta semana.
+Ainda por escolher. A meta desta semana já está cumprida; a próxima semana começa a 30 nov.
 
 ## 🧰 Base comum
 
