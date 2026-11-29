@@ -149,3 +149,26 @@
   .cat__tx b { font-size: 22px; }
   .sug { flex-direction: column; align-items: stretch; }
 }
+
+/* Comunidade e perfis de criador */
+.topo__bts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.topo--com { background: radial-gradient(circle at 90% 0%, rgba(29, 155, 240, .18), transparent 45%), radial-gradient(circle at 0% 100%, rgba(245, 197, 66, .12), transparent 45%); border-radius: 0 0 30px 30px; padding-bottom: 36px; }
+.crias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.cria { display: flex; gap: 14px; align-items: center; background: var(--fundo2); border: 1px solid var(--linha); border-radius: 18px; padding: 14px; text-decoration: none; transition: border-color .2s, transform .2s; }
+.cria:hover { border-color: #3a4a63; transform: translateY(-2px); }
+.cria__tx { display: grid; gap: 2px; min-width: 0; }
+.cria__tx b { font-size: 17px; }
+.cria__tx small { color: var(--b); font-weight: 700; }
+.cria__tx > span { color: var(--suave); font-size: 13px; }
+.av { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font: 400 22px/1 var(--titulo); color: #fff; background: conic-gradient(from 210deg, var(--a), #1d9bf0, var(--b), var(--a)); box-shadow: inset 0 0 0 3px var(--fundo2); }
+.av--grande { width: 120px; height: 120px; font-size: 46px; box-shadow: inset 0 0 0 6px var(--fundo); }
+.perfil { display: flex; gap: 28px; align-items: center; padding: 30px var(--lado) 10px; max-width: 1320px; margin: 0 auto; }
+.perfil .topo__t { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.perfil .topo__t .selo-cert { font-size: 14px; height: 28px; padding: 0 12px; border-radius: 14px; vertical-align: middle; letter-spacing: 0; text-transform: none; }
+.perfil__h { color: var(--b); font-weight: 800; margin: -6px 0 10px; }
+.perfil__n { display: flex; gap: 22px; margin-top: 14px; color: var(--suave); }
+.perfil__n b { color: var(--texto); font-size: 22px; }
+@media (max-width: 640px) {
+  .perfil { flex-direction: column; align-items: start; gap: 14px; }
+  .av--grande { width: 84px; height: 84px; font-size: 32px; }
+}

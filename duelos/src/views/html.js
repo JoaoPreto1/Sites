@@ -61,6 +61,16 @@ export function cartaz(l, chave, { alt } = {}) {
 export const retrato = (l, chave, opts = {}) => (l.foto ? foto(l.foto, opts) : cartaz(l, chave, opts));
 const creditos = (d) => [d.a.foto, d.b.foto].filter(Boolean).map(creditoFoto).join(' · ');
 
+// Selo de criador certificado
+export const selo = (certificado, { texto = false } = {}) =>
+  certificado ? `<span class="selo-cert" title="Criador certificado"><span aria-hidden="true">✓</span><span class="${texto ? '' : 'sr'}">${texto ? 'Certificado' : ' certificado'}</span></span>` : '';
+
+const linhaCriador = (d) => {
+  if (!d.criador) return '';
+  const taxa = Math.round((d.criador.certificado ? REGRAS.comissaoCertificado : REGRAS.comissaoCriador) * 100);
+  return `<p class="arena__cri">Criado por <a href="/criadores/${esc(d.criador.handle)}">@${esc(d.criador.handle)}</a> ${selo(d.criador.certificado)} · ${taxa} % dos super-votos vão para quem criou</p>`;
+};
+
 // ---------- O duelo: duas fotografias e dois tubos que enchem ----------
 
 const tubo = (l, chave) => `<div class="col col--${chave}">
@@ -118,6 +128,7 @@ export function arena(d, { titulo = 'h1', eager = false, horaDupla } = {}) {
   <div class="arena__c">
     ${horaDupla?.ativa && d.estado === 'aberto' ? `<p class="dobro" data-dobro>⚡ Hora dupla: super-votos valem 2× · acaba às <span data-dobro-fim>${new Date(horaDupla.fim).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' })}</span></p>` : ''}
     <p class="arena__tag">${tag}</p>
+    ${linhaCriador(d)}
     <${titulo} class="arena__t" id="t-${esc(d.slug)}">${esc(d.pergunta)} <span class="sr">${esc(d.a.nome)} ou ${esc(d.b.nome)}</span></${titulo}>
     ${relogio}
     ${resultado(d)}
@@ -169,6 +180,7 @@ export function cartao(d, { h = 'h3' } = {}) {
       </span>
       <span class="dc__tx">
         <small>${TIPOS[d.tipo]} · ${esc(d.categoriaNome)}</small>
+        ${d.criador ? `<span class="dc__cri">por @${esc(d.criador.handle)}${d.criador.certificado ? ' <span class="selo-cert selo-cert--mini" aria-label="certificado">✓</span>' : ''}</span>` : ''}
         <${h} class="dc__t">${esc(d.a.nome)} <span>vs</span> ${esc(d.b.nome)}</${h}>
         <span class="dc__p">${esc(d.pergunta)}</span>
         ${barra(d)}

@@ -182,3 +182,15 @@ td.acoes { justify-content: start; }
   .eq-i { flex-direction: column; }
   .acoes { justify-content: start; }
 }
+
+/* Painel do criador */
+.ativar { max-width: 720px; }
+.cri { display: grid; gap: 18px; }
+.cri-tab td small { display: block; color: var(--suave); }
+.revisao { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+.revisao--pendente { background: rgba(245, 197, 66, .14); color: var(--b); }
+.revisao--rejeitado { background: rgba(255, 90, 95, .16); color: #ff8a8d; }
+.ganhos { display: grid; gap: 6px; color: var(--suave); }
+.ganhos b { color: var(--texto); }
+.ganhos .gasto__n { color: var(--texto); }
+.area__ac { display: flex; gap: 10px; flex-wrap: wrap; }

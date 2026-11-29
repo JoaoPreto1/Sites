@@ -8,6 +8,7 @@ export const NAV = [
   ['/', 'Duelo da semana'],
   ['/duelos', 'Duelos'],
   ['/arquivo', 'Arquivo'],
+  ['/comunidade', 'Comunidade'],
   ['/sugerir', 'Sugerir'],
   ['/como-funciona', 'Como funciona'],
 ];
@@ -37,7 +38,7 @@ function footer() {
   return `<footer class="rod">
   <div class="rod__t">
     <div class="rod__marca"><p class="rod__big">DUELOS<i>.</i></p><p>Um duelo por semana, um por dia, e toda a gente a discutir quem é melhor.</p><p class="rod__18"><span>18+</span> Super-votos só para maiores de 18. Não são apostas e não dão prémios. <a href="/como-funciona#calma">Gaste com calma</a>.</p></div>
-    <div><h2>Votar</h2><ul><li><a href="/">Duelo da semana</a></li><li><a href="/duelos">Todos os duelos</a></li><li><a href="/arquivo">Arquivo</a></li><li><a href="/sugerir">Sugerir um duelo</a></li></ul></div>
+    <div><h2>Votar</h2><ul><li><a href="/">Duelo da semana</a></li><li><a href="/duelos">Todos os duelos</a></li><li><a href="/arquivo">Arquivo</a></li><li><a href="/sugerir">Sugerir um duelo</a></li><li><a href="/comunidade">Comunidade</a></li><li><a href="/criador">Criar duelos e ganhar</a></li></ul></div>
     <div><h2>Categorias</h2><ul>${CATEGORIAS.map((c) => `<li><a href="/duelos?categoria=${c.slug}">${c.nome}</a></li>`).join('')}</ul></div>
     <div><h2>Ajuda</h2><ul><li><a href="/como-funciona">Como funciona</a></li><li><a href="/contacto">Contacto</a></li><li><a href="/termos">Termos</a></li><li><a href="/privacidade">Privacidade</a></li><li><a href="/cookies">Cookies</a></li></ul></div>
   </div>

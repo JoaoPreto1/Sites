@@ -101,7 +101,7 @@ const separadores = (id, lista) => `<div class="seps" role="tablist" aria-label=
 const painelSep = (k, corpo, primeiro = false) => `<div class="pan" role="tabpanel" id="pan-${k}" aria-labelledby="sep-${k}" tabindex="0"${primeiro ? '' : ' hidden'}>${corpo}</div>`;
 
 export const clientBody = () => `<section class="area">
-  <header class="area__cab"><p class="topo__k">A minha conta</p><h1 class="topo__t" data-ola>A sua conta</h1><button class="bt bt--linha" type="button" data-sair>Sair</button></header>
+  <header class="area__cab"><p class="topo__k">A minha conta</p><h1 class="topo__t" data-ola>A sua conta</h1><p class="area__ac"><a class="bt bt--linha" href="/criador">Painel do criador</a><button class="bt bt--linha" type="button" data-sair>Sair</button></p></header>
   ${separadores('conta', [['resumo', 'Resumo'], ['votos', 'Os meus votos'], ['limites', 'Limites e pausa'], ['perfil', 'Perfil e dados']])}
   ${painelSep(
     'resumo',
@@ -162,7 +162,7 @@ const opcoesFotos = (sel) => `<option value="">Sem fotografia (cartaz com as ini
 
 export const staffBody = () => `<section class="area area--eq">
   <header class="area__cab"><p class="topo__k">Painel da equipa</p><h1 class="topo__t">Bastidores</h1><button class="bt bt--linha" type="button" data-sair>Sair</button></header>
-  ${separadores('equipa', [['resumo', 'Resumo'], ['duelos', 'Duelos'], ['sugestoes', 'Sugestões'], ['argumentos', 'Argumentos'], ['mensagens', 'Mensagens'], ['horas', 'Horas duplas']])}
+  ${separadores('equipa', [['resumo', 'Resumo'], ['duelos', 'Duelos'], ['revisao', 'Revisão'], ['criadores', 'Criadores'], ['levantamentos', 'Levantamentos'], ['sugestoes', 'Sugestões'], ['argumentos', 'Argumentos'], ['mensagens', 'Mensagens'], ['horas', 'Horas duplas']])}
   ${painelSep(
     'resumo',
     `<div class="numeros" data-numeros aria-busy="true"></div>
@@ -201,6 +201,9 @@ export const staffBody = () => `<section class="area area--eq">
       </form>
     </dialog>`,
   )}
+  ${painelSep('revisao', `<section class="painel painel--largo" aria-labelledby="t-eq-r"><h2 id="t-eq-r">Duelos da comunidade por rever</h2><p>Os duelos de criadores sem certificação só abrem depois de aprovados. Ao aprovar, o duelo começa nesse momento.</p><ol class="eq-lista" data-revisao></ol></section>`)}
+  ${painelSep('criadores', `<section class="painel painel--largo" aria-labelledby="t-eq-c"><h2 id="t-eq-c">Criadores</h2><p>Pedidos de certificação primeiro. A certificação dá ${Math.round(REGRAS.comissaoCertificado * 100)} % de comissão (em vez de ${Math.round(REGRAS.comissaoCriador * 100)} %) e publicação sem revisão.</p><ol class="eq-lista" data-criadores></ol></section>`)}
+  ${painelSep('levantamentos', `<section class="painel painel--largo" aria-labelledby="t-eq-l"><h2 id="t-eq-l">Levantamentos dos criadores</h2><p>Na demonstração, "Marcar como pago" só regista o pagamento. A sério, o dinheiro sai pelo prestador de pagamentos, depois de confirmada a identidade.</p><ol class="eq-lista" data-levantamentos></ol></section>`)}
   ${painelSep('sugestoes', `<section class="painel painel--largo" aria-labelledby="t-eq-s"><h2 id="t-eq-s">Sugestões dos visitantes</h2><p>"Usar" preenche o formulário de novo duelo com a sugestão e marca-a como aceite.</p><ol class="eq-lista" data-sugestoes></ol></section>`)}
   ${painelSep('argumentos', `<section class="painel painel--largo" aria-labelledby="t-eq-a"><h2 id="t-eq-a">Argumentos</h2><p>Os mais denunciados primeiro. Com 5 denúncias escondem-se sozinhos até alguém da equipa decidir.</p><ol class="eq-lista" data-eq-args></ol></section>`)}
   ${painelSep('mensagens', `<section class="painel painel--largo" aria-labelledby="t-eq-m"><h2 id="t-eq-m">Mensagens do contacto</h2><ol class="eq-lista" data-mensagens></ol></section>`)}

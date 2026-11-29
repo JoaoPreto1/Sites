@@ -8,6 +8,8 @@ import { documentHtml } from '../views/document.js';
 import { esc, preloadFoto } from '../views/html.js';
 import * as pub from '../views/pages/publicas.js';
 import * as conta from '../views/pages/conta.js';
+import * as cri from '../views/pages/criadores.js';
+import * as criadores from '../services/criadores.service.js';
 
 const router = Router();
 
@@ -64,6 +66,8 @@ router.get('/duelos/:slug', async (req, res, next) => {
   const d = await duelos.porSlug(req.params.slug).catch(() => null);
   if (!d) return next();
   const duelo = duelos.resumo(d);
+  // Duelos da comunidade à espera de revisão (ou rejeitados) não têm página pública
+  if (['revisao', 'rejeitado'].includes(duelo.estado)) return next();
   const [todos, horaDupla, pontos, atividade, args] = await Promise.all([duelos.listar(), duelos.horaDupla(), duelos.historicoDe(d), duelos.atividadeRecente({ slug: d.slug, limite: 6 }), comunidade.argumentosDe(d.slug, null, null)]);
   const outros = todos.filter((x) => x.id !== duelo.id && x.estado !== 'fechado').slice(0, 3);
   await render(res, {
@@ -100,6 +104,28 @@ router.get('/como-funciona', async (req, res) => {
     },
     body: pub.comoBody(),
     scripts: ['como-funciona'],
+  });
+});
+
+router.get('/comunidade', async (req, res) => {
+  const [lista, destaques] = await Promise.all([duelos.listar({ comunidade: true }), criadores.destaques(12)]);
+  await render(res, {
+    path: '/comunidade',
+    page: { title: 'Comunidade: duelos criados por pessoas', description: 'Duelos criados pela comunidade. Qualquer pessoa com mais de 18 anos pode criar duelos e receber parte dos super-votos.', schema: [schema.migalhas([['Comunidade', '/comunidade']])] },
+    body: cri.comunidadeBody({ criadores: destaques, abertos: lista.filter((d) => d.estado === 'aberto'), fechados: lista.filter((d) => d.estado === 'fechado') }),
+  });
+});
+
+router.get('/criadores/:handle', async (req, res, next) => {
+  if (!/^[a-z0-9_]{3,20}$/i.test(req.params.handle)) return next();
+  const perfil = await criadores.perfilPublico(req.params.handle).catch(() => null);
+  if (!perfil) return next();
+  const c = perfil.criador;
+  await render(res, {
+    path: `/criadores/${c.handle}`,
+    page: { title: `${c.nome} (@${c.handle})`, description: c.bio || `Os duelos criados por ${c.nome} no Duelos.`, type: 'profile', schema: [schema.perfil(c), schema.migalhas([['Comunidade', '/comunidade'], [c.nome, `/criadores/${c.handle}`]])] },
+    body: cri.perfilBody(perfil),
+    scripts: [],
   });
 });
 
@@ -153,10 +179,11 @@ contaPage('/entrar', 'Entrar', conta.loginBody, 'entrar');
 contaPage('/criar-conta', 'Criar conta', conta.registerBody, 'criar-conta');
 contaPage('/conta', 'A minha conta', conta.clientBody, 'conta');
 contaPage('/equipa', 'Painel da equipa', conta.staffBody, 'equipa');
+contaPage('/criador', 'Painel do criador', cri.criadorBody, 'criador');
 
 router.get('/robots.txt', (req, res) => {
   // "/conta" também apanharia "/contacto" (as regras são por prefixo): o $ diz que é só essa página
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /conta$\nDisallow: /equipa\nDisallow: /entrar\nDisallow: /criar-conta\nDisallow: /super-voto/\nDisallow: /api/\n\nSitemap: ${absolute('/sitemap.xml')}\n`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /conta$\nDisallow: /equipa\nDisallow: /criador$\nDisallow: /entrar\nDisallow: /criar-conta\nDisallow: /super-voto/\nDisallow: /api/\n\nSitemap: ${absolute('/sitemap.xml')}\n`);
 });
 
 router.get('/sitemap.xml', async (req, res) => {
@@ -167,6 +194,8 @@ router.get('/sitemap.xml', async (req, res) => {
     ...CATEGORIAS.map((c) => [`/duelos?categoria=${c.slug}`, 'weekly', '0.5']),
     ['/arquivo', 'weekly', '0.6'],
     ['/sugerir', 'daily', '0.6'],
+    ['/comunidade', 'daily', '0.7'],
+    ...(await criadores.destaques(100)).map((c) => [`/criadores/${c.handle}`, 'weekly', '0.4']),
     ['/como-funciona', 'monthly', '0.5'],
     ['/contacto', 'yearly', '0.3'],
     ...todos.map((d) => [`/duelos/${d.slug}`, d.estado === 'fechado' ? 'monthly' : 'hourly', d.estado === 'fechado' ? '0.4' : '0.9']),

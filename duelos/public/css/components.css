@@ -194,3 +194,11 @@
 .cartaz__i--3 { font-size: 42cqw; }
 .foto .cartaz__i--3 { font-size: 36cqw; }
 .dc__img .cartaz__i--3 { font-size: 30cqw; }
+
+/* Criadores: selo de certificado e quem criou cada duelo */
+.selo-cert { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #0a66a8; color: #fff; font: 800 12px/1 var(--corpo); vertical-align: 2px; gap: 4px; grid-auto-flow: column; }
+.selo-cert--mini { min-width: 16px; height: 16px; font-size: 10px; }
+.arena__cri { font-size: 13px; color: var(--suave); }
+.arena__cri a { color: var(--texto); font-weight: 800; }
+.dc__cri { font-size: 12px; color: var(--suave); font-weight: 700; }
+.topo__t .selo-cert { min-width: 30px; height: 30px; font-size: 16px; border-radius: 15px; vertical-align: middle; }

@@ -52,3 +52,10 @@ export const perguntas = (lista) => ({
   '@type': 'FAQPage',
   mainEntity: lista.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 });
+
+export const perfil = (c) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: absolute(`/criadores/${c.handle}`),
+  mainEntity: { '@type': 'Person', name: c.nome, alternateName: `@${c.handle}`, description: c.bio || undefined },
+});
