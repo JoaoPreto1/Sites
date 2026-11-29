@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-14-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-15-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design pensado para esse negócio e n
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 15 | [Duelos](duelos/) | Votações "quem é melhor", com dois tubos que enchem com os votos e super-votos a 1 € | 29 nov 2026 | 3015 |
 | 14 | [Cume](cume/) | Expedições de montanha, com o nome atrás do pico e a subida contada ao rolar | 29 nov 2026 | 3014 |
 | 13 | [Zénite](zenite/) | Planetário e observatório em Coimbra, com a Lua desta noite em 3D | 29 nov 2026 | 3013 |
 | 12 | [Arriba](arriba/) | Hotel de 14 quartos em Sagres, com um quadro de chaves em 3D | 25 nov 2026 | 3012 |
@@ -42,13 +43,24 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume | 6 / 3 | ✅ Cumprida |
+| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
 
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="duelos/"><img src="duelos/docs/capa.jpg" alt="Duelos" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Domingo, 29 nov 2026</strong></p>
+      <h3><a href="duelos/">Duelos</a></h3>
+      <p>Votações "quem é melhor" (Messi ou Ronaldo, pastel de nata ou bola de Berlim), com um duelo por semana e um por dia. As duas fotografias ficam de cada lado e ao centro há dois tubos de vidro que enchem com os votos: os grátis com cor, os super-votos às riscas por cima. Voto grátis um por pessoa, super-votos a 1 € (10 votos, 20 na hora dupla das 21h às 22h), contas só para maiores de 18 com limite diário e pausa, arquivo de resultados e painel da equipa para criar duelos e marcar horas duplas. Pagamentos de teste e votos de demonstração. Fotografias do Wikimedia Commons. Lighthouse 100.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
