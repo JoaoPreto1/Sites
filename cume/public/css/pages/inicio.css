@@ -1,0 +1,76 @@
+/* ——— O nome atrás da montanha ——— */
+.heroi { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: linear-gradient(180deg, #0062ae 0%, #127bc3 55%, #1a8bd2 100%); color: #fff; }
+.heroi__nome { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); margin: 0; font-weight: 900; font-stretch: 125%; font-size: min(25vw, 42svh); line-height: 0.8; letter-spacing: -0.02em; color: #fff; white-space: nowrap; z-index: 1; will-change: transform; }
+.heroi__m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; z-index: 2; will-change: transform; }
+.heroi::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 3; background: linear-gradient(transparent, rgba(8, 22, 42, 0.82)); pointer-events: none; }
+.heroi__tx { position: absolute; left: var(--gut); bottom: clamp(36px, 6vh, 64px); z-index: 4; max-width: 520px; }
+.heroi h1 { font-size: clamp(19px, 1.7vw, 23px); font-weight: 500; line-height: 1.45; }
+.heroi h1 .mono { display: block; margin-bottom: 12px; opacity: 0.9; }
+.heroi__ac { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.heroi__prox { position: absolute; right: var(--gut); bottom: clamp(36px, 6vh, 64px); z-index: 4; display: grid; gap: 4px; padding: 18px 22px; border-radius: 18px; background: rgba(10, 25, 45, 0.35); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(16px) saturate(1.3); text-decoration: none; min-width: 240px; transition: background 0.2s; }
+.heroi__prox:hover { background: rgba(10, 25, 45, 0.55); }
+.heroi__prox b { font-size: 22px; font-weight: 700; font-stretch: 85%; }
+.heroi__prox small { opacity: 0.85; }
+.heroi__desce { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0.85; }
+.heroi__desce i { width: 1px; height: 34px; background: linear-gradient(transparent, #fff); }
+
+/* ——— A subida contada com o scroll ——— */
+.subida { position: relative; background: var(--noite); color: #fff; }
+.subida__fixo { display: none; }
+.passo { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 120px var(--gut); overflow: hidden; }
+.passo__f { position: absolute; inset: 0; }
+.passo__f img { width: 100%; height: 100%; object-fit: cover; }
+.passo__f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 18, 32, 0.8), rgba(8, 18, 32, 0.15) 70%); }
+.passo__c { position: relative; z-index: 1; max-width: 560px; }
+.passo__c .mono { color: #ffb48f; }
+.passo h3 { font-size: clamp(54px, 8vw, 128px); font-weight: 800; font-stretch: 72%; line-height: 0.86; margin: 16px 0 22px; }
+.passo p:not(.mono) { font-size: 18px; line-height: 1.55; max-width: 430px; opacity: 0.92; }
+/* com JavaScript: as fotografias ficam presas atrás e trocam ao rolar */
+.js .subida__fixo { display: block; position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; }
+.js .passo__f { display: none; }
+.subida__f { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease, transform 6s ease; transform: scale(1.06); }
+.subida__f.on { opacity: 1; transform: scale(1); }
+.subida__f img { width: 100%; height: 100%; object-fit: cover; }
+.subida__veu { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 18, 32, 0.78), rgba(8, 18, 32, 0.1) 70%); }
+.subida__alt { position: absolute; right: var(--gut); top: 50%; transform: translateY(-50%); text-align: right; display: grid; gap: 6px; justify-items: end; }
+.subida__alt b { font: 300 clamp(48px, 6vw, 96px)/1 var(--mono); letter-spacing: -0.04em; }
+.subida__reg { width: 3px; height: 180px; background: rgba(255, 255, 255, 0.25); border-radius: 3px; position: relative; margin-top: 8px; }
+.subida__reg i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--laranja); border-radius: 3px; transition: height 0.2s; }
+.js .passo__c { transition: opacity 0.6s; }
+
+/* ——— As montanhas lado a lado ——— */
+.sky { width: 100%; margin: 0 0 50px; overflow: visible; }
+.sky__p { cursor: pointer; }
+.sky__m { fill: var(--noite); transition: fill 0.3s; }
+.sky__p:nth-child(even) .sky__m { fill: var(--noite2); }
+.sky__p:hover .sky__m, .sky__p:focus .sky__m { fill: var(--laranja); }
+.sky__neve { fill: #fff; }
+.sky__l { stroke: var(--laranja); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.sky__alt { font: 600 17px var(--mono); fill: var(--noite); }
+.sky__n { font: 700 18px var(--sans); fill: var(--noite); }
+.sky__chao { stroke: var(--noite); stroke-width: 2; }
+
+.sec--niveis .niveis { margin-top: 10px; }
+
+/* ——— Acima das nuvens ——— */
+.fim { position: relative; min-height: 88svh; display: grid; place-items: center; text-align: center; color: #fff; overflow: hidden; }
+.fim__f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fim::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20, 20, 60, 0.25), transparent 40%, rgba(10, 10, 40, 0.5)); }
+.fim__tx { position: relative; z-index: 2; padding: 80px var(--gut); }
+.fim h2 { font-size: clamp(60px, 10vw, 160px); font-weight: 200; font-stretch: 120%; line-height: 0.9; letter-spacing: -0.03em; margin: 18px 0 30px; }
+.fim h2 b { font-weight: 800; }
+.fim .heroi__ac { justify-content: center; }
+
+@media (max-width: 800px) {
+  .heroi { min-height: 600px; }
+  .heroi__nome { top: 15%; font-size: 30vw; }
+  .heroi__m { object-position: 48% 100%; }
+  .heroi__tx { right: var(--gut); bottom: 150px; }
+  .heroi__prox { left: var(--gut); right: var(--gut); bottom: 30px; min-width: 0; padding: 14px 18px; }
+  .heroi__desce { display: none; }
+  .subida__alt { top: auto; bottom: 30px; transform: none; }
+  .subida__reg { display: none; }
+  .passo { align-items: flex-end; padding-bottom: 140px; }
+  .sky__alt { font-size: 22px; }
+  .sky__n { font-size: 24px; }
+}
