@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-d63aff?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-12%20a%20passar-3ddc84?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-16%20a%20passar-3ddc84?style=flat-square)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-98–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
 [Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
@@ -73,8 +73,20 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
   - **Limites e pausa:** limite diário (5, 10, 20 ou 50 €) e pausa de 30 dias;
   - **Perfil e dados:** mudar o nome e a palavra-passe, descarregar tudo o que o site guarda (JSON) e apagar a conta.
 
+**Criadores (comunidade)**
+- Qualquer conta de cliente (só maiores de 18) pode **ativar a conta de criador** no painel do criador: nome de criador (fica em `/criadores/nome`), nome público, apresentação e as regras aceites.
+- **Criar duelos**: pergunta, dois lados, categoria e duração (1 ou 7 dias). Os lados levam o cartaz com as iniciais.
+- **Revisão:** os duelos de quem não está certificado ficam "à espera de revisão" (sem página, sem votos e fora das listas) até a equipa aprovar; ao aprovar, abrem nesse momento.
+- **Comissão:** em cada super-voto dado a um duelo de criador, **60 %** vai para o criador e **40 %** para o site. Criadores **certificados** recebem **70 %**. Nos duelos oficiais fica tudo para o site. Cada compra guarda as duas partes.
+- **Ganhos e levantamentos:** o painel mostra o que os duelos geraram, a parte do criador, o saldo e o histórico. Levantamentos a partir de 20 €, que a equipa marca como pagos.
+- **Certificação:** pede-se no painel depois do primeiro duelo aprovado. Dá o selo ✓ azul, 70 % de comissão, até 10 duelos ativos (em vez de 3) e publicação sem revisão.
+- **Comunidade:** página com os criadores em destaque (certificados primeiro) e os duelos da comunidade; cada criador tem um **perfil público** com os seus duelos. Os duelos e cartões mostram "Criado por @nome ✓" e a percentagem que vai para quem criou.
+- Os duelos **não são apostas**: ninguém ganha prémios por votar. Os criadores ganham com os super-votos, como os streamers com as doações.
+
 **Equipa**, em separadores:
 - **Resumo:** receita de hoje, compras e pessoas de hoje, receita total, próxima hora dupla e um gráfico de barras com a receita dos últimos 14 dias.
+- **Resumo** com a receita total, a parte do site e a parte dos criadores.
+- **Revisão** dos duelos da comunidade (aprovar ou rejeitar), **Criadores** (pedidos de certificação, certificar, recusar ou tirar a certificação) e **Levantamentos** (marcar como pago).
 - **Duelos:** todos, com o estado, os pontos e o dinheiro. Pode **editar** a pergunta e a hora de fecho, **encerrar** antes do tempo, **repetir** um duelo e **criar** novos (com as fotografias à vista, a opção "sem fotografia" para usar o cartaz e o endereço sugerido a partir dos nomes).
 - **Sugestões:** as dos visitantes por número de pedidos; "Usar" preenche logo o formulário do novo duelo.
 - **Argumentos:** os mais denunciados primeiro, com esconder e mostrar.
@@ -122,7 +134,13 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 
 | | |
 | --- | --- |
-| ![Real Madrid contra Barcelona, com cartazes](docs/duelo-classico.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
+| ![Comunidade: criadores em destaque e duelos da comunidade](docs/comunidade.jpg) | ![Comunidade no telemóvel](docs/comunidade-telemovel.jpg) |
+
+| | |
+| --- | --- |
+| ![Painel do criador: ganhos, novo duelo e levantamentos](docs/painel-criador.jpg) | ![Perfil público de um criador certificado](docs/perfil-criador.jpg) |
+| ![Painel da equipa: criadores e pedidos de certificação](docs/equipa-criadores.jpg) | ![Real Madrid contra Barcelona, com cartazes](docs/duelo-classico.jpg) |
+| ![Porto contra Lisboa](docs/duelo-cidades.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
 | ![Duelo fechado: o vencedor com a faixa e o outro a cinzento](docs/duelo-fechado.jpg) | ![Categorias e próximos duelos](docs/inicio-categorias.jpg) |
 | ![Todos os duelos, com filtro por categoria](docs/duelos.jpg) | ![Arquivo de resultados](docs/arquivo.jpg) |
 | ![Sugerir um duelo](docs/sugerir.jpg) | ![Contacto](docs/contacto.jpg) |
@@ -143,7 +161,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 | **Fontes** | Anton e Manrope locais, com `font-display: optional` e fontes de recurso com medidas parecidas |
 | **Browser** | JavaScript em módulos ES, um por página, sem frameworks. Separadores acessíveis (setas, Home, End) e janela `<dialog>` para editar duelos |
 | **Dados** | Repositórios em memória (`findAll`, `findById`, `create`, `update`, `remove`). As datas dos duelos são calculadas a partir de hoje, em hora de Lisboa; o servidor guarda um ponto do gráfico de cada duelo aberto de 15 em 15 minutos |
-| **Testes** | `node:test` com os fluxos principais, em dois ficheiros (`npm test`, 12 testes) |
+| **Testes** | `node:test` com os fluxos principais, em três ficheiros (`npm test`, 16 testes) |
 
 ## 🚀 SEO e desempenho
 
@@ -166,6 +184,9 @@ Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas �
 | Como funciona | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Sugerir | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Contacto | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Comunidade | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Perfil de criador | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Duelo da comunidade | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Entrar | 100 · 100 · 100 · 66 | 100 · 100 · 100 · 66 |
 
 O SEO de 66 no entrar é de propósito: a página leva `noindex` para não aparecer no Google (o mesmo vale para o super-voto, a conta e o painel).
@@ -186,12 +207,15 @@ As fotografias já estão em `public/img/fotos`. Para as descarregar de novo: `n
 
 | Perfil | Email | Palavra-passe |
 | --- | --- | --- |
-| Cliente | `cliente@duelos.exemplo` | `duelos-cliente-2026` |
+| Cliente (pode ativar a conta de criador) | `cliente@duelos.exemplo` | `duelos-cliente-2026` |
+| Criadora certificada (Debates da Inês) | `criador@duelos.exemplo` | `duelos-criador-2026` |
 | Equipa | `equipa@duelos.exemplo` | `duelos-equipa-2026` |
 
 Os dados ficam em memória: ao reiniciar o servidor, tudo volta ao início e as sessões abertas terminam.
 
-**Para cobrar a sério** faltaria:
+**Para cobrar e pagar a sério** faltaria:
+- um prestador de pagamentos com contas para vendedores (por exemplo, o Stripe Connect), que confirma a identidade dos criadores e lhes paga diretamente;
+- os criadores passarem recibo ou fatura do que recebem (cada um declara os seus rendimentos);
 - ligar um prestador de pagamentos com MB WAY e cartão, no sítio marcado em `comprarSuperVotos`;
 - emitir faturas num programa certificado pela AT;
 - guardar os dados numa base de dados;
@@ -240,6 +264,14 @@ Os dados ficam em memória: ao reiniciar o servidor, tudo volta ao início e as 
 | GET · PATCH | `/api/equipa/argumentos` · `/:id` | Equipa | Ver e esconder ou mostrar argumentos |
 | GET · PATCH | `/api/equipa/sugestoes` · `/:id` | Equipa | Ver e aceitar, recusar ou reabrir sugestões |
 | GET · PATCH | `/api/equipa/mensagens` · `/:id` | Equipa | Ver as mensagens e marcar como lidas |
+| GET | `/api/criadores/destaques` · `/api/criadores/:handle` | Todos | Criadores em destaque e perfil público |
+| GET · POST · PATCH | `/api/criador` | Cliente | Painel do criador (duelos, ganhos), ativar a conta e mudar o perfil |
+| POST | `/api/criador/duelos` | Criador | Criar um duelo (com revisão, se não for certificado) |
+| POST | `/api/criador/certificacao` | Criador | Pedir a certificação |
+| POST | `/api/criador/levantamentos` | Criador | Pedir um levantamento (mínimo 20 €) |
+| GET · POST | `/api/equipa/revisao` · `/:id` | Equipa | Duelos por rever; aprovar ou rejeitar |
+| GET · PATCH | `/api/equipa/criadores` · `/:id` | Equipa | Criadores e certificação |
+| GET · POST | `/api/equipa/levantamentos` · `/:id/pagar` | Equipa | Levantamentos; marcar como pago |
 
 ## 📷 Créditos das fotografias
 
