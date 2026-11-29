@@ -21,7 +21,7 @@ Cada site é um negócio inventado, com um design pensado para esse negócio e n
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
-| 15 | [Duelos](duelos/) | Votações "quem é melhor", com dois tubos que enchem com os votos e super-votos a 1 € | 29 nov 2026 | 3015 |
+| 15 | [Duelos](duelos/) | Votações "quem é melhor", com dois tubos que enchem com os votos, argumentos de cada lado e super-votos a 1 € | 29 nov 2026 | 3015 |
 | 14 | [Cume](cume/) | Expedições de montanha, com o nome atrás do pico e a subida contada ao rolar | 29 nov 2026 | 3014 |
 | 13 | [Zénite](zenite/) | Planetário e observatório em Coimbra, com a Lua desta noite em 3D | 29 nov 2026 | 3013 |
 | 12 | [Arriba](arriba/) | Hotel de 14 quartos em Sagres, com um quadro de chaves em 3D | 25 nov 2026 | 3012 |
@@ -57,7 +57,7 @@ O mais recente primeiro.
     <td>
       <p>📅 <strong>Domingo, 29 nov 2026</strong></p>
       <h3><a href="duelos/">Duelos</a></h3>
-      <p>Votações "quem é melhor" (Messi ou Ronaldo, pastel de nata ou bola de Berlim), com um duelo por semana e um por dia. As duas fotografias ficam de cada lado e ao centro há dois tubos de vidro que enchem com os votos: os grátis com cor, os super-votos às riscas por cima. Voto grátis um por pessoa, super-votos a 1 € (10 votos, 20 na hora dupla das 21h às 22h), contas só para maiores de 18 com limite diário e pausa, arquivo de resultados e painel da equipa para criar duelos e marcar horas duplas. Pagamentos de teste e votos de demonstração. Fotografias do Wikimedia Commons. Lighthouse 100.</p>
+      <p>Votações "quem é melhor" (Messi ou Ronaldo, pastel de nata ou bola de Berlim), com um duelo por semana e um por dia. As duas fotografias ficam de cada lado e ao centro há dois tubos de vidro que enchem com os votos: os grátis com cor, os super-votos às riscas por cima. Voto grátis um por pessoa, super-votos a 1 € (10 votos, 20 na hora dupla das 21h às 22h), contas só para maiores de 18 com limite diário e pausa. Cada duelo tem o gráfico da evolução, os votos ao vivo, argumentos de cada lado com apoios e uma imagem "Eu votei" para partilhar; há sugestões de duelos, arquivo, contacto e um painel da equipa com receita, moderação e horas duplas. Pagamentos de teste e votos de demonstração. Fotografias do Wikimedia Commons. Lighthouse 99 a 100.</p>
     </td>
   </tr>
 </table>
