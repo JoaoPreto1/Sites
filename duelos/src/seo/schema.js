@@ -39,6 +39,14 @@ export const duelo = (d) => ({
   ],
 });
 
+export const contacto = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contacto · ${SITE.name}`,
+  url: absolute('/contacto'),
+  mainEntity: { '@type': 'Organization', name: SITE.name, email: SITE.email, url: absolute('/') },
+});
+
 export const perguntas = (lista) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',

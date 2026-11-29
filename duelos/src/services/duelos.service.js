@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { REGRAS, categoriaDe } from '../config/site.js';
 import { fotoExiste } from '../config/fotos.js';
-import { duels, events, freeVotes, orders, users } from '../repositories/index.js';
+import { activity, duels, events, freeVotes, history, orders, users } from '../repositories/index.js';
 import { hoje, horaLisboa, lisboa, somarDias } from '../utils/dates.js';
 import { HttpError, notFound } from '../utils/httpError.js';
 import { idade } from './auth.service.js';
@@ -105,17 +105,75 @@ export const apagarEvento = async (id) => {
 
 // ---------- Votos grátis: um por pessoa em cada duelo ----------
 
-export async function votoDe(duelId, votante) {
-  const v = await freeVotes.findOne((x) => x.duelId === duelId && x.votante === votante);
+// Quem tem sessão é reconhecido pela conta (em qualquer aparelho); quem não tem, pela cookie anónima
+export async function votoDe(duelId, votante, userId = null) {
+  const v = await freeVotes.findOne((x) => x.duelId === duelId && (x.votante === votante || (userId && x.userId === userId)));
   return v?.lado ?? null;
 }
 
-export async function votarGratis(slug, lado, votante) {
+export async function votarGratis(slug, lado, votante, userId = null) {
   const duel = await porSlug(slug);
   if (estado(duel) !== 'aberto') throw new HttpError(409, estado(duel) === 'fechado' ? 'Este duelo já fechou' : 'Este duelo ainda não abriu');
-  if (await votoDe(duel.id, votante)) throw new HttpError(409, 'Já votou neste duelo. Para dar mais força ao seu lado, use um super-voto.');
-  await freeVotes.create({ duelId: duel.id, votante, lado });
+  if (await votoDe(duel.id, votante, userId)) throw new HttpError(409, 'Já votou neste duelo. Para dar mais força ao seu lado, use um super-voto.');
+  await freeVotes.create({ duelId: duel.id, votante, userId, lado });
+  await registarAtividade(duel.id, lado, 'gratis', 1);
   return somar(duel.id, lado, { gratis: 1, pontos: REGRAS.pontosGratis });
+}
+
+export async function votosDe(userId) {
+  const lista = (await freeVotes.findAll((v) => v.userId === userId)).sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt));
+  const res = [];
+  for (const v of lista) {
+    const d = await duels.findById(v.duelId);
+    if (d) res.push({ createdAt: v.createdAt, lado: v.lado, duelo: resumo(d) });
+  }
+  return res;
+}
+
+// ---------- Ao vivo: os últimos votos ----------
+
+const MAX_ATIVIDADE = 80;
+export async function registarAtividade(duelId, lado, tipo, qtd) {
+  await activity.create({ duelId, lado, tipo, qtd });
+  const todos = await activity.findAll();
+  if (todos.length > MAX_ATIVIDADE) {
+    const velhos = todos.sort((x, y) => Date.parse(x.createdAt) - Date.parse(y.createdAt)).slice(0, todos.length - MAX_ATIVIDADE);
+    await Promise.all(velhos.map((a) => activity.remove(a.id)));
+  }
+}
+
+export async function atividadeRecente({ slug, limite = 8 } = {}) {
+  const duel = slug ? await porSlug(slug) : null;
+  const lista = (await activity.findAll((a) => !duel || a.duelId === duel.id)).sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt)).slice(0, limite);
+  const nomes = new Map();
+  for (const a of lista) if (!nomes.has(a.duelId)) nomes.set(a.duelId, await duels.findById(a.duelId));
+  return lista
+    .filter((a) => nomes.get(a.duelId))
+    .map((a) => {
+      const d = nomes.get(a.duelId);
+      return { id: a.id, tipo: a.tipo, qtd: a.qtd, lado: a.lado, nome: d[a.lado].nome, slug: d.slug, createdAt: a.createdAt };
+    });
+}
+
+// ---------- Evolução de cada duelo ----------
+
+export async function historicoDe(duel) {
+  const h = await history.findById(duel.id);
+  const pontos = [...(h?.pontos ?? [])];
+  // O último ponto é sempre o de agora (ou o do fecho)
+  const ultimo = { t: new Date(Math.min(Date.now(), Date.parse(duel.encerradoEm ?? duel.fim))).toISOString(), a: duel.tally.a.pontos, b: duel.tally.b.pontos };
+  if (estado(duel) !== 'agendado' && (!pontos.length || pontos.at(-1).a !== ultimo.a || pontos.at(-1).b !== ultimo.b)) pontos.push(ultimo);
+  return pontos;
+}
+
+// Guarda um ponto por duelo aberto (o servidor chama isto de 15 em 15 minutos)
+export async function fotografarHistorico() {
+  for (const d of await duels.findAll((x) => estado(x) === 'aberto')) {
+    const h = await history.findById(d.id);
+    const ponto = { t: new Date().toISOString(), a: d.tally.a.pontos, b: d.tally.b.pontos };
+    if (h) await history.update(d.id, { pontos: [...h.pontos, ponto].slice(-400) });
+    else await history.create({ id: d.id, pontos: [ponto] });
+  }
 }
 
 // Soma aos totais sem perder votos que cheguem ao mesmo tempo (relê o duelo antes de gravar)
@@ -176,6 +234,7 @@ export async function comprarSuperVotos(userId, { slug, lado, qtd, metodo, telef
     estado: 'pago',
     teste: true,
   });
+  await registarAtividade(duel.id, lado, 'super', qtd);
   const duelo = await somar(duel.id, lado, { super: qtd, euros, pontos });
   return { order: publicOrder(order, duelo), duelo, limites: await limites(user) };
 }
@@ -230,7 +289,22 @@ export async function encerrar(id) {
   const d = await duels.findById(id);
   if (!d) throw notFound('Duelo');
   if (estado(d) !== 'aberto') throw new HttpError(409, 'Só se pode encerrar um duelo aberto');
+  await fotografarHistorico();
   return resumo(await duels.update(id, { encerradoEm: new Date().toISOString() }));
+}
+
+// Mudar a pergunta ou a hora de fecho de um duelo que ainda não fechou
+export async function editarDuelo(id, { pergunta, fim }) {
+  const d = await duels.findById(id);
+  if (!d) throw notFound('Duelo');
+  if (estado(d) === 'fechado') throw new HttpError(409, 'Um duelo fechado já não se muda');
+  const mudancas = {};
+  if (pergunta) mudancas.pergunta = pergunta;
+  if (fim) {
+    if (Date.parse(fim) <= Math.max(Date.now(), Date.parse(d.inicio))) throw new HttpError(400, 'O fecho tem de ser depois de agora e do início', [{ field: 'fim', message: 'Escolha uma hora mais à frente' }]);
+    mudancas.fim = new Date(fim).toISOString();
+  }
+  return resumo(await duels.update(id, mudancas));
 }
 
 export async function painel() {
@@ -238,10 +312,17 @@ export async function painel() {
   const dia = hoje();
   const soma = (l) => l.reduce((s, o) => s + o.euros, 0);
   const deHoje = todos.filter((o) => doDia(o, dia));
+  // Receita dos últimos 14 dias, para o gráfico de barras
+  const receitaPorDia = Array.from({ length: 14 }, (_, i) => {
+    const d = somarDias(dia, i - 13);
+    return { dia: d, euros: soma(todos.filter((o) => doDia(o, d))) };
+  });
   return {
     receitaTotal: soma(todos),
     receitaHoje: soma(deHoje),
     comprasHoje: deHoje.length,
+    pessoasHoje: new Set(deHoje.map((o) => o.userId)).size,
+    receitaPorDia,
     duelos: await listar(),
     eventos: await listarEventos(),
     horaDupla: await horaDupla(),
@@ -263,9 +344,11 @@ export function simularVotos() {
       const user = demoUsers[Math.floor(Math.random() * demoUsers.length)];
       const hd = await horaDupla();
       await orders.create({ id: randomUUID(), numero: numeroFatura(), userId: user, duelId: d.id, lado, qtd, euros: qtd, pontos: qtd * REGRAS.pontosSuperVoto * hd.multiplicador, multiplicador: hd.multiplicador, metodo: 'cartao', estado: 'pago', teste: true, demo: true });
+      await registarAtividade(d.id, lado, 'super', qtd);
       await somar(d.id, lado, { super: qtd, euros: qtd, pontos: qtd * REGRAS.pontosSuperVoto * hd.multiplicador });
     } else {
       const n = 1 + Math.floor(Math.random() * 4);
+      await registarAtividade(d.id, lado, 'gratis', n);
       await somar(d.id, lado, { gratis: n, pontos: n * REGRAS.pontosGratis });
     }
   };

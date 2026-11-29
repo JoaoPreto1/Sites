@@ -1,14 +1,16 @@
 import { Router } from 'express';
 import { REGRAS, CATEGORIAS, TIPOS } from '../config/site.js';
 import { FOTOS } from '../config/fotos.js';
-import { requireRole, requireUser } from '../middleware/auth.js';
+import { ASSUNTOS } from '../config/site.js';
+import { optionalUser, requireRole, requireUser } from '../middleware/auth.js';
 import { apiNotFound } from '../middleware/errors.js';
-import { buyLimiter, voteLimiter, votante, writeLimiter } from '../middleware/limits.js';
+import { antiBot, authLimiter, buyLimiter, voteLimiter, votante, writeLimiter } from '../middleware/limits.js';
 import { validate } from '../middleware/validate.js';
 import { users } from '../repositories/index.js';
 import * as auth from '../services/auth.service.js';
+import * as comunidade from '../services/comunidade.service.js';
 import * as duelos from '../services/duelos.service.js';
-import { body, id, oneOf, param, query, text, optionalText } from '../validation/common.js';
+import { body, email, id, oneOf, param, query, text, optionalText } from '../validation/common.js';
 import authRoutes from './auth.routes.js';
 
 const router = Router();
@@ -32,15 +34,94 @@ router.get(
 router.get('/hora-dupla', async (req, res) => res.json({ horaDupla: await duelos.horaDupla() }));
 
 // O browser pergunta isto de poucos em poucos segundos para os tubos encherem em direto
-router.get('/duelos/:slug', votante, validate([slugParam], 'params'), async (req, res) => {
+router.get('/duelos/:slug', optionalUser, votante, validate([slugParam], 'params'), async (req, res) => {
   const d = await duelos.porSlug(req.valid.params.slug);
   res.set('Cache-Control', 'no-store');
-  res.json({ duelo: duelos.resumo(d), meuVoto: await duelos.votoDe(d.id, req.votante), horaDupla: await duelos.horaDupla() });
+  res.json({
+    duelo: duelos.resumo(d),
+    meuVoto: await duelos.votoDe(d.id, req.votante, req.user?.id),
+    horaDupla: await duelos.horaDupla(),
+    atividade: await duelos.atividadeRecente({ slug: d.slug, limite: 6 }),
+  });
 });
 
-router.post('/duelos/:slug/votos', voteLimiter, votante, validate([slugParam], 'params'), validate([lado]), async (req, res) => {
-  const duelo = await duelos.votarGratis(req.valid.params.slug, req.valid.body.lado, req.votante);
+router.get('/duelos/:slug/historico', validate([slugParam], 'params'), async (req, res) => {
+  res.json({ pontos: await duelos.historicoDe(await duelos.porSlug(req.valid.params.slug)) });
+});
+
+router.post('/duelos/:slug/votos', voteLimiter, optionalUser, votante, validate([slugParam], 'params'), validate([lado]), async (req, res) => {
+  const duelo = await duelos.votarGratis(req.valid.params.slug, req.valid.body.lado, req.votante, req.user?.id);
   res.status(201).json({ duelo, meuVoto: req.valid.body.lado });
+});
+
+router.get('/atividade', validate([query('limite').optional().isInt({ min: 1, max: 20 }).toInt()], 'query'), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ atividade: await duelos.atividadeRecente({ limite: req.valid.query.limite ?? 8 }) });
+});
+
+// ---------- Argumentos de cada lado ----------
+
+const argIdLivre = param('id', 'Argumento inválido').isString().isLength({ min: 1, max: 60 });
+
+router.get('/duelos/:slug/argumentos', optionalUser, votante, validate([slugParam], 'params'), async (req, res) => {
+  res.json(await comunidade.argumentosDe(req.valid.params.slug, req.votante, req.user?.id));
+});
+
+router.post(
+  '/duelos/:slug/argumentos',
+  requireUser,
+  requireRole('cliente'),
+  writeLimiter,
+  validate([slugParam], 'params'),
+  validate([lado, text('texto', { min: 10, max: 160, message: 'O argumento precisa de 10 a 160 caracteres' }).customSanitizer((v) => v.replace(/\s+/g, ' '))]),
+  async (req, res) => {
+    res.status(201).json({ argumento: await comunidade.publicarArgumento(req.valid.params.slug, req.user.id, req.valid.body) });
+  },
+);
+
+router.delete('/argumentos/:id', requireUser, writeLimiter, validate([argIdLivre], 'params'), async (req, res) => {
+  await comunidade.apagarArgumento(req.valid.params.id, req.user.id);
+  res.status(204).end();
+});
+
+router.post('/argumentos/:id/apoiar', voteLimiter, votante, validate([argIdLivre], 'params'), async (req, res) => {
+  res.json(await comunidade.apoiarArgumento(req.valid.params.id, req.votante));
+});
+
+router.post('/argumentos/:id/denunciar', writeLimiter, votante, validate([argIdLivre], 'params'), async (req, res) => {
+  res.json(await comunidade.denunciarArgumento(req.valid.params.id, req.votante));
+});
+
+// ---------- Sugestões de duelos e contacto ----------
+
+router.get('/sugestoes', votante, async (req, res) => res.json({ sugestoes: await comunidade.listarSugestoes(req.votante) }));
+
+const sugestaoRules = [
+  text('pergunta', { min: 5, max: 90, message: 'A pergunta precisa de 5 a 90 caracteres' }),
+  text('aNome', { min: 2, max: 40, message: 'Lado A: 2 a 40 caracteres' }),
+  text('bNome', { min: 2, max: 40, message: 'Lado B: 2 a 40 caracteres' }),
+  oneOf('categoria', CATEGORIAS.map((c) => c.slug), 'Escolha uma categoria'),
+  optionalText('autor', 40),
+];
+
+router.post('/sugestoes', writeLimiter, antiBot, validate(sugestaoRules), async (req, res) => {
+  res.status(201).json({ sugestao: await comunidade.sugerir(req.valid.body) });
+});
+
+router.post('/sugestoes/:id/votos', voteLimiter, votante, validate([argIdLivre], 'params'), async (req, res) => {
+  res.status(201).json({ sugestao: await comunidade.votarSugestao(req.valid.params.id, req.votante) });
+});
+
+const contactoRules = [
+  text('nome', { min: 2, max: 80, message: 'Escreva o nome (2 a 80 caracteres)' }),
+  email(),
+  oneOf('assunto', Object.keys(ASSUNTOS), 'Escolha o assunto'),
+  text('mensagem', { min: 10, max: 2000, message: 'A mensagem precisa de 10 a 2000 caracteres' }),
+];
+
+router.post('/contacto', writeLimiter, antiBot, validate(contactoRules), async (req, res) => {
+  await comunidade.enviarMensagem(req.valid.body);
+  res.status(201).json({ message: 'Mensagem enviada. Respondemos por email.' });
 });
 
 // ---------- Cliente ----------
@@ -94,6 +175,22 @@ router.post('/conta/pausa', requireUser, requireRole('cliente'), writeLimiter, v
   res.json({ limites: await duelos.limites(user), message: `Conta em pausa durante ${REGRAS.diasPausa} dias` });
 });
 
+router.get('/conta/votos', requireUser, async (req, res) => res.json({ votos: await duelos.votosDe(req.user.id) }));
+
+router.patch('/conta/perfil', requireUser, writeLimiter, validate([text('name', { min: 2, max: 80, message: 'Escreva o nome (2 a 80 caracteres)' })]), async (req, res) => {
+  res.json({ user: await comunidade.mudarNome(req.user.id, req.valid.body.name), message: 'Nome guardado' });
+});
+
+router.get('/conta/dados', requireUser, async (req, res) => {
+  res.set('Content-Disposition', 'attachment; filename="os-meus-dados-duelos.json"').json(await comunidade.dadosDe(req.user.id));
+});
+
+router.delete('/conta', requireUser, requireRole('cliente'), authLimiter, validate([body('password', 'Escreva a palavra-passe').isString().notEmpty().isLength({ max: 128 })]), async (req, res) => {
+  await comunidade.apagarConta(req.user.id, req.valid.body.password);
+  res.clearCookie('duelos_refresh', { path: '/api/auth' });
+  res.status(204).end();
+});
+
 // ---------- Equipa ----------
 
 const equipa = [requireUser, requireRole('equipa')];
@@ -120,6 +217,33 @@ router.post('/equipa/duelos', ...equipa, writeLimiter, validate(dueloRules), asy
 
 router.post('/equipa/duelos/:id/encerrar', ...equipa, writeLimiter, validate([id()], 'params'), async (req, res) => {
   res.json({ duelo: await duelos.encerrar(req.valid.params.id) });
+});
+
+const editarRules = [
+  body('pergunta', 'A pergunta precisa de 5 a 90 caracteres').optional({ values: 'falsy' }).isString().trim().isLength({ min: 5, max: 90 }),
+  body('fim', 'Escolha uma data de fecho válida').optional({ values: 'falsy' }).isISO8601(),
+];
+
+router.patch('/equipa/duelos/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate(editarRules), async (req, res) => {
+  res.json({ duelo: await duelos.editarDuelo(req.valid.params.id, req.valid.body) });
+});
+
+router.get('/equipa/argumentos', ...equipa, async (req, res) => res.json({ argumentos: await comunidade.argumentosParaEquipa() }));
+
+router.patch('/equipa/argumentos/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate([body('oculto', 'Diga se fica escondido').isBoolean().toBoolean()]), async (req, res) => {
+  res.json({ argumento: await comunidade.moderarArgumento(req.valid.params.id, req.valid.body.oculto) });
+});
+
+router.get('/equipa/sugestoes', ...equipa, async (req, res) => res.json({ sugestoes: await comunidade.listarSugestoes(null, { todas: true }) }));
+
+router.patch('/equipa/sugestoes/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate([oneOf('estado', ['aceite', 'recusada', 'nova'], 'Escolha aceitar ou recusar')]), async (req, res) => {
+  res.json({ sugestao: await comunidade.decidirSugestao(req.valid.params.id, req.valid.body.estado) });
+});
+
+router.get('/equipa/mensagens', ...equipa, async (req, res) => res.json({ mensagens: await comunidade.listarMensagens() }));
+
+router.patch('/equipa/mensagens/:id', ...equipa, writeLimiter, validate([id()], 'params'), validate([body('lida').isBoolean().toBoolean()]), async (req, res) => {
+  res.json({ mensagem: await comunidade.marcarLida(req.valid.params.id, req.valid.body.lida) });
 });
 
 const eventoRules = [

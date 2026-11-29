@@ -25,11 +25,20 @@ export const REGRAS = {
 };
 
 export const CATEGORIAS = [
-  { slug: 'futebol', nome: 'Futebol' },
-  { slug: 'tenis', nome: 'Ténis' },
-  { slug: 'comida', nome: 'Comida' },
-  { slug: 'doces', nome: 'Doces' },
+  { slug: 'futebol', nome: 'Futebol', foto: 'messi' },
+  { slug: 'tenis', nome: 'Ténis', foto: 'nadal' },
+  { slug: 'comida', nome: 'Comida', foto: 'francesinha' },
+  { slug: 'doces', nome: 'Doces', foto: 'nata' },
 ];
 export const categoriaDe = (slug) => CATEGORIAS.find((c) => c.slug === slug) ?? null;
 
 export const TIPOS = { semanal: 'Duelo da semana', diario: 'Duelo do dia' };
+
+// Assuntos do formulário de contacto
+export const ASSUNTOS = {
+  pagamento: 'Pagamento ou fatura',
+  conta: 'A minha conta',
+  sugestao: 'Sugestão',
+  imprensa: 'Imprensa e parcerias',
+  outro: 'Outro assunto',
+};
