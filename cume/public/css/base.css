@@ -125,7 +125,7 @@ button { cursor: pointer; }
 .rod a { text-decoration: none; }
 .rod a:hover { color: var(--laranja); }
 .rod__t { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
-.rod__big { font-size: clamp(56px, 8.4vw, 136px); font-weight: 800; font-stretch: 72%; line-height: 0.86; }
+.rod__t .rod__big { font-size: clamp(56px, 8.4vw, 136px); font-weight: 800; font-stretch: 72%; line-height: 0.86; }
 .rod__t h2 { color: var(--laranja); margin-bottom: 14px; }
 .rod__t li, .rod__t p { line-height: 2; font-size: 15px; }
 .rod__b { display: flex; justify-content: space-between; gap: 24px; margin-top: 70px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 12px; color: rgba(255, 255, 255, 0.72); }

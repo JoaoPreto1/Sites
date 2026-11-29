@@ -5,8 +5,8 @@
 .res__f img { width: 100%; height: 100%; object-fit: cover; }
 .res__lado .mono { color: var(--laranja-t); margin-top: 8px; }
 .res__lado h1 { font-size: clamp(48px, 5.6vw, 88px); font-weight: 900; font-stretch: 72%; line-height: 0.86; }
-.factos--res { grid-template-columns: 1fr 1fr; margin: 8px 0 0; background: #fff; border-color: var(--linha); color: var(--noite); backdrop-filter: none; }
-.factos--res div { border-color: var(--linha); border-bottom: 1px solid var(--linha); }
+.res .factos--res { grid-template-columns: 1fr 1fr; margin: 8px 0 0; background: #fff; border-color: var(--linha); color: var(--noite); backdrop-filter: none; }
+.res .factos--res div { border-color: var(--linha); border-bottom: 1px solid var(--linha); }
 .factos--res dt { opacity: 1; color: var(--pedra); }
 .factos--res dd { font-size: 16px; }
 .factos--res .niv i { background: var(--linha); }
@@ -106,3 +106,7 @@
   .eq-cond .opcoes { grid-template-columns: 1fr; }
   .eq-tab { display: block; overflow-x: auto; }
 }
+.res > * { min-width: 0; }
+.res .factos--res { margin: 8px 0 0; grid-template-columns: 1fr 1fr; }
+.res .factos--res div { padding: 14px 16px; }
+.feito[hidden], .res__g[hidden], form[hidden] { display: none; }
