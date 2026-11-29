@@ -63,7 +63,7 @@
 
 @media (max-width: 800px) {
   .heroi { min-height: 600px; }
-  .heroi__nome { top: 15%; font-size: 30vw; }
+  .heroi__nome { top: 23%; font-size: 31vw; }
   .heroi__m { object-position: 48% 100%; }
   .heroi__tx { right: var(--gut); bottom: 150px; }
   .heroi__prox { left: var(--gut); right: var(--gut); bottom: 30px; min-width: 0; padding: 14px 18px; }

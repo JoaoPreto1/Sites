@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-13-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-14-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design pensado para esse negócio e n
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 14 | [Cume](cume/) | Expedições de montanha, com o nome atrás do pico e a subida contada ao rolar | 29 nov 2026 | 3014 |
 | 13 | [Zénite](zenite/) | Planetário e observatório em Coimbra, com a Lua desta noite em 3D | 29 nov 2026 | 3013 |
 | 12 | [Arriba](arriba/) | Hotel de 14 quartos em Sagres, com um quadro de chaves em 3D | 25 nov 2026 | 3012 |
 | 11 | [Pilha](pilha/) | Estúdio de marcas e sites em Lisboa, com serviços em blocos para arrastar | 25 nov 2026 | 3011 |
@@ -41,7 +42,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite | 5 / 3 | ✅ Cumprida |
+| 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume | 6 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
 
@@ -50,6 +51,14 @@ Três sites por semana, de segunda a domingo.
 O mais recente primeiro.
 
 <table>
+  <tr>
+    <td width="50%"><a href="cume/"><img src="cume/docs/capa.jpg" alt="Cume" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Domingo, 29 nov 2026</strong></p>
+      <h3><a href="cume/">Cume</a></h3>
+      <p>Expedições de montanha (fictício), do Pico ao Mont Blanc, feitas com fotografias reais. A página inicial esconde o nome atrás de um pico nevado (o céu foi recortado da fotografia) e conta ao rolar o dia do cume: as fotografias trocam por trás do texto e um altímetro sobe dos 2732 aos 4061 metros. As cinco montanhas desenhadas à escala, página de cada expedição com perfil de altitude dia a dia, calendário com lugares livres, guias e preparação. Reserva com participantes, idades e experiência, área do cliente com lista "antes de partir" e cancelamento, e painel da equipa (pagamentos, condições, novas saídas). Lighthouse 95 a 100.</p>
+    </td>
+  </tr>
   <tr>
     <td width="50%"><a href="zenite/"><img src="zenite/docs/capa.jpg" alt="Zénite" width="100%"></a></td>
     <td>
