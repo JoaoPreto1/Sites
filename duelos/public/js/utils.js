@@ -21,6 +21,33 @@ export const hora = (iso) => {
   return `${p.hour}:${p.minute}`;
 };
 
+// "há 3 min", "há 2 h"
+export function ha(iso) {
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  if (s < 60) return `há ${s} s`;
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  return `há ${d} ${d === 1 ? 'dia' : 'dias'}`;
+}
+
+// Conta de um número até outro, devagar (sem animação para quem a desligou)
+export function contar(el, ate, ms = 700) {
+  const de = Number(el.dataset.valor ?? String(el.textContent).replace(/\D/g, '')) || 0;
+  el.dataset.valor = ate;
+  if (de === ate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = num(ate);
+    return;
+  }
+  const t0 = performance.now();
+  const passo = (t) => {
+    const f = Math.min(1, (t - t0) / ms);
+    el.textContent = num(Math.round(de + (ate - de) * (1 - Math.pow(1 - f, 3))));
+    if (f < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
 export function announce(msg) {
   const live = document.getElementById('live');
   if (!live) return;

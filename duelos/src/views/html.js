@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FOTOS, LARGURAS, creditoFoto } from '../config/fotos.js';
-import { REGRAS, TIPOS } from '../config/site.js';
+import { CATEGORIAS, REGRAS, TIPOS } from '../config/site.js';
 import { dataCurta } from '../utils/dates.js';
 
 export const esc = (value = '') =>
@@ -13,6 +13,23 @@ export const initialData = (data) =>
 export const num = (n) => Number(n).toLocaleString('pt-PT');
 export const euros = (n) => `${num(n)} €`;
 export const pctTxt = (n) => `${String(n).replace('.', ',')}%`;
+
+// "há 3 min", "há 2 h", "há 4 dias"
+export function ha(iso, agora = Date.now()) {
+  const s = Math.max(0, Math.round((agora - Date.parse(iso)) / 1000));
+  if (s < 60) return `há ${s} s`;
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  return `há ${Math.round(s / 86400)} ${Math.round(s / 86400) === 1 ? 'dia' : 'dias'}`;
+}
+
+// "fecha em 3 dias", "fecha em 4 h", "fecha em 12 min"
+function falta(iso, agora = Date.now()) {
+  const s = Math.max(0, Math.round((Date.parse(iso) - agora) / 1000));
+  if (s >= 86400) return `${Math.floor(s / 86400)} ${Math.floor(s / 86400) === 1 ? 'dia' : 'dias'}`;
+  if (s >= 3600) return `${Math.floor(s / 3600)} h`;
+  return `${Math.max(1, Math.floor(s / 60))} min`;
+}
 
 // Só as larguras que existem (as fotos pequenas no original não têm 1200 px)
 const dir = fileURLToPath(new URL('../../public/img/fotos/', import.meta.url));
@@ -32,6 +49,7 @@ const tubo = (l, chave) => `<div class="col col--${chave}">
       <div class="tubo tubo--${chave}" role="img" aria-label="${esc(l.nome)}: ${pctTxt(l.pct)} dos pontos" data-tubo="${chave}">
         <div class="liq liq--gratis" data-gratis style="height:${l.enchimento.gratis}%"><i class="onda"></i></div>
         <div class="liq liq--pago" data-pago style="bottom:${l.enchimento.gratis}%;height:${l.enchimento.pago}%"></div>
+        <span class="tubo__marca" aria-hidden="true"></span>
       </div>
       <p class="col__pct" data-pct="${chave}">${pctTxt(l.pct)}</p>
       <p class="col__nums"><span data-gratis-n="${chave}">${num(l.gratis)}</span> votos<br><span data-super-n="${chave}">${num(l.super)}</span> super-votos</p>
@@ -55,16 +73,21 @@ const botoes = (d, chave, l) =>
 const resultado = (d) => {
   if (d.estado === 'agendado') return `<p class="arena__res">Abre ${esc(dataCurta(d.inicio))}. Volte para votar.</p>`;
   if (d.estado !== 'fechado') return '';
-  if (d.vencedor === 'empate') return '<p class="arena__res">Empate.</p>';
-  return `<p class="arena__res">Venceu <strong>${esc(d[d.vencedor].nome)}</strong></p>`;
+  if (d.vencedor === 'empate') return '<p class="arena__res arena__res--fim">Empate</p>';
+  if (!d.vencedor) return '<p class="arena__res">Fechou sem votos.</p>';
+  const v = d[d.vencedor];
+  const p = d[d.vencedor === 'a' ? 'b' : 'a'];
+  return `<p class="arena__res arena__res--fim"><span>Venceu</span> <strong>${esc(v.nome)}</strong><small>${num(v.pontos - p.pontos)} pontos de diferença</small></p>`;
 };
 
 export function arena(d, { titulo = 'h1', eager = false, horaDupla } = {}) {
   const tag = `${TIPOS[d.tipo]} · ${esc(d.categoriaNome)}`;
   const lado = (chave) => {
     const l = d[chave];
-    return `<div class="foto foto--${chave}">
+    const fim = d.estado === 'fechado' && d.vencedor && d.vencedor !== 'empate' ? (d.vencedor === chave ? ' foto--venceu' : ' foto--perdeu') : '';
+    return `<div class="foto foto--${chave}${fim}">
     ${foto(l.foto, { sizes: '(max-width: 820px) 50vw, 40vw', eager })}
+    ${fim === ' foto--venceu' ? '<span class="faixa-venceu" aria-hidden="true">Venceu</span>' : ''}
     <p class="foto__nome${l.nome.length > 9 ? ' foto__nome--longo' : ''}"><small>${esc(l.sub)}</small><span>${esc(l.nome)}</span></p>
   </div>`;
   };
@@ -88,23 +111,117 @@ export function arena(d, { titulo = 'h1', eager = false, horaDupla } = {}) {
     <p class="legenda"><span><i class="leg leg--gratis"></i>votos grátis</span><span><i class="leg leg--pago"></i>super-votos</span></p>
     <div class="arena__bts">${botoes(d, 'a', d.a)}${botoes(d, 'b', d.b)}</div>
     <p class="arena__msg" data-msg aria-live="polite"></p>
+    <div class="arena__extra" data-depois-voto hidden><button class="bt bt--peq bt--linha" type="button" data-imagem>Criar imagem para partilhar</button></div>
   </div>
   ${lado('b')}
   <p class="arena__cred">Fotos: ${esc(creditoFoto(d.a.foto))} · ${esc(creditoFoto(d.b.foto))}</p>
 </section>`;
 }
 
-// Cartão pequeno para listas (outros duelos, arquivo)
-export function cartao(d) {
+// Barra dos dois lados: azul à esquerda, dourado à direita, com a parte paga às riscas
+export function barra(d, { rotulos = true } = {}) {
+  const total = d.totalPontos || 1;
+  const seg = (l, chave) => {
+    const gratis = (l.gratis * REGRAS.pontosGratis) / total * 100;
+    const pago = Math.max(0, l.pontos / total * 100 - gratis);
+    return chave === 'a'
+      ? `<i class="bar__g bar__g--a" style="width:${gratis.toFixed(2)}%"></i><i class="bar__p bar__p--a" style="width:${pago.toFixed(2)}%"></i>`
+      : `<i class="bar__p bar__p--b" style="width:${pago.toFixed(2)}%"></i><i class="bar__g bar__g--b" style="width:${gratis.toFixed(2)}%"></i>`;
+  };
+  const vazio = !d.totalPontos;
+  return `<span class="bar${vazio ? ' bar--vazia' : ''}" role="img" aria-label="${esc(d.a.nome)} ${pctTxt(d.a.pct)}, ${esc(d.b.nome)} ${pctTxt(d.b.pct)}">${vazio ? '' : seg(d.a, 'a') + seg(d.b, 'b')}</span>${rotulos ? `<span class="bar__r"><b class="cor-a">${vazio ? '—' : pctTxt(d.a.pct)}</b><b class="cor-b">${vazio ? '—' : pctTxt(d.b.pct)}</b></span>` : ''}`;
+}
+
+const estadoChip = (d) => {
+  if (d.estado === 'aberto') return `<span class="chip-e chip-e--aberto"><i></i>Aberto · fecha em ${falta(d.fim)}</span>`;
+  if (d.estado === 'agendado') return `<span class="chip-e chip-e--agendado">Abre ${esc(dataCurta(d.inicio))}</span>`;
   const venc = d.vencedor && d.vencedor !== 'empate' ? d[d.vencedor].nome : null;
-  const estado = d.estado === 'fechado' ? (venc ? `Venceu ${esc(venc)} · ${pctTxt(d[d.vencedor].pct)}` : 'Empate') : d.estado === 'agendado' ? `Abre ${esc(dataCurta(d.inicio))}` : `Aberto · fecha ${esc(dataCurta(d.fim))}`;
-  return `<li class="card card--${d.estado}">
-    <a href="/duelos/${d.slug}">
-      <span class="card__f">${foto(d.a.foto, { sizes: '96px', alt: '' })}${foto(d.b.foto, { sizes: '96px', alt: '' })}</span>
-      <span class="card__tx"><small>${TIPOS[d.tipo]} · ${esc(d.categoriaNome)}</small><b>${esc(d.a.nome)} vs ${esc(d.b.nome)}</b><span>${estado}</span>
-      <span class="mini" aria-hidden="true"><i style="width:${d.a.pct}%"></i></span></span>
+  return `<span class="chip-e chip-e--fechado">${venc ? `🏆 Venceu ${esc(venc)}` : d.vencedor === 'empate' ? 'Empate' : 'Fechado'}</span>`;
+};
+
+// Cartão de um duelo para as listas: as duas fotografias cortadas na diagonal e a barra dos pontos
+export function cartao(d, { h = 'h3' } = {}) {
+  return `<li class="dc dc--${d.estado}">
+    <a href="/duelos/${d.slug}" class="dc__a">
+      <span class="dc__f" aria-hidden="true">
+        <span class="dc__img dc__img--a">${foto(d.a.foto, { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
+        <span class="dc__img dc__img--b">${foto(d.b.foto, { sizes: '(max-width: 700px) 60vw, 240px', alt: '' })}</span>
+        <span class="dc__vs">VS</span>
+        ${estadoChip(d)}
+      </span>
+      <span class="dc__tx">
+        <small>${TIPOS[d.tipo]} · ${esc(d.categoriaNome)}</small>
+        <${h} class="dc__t">${esc(d.a.nome)} <span>vs</span> ${esc(d.b.nome)}</${h}>
+        <span class="dc__p">${esc(d.pergunta)}</span>
+        ${barra(d)}
+      </span>
     </a>
   </li>`;
 }
 
+export const cartoes = (lista, opts) => `<ul class="dcs">${lista.map((d) => cartao(d, opts)).join('')}</ul>`;
+
+// Mosaico das categorias, com uma fotografia e quantos duelos tem cada uma
+export function categoriasGrelha(contagem) {
+  return `<ul class="cats">${CATEGORIAS.map(
+    (c) => `<li><a class="cat" href="/duelos?categoria=${c.slug}">${foto(c.foto, { sizes: '(max-width: 700px) 50vw, 300px', alt: '' })}<span class="cat__tx"><b>${esc(c.nome)}</b><small>${contagem[c.slug]?.abertos ? `${contagem[c.slug].abertos} ${contagem[c.slug].abertos === 1 ? 'duelo aberto' : 'duelos abertos'}` : `${contagem[c.slug]?.total ?? 0} ${contagem[c.slug]?.total === 1 ? 'duelo' : 'duelos'}`}</small></span></a></li>`,
+  ).join('')}</ul>`;
+}
+
+// Gráfico da evolução: a linha é a parte do lado A; por baixo é azul, por cima dourado
+export function grafico(d, pontos) {
+  if (pontos.length < 2) return `<p class="vazio">O gráfico aparece quando o duelo tiver votos ao longo do tempo.</p>`;
+  const W = 640;
+  const H = 220;
+  const pad = { l: 8, r: 8, t: 10, b: 26 };
+  const passo = Math.ceil(pontos.length / 120);
+  const amostra = pontos.filter((_, i) => i % passo === 0 || i === pontos.length - 1);
+  const t0 = Date.parse(amostra[0].t);
+  const t1 = Date.parse(amostra.at(-1).t);
+  const x = (t) => pad.l + ((Date.parse(t) - t0) / Math.max(1, t1 - t0)) * (W - pad.l - pad.r);
+  const quota = (p) => (p.a + p.b ? p.a / (p.a + p.b) : 0.5);
+  // A escala vertical aproxima-se da zona onde o duelo andou (sempre com os 50 % à vista), com as marcas à esquerda
+  const quotas = amostra.map(quota);
+  const folga = Math.max(0.1, (Math.max(...quotas) - Math.min(...quotas)) * 0.25);
+  const lo = Math.max(0, Math.min(0.5, ...quotas) - folga);
+  const hi = Math.min(1, Math.max(0.5, ...quotas) + folga);
+  const y = (q) => pad.t + (1 - (q - lo) / (hi - lo)) * (H - pad.t - pad.b);
+  const linha = amostra.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(quota(p)).toFixed(1)}`).join(' ');
+  const base = H - pad.b;
+  const area = `${linha} L${x(amostra.at(-1).t).toFixed(1)},${base} L${x(amostra[0].t).toFixed(1)},${base} Z`;
+  const primeiro = Math.round(quota(amostra[0]) * 1000) / 10;
+  const ultimo = Math.round(quota(amostra.at(-1)) * 1000) / 10;
+  const label = `Evolução: ${d.a.nome} começou com ${pctTxt(primeiro)} dos pontos e ${d.estado === 'fechado' ? 'acabou' : 'está'} com ${pctTxt(ultimo)}; ${d.b.nome} com ${pctTxt(Math.round((100 - ultimo) * 10) / 10)}.`;
+  return `<figure class="graf">
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" preserveAspectRatio="none">
+    <rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" class="graf__b"/>
+    <path d="${area}" class="graf__a"/>
+    <path d="${linha}" class="graf__l" vector-effect="non-scaling-stroke"/>
+    <line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0.5)}" y2="${y(0.5)}" class="graf__m" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <span class="graf__y" aria-hidden="true"><span style="top:${((y(hi) / H) * 100).toFixed(1)}%">${Math.round(hi * 100)}%</span><span style="top:${((y(0.5) / H) * 100).toFixed(1)}%">50%</span><span style="top:${((y(lo) / H) * 100).toFixed(1)}%">${Math.round(lo * 100)}%</span></span>
+  <figcaption><span>${esc(dataCurta(amostra[0].t))}</span><span class="graf__leg"><i class="cor-a">■</i> ${esc(d.a.nome)} <i class="cor-b">■</i> ${esc(d.b.nome)} · a escala é a parte de ${esc(d.a.nome)}; o tracejado é o empate</span><span>${d.estado === 'fechado' ? esc(dataCurta(amostra.at(-1).t)) : 'agora'}</span></figcaption>
+</figure>`;
+}
+
+// Os números do duelo, lado a lado
+export function estatisticas(d) {
+  const linha = (rotulo, a, b) => `<tr><th scope="row">${rotulo}</th><td class="cor-a">${a}</td><td class="cor-b">${b}</td></tr>`;
+  const pagoPct = (l) => (l.pontos ? pctTxt(Math.round(((l.pontos - l.gratis) / l.pontos) * 1000) / 10) : '0%');
+  return `<table class="stats">
+    <caption class="sr">Números do duelo</caption>
+    <thead><tr><td></td><th scope="col" class="cor-a">${esc(d.a.nome)}</th><th scope="col" class="cor-b">${esc(d.b.nome)}</th></tr></thead>
+    <tbody>
+      ${linha('Pontos', num(d.a.pontos), num(d.b.pontos))}
+      ${linha('Parte dos pontos', pctTxt(d.a.pct), pctTxt(d.b.pct))}
+      ${linha('Votos grátis', num(d.a.gratis), num(d.b.gratis))}
+      ${linha('Super-votos', num(d.a.super), num(d.b.super))}
+      ${linha('Pontos vindos de super-votos', pagoPct(d.a), pagoPct(d.b))}
+    </tbody>
+  </table>`;
+}
+
 export const vazio = (texto) => `<p class="vazio">${texto}</p>`;
+
+export const cabSec = (id, kicker, titulo, link) =>
+  `<div class="sec__cab"><div><p class="sec__k">${kicker}</p><h2 class="sec__t" id="${id}">${titulo}</h2></div>${link ? `<a class="lk-seta" href="${link[0]}">${link[1]} <span aria-hidden="true">→</span></a>` : ''}</div>`;
