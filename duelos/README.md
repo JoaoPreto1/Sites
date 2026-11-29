@@ -32,9 +32,9 @@ Esta versão é uma **demonstração**:
 
 Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a sério não se mostram votos inventados a quem paga.
 
-**Os temas.** Nove categorias: futebol (Messi vs Ronaldo), ténis (Federer vs Nadal), comida (francesinha vs bifana, sardinha vs bacalhau), doces (pastel de nata vs bola de Berlim), **streamers e YouTubers** (StableRonaldo vs JasonTheWeen, Wuant vs Numeiro), videojogos (PlayStation vs Xbox, FIFA vs PES), cidades (Porto vs Lisboa), animais (cão vs gato) e dia a dia (praia vs campo, café vs chá). Há ainda sugestões à espera, como Kai Cenat vs IShowSpeed e Minecraft vs GTA V.
+**Os temas, de todo o mundo.** Nove categorias e 22 duelos abertos ou marcados: futebol (Messi vs Ronaldo, Mbappé vs Haaland, Real Madrid vs Barcelona, Mourinho vs Guardiola), outros desportos (LeBron vs Jordan, Hamilton vs Verstappen), streamers e YouTubers (Kai Cenat vs IShowSpeed, MrBeast vs PewDiePie, StableRonaldo vs JasonTheWeen, Wuant vs Numeiro), música (Drake vs Kendrick Lamar, Bad Bunny vs The Weeknd, Taylor Swift vs Beyoncé), videojogos (GTA vs Red Dead, Fortnite vs Minecraft, PlayStation vs Xbox), séries, filmes e anime (Naruto vs One Piece, Breaking Bad vs Game of Thrones), tecnologia (iPhone vs Android), comida (ananás na pizza: sim ou não, pastel de nata vs bola de Berlim) e cidades (Porto vs Lisboa). No arquivo estão francesinha vs bifana, Federer vs Nadal, FIFA vs PES e Barbie vs Oppenheimer, e há sugestões à espera como Ninja vs xQc, Pelé vs Maradona e Eminem vs Tupac.
 
-**Pessoas e fotografias.** As pessoas dos duelos são figuras públicas reais e os pratos são reais. O site diz em todas as páginas que não tem ligação a elas e que não recebem dinheiro. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), todas com licença livre (CC BY, CC BY-SA ou CC0), e pertencem aos seus autores; o crédito aparece por baixo de cada duelo. **Quem não tem fotografia com licença livre** (os streamers e YouTubers, as consolas e os temas do dia a dia) leva um **cartaz desenhado pelo site**: as iniciais em grande, em contorno, na cor do lado. Não se usam fotografias tiradas da internet sem licença. Usar a imagem de pessoas famosas num site que cobra dinheiro pode levantar questões de direito à imagem: antes de lançar a sério, isto deve ser visto por um jurista.
+**Pessoas e fotografias.** As pessoas dos duelos são figuras públicas reais e os pratos são reais. O site diz em todas as páginas que não tem ligação a elas e que não recebem dinheiro. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), todas com licença livre (CC BY, CC BY-SA ou CC0), e pertencem aos seus autores; o crédito aparece por baixo de cada duelo. **Quem ainda não tem fotografia com licença livre no site** (a maioria dos duelos novos) leva um **cartaz desenhado pelo site**: as iniciais em grande, em contorno, na cor do lado. Não se usam fotografias tiradas da internet sem licença. Usar a imagem de pessoas famosas num site que cobra dinheiro pode levantar questões de direito à imagem: antes de lançar a sério, isto deve ser visto por um jurista.
 
 ## ✨ Funcionalidades
 
@@ -51,7 +51,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
   - **duelo fechado:** o vencedor fica com uma faixa "Venceu" e o outro a cinzento, com a diferença de pontos;
   - **imagem "Eu votei"** (1080 × 1350) criada no próprio browser, para descarregar ou partilhar nas redes;
   - copiar a ligação, WhatsApp e o botão de partilhar do telemóvel.
-- **Todos os duelos** com filtro pelas nove categorias e o número de duelos de cada uma; **categorias** em mosaico na página inicial (as que não têm fotografia levam o nome em contorno).
+- **Todos os duelos** com filtro pelas nove categorias (futebol, outros desportos, streamers e YouTubers, música, videojogos, séries/filmes/anime, tecnologia, comida, cidades) e o número de duelos de cada uma; **categorias** em mosaico na página inicial (as que não têm fotografia levam o nome em contorno).
 - **Cartaz desenhado** para os lados sem fotografia com licença livre, também nos cartões, no arquivo, no super-voto e na imagem "Eu votei".
 - **Arquivo** com as fotografias dos dois lados, o vencedor, a barra final (com a parte paga às riscas) e filtro por categoria.
 - **Sugerir um duelo:** pergunta, dois lados e categoria. Na mesma página, as sugestões dos outros com um ＋ para as pedir também; as mais pedidas aparecem na página inicial.
@@ -122,7 +122,7 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 
 | | |
 | --- | --- |
-| ![Porto contra Lisboa](docs/duelo-cidades.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
+| ![Real Madrid contra Barcelona, com cartazes](docs/duelo-classico.jpg) | ![Duelo do dia: pastel de nata contra bola de Berlim](docs/duelo-dia.jpg) |
 | ![Duelo fechado: o vencedor com a faixa e o outro a cinzento](docs/duelo-fechado.jpg) | ![Categorias e próximos duelos](docs/inicio-categorias.jpg) |
 | ![Todos os duelos, com filtro por categoria](docs/duelos.jpg) | ![Arquivo de resultados](docs/arquivo.jpg) |
 | ![Sugerir um duelo](docs/sugerir.jpg) | ![Contacto](docs/contacto.jpg) |
@@ -259,6 +259,6 @@ Todas do Wikimedia Commons:
 - Cão: Aciarium (CC BY 4.0)
 - Gato: AdinaVoicu (CC0)
 
-Streamers, YouTubers, consolas, jogos e os temas do dia a dia não têm fotografia: usam o cartaz desenhado pelo site.
+Os outros (jogadores, pilotos, músicos, streamers, clubes, jogos, séries e marcas) ainda não têm fotografia: usam o cartaz desenhado pelo site.
 
 As fotografias foram recortadas.

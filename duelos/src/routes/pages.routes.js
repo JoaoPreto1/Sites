@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
       description: destaque ? `${destaque.a.nome} ou ${destaque.b.nome}? ${destaque.pergunta} Vote de graça e veja o tubo do seu lado a encher. Um duelo por semana e um por dia.` : 'Votações "quem é melhor": um duelo por semana e um por dia.',
       schema: [schema.website(), schema.organizacao()],
     },
-    body: pub.homeBody({ destaque, abertos, agendados: todos.filter((d) => d.estado === 'agendado'), fechados: todos.filter((d) => d.estado === 'fechado'), horaDupla, atividade, contagem: contar(todos), sugestoes: sugestoes.slice(0, 4) }),
+    body: pub.homeBody({ destaque, abertos: abertos.slice(0, 6), agendados: todos.filter((d) => d.estado === 'agendado'), fechados: todos.filter((d) => d.estado === 'fechado'), horaDupla, atividade, contagem: contar(todos), sugestoes: sugestoes.slice(0, 4) }),
     scripts: ['duelo'],
     bodyClass: 'inicio',
     preload: destaque ? [preloadFoto(destaque.a.foto, '(max-width: 820px) 50vw, 40vw')] : [],

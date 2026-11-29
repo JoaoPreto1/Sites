@@ -78,10 +78,24 @@ export const argumentos = env.demo
       arg('g12', 'd-wuant-numeiro', 'b', 'u-demo-1', 'Marta', 'Os vídeos dele têm sempre uma ideia nova. Nunca é mais do mesmo.', 241, 1100),
       arg('g13', 'd-porto-lisboa', 'a', 'u-demo-0', 'Tiago', 'Come-se melhor, as pessoas são mais diretas e a Ribeira ao fim da tarde não tem igual.', 388, 2000),
       arg('g14', 'd-porto-lisboa', 'b', 'u-demo-3', 'Carla', 'Sol quase o ano todo, rio, praia a 20 minutos e sempre alguma coisa para fazer.', 356, 2300),
-      arg('g15', 'd-cao-gato', 'a', 'u-demo-4', 'Hugo', 'Faz a festa sempre que chegas a casa, mesmo que tenhas saído há cinco minutos.', 120, 90),
-      arg('g16', 'd-cao-gato', 'b', 'u-demo-1', 'Marta', 'Independente, limpo e não precisa de passear à chuva às sete da manhã.', 133, 150),
       arg('g17', 'd-playstation-xbox', 'a', 'u-demo-2', 'Nuno', 'Os exclusivos fazem toda a diferença.', 98, 500),
       arg('g18', 'd-playstation-xbox', 'b', 'u-demo-0', 'Tiago', 'Pagar uma mensalidade e ter centenas de jogos para experimentar é imbatível.', 87, 640),
+      arg('g20', 'd-mbappe-haaland', 'a', 'u-demo-1', 'Marta', 'A velocidade dele não é deste planeta. Quando arranca, ninguém o apanha.', 211, 600),
+      arg('g21', 'd-mbappe-haaland', 'b', 'u-demo-2', 'Nuno', 'Um avançado que marca de todas as maneiras. Na área é uma máquina.', 198, 700),
+      arg('g22', 'd-lebron-jordan', 'a', 'u-demo-0', 'Tiago', 'O maior marcador da história da NBA, e jogou ao mais alto nível durante mais de 20 anos.', 302, 1300),
+      arg('g23', 'd-lebron-jordan', 'b', 'u-demo-3', 'Carla', 'Seis finais, seis títulos. Nunca perdeu quando chegou lá.', 341, 1500),
+      arg('g24', 'd-drake-kendrick', 'a', 'u-demo-4', 'Hugo', 'Ninguém tem tantos êxitos. Metade das músicas da tua playlist são dele.', 187, 800),
+      arg('g25', 'd-drake-kendrick', 'b', 'u-demo-1', 'Marta', 'Cada álbum conta uma história. As letras são outro nível.', 256, 900),
+      arg('g26', 'd-kai-speed', 'a', 'u-demo-2', 'Nuno', 'As maratonas em direto dele juntam meio mundo a ver.', 143, 120),
+      arg('g27', 'd-kai-speed', 'b', 'u-demo-0', 'Tiago', 'Energia infinita. As viagens pelo mundo em direto são histórias de cinema.', 166, 150),
+      arg('g28', 'd-naruto-onepiece', 'a', 'u-demo-3', 'Carla', 'A história de quem ninguém acreditava e chegou ao topo. Clássico.', 154, 700),
+      arg('g29', 'd-naruto-onepiece', 'b', 'u-demo-4', 'Hugo', 'O mundo mais bem construído do anime. Cada ilha é uma aventura nova.', 189, 650),
+      arg('g30', 'd-ananas', 'a', 'u-demo-1', 'Marta', 'Doce e salgado juntos é perfeito. Experimentem sem preconceito.', 77, 60),
+      arg('g31', 'd-ananas', 'b', 'u-demo-2', 'Nuno', 'Fruta na pizza é crime. Ponto final.', 132, 45),
+      arg('g32', 'd-real-barca', 'a', 'u-demo-0', 'Tiago', 'Ninguém tem tantas Ligas dos Campeões. Os números falam.', 264, 1100),
+      arg('g33', 'd-real-barca', 'b', 'u-demo-3', 'Carla', 'La Masia e o futebol mais bonito que já se viu. Mais que um clube.', 249, 1200),
+      arg('g34', 'd-iphone-android', 'a', 'u-demo-4', 'Hugo', 'Funciona, dura anos e liga-se a tudo o resto sem dores de cabeça.', 118, 400),
+      arg('g35', 'd-iphone-android', 'b', 'u-demo-1', 'Marta', 'Escolhes o telemóvel, o preço e mudas tudo como quiseres.', 109, 450),
       arg('g19', 'd-fifa-pes', 'b', 'u-demo-3', 'Carla', 'Os jogos de PES na casa dos amigos depois das aulas eram outra coisa.', 176, 13000),
     ]
   : [];
@@ -90,16 +104,16 @@ const sug = (id, pergunta, aNome, bNome, categoria, votos, minutos, estado = 'no
 
 export const sugestoes = env.demo
   ? [
-      sug('s1', 'Qual é o melhor petisco?', 'Tremoços', 'Amendoins', 'comida', 312, 3000),
-      sug('s2', 'Quem foi o melhor da história?', 'Eusébio', 'Figo', 'futebol', 287, 5000),
-      sug('s3', 'Qual é o melhor prato de inverno?', 'Cozido à portuguesa', 'Arroz de pato', 'comida', 164, 7000),
-      sug('s4', 'Qual é o melhor doce de festa?', 'Arroz doce', 'Leite creme', 'doces', 139, 9000),
-      sug('s5', 'Qual é a melhor pastelaria?', 'Pão de Deus', 'Croissant', 'doces', 58, 400),
-      sug('s6', 'Qual é o streamer mais famoso?', 'Kai Cenat', 'IShowSpeed', 'criadores', 344, 1200),
-      sug('s7', 'Qual é o melhor jogo de sempre?', 'Minecraft', 'GTA V', 'jogos', 276, 2600),
-      sug('s8', 'Qual é a melhor cidade para estudar?', 'Coimbra', 'Braga', 'cidades', 121, 4000),
-      sug('s9', 'Qual é a melhor estação do ano?', 'Verão', 'Inverno', 'vida', 97, 800),
-      sug('s10', 'Qual é o melhor animal para ter num apartamento?', 'Coelho', 'Peixe', 'animais', 44, 300),
+      sug('s1', 'Qual é o melhor streamer de sempre?', 'Ninja', 'xQc', 'criadores', 344, 1200),
+      sug('s2', 'Quem é o maior de sempre?', 'Pelé', 'Maradona', 'futebol', 312, 3000),
+      sug('s3', 'Qual é a melhor marca de carros?', 'BMW', 'Mercedes', 'tecnologia', 287, 5000),
+      sug('s4', 'Quem é o melhor rapper de sempre?', 'Eminem', 'Tupac', 'musica', 264, 2200),
+      sug('s5', 'Qual é a melhor saga?', 'Star Wars', 'Marvel', 'series', 231, 4100),
+      sug('s6', 'Qual é o melhor jogo de futebol?', 'EA FC', 'eFootball', 'jogos', 198, 2600),
+      sug('s7', 'Qual é a melhor cidade do mundo?', 'Nova Iorque', 'Londres', 'cidades', 176, 4000),
+      sug('s8', 'Quem ganha?', 'Travis Scott', 'Kanye West', 'musica', 152, 800),
+      sug('s9', 'Qual é o melhor fast food?', "McDonald's", 'Burger King', 'comida', 133, 300),
+      sug('s10', 'Quem é o melhor tenista de agora?', 'Alcaraz', 'Sinner', 'desporto', 97, 500),
     ]
   : [];
 

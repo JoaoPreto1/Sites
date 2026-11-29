@@ -54,7 +54,7 @@ export function iniciais(nome) {
 // Quem não tem fotografia com licença livre leva um cartaz desenhado: iniciais grandes na cor do lado
 export function cartaz(l, chave, { alt } = {}) {
   const decorativo = alt === '';
-  return `<span class="cartaz cartaz--${chave}"${decorativo ? ' aria-hidden="true"' : ` role="img" aria-label="${esc(alt ?? `Cartaz de ${l.nome}`)}"`}><span class="cartaz__i" aria-hidden="true">${esc(l.marca ?? iniciais(l.nome))}</span><span class="cartaz__n" aria-hidden="true">${esc(l.nome)}</span></span>`;
+  return `<span class="cartaz cartaz--${chave}"${decorativo ? ' aria-hidden="true"' : ` role="img" aria-label="${esc(alt ?? `Cartaz de ${l.nome}`)}"`}><span class="cartaz__i${(l.marca ?? '').length > 2 ? ' cartaz__i--3' : ''}" aria-hidden="true">${esc(l.marca ?? iniciais(l.nome))}</span><span class="cartaz__n" aria-hidden="true">${esc(l.nome)}</span></span>`;
 }
 
 // Fotografia do lado, ou o cartaz quando não há
@@ -182,7 +182,7 @@ export const cartoes = (lista, opts) => `<ul class="dcs">${lista.map((d) => cart
 // Mosaico das categorias, com uma fotografia e quantos duelos tem cada uma
 export function categoriasGrelha(contagem) {
   return `<ul class="cats">${CATEGORIAS.map(
-    (c) => `<li><a class="cat" href="/duelos?categoria=${c.slug}">${c.foto ? foto(c.foto, { sizes: '(max-width: 700px) 50vw, 300px', alt: '' }) : ((p) => `<span class="cat__sem" aria-hidden="true" style="--n:${p.length}">${esc(p)}</span>`)(c.nome.includes(' e ') ? c.nome.split(' ')[0] : c.nome)}<span class="cat__tx"><b>${esc(c.nome)}</b><small>${contagem[c.slug]?.abertos ? `${contagem[c.slug].abertos} ${contagem[c.slug].abertos === 1 ? 'duelo aberto' : 'duelos abertos'}` : `${contagem[c.slug]?.total ?? 0} ${contagem[c.slug]?.total === 1 ? 'duelo' : 'duelos'}`}</small></span></a></li>`,
+    (c) => `<li><a class="cat" href="/duelos?categoria=${c.slug}">${c.foto ? foto(c.foto, { sizes: '(max-width: 700px) 50vw, 300px', alt: '' }) : ((p) => `<span class="cat__sem" aria-hidden="true" style="--n:${p.length}">${esc(p)}</span>`)(c.nome.includes(' e ') ? c.nome.split(/[ ,]/)[0] : c.nome)}<span class="cat__tx"><b>${esc(c.nome)}</b><small>${contagem[c.slug]?.abertos ? `${contagem[c.slug].abertos} ${contagem[c.slug].abertos === 1 ? 'duelo aberto' : 'duelos abertos'}` : `${contagem[c.slug]?.total ?? 0} ${contagem[c.slug]?.total === 1 ? 'duelo' : 'duelos'}`}</small></span></a></li>`,
   ).join('')}</ul>`;
 }
 

@@ -26,14 +26,14 @@ export const REGRAS = {
 
 export const CATEGORIAS = [
   { slug: 'futebol', nome: 'Futebol', foto: 'messi' },
-  { slug: 'tenis', nome: 'Ténis', foto: 'nadal' },
-  { slug: 'comida', nome: 'Comida', foto: 'francesinha' },
-  { slug: 'doces', nome: 'Doces', foto: 'nata' },
+  { slug: 'desporto', nome: 'Outros desportos', foto: 'nadal' },
   { slug: 'criadores', nome: 'Streamers e YouTubers', foto: null },
+  { slug: 'musica', nome: 'Música', foto: null },
   { slug: 'jogos', nome: 'Videojogos', foto: null },
+  { slug: 'series', nome: 'Séries, filmes e anime', foto: null },
+  { slug: 'tecnologia', nome: 'Tecnologia', foto: null },
+  { slug: 'comida', nome: 'Comida', foto: 'francesinha' },
   { slug: 'cidades', nome: 'Cidades', foto: 'porto' },
-  { slug: 'animais', nome: 'Animais', foto: 'gato' },
-  { slug: 'vida', nome: 'Dia a dia', foto: null },
 ];
 export const categoriaDe = (slug) => CATEGORIAS.find((c) => c.slug === slug) ?? null;
 

@@ -38,7 +38,7 @@ const anos = (n) => {
 };
 
 test('páginas públicas com SEO, JSON-LD e cabeçalhos de segurança', async () => {
-  for (const path of ['/', '/duelos', '/duelos?categoria=doces', '/duelos/messi-vs-ronaldo', '/duelos/francesinha-vs-bifana', '/duelos/sardinha-vs-bacalhau', '/arquivo', '/arquivo?categoria=tenis', '/como-funciona', '/sugerir', '/contacto', '/termos', '/privacidade', '/cookies']) {
+  for (const path of ['/', '/duelos', '/duelos?categoria=musica', '/duelos/messi-vs-ronaldo', '/duelos/francesinha-vs-bifana', '/duelos/breaking-bad-vs-game-of-thrones', '/arquivo', '/arquivo?categoria=desporto', '/como-funciona', '/sugerir', '/contacto', '/termos', '/privacidade', '/cookies']) {
     const r = await call(path);
     assert.equal(r.status, 200, path);
     assert.match(r.data, /<link rel="canonical"/, path);
@@ -60,7 +60,7 @@ test('páginas públicas com SEO, JSON-LD e cabeçalhos de segurança', async ()
   assert.match((await call('/robots.txt')).data, /Disallow: \/conta\$\n/);
   assert.equal((await call('/conta')).headers.get('x-robots-tag'), 'noindex, nofollow');
   // Um duelo que ainda não abriu não deixa comprar super-votos
-  assert.equal((await call('/super-voto/sardinha-vs-bacalhau')).status, 302);
+  assert.equal((await call('/super-voto/breaking-bad-vs-game-of-thrones')).status, 302);
 });
 
 test('voto grátis: um por pessoa em cada duelo, e só em duelos abertos', async () => {
@@ -76,7 +76,7 @@ test('voto grátis: um por pessoa em cada duelo, e só em duelos abertos', async
   assert.equal(outra.status, 409);
   assert.equal((await call('/api/duelos/messi-vs-ronaldo/votos', { method: 'POST', body: { lado: 'c' } })).status, 400);
   assert.equal((await call('/api/duelos/francesinha-vs-bifana/votos', { method: 'POST', body: { lado: 'a' } })).status, 409);
-  assert.equal((await call('/api/duelos/sardinha-vs-bacalhau/votos', { method: 'POST', body: { lado: 'a' } })).status, 409);
+  assert.equal((await call('/api/duelos/breaking-bad-vs-game-of-thrones/votos', { method: 'POST', body: { lado: 'a' } })).status, 409);
 });
 
 test('super-voto: precisa de conta, confirmações e respeita o preço e os pontos', async () => {
