@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { clearErrors, showErrors } from '../forms.js';
-import { loginUrl } from '../session.js';
+import { currentUser, loginUrl } from '../session.js';
 import { announce, esc, euros, hora, num } from '../utils.js';
 
 const raiz = document.querySelector('[data-compra]');
@@ -29,6 +29,8 @@ function resumo() {
 }
 
 async function iniciar() {
+  // Sem sessão guardada vai logo entrar, sem pedir nada ao servidor
+  if (!currentUser()) return window.location.replace(loginUrl());
   try {
     const r = await api('/conta/limites', { auth: true });
     limites = r.limites;
