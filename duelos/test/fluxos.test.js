@@ -38,7 +38,7 @@ const anos = (n) => {
 };
 
 test('páginas públicas com SEO, JSON-LD e cabeçalhos de segurança', async () => {
-  for (const path of ['/', '/duelos', '/duelos?categoria=doces', '/duelos/messi-vs-ronaldo', '/duelos/francesinha-vs-bifana', '/arquivo', '/como-funciona', '/termos', '/privacidade', '/cookies']) {
+  for (const path of ['/', '/duelos', '/duelos?categoria=doces', '/duelos/messi-vs-ronaldo', '/duelos/francesinha-vs-bifana', '/duelos/sardinha-vs-bacalhau', '/arquivo', '/arquivo?categoria=tenis', '/como-funciona', '/sugerir', '/contacto', '/termos', '/privacidade', '/cookies']) {
     const r = await call(path);
     assert.equal(r.status, 200, path);
     assert.match(r.data, /<link rel="canonical"/, path);
@@ -49,10 +49,15 @@ test('páginas públicas com SEO, JSON-LD e cabeçalhos de segurança', async ()
   assert.match((await call('/')).data, /"@type":"WebSite"/);
   assert.match((await call('/duelos/messi-vs-ronaldo')).data, /"@type":"DiscussionForumPosting"/);
   assert.match((await call('/como-funciona')).data, /"@type":"FAQPage"/);
-  assert.match((await call('/duelos/francesinha-vs-bifana')).data, /Venceu <strong>Francesinha<\/strong>/);
+  const fechado = (await call('/duelos/francesinha-vs-bifana')).data;
+  assert.match(fechado, /<span>Venceu<\/span> <strong>Francesinha<\/strong>/);
+  assert.match(fechado, /foto--venceu/);
+  assert.match(fechado, /<figure class="graf">/, 'o duelo fechado tem o gráfico da evolução');
+  assert.match((await call('/contacto')).data, /"@type":"ContactPage"/);
+  assert.match((await call('/')).data, /data-hd/, 'a pastilha da hora dupla está no cabeçalho');
   assert.equal((await call('/duelos/nao-existe')).status, 404);
   assert.match((await call('/sitemap.xml')).data, /\/duelos\/messi-vs-ronaldo<\/loc>/);
-  assert.match((await call('/robots.txt')).data, /Disallow: \/conta/);
+  assert.match((await call('/robots.txt')).data, /Disallow: \/conta\$\n/);
   assert.equal((await call('/conta')).headers.get('x-robots-tag'), 'noindex, nofollow');
   // Um duelo que ainda não abriu não deixa comprar super-votos
   assert.equal((await call('/super-voto/sardinha-vs-bacalhau')).status, 302);
