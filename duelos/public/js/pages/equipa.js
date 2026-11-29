@@ -28,7 +28,7 @@ const contador = (k, n) => {
 // ---------- Resumo e duelos ----------
 function mostrar(p) {
   duelos = p.duelos;
-  numeros.innerHTML = `<div><b>${euros(p.receitaHoje)}</b>receita de hoje</div><div><b>${num(p.comprasHoje)}</b>compras hoje · ${num(p.pessoasHoje)} ${p.pessoasHoje === 1 ? 'pessoa' : 'pessoas'}</div><div><b>${euros(p.receitaTotal)}</b>receita total</div><div><b>${p.horaDupla.ativa ? 'Agora' : esc(quando(p.horaDupla.proxima).split(', ')[1])}</b>${p.horaDupla.ativa ? 'hora dupla a decorrer' : 'próxima hora dupla'}</div>`;
+  numeros.innerHTML = `<div><b>${euros(p.receitaHoje)}</b>receita de hoje</div><div><b>${num(p.comprasHoje)}</b>compras hoje · ${num(p.pessoasHoje)} ${p.pessoasHoje === 1 ? 'pessoa' : 'pessoas'}</div><div><b>${euros(p.partePlataforma)}</b>a parte do site (de ${euros(p.receitaTotal)}; ${euros(p.parteCriadores)} para criadores)</div><div><b>${p.horaDupla.ativa ? 'Agora' : esc(quando(p.horaDupla.proxima).split(', ')[1])}</b>${p.horaDupla.ativa ? 'hora dupla a decorrer' : 'próxima hora dupla'}</div>`;
   numeros.removeAttribute('aria-busy');
 
   // Barras da receita dos últimos 14 dias
@@ -270,8 +270,77 @@ listaMsg.addEventListener('click', async (e) => {
   }
 });
 
+// ---------- Comunidade: revisão, criadores e levantamentos ----------
+const listaRev = document.querySelector('[data-revisao]');
+const listaCri = document.querySelector('[data-criadores]');
+const listaLev = document.querySelector('[data-levantamentos]');
+
+async function carregarRevisao() {
+  const { duelos: lista } = await api('/equipa/revisao', { auth: true });
+  contador('revisao', lista.length);
+  listaRev.innerHTML = lista.length
+    ? lista.map((d) => `<li class="eq-i"><div><b>${esc(d.a.nome)} vs ${esc(d.b.nome)}</b><small>${esc(d.pergunta)} · ${esc(d.categoriaNome)} · ${d.tipo === 'diario' ? '1 dia' : '7 dias'} · por @${esc(d.criador.handle)}</small></div>
+      <div class="acoes"><button class="bt bt--peq bt--cheio" type="button" data-aprovar="${esc(d.id)}">Aprovar</button><button class="bt bt--peq bt--linha" type="button" data-rejeitar="${esc(d.id)}">Rejeitar</button></div></li>`).join('')
+    : '<li class="vazio">Nada por rever.</li>';
+}
+
+listaRev.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-aprovar], [data-rejeitar]');
+  if (!b) return;
+  try {
+    await api(`/equipa/revisao/${b.dataset.aprovar ?? b.dataset.rejeitar}`, { method: 'POST', auth: true, body: { decisao: b.dataset.aprovar ? 'aprovar' : 'rejeitar' } });
+    toast(b.dataset.aprovar ? 'Duelo aprovado e aberto' : 'Duelo rejeitado');
+    carregarRevisao();
+    carregar();
+  } catch (err) {
+    toast(err.message, { erro: true });
+  }
+});
+
+async function carregarCriadores() {
+  const { criadores } = await api('/equipa/criadores', { auth: true });
+  contador('criadores', criadores.filter((c) => c.pedidoCertificacao?.estado === 'pendente').length);
+  listaCri.innerHTML = criadores.length
+    ? criadores.map((c) => `<li class="eq-i"><div><b>${esc(c.nome)} <span class="cor-b">@${esc(c.handle)}</span> ${c.certificado ? '<span class="selo-cert" title="Certificado"><span aria-hidden="true">✓</span><span class="sr"> certificado</span></span>' : ''}</b><small>${esc(c.email)} · ${num(c.duelos)} duelos · gerou ${euros(c.gerado)} (parte dele ${euros(c.parte)})</small>${c.pedidoCertificacao?.estado === 'pendente' ? `<p class="eq-msg">Pedido de certificação: “${esc(c.pedidoCertificacao.motivo)}”</p>` : ''}</div>
+      <div class="acoes">${c.certificado ? `<button class="bt bt--peq bt--linha" type="button" data-certificar="${esc(c.id)}" data-valor="false">Tirar certificação</button>` : `<button class="bt bt--peq bt--cheio" type="button" data-certificar="${esc(c.id)}" data-valor="true">Certificar</button>${c.pedidoCertificacao?.estado === 'pendente' ? `<button class="bt bt--peq bt--linha" type="button" data-certificar="${esc(c.id)}" data-valor="false">Recusar</button>` : ''}`}</div></li>`).join('')
+    : '<li class="vazio">Ainda não há criadores.</li>';
+}
+
+listaCri.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-certificar]');
+  if (!b) return;
+  try {
+    await api(`/equipa/criadores/${b.dataset.certificar}`, { method: 'PATCH', auth: true, body: { certificado: b.dataset.valor === 'true' } });
+    toast(b.dataset.valor === 'true' ? 'Criador certificado' : 'Feito');
+    carregarCriadores();
+  } catch (err) {
+    toast(err.message, { erro: true });
+  }
+});
+
+async function carregarLevantamentos() {
+  const { levantamentos } = await api('/equipa/levantamentos', { auth: true });
+  contador('levantamentos', levantamentos.filter((l) => l.estado === 'pendente').length);
+  listaLev.innerHTML = levantamentos.length
+    ? levantamentos.map((l) => `<li class="eq-i${l.estado === 'pago' ? ' eq-i--lida' : ''}"><div><b>${euros(l.euros)} para @${esc(l.handle)}</b><small>pedido ${esc(ha(l.createdAt))}${l.pagoEm ? ` · pago ${esc(quando(l.pagoEm))}` : ''}</small></div>
+      <div class="acoes">${l.estado === 'pago' ? '<span class="estado estado--aberto">Pago</span>' : `<button class="bt bt--peq bt--cheio" type="button" data-pagar="${esc(l.id)}">Marcar como pago</button>`}</div></li>`).join('')
+    : '<li class="vazio">Sem levantamentos.</li>';
+}
+
+listaLev.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pagar]');
+  if (!b || !confirm('Confirmar que este levantamento foi pago?')) return;
+  try {
+    await api(`/equipa/levantamentos/${b.dataset.pagar}/pagar`, { method: 'POST', auth: true });
+    toast('Levantamento pago');
+    carregarLevantamentos();
+  } catch (err) {
+    toast(err.message, { erro: true });
+  }
+});
+
 function carregarSeparador(k) {
-  const f = { sugestoes: carregarSugestoes, argumentos: carregarArgumentos, mensagens: carregarMensagens }[k];
+  const f = { revisao: carregarRevisao, criadores: carregarCriadores, levantamentos: carregarLevantamentos, sugestoes: carregarSugestoes, argumentos: carregarArgumentos, mensagens: carregarMensagens }[k];
   f?.().catch((err) => toast(err.message, { erro: true }));
 }
 
@@ -280,5 +349,5 @@ seps = separadores(raiz, { aoMudar: (k) => carregarSeparador(k) });
 if (await requireRole('equipa')) {
   carregar().catch((err) => toast(err.message, { erro: true }));
   // Os contadores dos separadores aparecem logo
-  Promise.all([carregarSugestoes(), carregarArgumentos(), carregarMensagens()]).catch(() => {});
+  Promise.all([carregarRevisao(), carregarCriadores(), carregarLevantamentos(), carregarSugestoes(), carregarArgumentos(), carregarMensagens()]).catch(() => {});
 }
