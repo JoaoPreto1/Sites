@@ -19,11 +19,12 @@
 .des__lead { font-size: 17px; color: var(--cinza-e); max-width: 520px; margin-bottom: 44px; }
 .escolhas--tec { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
 .escolha__p { height: 70px; margin: -14px -16px 8px; }
-.escolha--off { opacity: 0.5; }
+.escolha--off { background: #e9e3d8; border-style: dashed; }
+.escolha--off b { text-decoration: line-through; }
 .escolha--off input { pointer-events: none; }
 
 .conta { background: var(--tinta); color: var(--creme); padding: 26px 26px 22px; }
-.conta h2 { font-family: var(--sans); color: var(--ouro); margin-bottom: 12px; }
+.papel .conta h2.mono { font-family: var(--sans); color: var(--ouro); margin-bottom: 12px; }
 .conta li { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; border-bottom: 1px dashed rgba(241, 237, 230, 0.2); font-size: 15px; }
 .conta__t { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
 .conta__t b { font-family: var(--serif); font-weight: 400; font-size: 44px; letter-spacing: 0; text-transform: none; }

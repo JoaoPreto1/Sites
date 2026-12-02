@@ -9,7 +9,8 @@ function secret(name, devFallback) {
 
 const port = Number(process.env.PORT) || 3016;
 const siteUrl = (process.env.SITE_URL || `http://localhost:${port}`).replace(/\/$/, '');
-if (isProduction && !siteUrl.startsWith('https://')) throw new Error('Em produção o SITE_URL tem de usar https://');
+// Em produção exige https, exceto para experimentar a versão de produção em localhost
+if (isProduction && !siteUrl.startsWith('https://') && !/^http:\/\/localhost(:\d+)?$/.test(siteUrl)) throw new Error('Em produção o SITE_URL tem de usar https://');
 
 export const env = {
   isProduction,

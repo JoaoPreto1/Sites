@@ -24,12 +24,12 @@ export const howBody = () => `${pageHead({ kicker: 'Como funciona', title: 'Trê
 <section class="sec papel como">
   <div class="como__g">
     <div>
-      <p class="mono ouro">As visitas</p>
+      <h2 class="mono ouro">As visitas</h2>
       <ul class="visitas">${Object.values(APPOINTMENTS).map((a) => `<li><b>${esc(a.label)}</b><span>${a.minutes} min</span><p>${esc(a.text)}</p></li>`).join('')}</ul>
       <p class="heroi__ac"><a class="bt" href="/marcar?tipo=consulta">Marcar a primeira consulta</a></p>
     </div>
     <div>
-      <p class="mono ouro">As fases</p>
+      <h2 class="mono ouro">As fases</h2>
       ${steps()}
     </div>
   </div>
