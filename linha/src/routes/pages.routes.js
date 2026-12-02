@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { FABRICS, GARMENTS, PATTERNS, SEASONS } from '../config/site.js';
 import { absolute } from '../seo/head.js';
 import { breadcrumbs, fabricList, fabricProduct, store, website } from '../seo/schema.js';
+import { designBody, stateFrom } from '../views/pages/desenhar.js';
 import { detailBody as fabricBody, listBody as fabricsBody } from '../views/pages/tecidos.js';
 import * as at from '../services/atelier.service.js';
 import { documentHtml } from '../views/document.js';
@@ -84,6 +85,26 @@ router.get('/tecidos/:slug', async (req, res, next) => {
     body: fabricBody({ f, others }),
     data: initialData({ fabric: { slug: f.slug, pattern: f.pattern, base: f.base, line: f.line } }),
     scripts: ['tecido'],
+  });
+});
+
+router.get('/desenhar', async (req, res) => {
+  const state = stateFrom(req.query);
+  const fabrics = await at.fabricsWithStock();
+  send(req, res, {
+    page: {
+      title: 'Desenhar uma peça por medida',
+      description: `Escolhe a peça, o tecido, a lapela, o fecho, o forro e os bolsos e vê o preço na hora. Fatos por medida desde ${GARMENTS[0].price.toLocaleString('pt-PT')} €, prontos em seis semanas.`,
+      path: '/desenhar',
+      schema: [breadcrumbs([['Início', '/'], ['Desenhar', '/desenhar']])],
+    },
+    bodyClass: 'fixo',
+    body: designBody({ state, quote: at.quote(state), fabrics }),
+    data: initialData({
+      fabrics: fabrics.map(({ slug, name, pattern, base, line, metres, tierLabel, extra }) => ({ slug, name, pattern, base, line, metres, tierLabel, extra })),
+      garments: GARMENTS.map(({ slug, name, options, metres }) => ({ slug, name, options, metres })),
+    }),
+    scripts: ['desenhar'],
   });
 });
 
