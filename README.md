@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-15-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-16-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design pensado para esse negócio e n
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 16 | [Linha](linha/) | Alfaiataria por medida no Chiado, com um pano de risca de giz em 3D que cede ao rato, desenhador de peças e provas marcadas | 2 dez 2026 | 3016 |
 | 15 | [Duelos](duelos/) | Votações "quem é melhor" com temas de todo o mundo (futebol, NBA, F1, rap, streamers, jogos, anime), com dois tubos que enchem com os votos, super-votos a 1 € e criadores que ganham 60 a 70 % dos seus duelos | 29 nov 2026 | 3015 |
 | 14 | [Cume](cume/) | Expedições de montanha, com o nome atrás do pico e a subida contada ao rolar | 29 nov 2026 | 3014 |
 | 13 | [Zénite](zenite/) | Planetário e observatório em Coimbra, com a Lua desta noite em 3D | 29 nov 2026 | 3013 |
@@ -43,6 +44,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
+| 30 nov a 6 dez 2026 | Linha | 1 / 3 | ⏳ Em curso |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
@@ -50,6 +52,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="linha/"><img src="linha/docs/capa.jpg" alt="Linha" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quarta, 2 dez 2026</strong></p>
+      <h3><a href="linha/">Linha</a></h3>
+      <p>Alfaiataria por medida no Chiado (fictícia). A página inicial é um pano de risca de giz em 3D (three.js) que cai em pregas e cede onde passa o rato ou o dedo, atravessado por uma fita métrica, com o título "Feito à tua medida" por cima; quatro amostras trocam o tecido. Nove tecidos desenhados pelo próprio site (risca de giz, príncipe de Gales, espinha, tweed), com filtros, metros em armazém e uma lupa que mostra a trama. Desenhador de peças com o casaco em SVG a mudar com a lapela, o fecho, os bolsos e o forro, e a conta na hora. Marcação de consulta, prova ou levantamento por dia, hora e alfaiate, com uma etiqueta de cartão. Área do cliente com as seis fases de cada encomenda sobre uma fita e as medidas numa figura, e painel do atelier com agenda por alfaiate, quadro de encomendas e stock de tecido. Lighthouse 99 a 100.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -179,7 +192,7 @@ O mais recente primeiro.
 
 ### ⏳ Próximo
 
-Ainda por escolher. A meta desta semana já está cumprida; a próxima semana começa a 30 nov.
+Ainda por escolher. Faltam dois sites para a meta desta semana (30 nov a 6 dez).
 
 ## 🧰 Base comum
 
