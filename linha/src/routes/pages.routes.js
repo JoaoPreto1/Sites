@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { FABRICS } from '../config/site.js';
+import { FABRICS, GARMENTS, PATTERNS, SEASONS } from '../config/site.js';
 import { absolute } from '../seo/head.js';
-import { store, website } from '../seo/schema.js';
+import { breadcrumbs, fabricList, fabricProduct, store, website } from '../seo/schema.js';
+import { detailBody as fabricBody, listBody as fabricsBody } from '../views/pages/tecidos.js';
 import * as at from '../services/atelier.service.js';
 import { documentHtml } from '../views/document.js';
 import { initialData } from '../views/html.js';
@@ -47,6 +48,42 @@ router.get('/', async (req, res) => {
     body: homeBody({ fabricsList: await at.fabricsWithStock() }),
     data: initialData({ fabrics: heroFabricsData() }),
     scripts: ['inicio'],
+  });
+});
+
+router.get('/tecidos', async (req, res) => {
+  const pattern = PATTERNS[req.query.padrao] ? req.query.padrao : null;
+  const season = SEASONS[req.query.estacao] ? req.query.estacao : null;
+  const all = await at.fabricsWithStock();
+  // Um tecido de "todo o ano" também serve no verão e no inverno
+  const list = all.filter((f) => (!pattern || f.pattern === pattern) && (!season || f.season === season || (season !== 'todo' && f.season === 'todo')));
+  send(req, res, {
+    page: {
+      title: pattern ? `Tecidos: ${PATTERNS[pattern].toLowerCase()}` : 'Tecidos',
+      description: `Os ${all.length} tecidos do atelier, de Biella, Huddersfield, das Hébridas e da Covilhã: composição, peso, estação e os metros que ainda temos de cada um.`,
+      path: '/tecidos',
+      schema: [fabricList(), breadcrumbs([['Início', '/'], ['Tecidos', '/tecidos']])],
+    },
+    body: fabricsBody({ list, pattern, season, total: all.length }),
+  });
+});
+
+router.get('/tecidos/:slug', async (req, res, next) => {
+  if (!FABRICS.some((f) => f.slug === req.params.slug)) return next();
+  const f = await at.fabricWithStock(req.params.slug);
+  const all = await at.fabricsWithStock();
+  const near = all.filter((o) => o.slug !== f.slug && (o.pattern === f.pattern || o.season === f.season));
+  const others = (near.length >= 4 ? near : [...near, ...all.filter((o) => o.slug !== f.slug && !near.includes(o))]).slice(0, 4);
+  send(req, res, {
+    page: {
+      title: `${f.name}, ${f.weight} g/m`,
+      description: `${f.note} ${f.composition}, de ${f.origin}. Um fato por medida neste tecido custa ${(GARMENTS[0].price + f.extra).toLocaleString('pt-PT')} €.`,
+      path: `/tecidos/${f.slug}`,
+      schema: [fabricProduct(f), breadcrumbs([['Início', '/'], ['Tecidos', '/tecidos'], [f.name, `/tecidos/${f.slug}`]])],
+    },
+    body: fabricBody({ f, others }),
+    data: initialData({ fabric: { slug: f.slug, pattern: f.pattern, base: f.base, line: f.line } }),
+    scripts: ['tecido'],
   });
 });
 
