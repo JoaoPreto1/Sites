@@ -59,11 +59,11 @@ export const TIERS = [
 
 // Peças: preço base com tecido clássico, metros de tecido gastos e provas
 export const GARMENTS = [
-  { slug: 'fato', name: 'Fato de duas peças', short: 'Fato', price: 1150, metres: 3.2, fittings: 2, text: 'Casaco e calças, cortados a partir de um molde só teu.' },
-  { slug: 'fato-colete', name: 'Fato de três peças', short: 'Três peças', price: 1390, metres: 3.8, fittings: 2, text: 'Casaco, calças e colete do mesmo tecido.' },
-  { slug: 'casaco', name: 'Casaco avulso', short: 'Casaco', price: 790, metres: 2, fittings: 2, text: 'Para usar com calças de outra cor ou com ganga.' },
-  { slug: 'sobretudo', name: 'Sobretudo', short: 'Sobretudo', price: 1250, metres: 3, fittings: 2, text: 'Comprido até ao joelho, com forro inteiro.' },
-  { slug: 'calcas', name: 'Calças', short: 'Calças', price: 340, metres: 1.3, fittings: 1, text: 'Com ou sem pinças, bainha à medida do sapato.' },
+  { slug: 'fato', name: 'Fato de duas peças', short: 'Fato', price: 1150, metres: 3.2, fittings: 2, options: ['lapela', 'botoes', 'forro', 'bolsos'], text: 'Casaco e calças, cortados a partir de um molde só teu.' },
+  { slug: 'fato-colete', name: 'Fato de três peças', short: 'Três peças', price: 1390, metres: 3.8, fittings: 2, options: ['lapela', 'botoes', 'forro', 'bolsos'], text: 'Casaco, calças e colete do mesmo tecido.' },
+  { slug: 'casaco', name: 'Casaco avulso', short: 'Casaco', price: 790, metres: 2, fittings: 2, options: ['lapela', 'botoes', 'forro', 'bolsos'], text: 'Para usar com calças de outra cor ou com ganga.' },
+  { slug: 'sobretudo', name: 'Sobretudo', short: 'Sobretudo', price: 1250, metres: 3, fittings: 2, options: ['lapela', 'botoes', 'forro', 'bolsos'], text: 'Comprido até ao joelho, com forro inteiro.' },
+  { slug: 'calcas', name: 'Calças', short: 'Calças', price: 340, metres: 1.3, fittings: 1, options: [], text: 'Com ou sem pinças, bainha à medida do sapato.' },
 ];
 
 export const OPTIONS = {

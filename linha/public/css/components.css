@@ -1,0 +1,40 @@
+/* ——— Botão de amostra (pano 3D e desenhador) ——— */
+.amostra { display: grid; gap: 8px; width: 112px; padding: 0; background: none; border: 0; text-align: left; color: inherit; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.35; }
+.amostra__p { height: 138px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); transition: transform 0.25s; }
+.amostra:hover .amostra__p { transform: translateY(-4px); }
+.amostra[aria-pressed='true'] .amostra__p { outline: 1.5px solid var(--creme); outline-offset: 4px; }
+.amostra span:last-child { color: var(--cinza); }
+.amostra[aria-pressed='true'] span:last-child { color: var(--creme); }
+
+/* ——— Cartões de tecido ——— */
+.tecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: clamp(26px, 3vw, 44px) 22px; }
+.tec a { display: grid; gap: 6px; text-decoration: none; }
+.tec__p { aspect-ratio: 4 / 5; margin-bottom: 10px; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* a ponta do tecido dobra quando se passa por cima */
+.tec__p::before { content: ''; position: absolute; right: 0; bottom: 0; width: 0; height: 0; background: linear-gradient(135deg, rgba(0, 0, 0, 0.35) 50%, var(--creme) 50%); transition: width 0.35s, height 0.35s; z-index: 1; }
+.tec a:hover .tec__p { transform: translateY(-6px); }
+.tec a:hover .tec__p::before { width: 46px; height: 46px; }
+.tec__n { font-family: var(--serif); font-size: 26px; line-height: 1.1; }
+.tec a:hover .tec__n { font-style: italic; }
+.tec__m { font-size: 14px; color: var(--cinza-e); }
+.tec__x { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--linha-e); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+.sec__mais { margin-top: 44px; display: flex; justify-content: flex-end; }
+
+.nota { font-size: 14px; color: var(--cinza); }
+.papel .nota { color: var(--cinza-e); }
+
+/* ——— Passos de um formulário longo ——— */
+.passo { border: 0; margin: 0; padding: 0 0 34px; min-width: 0; }
+.passo + .passo { padding-top: 30px; border-top: 1px solid var(--linha-e); }
+.passo legend { display: flex; gap: 14px; align-items: baseline; padding: 0; margin-bottom: 18px; font-family: var(--serif); font-size: 30px; line-height: 1.1; }
+.passo legend span { font: 600 11px var(--sans); letter-spacing: 0.16em; color: var(--ouro-e); }
+.escolhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.escolha { position: relative; display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #8c867c; background: #fbf9f5; cursor: pointer; min-width: 0; }
+.escolha input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.escolha b { font-weight: 600; font-size: 15px; }
+.escolha small { font-size: 13px; color: var(--cinza-e); }
+.escolha:hover { border-color: var(--tinta); }
+.escolha:has(input:checked) { background: var(--tinta); color: var(--creme); border-color: var(--tinta); }
+.escolha:has(input:checked) small { color: var(--cinza); }
+.escolha:has(input:focus-visible) { outline: 2px solid var(--ouro-e); outline-offset: 2px; }
+.escolha:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }

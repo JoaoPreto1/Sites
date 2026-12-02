@@ -34,6 +34,8 @@ export function quote({ garment, fabric, options = {} }) {
   if (tier.extra) lines.push({ label: `Tecido ${tier.label.toLowerCase()} (${f.name})`, value: tier.extra });
   const chosen = {};
   for (const [key, opt] of Object.entries(OPTIONS)) {
+    // As calças não têm lapela, fecho, forro nem bolsos à escolha
+    if (!g.options.includes(key)) continue;
     const value = options[key] && opt.values[options[key]] ? options[key] : Object.keys(opt.values)[0];
     chosen[key] = value;
     const [label, extra] = opt.values[value];
