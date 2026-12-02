@@ -17,7 +17,7 @@ export function designBody({ state, quote, fabrics }) {
   return `<section class="des">
   <div class="des__palco" data-palco>
     <div class="des__fig" data-figura aria-hidden="true">${swatch(fabrics.find((f) => f.slug === state.fabric), 'des__pano')}</div>
-    <p class="des__leg" data-legenda>${esc(g.name)} em ${esc(fabrics.find((f) => f.slug === state.fabric).name.toLowerCase())}</p>
+    <p class="des__leg" data-legenda>${esc(g.name)} em ${esc(fabrics.find((f) => f.slug === state.fabric).name.replace(/^./, (c) => c.toLowerCase()))}</p>
     <p class="des__dica" aria-hidden="true">Passa o rato pela peça para a ver de lado</p>
   </div>
   <div class="des__form papel">

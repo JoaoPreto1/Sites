@@ -72,7 +72,7 @@ async function loadOrders() {
     ordersBox.dataset.loaded = '1';
     const chosen = params.get('encomenda');
     ordersBox.innerHTML = orders.length
-      ? `<div class="campo"><label for="orderId">Encomenda</label><select id="orderId" name="orderId"><option value="">Escolhe a encomenda</option>${orders.map((o) => `<option value="${esc(o.id)}"${o.id === chosen ? ' selected' : ''}>N.º ${o.number} · ${esc(o.garmentName)} em ${esc(o.fabricName.toLowerCase())} · ${esc(o.stageLabel)}</option>`).join('')}</select></div>`
+      ? `<div class="campo"><label for="orderId">Encomenda</label><select id="orderId" name="orderId"><option value="">Escolhe a encomenda</option>${orders.map((o) => `<option value="${esc(o.id)}"${o.id === chosen ? ' selected' : ''}>N.º ${o.number} · ${esc(o.garmentName)} em ${esc(o.fabricName.replace(/^./, (c) => c.toLowerCase()))} · ${esc(o.stageLabel)}</option>`).join('')}</select></div>`
       : '<p class="nota">Ainda não tens encomendas. Para uma primeira consulta não precisas.</p>';
   } catch {
     /* sem sessão válida: fica o convite para entrar */

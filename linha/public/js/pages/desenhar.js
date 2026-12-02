@@ -37,7 +37,7 @@ function draw(s) {
   figure.innerHTML = figureSvg({ garment: s.garment, options: s.options, textureUrl: textureOf(s.fabric) });
   const g = garments.find((x) => x.slug === s.garment);
   const f = fabrics.find((x) => x.slug === s.fabric);
-  caption.textContent = `${g.name} em ${f.name.toLowerCase()}`;
+  caption.textContent = `${g.name} em ${f.name.replace(/^./, (c) => c.toLowerCase())}`;
 }
 
 // Opções e tecidos que não servem para a peça escolhida
@@ -115,7 +115,7 @@ if (form) {
       done.hidden = false;
       done.innerHTML = `<p class="mono ouro">Encomenda n.º ${order.number}</p>
         <h2>Está na mesa <br><i>de corte.</i></h2>
-        <p>${esc(order.garmentName)} em ${esc(order.fabricName.toLowerCase())}, ${euros(order.price)}. O sinal de ${euros(order.deposit)} paga-se na primeira consulta, quando tirarmos as medidas.</p>
+        <p>${esc(order.garmentName)} em ${esc(order.fabricName.replace(/^./, (c) => c.toLowerCase()))}, ${euros(order.price)}. O sinal de ${euros(order.deposit)} paga-se na primeira consulta, quando tirarmos as medidas.</p>
         <p class="heroi__ac"><a class="bt" href="/marcar?tipo=consulta&amp;encomenda=${encodeURIComponent(order.id)}">Marcar a consulta</a><a class="lk" href="/conta">Ver na minha conta</a></p>`;
       done.focus();
     } catch (err) {

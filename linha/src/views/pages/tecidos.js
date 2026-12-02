@@ -52,7 +52,7 @@ export function detailBody({ f, others }) {
     <ul class="ficha__precos">
       ${GARMENTS.map((g) => {
         const enough = f.metres >= g.metres;
-        return `<li${enough ? '' : ' class="off"'}><span>${esc(g.name)}</span><span>${enough ? euros(g.price + tier.extra) : 'Sem metros'}</span>${enough ? `<a href="/desenhar?peca=${g.slug}&amp;tecido=${f.slug}" aria-label="Desenhar ${esc(g.name.toLowerCase())} em ${esc(f.name.toLowerCase())}">Desenhar</a>` : '<span></span>'}</li>`;
+        return `<li${enough ? '' : ' class="off"'}><span>${esc(g.name)}</span><span>${enough ? euros(g.price + tier.extra) : 'Sem metros'}</span>${enough ? `<a href="/desenhar?peca=${g.slug}&amp;tecido=${f.slug}" aria-label="Desenhar ${esc(g.name.replace(/^./, (c) => c.toLowerCase()))} em ${esc(f.name.replace(/^./, (c) => c.toLowerCase()))}">Desenhar</a>` : '<span></span>'}</li>`;
       }).join('')}
     </ul>
     <p class="heroi__ac"><a class="bt" href="/desenhar?tecido=${f.slug}">Desenhar com este tecido</a><a class="lk" href="/marcar?tipo=consulta">Ver no atelier</a></p>

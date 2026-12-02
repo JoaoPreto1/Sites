@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { APPOINTMENTS, FABRICS, GARMENTS, PATTERNS, SEASONS, TAILORS } from '../config/site.js';
 import { absolute } from '../seo/head.js';
 import { breadcrumbs, fabricList, fabricProduct, store, website } from '../seo/schema.js';
+import { clientBody, loginBody, registerBody, staffBody } from '../views/pages/conta.js';
 import { bookingBody } from '../views/pages/marcar.js';
 import { designBody, stateFrom } from '../views/pages/desenhar.js';
 import { detailBody as fabricBody, listBody as fabricsBody } from '../views/pages/tecidos.js';
@@ -124,5 +125,10 @@ router.get('/marcar', (req, res) => {
     scripts: ['marcar'],
   });
 });
+
+router.get('/entrar', (req, res) => sendPrivate(req, res, { page: { title: 'Entrar', description: 'Entrar na conta do atelier.' }, body: loginBody(), scripts: ['entrar'] }));
+router.get('/criar-conta', (req, res) => sendPrivate(req, res, { page: { title: 'Criar conta', description: 'Criar conta para encomendar e marcar provas.' }, body: registerBody(), scripts: ['criar-conta'] }));
+router.get('/conta', (req, res) => sendPrivate(req, res, { page: { title: 'A minha conta', description: 'Encomendas, provas marcadas e medidas.' }, body: clientBody(), scripts: ['conta'] }));
+router.get('/atelier', (req, res) => sendPrivate(req, res, { page: { title: 'Painel do atelier', description: 'Agenda, encomendas e tecidos.' }, body: staffBody(), scripts: ['atelier'] }));
 
 export default router;

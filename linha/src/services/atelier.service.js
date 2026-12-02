@@ -154,10 +154,12 @@ export async function saveMeasures(userId, values) {
 
 // ——— Atelier ———
 
-export async function overview(date = today()) {
+export async function overview(date) {
   const [all, list, people, fabrics] = await Promise.all([appointments.findAll((a) => a.status === 'marcada'), orders.findAll(), users.findAll(), fabricsWithStock()]);
   const name = Object.fromEntries(people.map((u) => [u.id, u.name]));
   const days = bookableDays(14);
+  // Sem dia pedido: abre no primeiro dia com marcações (ou hoje)
+  date ??= [today(), ...days].find((d) => all.some((a) => a.date === d)) ?? today();
   const day = all
     .filter((a) => a.date === date)
     .sort((a, b) => a.time.localeCompare(b.time))

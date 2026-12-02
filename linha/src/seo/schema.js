@@ -31,7 +31,7 @@ export const store = () => ({
 export const fabricProduct = (f) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
-  name: `Fato por medida em ${f.name.toLowerCase()}`,
+  name: `Fato por medida em ${f.name.replace(/^./, (c) => c.toLowerCase())}`,
   description: `${f.note} ${f.composition}, ${f.weight} g/m, de ${f.origin}.`,
   url: absolute(`/tecidos/${f.slug}`),
   image: absolute('/img/og.jpg'),
