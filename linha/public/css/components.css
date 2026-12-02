@@ -38,3 +38,6 @@
 .escolha:has(input:checked) small { color: var(--cinza); }
 .escolha:has(input:focus-visible) { outline: 2px solid var(--ouro-e); outline-offset: 2px; }
 .escolha:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+/* a legenda flutua para a linha do passo ficar por cima, inteira */
+.passo legend { float: left; width: 100%; }
+.passo legend + * { clear: both; }

@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { FABRICS, GARMENTS, PATTERNS, SEASONS } from '../config/site.js';
+import { APPOINTMENTS, FABRICS, GARMENTS, PATTERNS, SEASONS, TAILORS } from '../config/site.js';
 import { absolute } from '../seo/head.js';
 import { breadcrumbs, fabricList, fabricProduct, store, website } from '../seo/schema.js';
+import { bookingBody } from '../views/pages/marcar.js';
 import { designBody, stateFrom } from '../views/pages/desenhar.js';
 import { detailBody as fabricBody, listBody as fabricsBody } from '../views/pages/tecidos.js';
 import * as at from '../services/atelier.service.js';
@@ -105,6 +106,22 @@ router.get('/desenhar', async (req, res) => {
       garments: GARMENTS.map(({ slug, name, options, metres }) => ({ slug, name, options, metres })),
     }),
     scripts: ['desenhar'],
+  });
+});
+
+router.get('/marcar', (req, res) => {
+  const type = APPOINTMENTS[req.query.tipo] ? req.query.tipo : 'consulta';
+  send(req, res, {
+    page: {
+      title: 'Marcar consulta ou prova',
+      description: 'Marca a primeira consulta, uma prova ou o levantamento do fato no atelier do Chiado: escolhe o dia, a hora e o alfaiate. Terça a sábado, das 10h às 19h.',
+      path: '/marcar',
+      schema: [breadcrumbs([['Início', '/'], ['Marcar', '/marcar']])],
+    },
+    bodyClass: 'fixo',
+    body: bookingBody({ days: at.bookableDays(21), type }),
+    data: initialData({ types: APPOINTMENTS, tailors: TAILORS.map(({ id, name }) => ({ id, name })) }),
+    scripts: ['marcar'],
   });
 });
 
