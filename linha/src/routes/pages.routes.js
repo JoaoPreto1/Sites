@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { APPOINTMENTS, FABRICS, GARMENTS, PATTERNS, SEASONS, TAILORS } from '../config/site.js';
 import { absolute } from '../seo/head.js';
-import { breadcrumbs, fabricList, fabricProduct, store, website } from '../seo/schema.js';
+import { breadcrumbs, fabricList, faq, fabricProduct, store, website } from '../seo/schema.js';
+import { FAQ, howBody } from '../views/pages/como.js';
 import { clientBody, loginBody, registerBody, staffBody } from '../views/pages/conta.js';
 import { bookingBody } from '../views/pages/marcar.js';
 import { designBody, stateFrom } from '../views/pages/desenhar.js';
@@ -123,6 +124,18 @@ router.get('/marcar', (req, res) => {
     body: bookingBody({ days: at.bookableDays(21), type }),
     data: initialData({ types: APPOINTMENTS, tailors: TAILORS.map(({ id, name }) => ({ id, name })) }),
     scripts: ['marcar'],
+  });
+});
+
+router.get('/como-funciona', (req, res) => {
+  send(req, res, {
+    page: {
+      title: 'Como funciona',
+      description: `Três visitas ao atelier e seis semanas: a primeira consulta, as provas e o levantamento. Preços de cada peça, o que está incluído e as perguntas mais frequentes.`,
+      path: '/como-funciona',
+      schema: [breadcrumbs([['Início', '/'], ['Como funciona', '/como-funciona']]), faq(FAQ)],
+    },
+    body: howBody(),
   });
 });
 

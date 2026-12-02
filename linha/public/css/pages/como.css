@@ -1,0 +1,37 @@
+/* ——— Como funciona ——— */
+.como__g { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(40px, 7vw, 120px); }
+.como .mono { margin-bottom: 20px; }
+.visitas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 18px 0; border-bottom: 1px solid var(--linha-e); }
+.visitas b { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; }
+.visitas span { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--ouro-e); align-self: center; }
+.visitas p { grid-column: 1 / -1; color: var(--cinza-e); font-size: 15px; }
+.pass li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--linha-e); }
+.pass__n { font-family: var(--serif); font-style: italic; font-size: 40px; line-height: 1; color: var(--ouro-e); }
+.pass h3 { font-size: 26px; line-height: 1.1; }
+.pass p { color: var(--cinza-e); font-size: 15px; }
+.como__f { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 0; padding-bottom: 0; background: var(--creme); }
+.como__f figure { overflow: hidden; aspect-ratio: 4 / 3; }
+.como__f img { width: 100%; height: 100%; object-fit: cover; }
+.precos { overflow-x: auto; }
+.tab--papel th, .tab--papel td { border-bottom-color: var(--linha-e); padding: 16px 14px 16px 0; font-variant-numeric: tabular-nums; }
+.tab--papel thead th { color: var(--cinza-e); }
+.tab--papel tbody th { font-family: var(--serif); font-size: 22px; }
+.faq { padding-top: 0; }
+.faq__l { border-top: 1px solid var(--tinta); max-width: 900px; }
+.faq details { border-bottom: 1px solid var(--linha-e); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 22px 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-family: var(--sans); color: var(--ouro-e); transition: transform 0.25s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 24px; max-width: 680px; color: var(--cinza-e); }
+
+/* ——— 404 ——— */
+.perdido { padding: clamp(80px, 12vw, 180px) var(--gut); display: grid; gap: 22px; justify-items: start; }
+.perdido h1 { font-size: clamp(50px, 8vw, 130px); line-height: 0.9; letter-spacing: -0.03em; }
+.perdido h1 i { color: var(--ouro); }
+.perdido > p:not(.mono):not(.heroi__ac) { color: var(--cinza); font-size: 18px; }
+
+@media (max-width: 900px) {
+  .como__g, .como__f { grid-template-columns: 1fr; }
+
+}
