@@ -30,6 +30,6 @@
 
 @media (max-width: 900px) {
   .mar { grid-template-columns: 1fr; }
-  .mar__lado { position: relative; padding: 70px var(--gut) 40px; }
+  .mar__lado { position: relative; order: 2; padding: 90px var(--gut) 60px; }
   .mar__form { padding-top: 50px; }
 }
