@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-16-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-17-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design pensado para esse negócio e n
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 17 | [Pulso](pulso/) | Planos de treino em casa à medida, com um telemóvel e um relógio em 3D, exercícios da wger.de, registo série a série, app instalável que funciona sem rede e treinos no calendário | 3 dez 2026 | 3017 |
 | 16 | [Linha](linha/) | Alfaiataria por medida no Chiado, com um pano de risca de giz em 3D que cede ao rato, desenhador de peças e provas marcadas | 2 dez 2026 | 3016 |
 | 15 | [Duelos](duelos/) | Votações "quem é melhor" com temas de todo o mundo (futebol, NBA, F1, rap, streamers, jogos, anime), com dois tubos que enchem com os votos, super-votos a 1 € e criadores que ganham 60 a 70 % dos seus duelos | 29 nov 2026 | 3015 |
 | 14 | [Cume](cume/) | Expedições de montanha, com o nome atrás do pico e a subida contada ao rolar | 29 nov 2026 | 3014 |
@@ -44,7 +45,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 30 nov a 6 dez 2026 | Linha | 1 / 3 | ⏳ Em curso |
+| 30 nov a 6 dez 2026 | Linha, Pulso | 2 / 3 | ⏳ Em curso |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
@@ -52,6 +53,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="pulso/"><img src="pulso/docs/capa.jpg" alt="Pulso" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quinta, 3 dez 2026</strong></p>
+      <h3><a href="pulso/">Pulso</a></h3>
+      <p>Planos de treino em casa (serviço fictício). A página inicial tem um telemóvel e um relógio em 3D (three.js) ligados por um fio de luz, com o título "O plano vai contigo, mesmo sem rede" e um QR para abrir no telemóvel. 550 exercícios para casa da wger.de, com imagens, vídeos, músculos e o autor e a licença de cada um. O plano nasce do peso, da forma física, do esforço, das limitações (joelho, ombro, costas, punho, sem saltos), do material que há em casa e do objetivo, e vê-se antes de criar conta. Depois troca-se exercícios pelo material que se tem, muda-se o dia de um treino sem estragar as semanas passadas e sobem-se séries, repetições e descanso. O treino de hoje segue-se série a série, com descanso automático, cronómetro, esforço de 1 a 10 e como correu o dia; o progresso mostra gráficos por semana e por exercício. É uma PWA que funciona sem rede (o que se regista fica em fila), põe os treinos no calendário com aviso no relógio, exporta em JSON e CSV e liga-se a uma cinta cardíaca por Bluetooth (experimental); diz também o que não dá a partir de um site (Apple Saúde e Google Fit). Lighthouse 99 a 100.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
