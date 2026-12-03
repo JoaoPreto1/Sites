@@ -1,0 +1,241 @@
+/* ---------- criar plano ---------- */
+.criar {
+  max-width: var(--larg);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  display: grid;
+  gap: 40px;
+}
+.perfil {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+}
+.bloco {
+  border: 1px solid var(--linha);
+  border-radius: var(--r);
+  padding: 22px 24px 24px;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  background: var(--vidro);
+  min-width: 0;
+}
+.bloco legend {
+  float: left;
+  width: 100%;
+  font-weight: 600;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.bloco legend span {
+  font: 500 12px var(--mono);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--lima);
+  color: var(--lima);
+}
+.bloco legend i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--mute);
+}
+.linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: 14px;
+}
+.linha--3 {
+  grid-template-columns: repeat(3, minmax(0, 220px));
+  margin-top: 6px;
+}
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  max-width: 560px;
+}
+.dia {
+  position: relative;
+}
+.dia input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.dia span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--linha-f);
+  background: var(--bg-2);
+  font-weight: 600;
+  font-size: 14px;
+}
+.dia input:checked + span {
+  background: var(--lima);
+  border-color: var(--lima);
+  color: var(--bg);
+}
+.dia input:focus-visible + span {
+  outline: 2px solid var(--lima);
+  outline-offset: 2px;
+}
+.perfil__fim {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+/* pré-visualização */
+.previa {
+  display: grid;
+  gap: 22px;
+  scroll-margin-top: 90px;
+}
+.previa__cab {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  flex-wrap: wrap;
+  padding-top: 30px;
+  border-top: 1px solid var(--linha);
+}
+.previa__cab h2 {
+  font-weight: 300;
+  font-size: clamp(32px, 4.4vw, 54px);
+  letter-spacing: -0.03em;
+}
+.previa__acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.notas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.notas li::before {
+  content: '— ';
+  color: var(--lima);
+}
+
+/* dia de treino (usado na pré-visualização e no plano) */
+.dias-pl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.dia-pl {
+  border: 1px solid var(--linha);
+  border-radius: var(--r);
+  background: var(--vidro);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.dia-pl__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.dia-pl__cab h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.dia-pl__d {
+  font: 500 12.5px var(--mono);
+  color: var(--lima);
+  text-transform: uppercase;
+}
+.bloco-t {
+  font: 500 11.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  margin-top: 4px;
+}
+.itens {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.it {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-2);
+}
+.it .ex-img {
+  border-radius: 9px;
+  width: 56px;
+}
+.it__n {
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.it__n a {
+  text-decoration: none;
+}
+.it__n a:hover {
+  text-decoration: underline;
+}
+.it__s {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.it__d {
+  font: 500 13px var(--mono);
+  color: var(--lima);
+  white-space: nowrap;
+}
+.it--leve {
+  grid-template-columns: 1fr auto;
+  background: none;
+  padding: 2px 8px;
+}
+
+@media (max-width: 700px) {
+  .linha,
+  .linha--3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .linha--3 label:last-child {
+    grid-column: 1 / -1;
+  }
+  .bloco {
+    padding: 18px;
+  }
+  .dias {
+    gap: 5px;
+  }
+  .dia span {
+    height: 46px;
+    font-size: 13px;
+  }
+  .dias-pl {
+    grid-template-columns: 1fr;
+  }
+}
