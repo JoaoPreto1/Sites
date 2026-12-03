@@ -1,0 +1,34 @@
+{
+  "name": "pulso",
+  "version": "1.0.0",
+  "description": "Treino em casa (fictício): planos feitos à medida com exercícios da wger.de, um diário para seguir o plano, progresso, calendário e app instalável que funciona sem rede",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --use-system-ca --env-file-if-exists=.env src/server.js",
+    "dev": "node --use-system-ca --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "wger": "node scripts/wger.mjs",
+    "vendor": "esbuild scripts/three.js --bundle --minify --format=esm --legal-comments=none --outfile=public/vendor/three.min.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
