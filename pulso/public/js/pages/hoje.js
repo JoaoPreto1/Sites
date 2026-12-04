@@ -165,7 +165,7 @@ function cartao(it, k, r, feitas) {
     <header class="hx__cab">
       ${wgerImg(imgDe(ex, it.slug), `Ilustração de ${nome}`, '(max-width: 640px) 72px, 96px')}
       <div class="hx__tx"><p class="hx__n">${k + 1}/${treino.dia.blocos.principal.length} · ${esc(info.padrao ?? '')}</p><h3>${esc(nome)}</h3>
-        <p class="hx__alvo">${total} × ${fmtAlvo(it, alvo)}${it.descanso ? `<span>descanso ${it.descanso} s</span>` : ''}</p></div>
+        <p class="hx__alvo">${total} × ${fmtAlvo(it, alvo)}${it.descanso ? `<span>descanso ${it.descanso} s</span>` : ''}</p>${info.usa ? `<p class="hx__usa">Com ${esc(info.usa.toLowerCase())}</p>` : ''}</div>
     </header>
     <ol class="series" aria-label="Séries de ${esc(nome)}">${series}</ol>
     <details class="hx__mais"><summary>Técnica e segurança</summary>

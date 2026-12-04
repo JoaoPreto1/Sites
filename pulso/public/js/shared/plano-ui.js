@@ -17,7 +17,7 @@ export function diaLeitura(dia, exercicios, minutos) {
   const linhas = (bloco, itens) =>
     bloco === 'principal'
       ? `<ul class="itens">${itens
-          .map((it) => `<li class="it">${wgerImg(imgDe(exercicios, it.slug), '', '56px')}<div><p class="it__n">${linkDe(exercicios, it.slug) ? `<a href="${linkDe(exercicios, it.slug)}">${esc(nomeDe(exercicios, it.slug))}</a>` : esc(nomeDe(exercicios, it.slug))}</p><p class="it__s">${esc(exercicios[it.slug]?.wger?.musculos?.slice(0, 2).join(' · ') ?? exercicios[it.slug]?.padrao ?? '')}</p></div><span class="it__d">${dose(it)}</span></li>`)
+          .map((it) => `<li class="it">${wgerImg(imgDe(exercicios, it.slug), '', '56px')}<div><p class="it__n">${linkDe(exercicios, it.slug) ? `<a href="${linkDe(exercicios, it.slug)}">${esc(nomeDe(exercicios, it.slug))}</a>` : esc(nomeDe(exercicios, it.slug))}</p><p class="it__s">${exercicios[it.slug]?.usa ? `Com ${esc(exercicios[it.slug].usa.toLowerCase())}` : esc(exercicios[it.slug]?.wger?.musculos?.slice(0, 2).join(' · ') ?? exercicios[it.slug]?.padrao ?? '')}</p></div><span class="it__d">${dose(it)}</span></li>`)
           .join('')}</ul>`
       : `<ul class="itens">${itens.map((it) => `<li class="it it--leve"><span>${esc(nomeDe(exercicios, it.slug))}</span><span class="it__d">${dose(it)}</span></li>`).join('')}</ul>`;
   return `<article class="dia-pl"><header class="dia-pl__cab"><h3>${esc(dia.titulo)}</h3><span class="dia-pl__d">${DIAS[dia.diaSemana]} · ${minutos} min</span></header>

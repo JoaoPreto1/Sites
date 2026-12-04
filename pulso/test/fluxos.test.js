@@ -156,6 +156,31 @@ test('objetivos novos e regras de segurança', async () => {
   assert.ok(ex.cuidado && ex.facil.nome);
 });
 
+test('sem material, nunca entra um exercício que precise dele', async () => {
+  const base = { ...perfil(), limitacoes: [], saude: [], foco: [], material: [] };
+  const permitido = new Set(['corpo', 'parede', 'cadeira']);
+  for (const objetivo of ['massa', 'ganhar-peso', 'forca', 'perder-peso', 'resistencia', 'postura', 'mobilidade', 'equilibrio', 'geral'])
+    for (const condicao of ['parado', 'algum', 'ativo'])
+      for (const minutos of [15, 45]) {
+        const p = P.gerarPlano({ ...base, objetivo, condicao, minutos, foco: ['costas', 'peito'] });
+        for (const it of p.dias.flatMap((d) => Object.values(d.blocos).flat()))
+          assert.ok(bySlug.get(it.slug).material.some((m) => permitido.has(m)), `${objetivo}/${condicao}: ${it.slug}`);
+      }
+  // Trocar ou juntar um exercício sem ter o material é recusado
+  const reg = await call('/api/auth/registar', { method: 'POST', body: { name: 'Sem Pesos', email: 'sem@teste.exemplo', password: 'palavra-de-teste-2', startedAt: Date.now() - 10000 } });
+  const token = reg.data.accessToken;
+  const criado = await call('/api/planos', { method: 'POST', token, body: base });
+  const dia = criado.data.plano.dias[0];
+  const empurrar = dia.blocos.principal.find((i) => bySlug.get(i.slug).padrao === 'empurrar');
+  const troca = await call(`/api/plano/dias/${dia.id}/itens/${empurrar.id}/trocar`, { method: 'POST', token, body: { slug: 'supino-chao' } });
+  assert.equal(troca.status, 400);
+  assert.match(troca.data.error ?? troca.data.message, /precisas de/);
+  assert.equal((await call(`/api/plano/dias/${dia.id}/itens`, { method: 'POST', token, body: { slug: 'remada-halter' } })).status, 400);
+  // No pacote, os exercícios com objeto dizem o que se usa
+  const comPeso = await call('/api/planos/gerar', { method: 'POST', body: { ...base, material: ['garrafas'], objetivo: 'massa' } });
+  assert.ok(Object.values(comPeso.data.exercicios).some((e) => e.usa === 'Garrafas de água'));
+});
+
 test('pré-visualização sem conta e validação do perfil', async () => {
   const r = await call('/api/planos/gerar', { method: 'POST', body: perfil() });
   assert.equal(r.status, 200);

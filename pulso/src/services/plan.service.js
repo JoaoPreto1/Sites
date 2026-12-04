@@ -108,6 +108,21 @@ export function permitido(ex, perfil) {
 
 export const temMaterial = (ex, materiais) => ex.material.some((m) => materiais.has(m));
 
+// O que esta pessoa usa para fazer o exercício (ex.: "Garrafas de água"). Nada quando dá só com o corpo.
+export function usaDe(slug, perfil) {
+  const ex = bySlug.get(slug);
+  if (!ex || ex.material.includes('corpo')) return null;
+  const materiais = materiaisDe(perfil);
+  const tem = ex.material.filter((m) => materiais.has(m) && m !== 'parede');
+  return tem.length ? tem.map((m) => MATERIAL[m]).join(' ou ') : null;
+}
+
+function exigirMaterial(ex, perfil) {
+  if (temMaterial(ex, materiaisDe(perfil))) return;
+  const falta = ex.material.map((m) => MATERIAL[m].toLowerCase()).join(' ou ');
+  throw new HttpError(400, `Para ${ex.nome} precisas de ${falta}. Se tens, junta-o em "Mudar o material".`);
+}
+
 function pontuacao(ex, perfil) {
   const nivel = nivelDe(perfil);
   const esforco = esforcoDe(perfil);
@@ -411,6 +426,7 @@ export function maisFacil(slug, perfil) {
 export function trocarExercicio(plano, diaId, itemId, slug) {
   const ex = bySlug.get(slug);
   if (!ex) throw new HttpError(400, 'Esse exercício não existe');
+  exigirMaterial(ex, plano.perfil);
   const { bloco, itens, i, item } = encontrarItem(plano, diaId, itemId);
   const atual = bySlug.get(item.slug);
   if (bloco === 'principal' && atual && atual.padrao !== ex.padrao) throw new HttpError(400, `Troca por outro exercício de ${PADROES[atual.padrao].toLowerCase()}`);
@@ -437,6 +453,7 @@ export function removerItem(plano, diaId, itemId) {
 export function adicionarItem(plano, diaId, slug) {
   const ex = bySlug.get(slug);
   if (!ex) throw new HttpError(400, 'Esse exercício não existe');
+  exigirMaterial(ex, plano.perfil);
   const dia = plano.dias.find((d) => d.id === diaId);
   if (!dia) throw new HttpError(404, 'Dia do plano não encontrado');
   if (dia.blocos.principal.length >= 10) throw new HttpError(400, 'No máximo 10 exercícios por treino');

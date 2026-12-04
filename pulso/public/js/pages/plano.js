@@ -98,7 +98,7 @@ function itemEd(dia, it, k) {
     `<span class="passo" role="group" aria-label="${rotulo} de ${esc(nome)}"><button type="button" data-passo="${campo}" data-d="-1" aria-label="Menos ${rotulo.toLowerCase()}">−</button><output>${texto ?? valor}</output><button type="button" data-passo="${campo}" data-d="1" aria-label="Mais ${rotulo.toLowerCase()}">+</button></span>`;
   return `<li class="it-ed" data-dia="${dia.id}" data-item="${it.id}" data-slug="${it.slug}" data-unidade="${it.unidade}" data-series="${it.series}" data-alvo="${it.alvo}" data-descanso="${it.descanso}">
     ${wgerImg(imgDe(ex, it.slug), '', '56px')}
-    <div><p class="it__n">${linkDe(ex, it.slug) ? `<a href="${linkDe(ex, it.slug)}">${esc(nome)}</a>` : esc(nome)}</p><p class="it__s">${k + 1}. ${dose(it)}${it.passo ? ` · +${it.passo}${u ? ' s' : ''} por semana` : ''}</p></div>
+    <div><p class="it__n">${linkDe(ex, it.slug) ? `<a href="${linkDe(ex, it.slug)}">${esc(nome)}</a>` : esc(nome)}</p><p class="it__s">${k + 1}. ${dose(it)}${ex[it.slug]?.usa ? ` · com ${esc(ex[it.slug].usa.toLowerCase())}` : ''}${it.passo ? ` · +${it.passo}${u ? ' s' : ''} por semana` : ''}</p></div>
     <div class="it-ed__ctl">
       ${passo('series', it.series, 'Séries', `${it.series} sér.`)}
       ${passo('alvo', it.alvo, u ? 'Segundos' : 'Repetições', fmtAlvo(it))}
@@ -164,10 +164,12 @@ async function preencherCatalogo() {
   corpo.querySelectorAll('[data-add]').forEach((form) => {
     const dia = pacote.plano.dias.find((d) => d.id === form.closest('[data-dia-id]').dataset.diaId);
     const ja = new Set(dia.blocos.principal.map((i) => i.slug));
+    // Só os exercícios que dá para fazer com o material desta pessoa
+    const tem = new Set(['corpo', 'parede', 'cadeira', ...(pacote.plano.perfil.material ?? [])]);
     const grupos = Object.entries(catalogo.padroes)
       .filter(([p]) => p !== 'mobilidade')
       .map(([p, nome]) => {
-        const ops = catalogo.exercicios.filter((e) => e.padrao === p && !ja.has(e.slug)).map((e) => `<option value="${e.slug}">${esc(e.nome)}</option>`);
+        const ops = catalogo.exercicios.filter((e) => e.padrao === p && !ja.has(e.slug) && e.material.some((m) => tem.has(m))).map((e) => `<option value="${e.slug}">${esc(e.nome)}</option>`);
         return ops.length ? `<optgroup label="${esc(nome)}">${ops.join('')}</optgroup>` : '';
       })
       .join('');
@@ -233,7 +235,7 @@ async function abrirTroca(dia, item, slug) {
     lista.innerHTML = alternativas.length
       ? alternativas
           .map(
-            (a) => `<li class="${a.temMaterial ? '' : 'sem'}"><button type="button" data-para="${a.slug}">
+            (a) => `<li class="${a.temMaterial ? '' : 'sem'}"><button type="button" data-para="${a.slug}"${a.temMaterial ? '' : ' disabled'}>
           <b>${esc(a.nome)}</b><small>${esc(a.material.join(' ou '))} · nível ${a.nivel}${a.adequado ? '' : ' · cuidado com a tua limitação'}</small>
           <span class="tag${a.temMaterial ? ' tag--lima' : ''}">${a.temMaterial ? 'tens o material' : 'falta material'}</span></button></li>`,
           )

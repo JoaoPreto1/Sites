@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
 import { CATALOGO, CUIDADO, PADROES, bySlug } from '../data/catalogo.js';
-import { maisFacil } from './plan.service.js';
+import { maisFacil, usaDe } from './plan.service.js';
 import { EQUIPMENT, WGER, fetchHomeExercises } from './wger.import.js';
 import { HttpError } from '../utils/httpError.js';
 
@@ -111,7 +111,7 @@ export function exercicioDoPlano(slug, perfil = null) {
     padrao: PADROES[c.padrao],
     dica: c.dica,
     cuidado: CUIDADO[c.padrao],
-    ...(perfil && { facil: maisFacil(slug, perfil) }),
+    ...(perfil && { facil: maisFacil(slug, perfil), usa: usaDe(slug, perfil) }),
     unidade: c.unidade,
     wger: w ? { id: w.id, nome: w.name, imagem: w.images[0]?.id ?? null, video: w.videos[0] ?? null, musculos: w.muscles, secundarios: w.musclesSecondary, passos: w.steps, passosLang: w.stepsLang, licenca: w.license, licencaImagem: w.images[0]?.license ?? null, url: w.url } : null,
   };

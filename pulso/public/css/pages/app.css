@@ -146,6 +146,10 @@
 .hx__alvo span {
   color: var(--mute);
 }
+.hx__usa {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
 .hx__mais {
   border-top: 1px solid var(--linha);
   padding-top: 10px;
@@ -929,4 +933,8 @@
   display: grid;
   justify-content: start;
   gap: 0;
+}
+.troca button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }

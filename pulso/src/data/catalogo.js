@@ -105,7 +105,7 @@ export const CATALOGO = [
 
   // Puxar
   { slug: 'remada-mochila', nome: 'Remada com mochila', wger: 2773, padrao: 'puxar', material: ['mochila'], nivel: 1, esforco: 2, carga: ['costas'], unidade: 'reps', dica: 'Uma mão apoiada na cadeira e as costas direitas. Puxa a mochila até à anca.' },
-  { slug: 'remada-halter', nome: 'Remada com halter', wger: 81, padrao: 'puxar', material: ['halteres', 'kettlebell', 'garrafas'], nivel: 1, esforco: 2, carga: ['costas'], unidade: 'reps', dica: 'Puxa com o cotovelo, não com a mão, e aperta a omoplata no fim.' },
+  { slug: 'remada-halter', nome: 'Remada com peso', wger: 81, padrao: 'puxar', material: ['halteres', 'kettlebell', 'garrafas'], nivel: 1, esforco: 2, carga: ['costas'], unidade: 'reps', dica: 'Puxa com o cotovelo, não com a mão, e aperta a omoplata no fim.' },
   { slug: 'remada-invertida', posicao: 'costas', nome: 'Remada debaixo da mesa', wger: 1198, padrao: 'puxar', material: ['mesa'], nivel: 2, esforco: 2, carga: [], unidade: 'reps', dica: 'Só numa mesa que aguente o teu peso. Deitado por baixo, puxa o peito até ao tampo.' },
   { slug: 'remada-elastico', nome: 'Remada com elástico', wger: 1732, padrao: 'puxar', material: ['elastico'], nivel: 1, esforco: 1, carga: [], unidade: 'reps', dica: 'Prende o elástico numa porta fechada e puxa até ao rosto, com os cotovelos altos.' },
   { slug: 'elevacoes', nome: 'Elevações na barra', wger: 475, padrao: 'puxar', material: ['barra'], nivel: 3, esforco: 3, carga: ['ombro'], unidade: 'reps', dica: 'Começa pendurado com os braços esticados e sobe até o queixo passar a barra.' },
@@ -114,7 +114,7 @@ export const CATALOGO = [
 
   { slug: 'anjos-invertidos', posicao: 'barriga', nome: 'Anjos de barriga para baixo', wger: 1215, padrao: 'puxar', material: ['corpo'], nivel: 1, esforco: 1, carga: [], unidade: 'reps', dica: 'Deitado de barriga para baixo, braços um palmo acima do chão. Leva-os das ancas até acima da cabeça, como um anjo na neve.' },
   { slug: 'superman-borboleta', posicao: 'barriga', nome: 'Super-homem com braços em W', wger: 1908, padrao: 'puxar', material: ['corpo'], nivel: 1, esforco: 1, carga: [], unidade: 'reps', dica: 'De barriga para baixo, levanta o peito e puxa os cotovelos para trás, a apertar as omoplatas.' },
-  { slug: 'remada-rosto-halter', nome: 'Remada ao rosto com halteres', wger: 1639, padrao: 'puxar', material: ['halteres', 'garrafas'], nivel: 2, esforco: 2, carga: ['costas'], unidade: 'reps', dica: 'Tronco inclinado e costas direitas. Puxa os pesos para o rosto com os cotovelos bem altos.' },
+  { slug: 'remada-rosto-halter', nome: 'Remada ao rosto com peso', wger: 1639, padrao: 'puxar', material: ['halteres', 'garrafas'], nivel: 2, esforco: 2, carga: ['costas'], unidade: 'reps', dica: 'Tronco inclinado e costas direitas. Puxa os pesos para o rosto com os cotovelos bem altos.' },
   { slug: 'isometria-barra', nome: 'Segurar em cima na barra', wger: 1537, padrao: 'puxar', material: ['barra'], nivel: 2, esforco: 2, carga: ['ombro'], unidade: 's', dica: 'Sobe com a ajuda de uma cadeira e fica com o queixo acima da barra o tempo que aguentares.' },
 
   // Core
