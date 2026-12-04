@@ -141,14 +141,16 @@ function mostrar() {
   const material = (plano.perfil.material ?? []).length;
   corpo.hidden = false;
   corpo.innerHTML = `
+    ${plano.alerta ? `<p class="alerta" role="note"><b>Fala com o teu médico</b> ${esc(plano.alerta)}</p>` : ''}
     <div class="pl__barra">
       <label class="campo"><span>Hora do lembrete</span><input type="time" value="${esc(plano.hora ?? '18:30')}" data-hora></label>
       <p class="pl__mat"><span class="nota">${material ? `Material: ${material} ${material === 1 ? 'coisa' : 'coisas'} além do corpo` : 'Só com o peso do corpo'}</span><button class="bt bt--fio bt--p" type="button" data-material>Mudar o material</button></p>
     </div>
     ${calendario()}
     <h2 class="sec-t">Os treinos da semana</h2>
-    <p class="nota pl__dica">As metas sobem um pouco cada semana. Muda o dia, as séries, o descanso ou troca exercícios: o resto do plano fica igual.</p>
-    <div class="dias-pl">${plano.dias.map(diaEd).join('')}</div>`;
+    <p class="nota pl__dica">As metas sobem um pouco cada semana (na 1.ª e nas semanas leves há uma série a menos). Muda o dia, as séries, o descanso ou troca exercícios: o resto do plano fica igual.</p>
+    <div class="dias-pl">${plano.dias.map(diaEd).join('')}</div>
+    ${plano.notas?.length ? `<details class="notas-c pl__notas"><summary>Como foi feito e o que ter em conta (${plano.notas.length})</summary><ul class="notas">${plano.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}`;
   if (offline) corpo.querySelectorAll('button, select, input').forEach((el) => (el.disabled = true));
   else preencherCatalogo();
 }
