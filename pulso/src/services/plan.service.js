@@ -231,7 +231,7 @@ export function gerarPlano(perfil, { hoje = todayISO() } = {}) {
   };
   plano.notas = notasDoPlano(perfil, plano);
   plano.alerta = cautela(perfil)
-    ? 'Respondeste sim a uma pergunta de saúde. Antes de começares, fala com o teu médico e mostra-lhe este plano. Até lá deixámo-lo leve e sem saltos.'
+    ? 'Respondeste sim a uma pergunta de saúde. Antes de começares, mostra este plano ao teu médico. Até lá deixámo-lo leve e sem saltos.'
     : null;
   return plano;
 }
@@ -251,13 +251,14 @@ const consecutivos = (dias) => dias.some((d) => dias.includes((d % 7) + 1));
 export function notasDoPlano(perfil, plano) {
   const notas = [];
   const g = Math.round(perfil.peso * 1.6);
-  if (perfil.objetivo === 'massa' || perfil.objetivo === 'ganhar-peso') {
+  if ((perfil.objetivo === 'massa' || perfil.objetivo === 'ganhar-peso') && !cautela(perfil)) {
     const v = plano ? seriesPorSemana(plano) : {};
     const lista = ['pernas', 'anca', 'empurrar', 'puxar'].filter((p) => v[p]).map((p) => `${PADROES[p].toLowerCase()} ${v[p]}`);
     if (lista.length) notas.push(`Séries por semana: ${lista.join(', ')}. Para ganhar músculo, o que conta é chegar a cerca de 10 por grupo e ir subindo.`);
     notas.push('Em cada série, para quando sentires que só farias mais 1 a 3 repetições bem feitas. Não é preciso ir até à falha.');
     notas.push(`Proteína: cerca de 1,6 g por kg por dia ajuda o músculo a crescer (para ti, perto de ${g} g, repartidos pelas refeições).`);
   }
+  if (perfil.objetivo === 'ganhar-peso' && cautela(perfil)) notas.push(`Proteína: cerca de 1,6 g por kg por dia ajuda o músculo a crescer (para ti, perto de ${g} g).`);
   if (perfil.objetivo === 'ganhar-peso') notas.push('Para ganhar peso é preciso comer um pouco mais do que gastas, todos os dias. Se tens pouco apetite ou perdeste peso sem querer, fala com um médico ou nutricionista.');
   if (perfil.objetivo === 'postura') notas.push('Postura: o plano reforça as costas e os ombros (puxar) e a barriga, e solta o peito. Levanta-te da cadeira a cada hora.');
   if (senior(perfil)) notas.push('Com 65 anos ou mais, a OMS recomenda treino de equilíbrio e força 3 ou mais dias por semana. Faz o equilíbrio perto de uma parede ou de uma cadeira.');

@@ -1,4 +1,4 @@
-import { CONDICAO, DIAS_CURTOS, ESFORCO, LIMITACOES, MINUTOS, OBJETIVOS } from '../../config/site.js';
+import { CONDICAO, DIAS_CURTOS, ESFORCO, FOCO, IDADE, LIMITACOES, MINUTOS, OBJETIVOS, SAUDE } from '../../config/site.js';
 import { CATALOGO, MATERIAL } from '../../data/catalogo.js';
 import { EQUIPMENT } from '../../services/wger.import.js';
 import { esc, licenca, pageHead, wgerImg } from '../html.js';
@@ -136,37 +136,83 @@ const radios = (name, obj, atual, desc = (v) => v.texto) =>
     .map(([k, v]) => `<label class="opc"><input type="radio" name="${name}" value="${k}"${k === atual ? ' checked' : ''} required><span class="opc__t">${esc(v.nome)}</span>${desc(v) ? `<span class="opc__s">${esc(desc(v))}</span>` : ''}</label>`)
     .join('');
 
+const chips = (name, obj, marcados = [], nome = (v) => v) =>
+  Object.entries(obj)
+    .map(([k, v]) => `<label class="chip"><input type="checkbox" name="${name}" value="${k}"${marcados.includes(k) ? ' checked' : ''}><span>${esc(nome(v))}</span></label>`)
+    .join('');
+
+// Uma pergunta do formulário: número, título e explicação à esquerda, respostas à direita
+const pergunta = (n, id, titulo, ajuda, corpo, opcional = false) => `<section class="pg" aria-labelledby="pg-${id}">
+      <header class="pg__cab"><span class="pg__n" aria-hidden="true">${n}</span><h2 id="pg-${id}">${titulo}${opcional ? ' <i>opcional</i>' : ''}</h2><p>${ajuda}</p></header>
+      <div class="pg__c">${corpo}</div>
+    </section>`;
+
 export function criar() {
   const material = Object.entries(MATERIAL).filter(([k]) => k !== 'corpo');
-  return `${pageHead({ kicker: 'Leva dois minutos', title: 'Criar o meu plano', lead: 'Responde ao que souberes. Só o peso, o objetivo e os dias são obrigatórios. Vês o plano antes de criar conta.' })}
+  const cautela = Object.entries(SAUDE).filter(([, v]) => v.cautela);
+  const outras = Object.entries(SAUDE).filter(([, v]) => !v.cautela);
+  const saude = (lista) => lista.map(([k, v]) => `<label class="sim"><input type="checkbox" name="saude" value="${k}"><span>${esc(v.nome)}</span></label>`).join('');
+  return `${pageHead({ kicker: 'Leva três minutos', title: 'Criar o meu plano', lead: 'Quanto mais souber de ti, mais seguro fica o plano. Vês tudo antes de criar conta.' })}
 <div class="criar">
+ <div class="criar__g">
   <form class="perfil" id="perfil" novalidate>
     <p class="erro-caixa" role="alert" tabindex="-1" hidden data-erros></p>
-    <fieldset class="bloco"><legend><span>1</span>O teu corpo</legend>
-      <div class="linha">
-        <label class="campo"><span>Peso (kg)</span><input name="peso" type="number" inputmode="decimal" min="30" max="250" step="0.5" required value="70" aria-describedby="peso-n"><small class="campo__erro" data-error="peso"></small></label>
+    ${pergunta(
+      1,
+      'ti',
+      'Sobre ti',
+      'A idade e o peso servem para tirar saltos quando pesam nas articulações e, a partir dos 65, juntar equilíbrio. Não fazemos contas de calorias.',
+      `<div class="linha linha--3">
+        <label class="campo"><span>Idade</span><input name="idade" type="number" inputmode="numeric" min="${IDADE.min}" max="${IDADE.max}" required value="35"><small class="campo__erro" data-error="idade"></small></label>
+        <label class="campo"><span>Peso (kg)</span><input name="peso" type="number" inputmode="decimal" min="30" max="250" step="0.5" required value="70"><small class="campo__erro" data-error="peso"></small></label>
         <label class="campo"><span>Altura (cm) <i>opcional</i></span><input name="altura" type="number" inputmode="numeric" min="120" max="230"><small class="campo__erro" data-error="altura"></small></label>
-      </div>
-      <p class="nota" id="peso-n">O peso só serve para tirar saltos e impacto quando podem pesar nas articulações. Não fazemos contas de calorias.</p>
-    </fieldset>
-    <fieldset class="bloco"><legend><span>2</span>Como estás de forma</legend><div class="opcs">${radios('condicao', CONDICAO, 'algum')}</div></fieldset>
-    <fieldset class="bloco"><legend><span>3</span>Que esforço queres</legend><div class="opcs">${radios('esforco', ESFORCO, 'moderado')}</div></fieldset>
-    <fieldset class="bloco"><legend><span>4</span>Objetivo</legend><div class="opcs opcs--5">${radios('objetivo', OBJETIVOS, 'forca', () => '')}</div></fieldset>
-    <fieldset class="bloco"><legend><span>5</span>Limitações <i>opcional</i></legend><div class="caixas">${Object.entries(LIMITACOES).map(([k, v]) => `<label class="caixa"><input type="checkbox" name="limitacoes" value="${k}"><span>${esc(v)}</span></label>`).join('')}</div>
-      <p class="nota">Com uma limitação ficam só as versões suaves dos exercícios que a põem à prova. Se tens uma lesão, fala primeiro com um médico ou fisioterapeuta.</p></fieldset>
-    <fieldset class="bloco"><legend><span>6</span>O que tens em casa</legend><div class="caixas caixas--mat">${material.map(([k, v]) => `<label class="caixa"><input type="checkbox" name="material" value="${k}"${['cadeira', 'parede', 'tapete'].includes(k) ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div>
-      <p class="nota">Sem nada marcado, o plano usa só o corpo, uma parede e uma cadeira.</p></fieldset>
-    <fieldset class="bloco"><legend><span>7</span>Quando treinas</legend>
-      <div class="dias" role="group" aria-label="Dias da semana">${DIAS_CURTOS.slice(1).map((d, i) => `<label class="dia"><input type="checkbox" name="dias" value="${i + 1}"${[1, 3, 5].includes(i + 1) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
-      <small class="campo__erro" data-error="dias"></small>
+      </div>`,
+    )}
+    ${pergunta(2, 'objetivo', 'O que queres', 'Muda o tipo de exercícios, as séries, as repetições e os descansos.', `<fieldset class="grupo"><legend class="sr">Objetivo</legend><div class="opcs opcs--3">${radios('objetivo', OBJETIVOS, 'massa')}</div></fieldset>`)}
+    ${pergunta(
+      3,
+      'saude',
+      'Saúde',
+      'Perguntas inspiradas no questionário PAR-Q+. Não é um diagnóstico: serve para o plano não te pôr em risco. Marca só o que se aplica.',
+      `<fieldset class="grupo"><legend class="grupo__t">Alguma destas se aplica a ti?</legend>
+        <div class="sims">${saude(cautela)}</div>
+        <div class="sims">${saude(outras)}</div></fieldset>
+      <p class="aviso-saude" data-aviso-saude hidden><b>Fala com o teu médico antes de começares.</b> Fazemos na mesma um plano leve e sem saltos, para lhe mostrares.</p>`,
+    )}
+    ${pergunta(
+      4,
+      'forma',
+      'Forma e esforço',
+      'Quem está a começar faz versões mais fáceis. Na primeira semana há sempre uma série a menos.',
+      `<fieldset class="grupo"><legend class="grupo__t">Como estás de forma</legend><div class="opcs">${radios('condicao', CONDICAO, 'algum')}</div></fieldset>
+      <fieldset class="grupo"><legend class="grupo__t">Que esforço queres</legend><div class="opcs">${radios('esforco', ESFORCO, 'moderado')}</div></fieldset>`,
+    )}
+    ${pergunta(5, 'foco', 'Dar mais atenção a', 'Até 3 zonas. Entram primeiro em todos os treinos.', `<fieldset class="grupo"><legend class="sr">Zonas a dar mais atenção, até 3</legend><div class="chips" data-max="3">${chips('foco', FOCO, [], (v) => v.nome)}</div></fieldset>`, true)}
+    ${pergunta(6, 'limitacoes', 'Limitações', 'Com uma limitação ficam só as versões suaves dos exercícios que a põem à prova. Com uma lesão, fala primeiro com um médico ou fisioterapeuta.', `<fieldset class="grupo"><legend class="sr">Limitações</legend><div class="chips">${chips('limitacoes', LIMITACOES)}</div></fieldset>`, true)}
+    ${pergunta(7, 'material', 'O que tens em casa', 'Sem nada marcado, o plano usa só o corpo, uma parede e uma cadeira.', `<fieldset class="grupo"><legend class="sr">Material</legend><div class="chips">${chips('material', Object.fromEntries(material), ['cadeira', 'parede', 'tapete'])}</div></fieldset>`)}
+    ${pergunta(
+      8,
+      'quando',
+      'Quando treinas',
+      'Para quem começa, 2 a 3 dias por semana chegam. A OMS recomenda força pelo menos 2 dias por semana.',
+      `<fieldset class="grupo"><legend class="grupo__t">Dias da semana</legend><div class="dias">${DIAS_CURTOS.slice(1).map((d, i) => `<label class="dia"><input type="checkbox" name="dias" value="${i + 1}"${[1, 3, 5].includes(i + 1) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
+      <small class="campo__erro" data-error="dias"></small></fieldset>
       <div class="linha linha--3">
         <label class="campo"><span>Minutos por treino</span><select name="minutos">${MINUTOS.map((m) => `<option value="${m}"${m === 30 ? ' selected' : ''}>${m} min</option>`).join('')}</select></label>
-        <label class="campo"><span>Duração do plano</span><select name="semanas"><option value="4">4 semanas</option><option value="6" selected>6 semanas</option><option value="8">8 semanas</option></select></label>
+        <label class="campo"><span>Duração do plano</span><select name="semanas"><option value="4">4 semanas</option><option value="6">6 semanas</option><option value="8" selected>8 semanas</option></select></label>
         <label class="campo"><span>Hora do aviso</span><input name="hora" type="time" value="18:30" required></label>
-      </div>
-    </fieldset>
-    <p class="perfil__fim"><button class="bt bt--lima bt--g" type="submit">Ver o meu plano</button></p>
+      </div>`,
+    )}
   </form>
+  <aside class="resumo" aria-labelledby="resumo-t">
+    <h2 id="resumo-t" class="k">O teu plano</h2>
+    <p class="resumo__obj" data-r-obj>Ganhar massa muscular</p>
+    <dl class="resumo__l"><div><dt>Treinos</dt><dd data-r-treinos>3 por semana · 30 min</dd></div><div><dt>Dias</dt><dd data-r-dias>Seg, Qua, Sex</dd></div><div><dt>Duração</dt><dd data-r-sem>8 semanas</dd></div></dl>
+    <ul class="resumo__av" data-r-avisos></ul>
+    <button class="bt bt--lima bt--g" type="submit" form="perfil">Ver o meu plano</button>
+    <p class="nota">Podes mudar tudo depois de guardar.</p>
+  </aside>
+ </div>
   <section class="previa" id="previa" aria-live="polite" hidden></section>
   <noscript><p class="vazio">O gerador de planos precisa de JavaScript ligado.</p></noscript>
 </div>`;
