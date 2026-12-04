@@ -4,7 +4,7 @@ import { dayLong, esc, nf, toast } from '../utils.js';
 
 const raiz = document.querySelector('[data-painel]');
 const corpo = raiz.querySelector('[data-e-corpo]');
-const OBJ = { forca: 'Força', 'perder-peso': 'Perder peso', resistencia: 'Fôlego', mobilidade: 'Mobilidade', geral: 'Forma geral' };
+const OBJ = { massa: 'Massa muscular', 'ganhar-peso': 'Ganhar peso', forca: 'Força', 'perder-peso': 'Perder peso', resistencia: 'Fôlego', postura: 'Postura', mobilidade: 'Mobilidade', equilibrio: 'Equilíbrio', geral: 'Forma geral' };
 const quando = (iso) => (iso ? new Date(iso).toLocaleString('pt-PT', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Lisbon' }) : '—');
 
 const user = await requireRole('equipa');

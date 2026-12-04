@@ -53,7 +53,7 @@ function semPlano() {
   $('[data-carrega]').hidden = true;
   $('[data-h-titulo]').textContent = 'Ainda não tens plano';
   corpo.hidden = false;
-  corpo.innerHTML = `<div class="fim-dia"><h2>Começa por criar o teu plano</h2><p>Leva dois minutos: peso, forma física, material e objetivo.</p><a class="bt bt--lima" href="/criar">Criar o meu plano</a></div>`;
+  corpo.innerHTML = `<div class="fim-dia"><h2>Começa por criar o teu plano</h2><p>Leva três minutos: idade, peso, saúde, forma física, material e objetivo.</p><a class="bt bt--lima" href="/criar">Criar o meu plano</a></div>`;
 }
 
 function falhou(msg) {
