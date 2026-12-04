@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CATALOGO, MATERIAL, MATERIAL_BASE, PADROES, bySlug } from '../data/catalogo.js';
+import { CATALOGO, FACIL, MATERIAL, MATERIAL_BASE, PADROES, bySlug } from '../data/catalogo.js';
 import { CONDICAO, DIAS, FOCO, OBJETIVOS, SAUDE } from '../config/site.js';
 import { addDays, daysBetween, mondayOf, todayISO } from '../utils/dates.js';
 import { HttpError } from '../utils/httpError.js';
@@ -395,15 +395,16 @@ export function alternativas(plano, slug) {
     .sort((a, b) => b.temMaterial - a.temMaterial || b.adequado - a.adequado || Math.abs(a.nivel - ex.nivel) - Math.abs(b.nivel - ex.nivel) || a.nivel - b.nivel);
 }
 
-// A versão mais fácil mais próxima (mostrada no treino para quando custa demais ou dói)
+// A versão mais fácil (mostrada no treino para quando custa demais ou dói): segue a lista FACIL
+// até encontrar uma que esta pessoa possa fazer com o material que tem
 export function maisFacil(slug, perfil) {
-  const ex = bySlug.get(slug);
-  if (!ex || ex.padrao === 'mobilidade') return null;
   const materiais = materiaisDe(perfil);
-  const o = CATALOGO.filter(
-    (c) => c.padrao === ex.padrao && c.slug !== slug && Boolean(c.acessorio) === Boolean(ex.acessorio) && !c.equilibrio && (c.nivel < ex.nivel || (c.nivel === ex.nivel && c.esforco < ex.esforco)) && temMaterial(c, materiais) && permitido(c, perfil),
-  ).sort((a, b) => b.nivel - a.nivel || b.esforco - a.esforco || a.slug.localeCompare(b.slug))[0];
-  return o ? { slug: o.slug, nome: o.nome } : null;
+  let atual = FACIL[slug];
+  for (let i = 0; atual && i < 5; i++, atual = FACIL[atual]) {
+    const o = bySlug.get(atual);
+    if (o && temMaterial(o, materiais) && permitido(o, perfil)) return { slug: o.slug, nome: o.nome };
+  }
+  return null;
 }
 
 export function trocarExercicio(plano, diaId, itemId, slug) {
