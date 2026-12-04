@@ -1,4 +1,4 @@
-import { DIAS, alvoNaSemana, esc, fmtAlvo, wgerImg } from '../utils.js';
+import { DIAS, alvoNaSemana, esc, fmtAlvo, seriesNaSemana, wgerImg } from '../utils.js';
 
 const BLOCOS = { aquecimento: 'Aquecer', principal: 'Treino', alongar: 'Alongar' };
 
@@ -6,9 +6,10 @@ export const nomeDe = (exercicios, slug) => exercicios[slug]?.nome ?? slug;
 export const imgDe = (exercicios, slug) => exercicios[slug]?.wger?.imagem ?? null;
 export const linkDe = (exercicios, slug) => (exercicios[slug]?.wger ? `/exercicios/${exercicios[slug].wger.id}` : null);
 
-export function dose(it, semana = 1) {
-  if (it.series === 1 && !it.descanso) return fmtAlvo(it, alvoNaSemana(it, semana));
-  return `${it.series} × ${fmtAlvo(it, alvoNaSemana(it, semana))}`;
+// Séries × meta; com r (a semana do ritmo) já com a adaptação, a semana leve e a subida
+export function dose(it, r = null) {
+  if (it.series === 1 && !it.descanso) return fmtAlvo(it, alvoNaSemana(it, r));
+  return `${seriesNaSemana(it, r)} × ${fmtAlvo(it, alvoNaSemana(it, r))}`;
 }
 
 // Um dia do plano só para ler (pré-visualização)

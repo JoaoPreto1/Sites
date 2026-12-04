@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { requireRole } from '../session.js';
 import { copiaPlano, copiaTreino, guardarPlano, guardarTreino, porNaFila } from '../store.js';
-import { DIAS_C, addDays, alvoNaSemana, announce, calmo, dayLong, esc, fmtAlvo, todayISO, toast, weekday, wgerImg } from '../utils.js';
+import { DIAS_C, addDays, alvoNaSemana, announce, calmo, dayLong, esc, fmtAlvo, ritmoPadrao, seriesNaSemana, todayISO, toast, weekday, wgerImg } from '../utils.js';
 import { dose, guardarImagens, imgDe, linkDe, nomeDe } from '../shared/plano-ui.js';
 
 const raiz = document.querySelector('[data-hoje]');
@@ -95,21 +95,29 @@ function mostrar(registo) {
 
   const { dia, semana } = treino;
   const ex = pacote.exercicios;
+  const r = (pacote.ritmo ?? ritmoPadrao(pacote.plano.semanas))[semana - 1];
   $('[data-h-titulo]').textContent = dia.titulo;
-  $('[data-h-meta]').innerHTML = `<span>Semana ${semana} de ${pacote.plano.semanas}</span><span>~${treino.minutos} min</span><span>${dia.blocos.principal.length} exercícios</span>${registo ? '<span>✓ registado</span>' : ''}`;
+  $('[data-h-meta]').innerHTML = `<span>Semana ${semana} de ${pacote.plano.semanas}</span><span>~${treino.minutos} min</span><span>${dia.blocos.principal.length} exercícios</span>${registo ? '<span class="ok">✓ registado</span>' : ''}`;
 
   const feitas = new Map((registo?.itens ?? []).map((it) => [it.itemId, it.series]));
-  const leve = (it) => `<li class="it-leve"><b>${esc(nomeDe(ex, it.slug))}</b><span>${dose(it, semana)}</span></li>`;
+  const minutosDe = (itens) => Math.max(1, Math.round(itens.reduce((t, it) => t + it.alvo + 10, 0) / 60));
+  const lista = (titulo, itens) =>
+    itens.length
+      ? `<section class="hx-lista"><h2 class="fase">${titulo} · ${minutosDe(itens)} min</h2><ol>${itens.map((it) => `<li><span>${esc(nomeDe(ex, it.slug))}</span><b>${dose(it, r)}</b></li>`).join('')}</ol></section>`
+      : '';
   corpo.innerHTML = `${semanaMini()}
-    ${dia.blocos.aquecimento.length ? `<p class="fase">Aquecer · 2 min</p><ul class="itens">${dia.blocos.aquecimento.map(leve).join('')}</ul>` : ''}
-    <p class="fase">Treino</p>
-    ${dia.blocos.principal.map((it, k) => cartao(it, k, semana, feitas.get(it.id))).join('')}
-    ${dia.blocos.alongar.length ? `<p class="fase">Alongar</p><ul class="itens">${dia.blocos.alongar.map(leve).join('')}</ul>` : ''}`;
+    ${avisoSemana(r)}
+    ${lista('Aquecer', dia.blocos.aquecimento)}
+    <h2 class="fase">Treino</h2>
+    ${dia.blocos.principal.map((it, k) => cartao(it, k, r, feitas.get(it.id))).join('')}
+    ${lista('Alongar', dia.blocos.alongar)}`;
 
   lado.hidden = false;
   if (registo) {
     if (registo.esforco) lado.querySelector(`[name=esforco][value="${registo.esforco}"]`).checked = true;
     if (registo.sensacao) lado.querySelector(`[name=sensacao][value="${registo.sensacao}"]`).checked = true;
+    if (registo.dor) lado.querySelector(`[name=dor][value="${registo.dor}"]`).checked = true;
+    avisoDor();
     lado.querySelector('[name=notas]').value = registo.notas ?? '';
     lado.querySelector('[data-gravado]').textContent = 'Já registaste este treino. Guardar outra vez substitui o registo.';
   }
@@ -122,11 +130,29 @@ function mostrar(registo) {
   if ('bluetooth' in navigator) lado.querySelector('[data-cinta]').hidden = false;
 }
 
-function cartao(it, k, semana, feitas) {
+// O que muda nesta semana, dito numa linha
+function avisoSemana(r) {
+  if (!r) return '';
+  const t =
+    r.tipo === 'adaptacao'
+      ? ['Semana de adaptação', 'Uma série a menos para o corpo se habituar. Aprende bem os movimentos.']
+      : r.tipo === 'leve'
+        ? ['Semana leve', 'Uma série a menos para recuperar. As metas voltam a subir na próxima.']
+        : r.travada === 'dor'
+          ? ['Metas iguais à semana passada', 'Registaste dor numa articulação. Se continuar, troca o exercício no Plano.']
+          : r.travada === 'esforco'
+            ? ['Metas iguais à semana passada', 'O esforço chegou a 9 ou mais. Consolida antes de subir.']
+            : null;
+  return t ? `<p class="semana-aviso"><b>${t[0]}</b> ${t[1]}</p>` : '';
+}
+
+function cartao(it, k, r, feitas) {
   const ex = pacote.exercicios;
-  const alvo = alvoNaSemana(it, semana);
+  const info = ex[it.slug] ?? {};
+  const alvo = alvoNaSemana(it, r);
+  const total = seriesNaSemana(it, r);
   const nome = nomeDe(ex, it.slug);
-  const series = Array.from({ length: it.series }, (_, i) => {
+  const series = Array.from({ length: total }, (_, i) => {
     const v = feitas?.[i] ?? alvo;
     const ok = feitas ? i < feitas.length : false;
     return `<li class="serie${ok ? ' feita' : ''}" data-serie>
@@ -136,12 +162,18 @@ function cartao(it, k, semana, feitas) {
     </li>`;
   }).join('');
   return `<article class="hx" data-item="${it.id}" data-slug="${it.slug}" data-unidade="${it.unidade}" data-descanso="${it.descanso}" data-alvo="${alvo}">
-    ${wgerImg(imgDe(ex, it.slug), `Ilustração de ${nome}`, '(max-width: 640px) 96px, 150px')}
-    <div class="hx__tx"><p class="k">${k + 1} de ${treino.dia.blocos.principal.length}</p><h3>${esc(nome)}</h3>
-      <p class="hx__alvo">${it.series} séries × ${fmtAlvo(it, alvo)}${it.descanso ? ` · descanso ${it.descanso} s` : ''}</p>
-      <p class="hx__dica">${esc(ex[it.slug]?.dica ?? '')}</p>
-      ${linkDe(ex, it.slug) ? `<a class="hx__lk" href="${linkDe(ex, it.slug)}">Como fazer, imagens e vídeo</a>` : ''}</div>
-    <ol class="series" aria-label="Séries">${series}</ol>
+    <header class="hx__cab">
+      ${wgerImg(imgDe(ex, it.slug), `Ilustração de ${nome}`, '(max-width: 640px) 72px, 96px')}
+      <div class="hx__tx"><p class="hx__n">${k + 1}/${treino.dia.blocos.principal.length} · ${esc(info.padrao ?? '')}</p><h3>${esc(nome)}</h3>
+        <p class="hx__alvo">${total} × ${fmtAlvo(it, alvo)}${it.descanso ? `<span>descanso ${it.descanso} s</span>` : ''}</p></div>
+    </header>
+    <ol class="series" aria-label="Séries de ${esc(nome)}">${series}</ol>
+    <details class="hx__mais"><summary>Técnica e segurança</summary>
+      ${info.dica ? `<p>${esc(info.dica)}</p>` : ''}
+      ${info.cuidado ? `<p class="hx__cuidado">${esc(info.cuidado)}</p>` : ''}
+      ${info.facil ? `<p class="hx__facil">Custa demais ou dói? Faz <b>${esc(info.facil.nome)}</b>. Podes trocar de vez no Plano.</p>` : ''}
+      ${linkDe(ex, it.slug) ? `<a class="hx__lk" href="${linkDe(ex, it.slug)}">Como fazer, imagens e vídeo</a>` : ''}
+    </details>
   </article>`;
 }
 
@@ -242,6 +274,7 @@ lado.querySelector('[data-gravar]').addEventListener('click', async () => {
     itens,
     esforco: f('esforco') ? Number(f('esforco')) : null,
     sensacao: f('sensacao'),
+    dor: f('dor'),
     notas: lado.querySelector('[name=notas]').value.trim(),
     duracao: Number(lado.querySelector('[name=duracao]').value) || null,
   };
@@ -266,6 +299,14 @@ lado.querySelector('[data-gravar]').addEventListener('click', async () => {
   } finally {
     bt.disabled = false;
   }
+});
+
+// Dor numa articulação: explica o que fazer
+function avisoDor() {
+  lado.querySelector('[data-aviso-dor]').hidden = lado.querySelector('[name=dor]:checked')?.value !== 'articulacao';
+}
+lado.addEventListener('change', (e) => {
+  if (e.target.name === 'dor') avisoDor();
 });
 
 // ---------- cinta cardíaca (Web Bluetooth, experimental) ----------

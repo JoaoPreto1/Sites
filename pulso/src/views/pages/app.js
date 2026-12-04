@@ -1,4 +1,4 @@
-import { DIAS, SENSACAO } from '../../config/site.js';
+import { DIAS, DOR, SENSACAO } from '../../config/site.js';
 import { esc, pageHead } from '../html.js';
 
 // As páginas da app chegam com o esqueleto e o JavaScript enche-as com os dados da conta
@@ -19,10 +19,17 @@ export const hoje = () => `<section class="hoje" data-hoje>
       <h2 class="k">Como correu</h2>
       <fieldset class="rpe"><legend>Esforço sentido (1 = nada, 10 = máximo)</legend><div class="rpe__g">${Array.from({ length: 10 }, (_, i) => `<label><input type="radio" name="esforco" value="${i + 1}"><span>${i + 1}</span></label>`).join('')}</div></fieldset>
       <fieldset class="sens"><legend>O dia</legend><div class="sens__g">${Object.entries(SENSACAO).map(([k, v]) => `<label><input type="radio" name="sensacao" value="${k}"><span>${v}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="sens"><legend>Dores?</legend><div class="sens__g">${Object.entries(DOR).map(([k, v]) => `<label><input type="radio" name="dor" value="${k}"><span>${v}</span></label>`).join('')}</div></fieldset>
+      <p class="aviso-dor" data-aviso-dor hidden>Dor numa articulação não é cansaço. Não insistas nesse exercício: no Plano podes trocá-lo por uma versão mais fácil. Se a dor durar mais de uns dias, inchar ou não te deixar dormir, procura um médico ou fisioterapeuta. Na próxima semana as metas não sobem.</p>
       <label class="campo"><span>Notas</span><textarea name="notas" rows="3" maxlength="400" placeholder="Joelho sem queixas, dormi mal…"></textarea></label>
       <label class="campo campo--min"><span>Minutos</span><input name="duracao" type="number" min="1" max="240" inputmode="numeric"></label>
       <p class="hoje__gravar"><button class="bt bt--lima bt--g" type="button" data-gravar>Guardar treino</button></p>
       <p class="nota" data-gravado></p>
+    </section>
+    <section class="painel-c parar">
+      <h2 class="k">Para logo se sentires</h2>
+      <ul><li>Dor ou aperto no peito</li><li>Tonturas, falta de ar fora do normal ou o coração aos saltos</li><li>Dor aguda ou que piora numa articulação</li></ul>
+      <p class="nota">Cansaço e ardor nos músculos são normais. Isto não substitui um médico.</p>
     </section>
     <section class="painel-c cinta" data-cinta hidden>
       <h2 class="k">Ritmo cardíaco</h2>

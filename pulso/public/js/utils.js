@@ -22,7 +22,20 @@ export const dayShort = (iso) => {
   const d = asDate(iso);
   return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
 };
-export const alvoNaSemana = (it, semana) => it.alvo + Math.max(0, semana - 1) * (it.passo ?? 0);
+// Metas de uma semana (as mesmas regras do servidor: src/services/plan.service.js).
+// r é a entrada do "ritmo" da semana: { tipo: adaptacao | normal | leve, degrau, travada }
+export const alvoNaSemana = (it, r) => it.alvo + (r?.degrau ?? 0) * (it.passo ?? 0);
+export const seriesNaSemana = (it, r) => (it.passo && r?.tipo && r.tipo !== 'normal' ? Math.max(Math.min(2, it.series), it.series - 1) : it.series);
+// Sem registos (pré-visualização, cópia antiga): sobe um degrau em cada semana normal
+export function ritmoPadrao(semanas) {
+  let degrau = 0;
+  return Array.from({ length: semanas }, (_, i) => {
+    const s = i + 1;
+    const tipo = s === 1 ? 'adaptacao' : s % 4 === 0 && s < semanas ? 'leve' : 'normal';
+    if (tipo === 'normal' && s > 1) degrau++;
+    return { semana: s, tipo, degrau, travada: null };
+  });
+}
 export const fmtAlvo = (it, alvo = it.alvo) => (it.unidade === 's' ? `${alvo} s` : `${alvo}`);
 export const nf = (n) => Number(n).toLocaleString('pt-PT');
 
