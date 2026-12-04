@@ -2,7 +2,7 @@
 // para o plano de exemplo estar sempre a meio (terceira semana) quando o site arranca.
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { alvoNaSemana, gerarPlano, minutosDoDia, sessoes } from '../services/plan.service.js';
+import { alvoNaSemana, gerarPlano, minutosDoDia, ritmo, seriesNaSemana, sessoes } from '../services/plan.service.js';
 import { addDays, todayISO } from '../utils/dates.js';
 
 const hoje = todayISO();
@@ -27,17 +27,17 @@ const SENS = ['bem', 'custou', 'bem', 'facil', 'bem'];
 const NOTAS = ['', 'Joelho sem queixas.', 'Dormi mal, mas fiz tudo.', '', 'A remada já está leve, posso pôr mais livros.', ''];
 function registos(plano, falhar = []) {
   const lista = [];
+  const r = ritmo(plano);
   sessoes(plano)
     .filter((s) => s.data < hoje)
     .forEach((s, n) => {
       if (falhar.includes(n)) return;
       const dia = plano.dias.find((d) => d.id === s.diaId);
-      const itens = dia.blocos.principal.map((it, k) => ({
-        itemId: it.id,
-        slug: it.slug,
-        unidade: it.unidade,
-        series: Array.from({ length: it.series }, (_, j) => Math.max(1, alvoNaSemana(it, s.semana) + ((n + k + j) % 3) - 1 - (j === it.series - 1 ? 1 : 0))),
-      }));
+      const semana = r[s.semana - 1];
+      const itens = dia.blocos.principal.map((it, k) => {
+        const total = seriesNaSemana(it, semana);
+        return { itemId: it.id, slug: it.slug, unidade: it.unidade, series: Array.from({ length: total }, (_, j) => Math.max(1, alvoNaSemana(it, semana) + ((n + k + j) % 3) - 1 - (j === total - 1 ? 1 : 0))) };
+      });
       lista.push({
         id: `r-${plano.id}-${n}`,
         userId: plano.userId,

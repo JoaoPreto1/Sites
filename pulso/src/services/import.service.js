@@ -1,6 +1,6 @@
 // Confere um ficheiro exportado pelo Pulso antes de o aceitar: só passa o que o site sabe usar
 import { randomUUID } from 'node:crypto';
-import { CONDICAO, ESFORCO, LIMITACOES, MINUTOS, OBJETIVOS, SENSACAO } from '../config/site.js';
+import { CONDICAO, DOR, ESFORCO, FOCO, IDADE, LIMITACOES, MINUTOS, OBJETIVOS, SAUDE, SENSACAO } from '../config/site.js';
 import { MATERIAL, bySlug } from '../data/catalogo.js';
 import { HttpError } from '../utils/httpError.js';
 import { sessoes } from './plan.service.js';
@@ -30,6 +30,7 @@ export function importar({ plano, registos }) {
   const perfil = {
     peso: pf.peso,
     ...(inteiro(pf.altura, 120, 230) && { altura: pf.altura }),
+    ...(inteiro(pf.idade, IDADE.min, IDADE.max) && { idade: pf.idade }),
     condicao: pf.condicao,
     esforco: pf.esforco,
     objetivo: pf.objetivo,
@@ -38,6 +39,8 @@ export function importar({ plano, registos }) {
     hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(pf.hora) ? pf.hora : '18:30',
     limitacoes: (Array.isArray(pf.limitacoes) ? pf.limitacoes : []).filter((l) => LIMITACOES[l]),
     material: (Array.isArray(pf.material) ? pf.material : []).filter((m) => MATERIAL[m]),
+    saude: [...new Set((Array.isArray(pf.saude) ? pf.saude : []).filter((k) => SAUDE[k]))],
+    foco: [...new Set((Array.isArray(pf.foco) ? pf.foco : []).filter((k) => FOCO[k]))].slice(0, 3),
   };
   const vistos = new Set();
   const dias = p.dias.map((d) => {
@@ -56,7 +59,7 @@ export function importar({ plano, registos }) {
     .filter((h) => iso(h?.ate) && h.dias && typeof h.dias === 'object')
     .map((h) => ({ ate: h.ate, dias: Object.fromEntries(Object.entries(h.dias).filter(([id, d]) => ids.has(id) && inteiro(d, 1, 7))) }))
     .sort((a, b) => a.ate.localeCompare(b.ate));
-  const limpo = { nome: texto(p.nome, 60) || 'Plano importado', inicio: p.inicio, semanas: p.semanas, hora: perfil.hora, perfil, dias, horario, notas: (Array.isArray(p.notas) ? p.notas : []).slice(0, 8).map((n) => texto(n, 200)) };
+  const limpo = { nome: texto(p.nome, 60) || 'Plano importado', inicio: p.inicio, semanas: p.semanas, hora: perfil.hora, perfil, dias, horario, notas: (Array.isArray(p.notas) ? p.notas : []).slice(0, 14).map((n) => texto(n, 300)), alerta: texto(p.alerta, 300) || null };
 
   const validas = new Map(sessoes(limpo).map((s) => [s.data, s]));
   const regs = (registos ?? [])
@@ -71,6 +74,7 @@ export function importar({ plano, registos }) {
         .map((it) => ({ itemId: texto(it.itemId, 40), slug: it.slug, unidade: it.unidade === 's' ? 's' : 'reps', series: it.series.filter((v) => inteiro(v, 1, 500)).slice(0, 8) })),
       esforco: inteiro(r.esforco, 1, 10) ? r.esforco : null,
       sensacao: SENSACAO[r.sensacao] ? r.sensacao : null,
+      dor: DOR[r.dor] ? r.dor : null,
       notas: texto(r.notas, 400),
       duracao: inteiro(r.duracao, 1, 240) ? r.duracao : null,
     }));

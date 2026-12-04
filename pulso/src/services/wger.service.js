@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
-import { CATALOGO, PADROES, bySlug } from '../data/catalogo.js';
+import { CATALOGO, CUIDADO, PADROES, bySlug } from '../data/catalogo.js';
+import { maisFacil } from './plan.service.js';
 import { EQUIPMENT, WGER, fetchHomeExercises } from './wger.import.js';
 import { HttpError } from '../utils/httpError.js';
 
@@ -100,7 +101,7 @@ export const resumo = (e) => ({
 });
 
 // Um exercício do nosso catálogo com o que a wger tem dele (imagens, vídeo, músculos, passos, licença)
-export function exercicioDoPlano(slug) {
+export function exercicioDoPlano(slug, perfil = null) {
   const c = bySlug.get(slug);
   if (!c) return null;
   const w = wgerById(c.wger);
@@ -109,6 +110,8 @@ export function exercicioDoPlano(slug) {
     nome: c.nome,
     padrao: PADROES[c.padrao],
     dica: c.dica,
+    cuidado: CUIDADO[c.padrao],
+    ...(perfil && { facil: maisFacil(slug, perfil) }),
     unidade: c.unidade,
     wger: w ? { id: w.id, nome: w.name, imagem: w.images[0]?.id ?? null, video: w.videos[0] ?? null, musculos: w.muscles, secundarios: w.musclesSecondary, passos: w.steps, passosLang: w.stepsLang, licenca: w.license, licencaImagem: w.images[0]?.license ?? null, url: w.url } : null,
   };
@@ -116,7 +119,7 @@ export function exercicioDoPlano(slug) {
 
 export const exerciciosDoPlano = (plano) => {
   const slugs = new Set(plano.dias.flatMap((d) => Object.values(d.blocos).flat().map((it) => it.slug)));
-  return Object.fromEntries([...slugs].map((s) => [s, exercicioDoPlano(s)]));
+  return Object.fromEntries([...slugs].map((s) => [s, exercicioDoPlano(s, plano.perfil)]));
 };
 
 export function creditos() {

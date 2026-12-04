@@ -3,7 +3,7 @@
 // e o alarme 10 minutos antes chega ao relógio ligado ao telemóvel.
 import { env } from '../config/env.js';
 import { bySlug } from '../data/catalogo.js';
-import { alvoNaSemana, minutosDoDia, sessoes } from './plan.service.js';
+import { alvoNaSemana, minutosDoDia, ritmo, seriesNaSemana, sessoes } from './plan.service.js';
 
 const escapar = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
@@ -59,10 +59,11 @@ export function planoParaIcs(plano, { nome = 'Pulso' } = {}) {
     'END:VTIMEZONE',
   ];
   const agora = carimbo();
+  const r = ritmo(plano);
   for (const s of sessoes(plano)) {
     const dia = plano.dias.find((d) => d.id === s.diaId);
     const min = minutosDoDia(dia);
-    const lista = dia.blocos.principal.map((it) => `• ${bySlug.get(it.slug)?.nome ?? it.slug}: ${it.series} × ${alvoNaSemana(it, s.semana)}${it.unidade === 's' ? ' s' : ''}`).join('\n');
+    const lista = dia.blocos.principal.map((it) => `• ${bySlug.get(it.slug)?.nome ?? it.slug}: ${seriesNaSemana(it, r[s.semana - 1])} × ${alvoNaSemana(it, r[s.semana - 1])}${it.unidade === 's' ? ' s' : ''}`).join('\n');
     linhas.push(
       'BEGIN:VEVENT',
       `UID:${plano.id}-${s.data}@pulso`,

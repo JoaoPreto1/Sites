@@ -102,6 +102,60 @@ test('mudar um treino de dia não mexe nas semanas que já passaram', () => {
   assert.throws(() => P.mudarDia(p, a, 3), /Já tens um treino/);
 });
 
+test('objetivos novos e regras de segurança', async () => {
+  const base = { ...perfil(), limitacoes: [], saude: [], foco: [] };
+  // Ganhar massa: pelo menos 3 séries e entre 8 e 12 repetições nos exercícios de repetições
+  const massa = P.gerarPlano({ ...base, condicao: 'ativo', objetivo: 'massa' });
+  for (const it of massa.dias.flatMap((d) => d.blocos.principal)) {
+    assert.ok(it.series >= 3);
+    if (it.unidade === 'reps') assert.ok(it.alvo >= 8 && it.alvo <= 12, `${it.slug}: ${it.alvo}`);
+  }
+  assert.ok(massa.notas.some((n) => n.includes('115 g')), 'proteína calculada a partir do peso (72 × 1,6)');
+  // Ganhar peso também fala de comer mais
+  assert.ok(P.gerarPlano({ ...base, objetivo: 'ganhar-peso' }).notas.some((n) => n.includes('comer um pouco mais')));
+  // Saúde com cautela: plano leve, nível 1, sem saltos e aviso para ir ao médico
+  const cuidado = P.gerarPlano({ ...base, condicao: 'ativo', esforco: 'intenso', saude: ['tonturas'] });
+  assert.ok(cuidado.alerta?.includes('médico'));
+  for (const it of cuidado.dias.flatMap((d) => d.blocos.principal)) {
+    const ex = bySlug.get(it.slug);
+    assert.ok(ex.nivel === 1 && !ex.impacto && it.series === 2, it.slug);
+  }
+  // Gravidez: nada deitado de costas ou de barriga para baixo
+  const gravida = P.gerarPlano({ ...base, objetivo: 'geral', saude: ['gravidez'] });
+  assert.ok(gravida.dias.flatMap((d) => Object.values(d.blocos).flat()).every((it) => !bySlug.get(it.slug).posicao));
+  // 65 ou mais: equilíbrio em todos os treinos e sem saltos
+  const senior = P.gerarPlano({ ...base, objetivo: 'geral', idade: 70 });
+  assert.ok(senior.dias.every((d) => d.blocos.principal.some((it) => bySlug.get(it.slug).equilibrio)));
+  // Aquecimento com movimento e alongamentos parados no fim
+  for (const d of massa.dias) {
+    assert.ok(d.blocos.aquecimento.length >= 3);
+    assert.ok(d.blocos.aquecimento.slice(1).every((it) => bySlug.get(it.slug).dinamico));
+    assert.ok(d.blocos.alongar.every((it) => !bySlug.get(it.slug).dinamico));
+  }
+  // Foco: a zona escolhida abre todos os treinos
+  const foco = P.gerarPlano({ ...base, foco: ['costas'] });
+  assert.ok(foco.dias.every((d) => bySlug.get(d.blocos.principal[0].slug).padrao === 'puxar'));
+  // Progressão: adaptação na 1.ª semana, semana leve na 4.ª, travada com esforço 9+ ou dor
+  const r = P.ritmo({ semanas: 8 }, [{ semana: 2, esforco: 9 }, { semana: 5, esforco: 6, dor: 'articulacao' }]);
+  assert.deepEqual(r.map((x) => x.tipo), ['adaptacao', 'normal', 'normal', 'leve', 'normal', 'normal', 'normal', 'normal']);
+  assert.deepEqual(r.map((x) => x.degrau), [0, 1, 1, 1, 2, 2, 3, 4]);
+  assert.equal(r[2].travada, 'esforco');
+  assert.equal(r[5].travada, 'dor');
+  const it = { series: 3, alvo: 10, passo: 1 };
+  assert.equal(P.seriesNaSemana(it, r[0]), 2);
+  assert.equal(P.seriesNaSemana(it, r[1]), 3);
+  assert.equal(P.alvoNaSemana(it, r[7]), 14);
+  // Validação das perguntas novas
+  const mau = await call('/api/planos/gerar', { method: 'POST', body: { ...base, idade: 12, saude: ['xpto'], foco: ['a', 'b', 'c', 'd'] } });
+  assert.equal(mau.status, 400);
+  assert.deepEqual([...new Set(mau.data.details.map((d) => d.field.replace(/\[\d+\]/, '')))], ['idade', 'saude', 'foco']);
+  const bom = await call('/api/planos/gerar', { method: 'POST', body: { ...base, idade: 40, saude: ['ossos'], foco: ['barriga'], objetivo: 'postura' } });
+  assert.equal(bom.status, 200);
+  assert.equal(bom.data.ritmo.length, 6);
+  const ex = Object.values(bom.data.exercicios).find((e) => e.facil);
+  assert.ok(ex.cuidado && ex.facil.nome);
+});
+
 test('pré-visualização sem conta e validação do perfil', async () => {
   const r = await call('/api/planos/gerar', { method: 'POST', body: perfil() });
   assert.equal(r.status, 200);

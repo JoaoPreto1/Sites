@@ -1,12 +1,29 @@
 import { randomUUID } from 'node:crypto';
 import { CATALOGO, MATERIAL, MATERIAL_BASE, PADROES, bySlug } from '../data/catalogo.js';
-import { CONDICAO, DIAS, OBJETIVOS } from '../config/site.js';
+import { CONDICAO, DIAS, FOCO, OBJETIVOS, SAUDE } from '../config/site.js';
 import { addDays, daysBetween, mondayOf, todayISO } from '../utils/dates.js';
 import { HttpError } from '../utils/httpError.js';
 
 // Ordem dos padrões em cada treino, por objetivo. Cada objetivo tem dois moldes que alternam
 // entre os dias para o corpo não fazer sempre o mesmo.
 const MOLDES = {
+  // Hipertrofia: só força, todos os grupos em cada treino (2 vezes por semana por músculo é melhor do que 1)
+  massa: [
+    ['pernas', 'empurrar', 'puxar', 'anca', 'empurrar', 'puxar', 'core'],
+    ['anca', 'puxar', 'empurrar', 'pernas', 'puxar', 'empurrar', 'core'],
+  ],
+  'ganhar-peso': [
+    ['pernas', 'empurrar', 'puxar', 'anca', 'empurrar', 'puxar', 'pernas'],
+    ['anca', 'puxar', 'empurrar', 'pernas', 'puxar', 'empurrar', 'anca'],
+  ],
+  postura: [
+    ['puxar', 'core', 'anca', 'puxar', 'mobilidade', 'empurrar', 'core'],
+    ['puxar', 'anca', 'core', 'puxar', 'pernas', 'mobilidade', 'core'],
+  ],
+  equilibrio: [
+    ['pernas', 'anca', 'core', 'pernas', 'puxar', 'empurrar', 'anca'],
+    ['anca', 'pernas', 'puxar', 'core', 'pernas', 'empurrar', 'core'],
+  ],
   forca: [
     ['pernas', 'empurrar', 'puxar', 'anca', 'core', 'pernas', 'empurrar'],
     ['anca', 'puxar', 'pernas', 'empurrar', 'core', 'anca', 'puxar'],
@@ -34,24 +51,56 @@ const RECURSO = { puxar: 'anca', empurrar: 'core', cardio: 'pernas', mobilidade:
 
 const PRINCIPAIS = { 15: 3, 20: 4, 30: 5, 45: 7 };
 const SERIES = { leve: 2, moderado: 3, intenso: 4 };
-const REPS = { forca: 10, 'perder-peso': 12, resistencia: 15, mobilidade: 10, geral: 12 };
-const SEGUNDOS = { forca: 30, 'perder-peso': 30, resistencia: 40, mobilidade: 40, geral: 30 };
-const DESCANSO = { forca: 75, 'perder-peso': 40, resistencia: 40, mobilidade: 30, geral: 50 };
+// Repetições de partida: 8 a 12 para ganhar músculo (ACSM), mais para fôlego
+const REPS = { massa: 10, 'ganhar-peso': 10, forca: 10, 'perder-peso': 12, resistencia: 15, postura: 12, mobilidade: 10, equilibrio: 10, geral: 12 };
+const SEGUNDOS = { massa: 30, 'ganhar-peso': 30, forca: 30, 'perder-peso': 30, resistencia: 40, postura: 30, mobilidade: 40, equilibrio: 30, geral: 30 };
+const DESCANSO = { massa: 90, 'ganhar-peso': 90, forca: 75, 'perder-peso': 40, resistencia: 40, postura: 45, mobilidade: 30, equilibrio: 45, geral: 50 };
+const VOLUME = new Set(['massa', 'ganhar-peso']);
 
 const LETRAS = 'ABCDEFG';
 
 export const materiaisDe = (perfil) => new Set([...MATERIAL_BASE, ...(perfil.material ?? [])]);
 
-// O impacto (saltos) sai do plano por pedido, por causa dos joelhos ou quando o peso pode pesar nas articulações
+const saude = (perfil) => perfil.saude ?? [];
+// Respondeu sim a uma pergunta de saúde que pede o médico primeiro
+export const cautela = (perfil) => saude(perfil).some((k) => SAUDE[k]?.cautela);
+const senior = (perfil) => (perfil.idade ?? 0) >= 65;
+
+// Nível dos exercícios que pode fazer: a forma física, travada pela saúde e pela idade
+export function nivelDe(perfil) {
+  let n = CONDICAO[perfil.condicao].nivel;
+  if (cautela(perfil)) n = 1;
+  if (senior(perfil) || saude(perfil).some((k) => ['gravidez', 'cirurgia', 'ossos'].includes(k))) n = Math.min(n, 2);
+  return n;
+}
+
+// Esforço efetivo: com sinais de cautela fica leve; na gravidez e com 65+ no máximo moderado
+export function esforcoDe(perfil) {
+  if (cautela(perfil)) return 'leve';
+  if (perfil.esforco === 'intenso' && (senior(perfil) || saude(perfil).includes('gravidez'))) return 'moderado';
+  return perfil.esforco;
+}
+
+// O impacto (saltos) sai do plano por pedido, por causa dos joelhos, da saúde, da idade ou quando o peso pode pesar nas articulações
 export function semImpacto(perfil) {
   const imc = perfil.altura ? perfil.peso / (perfil.altura / 100) ** 2 : null;
-  return perfil.limitacoes.includes('sem-saltos') || perfil.limitacoes.includes('joelho') || (imc !== null && imc >= 30) || perfil.peso >= 110;
+  return (
+    perfil.limitacoes.includes('sem-saltos') ||
+    perfil.limitacoes.includes('joelho') ||
+    (imc !== null && imc >= 30) ||
+    perfil.peso >= 110 ||
+    senior(perfil) ||
+    cautela(perfil) ||
+    saude(perfil).some((k) => ['gravidez', 'cirurgia', 'ossos'].includes(k))
+  );
 }
 
 // Pode entrar no plano desta pessoa? Com uma limitação, só as versões mais suaves de exercícios que a carregam.
 export function permitido(ex, perfil) {
-  const nivel = CONDICAO[perfil.condicao].nivel;
+  const nivel = nivelDe(perfil);
   if (ex.nivel > nivel) return false;
+  // Gravidez: nada deitado de costas ou de barriga para baixo
+  if (ex.posicao && saude(perfil).includes('gravidez')) return false;
   if (ex.impacto && semImpacto(perfil)) return false;
   if (ex.carga.some((c) => perfil.limitacoes.includes(c)) && ex.nivel > 1) return false;
   return true;
@@ -60,14 +109,16 @@ export function permitido(ex, perfil) {
 export const temMaterial = (ex, materiais) => ex.material.some((m) => materiais.has(m));
 
 function pontuacao(ex, perfil) {
-  const nivel = CONDICAO[perfil.condicao].nivel;
+  const nivel = nivelDe(perfil);
+  const esforco = esforcoDe(perfil);
   const proprio = ex.material.some((m) => perfil.material.includes(m) && !MATERIAL_BASE.includes(m) && m !== 'corpo');
   let p = 0;
   if (proprio) p += 3; // aproveita o material que a pessoa disse ter
   if (ex.nivel === nivel) p += 2;
   else if (ex.nivel === nivel - 1) p += 1;
-  if (perfil.esforco === 'leve' && ex.esforco === 3) p -= 2;
-  if (perfil.esforco === 'intenso' && ex.esforco >= 2) p += 1;
+  if (esforco === 'leve' && ex.esforco === 3) p -= 2;
+  if (esforco === 'intenso' && ex.esforco >= 2) p += 1;
+  if (VOLUME.has(perfil.objetivo) && ex.unidade === 'reps') p += 1; // para ganhar músculo, repetições contam mais do que segurar
   if (ex.carga.some((c) => perfil.limitacoes.includes(c))) p -= 1;
   if (ex.acessorio) p -= 1;
   return p;
@@ -81,15 +132,18 @@ export function candidatos(padrao, perfil) {
 }
 
 function dose(ex, perfil, bloco) {
-  const nivel = CONDICAO[perfil.condicao].nivel;
-  if (bloco !== 'principal') return { series: 1, alvo: bloco === 'aquecimento' ? 40 : 30, unidade: 's', descanso: 0, passo: 0 };
-  const series = perfil.objetivo === 'mobilidade' ? 2 : Math.min(SERIES[perfil.esforco], nivel === 1 ? 3 : 4);
-  const descanso = DESCANSO[perfil.objetivo] + (perfil.esforco === 'leve' ? 15 : 0);
+  const nivel = nivelDe(perfil);
+  const esforco = esforcoDe(perfil);
+  if (bloco !== 'principal') return { series: 1, alvo: bloco === 'aquecimento' ? 45 : 30, unidade: 's', descanso: 0, passo: 0 };
+  // Para ganhar músculo, pelo menos 3 séries (cerca de 10 séries por músculo por semana com 3 treinos)
+  const base = VOLUME.has(perfil.objetivo) ? Math.max(3, SERIES[esforco]) : SERIES[esforco];
+  const series = perfil.objetivo === 'mobilidade' || cautela(perfil) ? 2 : Math.min(base, nivel === 1 ? 3 : 4);
+  const descanso = DESCANSO[perfil.objetivo] + (esforco === 'leve' ? 15 : 0);
   if (ex.unidade === 's') {
     return { series, alvo: Math.max(20, SEGUNDOS[perfil.objetivo] - (nivel === 1 ? 10 : 0)), unidade: 's', descanso, passo: 5 };
   }
-  const reps = Math.max(6, REPS[perfil.objetivo] - (nivel === 1 ? 2 : 0) - (ex.esforco === 3 ? 4 : 0));
-  return { series, alvo: reps, unidade: 'reps', descanso, passo: perfil.objetivo === 'forca' ? 1 : 2 };
+  const reps = Math.max(VOLUME.has(perfil.objetivo) ? 8 : 6, REPS[perfil.objetivo] - (nivel === 1 ? 2 : 0) - (ex.esforco === 3 ? 4 : 0));
+  return { series, alvo: reps, unidade: 'reps', descanso, passo: perfil.objetivo === 'forca' || VOLUME.has(perfil.objetivo) ? 1 : 2 };
 }
 
 const item = (ex, perfil, bloco) => ({ id: randomUUID().slice(0, 8), slug: ex.slug, ...dose(ex, perfil, bloco) });
@@ -114,7 +168,9 @@ function escolher(padrao, perfil, offset, usados, { recurso = true, filtro = () 
 
 function montarDia(perfil, indice, diaSemana) {
   const moldes = MOLDES[perfil.objetivo];
-  const molde = moldes[indice % moldes.length];
+  // As zonas escolhidas para dar mais atenção entram primeiro em todos os treinos
+  const foco = (perfil.foco ?? []).map((k) => FOCO[k]?.padrao).filter(Boolean);
+  const molde = [...foco, ...moldes[indice % moldes.length]];
   const n = PRINCIPAIS[perfil.minutos];
   const usados = new Set();
   const principal = [];
@@ -127,19 +183,36 @@ function montarDia(perfil, indice, diaSemana) {
     usados.add(ex.slug);
     principal.push(item(ex, perfil, 'principal'));
   }
-  const leve = { filtro: (ex) => ex.esforco === 1 && !ex.impacto, recurso: false };
-  const aquecer = [escolher('cardio', perfil, indice, usados, leve), escolher('mobilidade', perfil, indice, usados, leve)].filter(Boolean);
-  aquecer.forEach((ex) => usados.add(ex.slug));
-  const primeiro = escolher('mobilidade', perfil, indice + 1, usados, { recurso: false });
+  // Equilíbrio: entra sempre com 65 anos ou mais (OMS) e no objetivo de equilíbrio
+  const eq = CATALOGO.find((ex) => ex.equilibrio);
+  if ((perfil.objetivo === 'equilibrio' || senior(perfil)) && eq && !usados.has(eq.slug)) {
+    if (principal.length >= n) usados.delete(principal.pop().slug);
+    principal.splice(1, 0, item(eq, perfil, 'principal'));
+    usados.add(eq.slug);
+  }
+  // Aquecimento: 1 cardio leve e mobilidade dinâmica (os aquecimentos com movimento reduzem lesões;
+  // alongar parado antes não). Com 30 minutos ou mais, mais um exercício.
+  const leve = { filtro: (ex) => ex.esforco === 1 && !ex.impacto && !ex.equilibrio, recurso: false };
+  const dinamico = { filtro: (ex) => ex.dinamico && !ex.equilibrio, recurso: false };
+  const aquecer = [escolher('cardio', perfil, indice, usados, leve)];
+  for (let k = 0; k < (perfil.minutos >= 30 ? 3 : 2); k++) {
+    const ex = escolher('mobilidade', perfil, indice + k, usados, dinamico);
+    if (ex) usados.add(ex.slug);
+    aquecer.push(ex);
+  }
+  aquecer.filter(Boolean).forEach((ex) => usados.add(ex.slug));
+  // Alongar no fim: alongamentos parados
+  const parado = { filtro: (ex) => !ex.dinamico && !ex.equilibrio, recurso: false };
+  const primeiro = escolher('mobilidade', perfil, indice + 1, usados, parado);
   if (primeiro) usados.add(primeiro.slug);
-  const alongar = [primeiro, escolher('mobilidade', perfil, indice + 2, usados, { recurso: false })].filter(Boolean);
+  const alongar = [primeiro, escolher('mobilidade', perfil, indice + 2, usados, parado)].filter(Boolean);
   const unicos = [...new Map(alongar.map((e) => [e.slug, e])).values()];
   return {
     id: randomUUID().slice(0, 8),
     diaSemana,
     titulo: `Treino ${LETRAS[indice] ?? indice + 1}`,
     blocos: {
-      aquecimento: aquecer.map((ex) => item(ex, perfil, 'aquecimento')),
+      aquecimento: aquecer.filter(Boolean).map((ex) => item(ex, perfil, 'aquecimento')),
       principal,
       alongar: unicos.map((ex) => item(ex, perfil, 'alongar')),
     },
@@ -155,13 +228,46 @@ export function gerarPlano(perfil, { hoje = todayISO() } = {}) {
     hora: perfil.hora ?? '18:30',
     perfil: { ...perfil, dias },
     dias: dias.map((d, i) => montarDia(perfil, i, d)),
-    notas: notasDoPlano(perfil),
   };
+  plano.notas = notasDoPlano(perfil, plano);
+  plano.alerta = cautela(perfil)
+    ? 'Respondeste sim a uma pergunta de saúde. Antes de começares, fala com o teu médico e mostra-lhe este plano. Até lá deixámo-lo leve e sem saltos.'
+    : null;
   return plano;
 }
 
-export function notasDoPlano(perfil) {
+// Séries por semana em cada padrão de movimento (para mostrar o volume a quem quer ganhar músculo)
+export function seriesPorSemana(plano) {
+  const total = {};
+  for (const dia of plano.dias) for (const it of dia.blocos.principal) {
+    const p = bySlug.get(it.slug)?.padrao;
+    if (p) total[p] = (total[p] ?? 0) + it.series;
+  }
+  return total;
+}
+
+const consecutivos = (dias) => dias.some((d) => dias.includes((d % 7) + 1));
+
+export function notasDoPlano(perfil, plano) {
   const notas = [];
+  const g = Math.round(perfil.peso * 1.6);
+  if (perfil.objetivo === 'massa' || perfil.objetivo === 'ganhar-peso') {
+    const v = plano ? seriesPorSemana(plano) : {};
+    const lista = ['pernas', 'anca', 'empurrar', 'puxar'].filter((p) => v[p]).map((p) => `${PADROES[p].toLowerCase()} ${v[p]}`);
+    if (lista.length) notas.push(`Séries por semana: ${lista.join(', ')}. Para ganhar músculo, o que conta é chegar a cerca de 10 por grupo e ir subindo.`);
+    notas.push('Em cada série, para quando sentires que só farias mais 1 a 3 repetições bem feitas. Não é preciso ir até à falha.');
+    notas.push(`Proteína: cerca de 1,6 g por kg por dia ajuda o músculo a crescer (para ti, perto de ${g} g, repartidos pelas refeições).`);
+  }
+  if (perfil.objetivo === 'ganhar-peso') notas.push('Para ganhar peso é preciso comer um pouco mais do que gastas, todos os dias. Se tens pouco apetite ou perdeste peso sem querer, fala com um médico ou nutricionista.');
+  if (perfil.objetivo === 'postura') notas.push('Postura: o plano reforça as costas e os ombros (puxar) e a barriga, e solta o peito. Levanta-te da cadeira a cada hora.');
+  if (senior(perfil)) notas.push('Com 65 anos ou mais, a OMS recomenda treino de equilíbrio e força 3 ou mais dias por semana. Faz o equilíbrio perto de uma parede ou de uma cadeira.');
+  else if (perfil.objetivo === 'equilibrio') notas.push('Equilíbrio: faz sempre perto de uma parede ou de uma cadeira firme, para te agarrares se precisares.');
+  if (saude(perfil).includes('gravidez')) notas.push('Gravidez e pós-parto: sem saltos e nada deitado de costas ou de barriga para baixo. Para logo se tiveres sangramento, contrações, perda de líquido, dor no peito ou tonturas. Pede o OK ao teu médico ou parteira.');
+  if (saude(perfil).includes('cirurgia')) notas.push('Operação ou lesão recente: só exercícios suaves. Confirma com quem te acompanha se já podes treinar a zona afetada.');
+  if (saude(perfil).includes('ossos')) notas.push('Artrose, osteoporose ou hérnia: sem saltos e movimentos controlados. A força ajuda, mas pede orientação a um fisioterapeuta.');
+  if ((perfil.idade ?? 20) < 18) notas.push('Menos de 18 anos: treina com um adulto por perto e concentra-te na técnica, não no peso.');
+  if (nivelDe(perfil) === 1 && perfil.dias.length > 4) notas.push('Para quem está a começar, 2 a 3 treinos por semana chegam. Se te sentires muito dorido, salta um dia.');
+  else if (consecutivos(perfil.dias)) notas.push('Tens treinos em dias seguidos: os treinos alternam de ordem, mas se ainda estiveres dorido, faz menos séries nesse dia.');
   if (semImpacto(perfil)) notas.push('Sem saltos: o cardio é feito com marcha e movimentos sem impacto.');
   for (const l of perfil.limitacoes) {
     if (l === 'joelho') notas.push('Joelhos: só versões suaves de agachamentos e afundos, sempre sem dor.');
@@ -169,7 +275,8 @@ export function notasDoPlano(perfil) {
     if (l === 'costas') notas.push('Costas: sem peso morto pesado; muito core e ponte de glúteos.');
     if (l === 'punho') notas.push('Pulsos: menos apoios nas mãos; podes fazer as pranchas nos antebraços.');
   }
-  notas.push('Se sentires dor (não cansaço), para e troca o exercício. Isto não substitui um médico ou fisioterapeuta.');
+  notas.push('A primeira semana é de adaptação (uma série a menos). As metas sobem um pouco por semana, mas não sobem se o esforço passar de 9 em 10 ou se registares dor numa articulação.');
+  notas.push('Dor muscular no dia a seguir é normal. Dor aguda, numa articulação, que piora a mexer ou que incha não é: para e troca o exercício. Isto não substitui um médico ou fisioterapeuta.');
   return notas;
 }
 
@@ -209,7 +316,31 @@ export function sessoes(plano) {
   return lista;
 }
 
-export const alvoNaSemana = (item, semana) => item.alvo + Math.max(0, semana - 1) * (item.passo ?? 0);
+// ---------- progressão semana a semana ----------
+// Semana 1: adaptação (uma série a menos). De 4 em 4 semanas, se o plano continuar, uma semana leve.
+// Nas outras a meta sobe um degrau, a não ser que na semana anterior o esforço médio tenha sido 9 ou
+// mais, ou tenha havido dor numa articulação: aí mantém (ACSM: subir só quando a meta já sai bem).
+export const tipoSemana = (s, total) => (s === 1 ? 'adaptacao' : s % 4 === 0 && s < total ? 'leve' : 'normal');
+
+export function ritmo(plano, registos = []) {
+  const lista = [];
+  let degrau = 0;
+  for (let s = 1; s <= plano.semanas; s++) {
+    const tipo = tipoSemana(s, plano.semanas);
+    const antes = registos.filter((r) => r.semana === s - 1);
+    const esf = antes.map((r) => r.esforco).filter(Boolean);
+    const media = esf.length ? esf.reduce((a, b) => a + b, 0) / esf.length : 0;
+    const dor = antes.some((r) => r.dor === 'articulacao');
+    const travada = tipo === 'normal' && s > 1 && (dor || media >= 9) ? (dor ? 'dor' : 'esforco') : null;
+    if (tipo === 'normal' && s > 1 && !travada) degrau++;
+    lista.push({ semana: s, tipo, degrau, travada });
+  }
+  return lista;
+}
+
+const degrauDe = (r) => (typeof r === 'number' ? r : (r?.degrau ?? 0));
+export const alvoNaSemana = (item, r) => item.alvo + degrauDe(r) * (item.passo ?? 0);
+export const seriesNaSemana = (item, r) => (item.passo && r?.tipo && r.tipo !== 'normal' ? Math.max(Math.min(2, item.series), item.series - 1) : item.series);
 
 export function minutosDoDia(dia) {
   let s = 0;
@@ -262,6 +393,17 @@ export function alternativas(plano, slug) {
       nivel: o.nivel,
     }))
     .sort((a, b) => b.temMaterial - a.temMaterial || b.adequado - a.adequado || Math.abs(a.nivel - ex.nivel) - Math.abs(b.nivel - ex.nivel) || a.nivel - b.nivel);
+}
+
+// A versão mais fácil mais próxima (mostrada no treino para quando custa demais ou dói)
+export function maisFacil(slug, perfil) {
+  const ex = bySlug.get(slug);
+  if (!ex || ex.padrao === 'mobilidade') return null;
+  const materiais = materiaisDe(perfil);
+  const o = CATALOGO.filter(
+    (c) => c.padrao === ex.padrao && c.slug !== slug && Boolean(c.acessorio) === Boolean(ex.acessorio) && !c.equilibrio && (c.nivel < ex.nivel || (c.nivel === ex.nivel && c.esforco < ex.esforco)) && temMaterial(c, materiais) && permitido(c, perfil),
+  ).sort((a, b) => b.nivel - a.nivel || b.esforco - a.esforco || a.slug.localeCompare(b.slug))[0];
+  return o ? { slug: o.slug, nome: o.nome } : null;
 }
 
 export function trocarExercicio(plano, diaId, itemId, slug) {

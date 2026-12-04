@@ -7,7 +7,7 @@ import { validate } from '../middleware/validate.js';
 import { logs, plans, users } from '../repositories/index.js';
 import authRoutes from './auth.routes.js';
 import { CATALOGO, MATERIAL, PADROES } from '../data/catalogo.js';
-import { CONDICAO, ESFORCO, LIMITACOES, MINUTOS, OBJETIVOS, SENSACAO } from '../config/site.js';
+import { CONDICAO, DOR, ESFORCO, FOCO, IDADE, LIMITACOES, MINUTOS, OBJETIVOS, SAUDE, SENSACAO } from '../config/site.js';
 import { env } from '../config/env.js';
 import * as P from '../services/plan.service.js';
 import * as W from '../services/wger.service.js';
@@ -26,6 +26,11 @@ router.use('/auth', authRoutes);
 const perfilRules = [
   body('peso', 'Escreve o peso em kg (30 a 250)').isFloat({ min: 30, max: 250 }).toFloat(),
   body('altura', 'Altura em cm (120 a 230)').optional({ values: 'falsy' }).isInt({ min: 120, max: 230 }).toInt(),
+  body('idade', `Idade entre ${IDADE.min} e ${IDADE.max} anos`).optional({ values: 'falsy' }).isInt(IDADE).toInt(),
+  body('saude', 'Respostas de saúde inválidas').optional().isArray({ max: 7 }),
+  body('saude.*', 'Resposta de saúde desconhecida').isIn(Object.keys(SAUDE)),
+  body('foco', 'Escolhe até 3 zonas').optional().isArray({ max: 3 }),
+  body('foco.*', 'Zona desconhecida').isIn(Object.keys(FOCO)),
   body('condicao', 'Escolhe como estás de forma').isIn(Object.keys(CONDICAO)),
   body('esforco', 'Escolhe o esforço').isIn(Object.keys(ESFORCO)),
   body('objetivo', 'Escolhe um objetivo').isIn(Object.keys(OBJETIVOS)),
@@ -39,7 +44,7 @@ const perfilRules = [
   body('semanas', 'Escolhe 4, 6 ou 8 semanas').isInt().toInt().isIn([4, 6, 8]),
   body('hora', 'Hora no formato 18:30').optional().matches(/^([01]\d|2[0-3]):[0-5]\d$/),
 ];
-const perfil = (b) => ({ limitacoes: [], material: [], hora: '18:30', ...b, limitacoes: [...new Set(b.limitacoes ?? [])], material: [...new Set(b.material ?? [])] });
+const perfil = (b) => ({ limitacoes: [], material: [], hora: '18:30', ...b, limitacoes: [...new Set(b.limitacoes ?? [])], material: [...new Set(b.material ?? [])], saude: [...new Set(b.saude ?? [])], foco: [...new Set(b.foco ?? [])] });
 
 const idParam = (name) => param(name, 'Identificador inválido').isString().isLength({ min: 1, max: 40 });
 const slugBody = body('slug', 'Escolhe um exercício').isString().isIn(CATALOGO.map((c) => c.slug));
@@ -76,7 +81,7 @@ router.get('/exercicios/plano/:slug', validate([param('slug').isString().isLengt
 // Pré-visualização: qualquer pessoa pode ver o plano antes de criar conta
 router.post('/planos/gerar', planLimiter, validate(perfilRules), (req, res) => {
   const plano = P.gerarPlano(perfil(req.valid.body));
-  res.json({ plano, exercicios: W.exerciciosDoPlano(plano), minutos: Object.fromEntries(plano.dias.map((d) => [d.id, P.minutosDoDia(d)])) });
+  res.json({ plano, ritmo: P.ritmo(plano), exercicios: W.exerciciosDoPlano(plano), minutos: Object.fromEntries(plano.dias.map((d) => [d.id, P.minutosDoDia(d)])) });
 });
 
 // ---------- quem treina ----------
@@ -96,6 +101,7 @@ function pacote(plano, registos) {
     exercicios: W.exerciciosDoPlano(plano),
     minutos: Object.fromEntries(plano.dias.map((d) => [d.id, P.minutosDoDia(d)])),
     sessoes: P.sessoes(plano).map((s) => ({ ...s, feita: registos.some((r) => r.data === s.data) })),
+    ritmo: P.ritmo(plano, registos),
     hoje: todayISO(),
     fim: P.fimDe(plano),
   };
@@ -196,6 +202,7 @@ const registoRules = [
   body('itens.*.series.*', 'Cada série entre 0 e 500').isInt({ min: 0, max: 500 }).toInt(),
   body('esforco', 'Esforço de 1 a 10').optional({ values: 'null' }).isInt({ min: 1, max: 10 }).toInt(),
   body('sensacao', 'Escolhe como correu').optional({ values: 'null' }).isIn(Object.keys(SENSACAO)),
+  body('dor', 'Escolhe se houve dor').optional({ values: 'null' }).isIn(Object.keys(DOR)),
   body('notas', 'Notas até 400 caracteres').optional().isString().trim().isLength({ max: 400 }),
   body('duracao', 'Minutos entre 1 e 240').optional({ values: 'null' }).isInt({ min: 1, max: 240 }).toInt(),
 ];

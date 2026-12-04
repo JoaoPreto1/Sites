@@ -8,12 +8,39 @@ export const SITE = {
 };
 
 export const OBJETIVOS = {
-  forca: { nome: 'Ganhar força', curto: 'Força' },
-  'perder-peso': { nome: 'Perder peso', curto: 'Perder peso' },
-  resistencia: { nome: 'Ganhar fôlego', curto: 'Fôlego' },
-  mobilidade: { nome: 'Mexer-me melhor', curto: 'Mobilidade' },
-  geral: { nome: 'Manter a forma', curto: 'Forma geral' },
+  massa: { nome: 'Ganhar massa muscular', curto: 'Massa muscular', texto: 'Mais séries, 8 a 12 repetições' },
+  'ganhar-peso': { nome: 'Ganhar peso', curto: 'Ganhar peso', texto: 'Músculo, pouco cardio, comer mais' },
+  forca: { nome: 'Ganhar força', curto: 'Força', texto: 'Exercícios difíceis, menos repetições' },
+  'perder-peso': { nome: 'Perder peso', curto: 'Perder peso', texto: 'Força e cardio, descansos curtos' },
+  resistencia: { nome: 'Ganhar fôlego', curto: 'Fôlego', texto: 'Mais cardio e repetições' },
+  postura: { nome: 'Melhorar a postura', curto: 'Postura', texto: 'Costas, ombros e barriga' },
+  mobilidade: { nome: 'Mexer-me melhor', curto: 'Mobilidade', texto: 'Articulações soltas, sem pressa' },
+  equilibrio: { nome: 'Equilíbrio e autonomia', curto: 'Equilíbrio', texto: 'Pernas fortes e estabilidade' },
+  geral: { nome: 'Manter a forma', curto: 'Forma geral', texto: 'Um pouco de tudo' },
 };
+
+// Perguntas de saúde, inspiradas no questionário PAR-Q+ (2024). Não é um diagnóstico.
+// "cautela": o plano fica leve e pedimos para falar com o médico antes de começar.
+export const SAUDE = {
+  coracao: { nome: 'Problema de coração ou tensão alta com medicação', cautela: true },
+  peito: { nome: 'Dor no peito em repouso ou a fazer esforço', cautela: true },
+  tonturas: { nome: 'Tonturas ou desmaios no último ano', cautela: true },
+  medico: { nome: 'Um médico disse para treinar só com supervisão', cautela: true },
+  cirurgia: { nome: 'Operação ou lesão nos últimos 6 meses' },
+  ossos: { nome: 'Artrose, osteoporose ou hérnia' },
+  gravidez: { nome: 'Grávida ou com bebé há menos de 3 meses' },
+};
+
+// Zonas a que a pessoa quer dar mais atenção (cada uma puxa um padrão de movimento para a frente)
+export const FOCO = {
+  pernas: { nome: 'Pernas', padrao: 'pernas' },
+  gluteos: { nome: 'Glúteos', padrao: 'anca' },
+  peito: { nome: 'Peito e braços', padrao: 'empurrar' },
+  costas: { nome: 'Costas', padrao: 'puxar' },
+  barriga: { nome: 'Barriga', padrao: 'core' },
+};
+
+export const IDADE = { min: 16, max: 99 };
 
 export const CONDICAO = {
   parado: { nome: 'Ando parado', texto: 'Quase não faço exercício', nivel: 1 },
@@ -39,5 +66,8 @@ export const DIAS = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 export const DIAS_CURTOS = ['', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 export const SENSACAO = { custou: 'Custou', bem: 'Correu bem', facil: 'Foi fácil' };
+
+// Dor no fim do treino: a muscular é normal; numa articulação trava a subida das metas
+export const DOR = { nenhuma: 'Nenhuma', muscular: 'Muscular, normal', articulacao: 'Numa articulação' };
 
 export const MINUTOS = [15, 20, 30, 45];
