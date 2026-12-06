@@ -4,7 +4,7 @@
 
 # Planta
 
-**Site de uma arquiteta em que a página inicial é a planta do atelier: cada divisão é um projeto e, ao passar por cima, aparece a casa construída**
+**Site de uma arquiteta com a página inicial em forma de planta: cada divisão é um projeto.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -13,7 +13,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-96%2B%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [SEO e desempenho](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -23,57 +23,37 @@
 
 ## 📐 Sobre o projeto
 
-Redesign do site de um atelier de arquitetura, feito como exercício. A arquiteta, **Leonor Castelo**, é fictícia, tal como as moradas, os contactos e o percurso; os cinco projetos e as suas fotografias são de um atelier real do Grande Porto e são usados aqui só para mostrar o design.
+Redesign do site de um atelier de arquitetura, feito como exercício. A arquiteta, Leonor Castelo, é fictícia, tal como as moradas, os contactos e o percurso. Os cinco projetos e as fotografias são de um atelier real do Grande Porto e estão aqui só para mostrar o design.
 
-O site é todo uma **folha de desenho técnico**: papel quadriculado, moldura, cotas, rosa dos ventos e um **carimbo** no canto de cada página com o número do desenho e a escala. A página inicial é a **planta do atelier**: cada divisão é um projeto, e passar por cima de uma divisão mostra a fotografia da casa construída, presa por cima da planta.
-
-Dentro de cada projeto, a casa lê-se **pela planta verdadeira**: pinos numerados em cima do desenho mostram a fotografia e a explicação de cada sítio. Os clientes têm uma **área de cliente** que é o caderno do projeto (as cinco fases, como folhas numeradas A-100 a A-500, as reuniões, os desenhos entregues e as mensagens) e a arquiteta tem uma **mesa de trabalho** com os pedidos que chegam pelo site, as obras em curso e o portefólio.
-
-Funciona **sem base de dados**: os dados vivem em memória e as datas são calculadas a partir de hoje, por isso há sempre pedidos recentes e reuniões marcadas para os próximos dias.
+Os dados ficam em memória, com datas calculadas a partir de hoje.
 
 ## ✨ Funcionalidades
 
-<table>
-  <tr>
-    <th width="33%">Para quem visita</th>
-    <th width="33%">Para o cliente</th>
-    <th width="33%">Para a arquiteta</th>
-  </tr>
-  <tr valign="top">
-    <td>
-      • Planta interativa: cada divisão é um projeto, com a fotografia ao passar por cima<br>
-      • Índice de projetos com a fotografia a aparecer na linha<br>
-      • Catálogo filtrado por moradias, reabilitação e habitação coletiva<br>
-      • Página de cada projeto com ficha técnica, história e galeria ampliável<br>
-      • Planta do projeto com pinos que mostram cada sítio<br>
-      • Teclas N e P para passar ao projeto seguinte ou anterior<br>
-      • Pedido de reunião: o que tem, onde e o orçamento, com folha de "recebido"<br>
-      • Esquema com os dois escritórios
-    </td>
-    <td>
-      • Criar conta e entrar<br>
-      • As cinco fases do projeto, com a que está em curso destacada<br>
-      • Próximas reuniões e confirmação de presença<br>
-      • Desenhos entregues em cada fase<br>
-      • Mensagens com a arquiteta
-    </td>
-    <td>
-      • Resumo: pedidos novos, mensagens por ler e próxima reunião<br>
-      • Caixa de pedidos com filtros por estado, notas internas e mudança de estado<br>
-      • Obras: avançar ou recuar de fase, marcar reuniões e responder a mensagens<br>
-      • Portefólio: esconder projetos e mudar a ordem (é a ordem das divisões na planta)
-    </td>
-  </tr>
-</table>
+**Quem visita**
+- Planta interativa: passar por cima de uma divisão mostra a casa construída.
+- Índice e catálogo de projetos com filtros.
+- Página de cada projeto com a planta verdadeira e pinos que mostram cada sítio. Teclas N e P para mudar de projeto.
+- Pedido de reunião com folha de "recebido".
+
+**Cliente**
+- As cinco fases do projeto como folhas de um caderno.
+- Reuniões, desenhos entregues e mensagens com a arquiteta.
+
+**Arquiteta**
+- Pedidos com filtros, notas e estado.
+- Obras: mudar de fase, marcar reuniões e responder.
+- Portefólio: esconder projetos e mudar a ordem (que é a ordem das divisões na planta).
 
 ## 🧭 O design
 
-- **Uma folha de desenho.** Fundo quadriculado, moldura fina à volta de cada cabeçalho e um carimbo de desenho técnico no canto (`LC-001 · início`, escala `1:100`). As letras são uma serifa fina para os títulos e uma mono para tudo o resto, como as legendas de uma planta.
-- **A planta é o menu.** Desenhada em SVG com paredes, portas com o arco de abertura, uma escada, mobiliário e as cotas por cima. Cada divisão é um link; ao passar o rato (ou com o teclado) a divisão fica sombreada e a fotografia do projeto troca sem piscar, porque só muda depois de a nova estar carregada. No telemóvel as divisões mostram só o número, e os nomes continuam lá para os leitores de ecrã.
-- **Ler a casa pela planta.** Na página de cada projeto, os pinos em cima da planta verdadeira mostram a nota e a fotografia de cada sítio; o pino escolhido pulsa.
-- **Cinco folhas.** As fases de um projeto aparecem como folhas de papel quadriculado ligeiramente tortas, numeradas como num caderno de obra. A área de cliente usa as mesmas folhas, com a fase em curso a vermelho.
-- **Pormenores**: a porta desenhada no "próximo projeto" abre ao passar o rato, a rota entre os dois escritórios anda, e o pedido enviado recebe um carimbo de "recebido" com o número do pedido.
-- **Animações tranquilas**, e todas respeitam `prefers-reduced-motion`.
+O site é uma folha de desenho técnico.
+
+- Papel quadriculado, cotas, rosa dos ventos e um carimbo no canto de cada página com o número do desenho e a escala.
+- A planta é o menu, desenhada em SVG com paredes, portas e mobiliário. A fotografia só troca depois de carregar, para não piscar.
+- Newsreader nos títulos e IBM Plex Mono no resto, como legendas de uma planta.
+- As fases aparecem como folhas ligeiramente tortas, numeradas de A-100 a A-500.
+- A porta do "próximo projeto" abre ao passar o rato.
+- Respeita `prefers-reduced-motion`.
 
 ## 📸 Capturas
 
@@ -103,28 +83,11 @@ Funciona **sem base de dados**: os dados vivem em memória e as datas são calcu
 
 ## 🛠️ Tecnologias
 
-- **Node.js 22+ e Express 5**, com páginas geradas no servidor (o HTML chega completo, sem framework no browser)
-- **JWT**: token de acesso curto e refresh token numa cookie `httpOnly`, renovado em cada uso; um refresh repetido termina todas as sessões
-- **express-validator** em todas as entradas da API, com as mensagens de erro junto a cada campo
-- **helmet** com Content Security Policy sem scripts inline, **express-rate-limit** no login e no formulário de pedidos, **compression**
-- **JavaScript em módulos ES** por página, sem bibliotecas
-- Repositórios em memória com a mesma interface de uma base de dados (`findAll`, `findById`, `create`, `update`, `remove`)
-
-```
-planta/
-├── src/
-│   ├── config/        env, dados do atelier e fases do projeto
-│   ├── data/          dados iniciais e manifesto das fotografias
-│   ├── routes/        páginas, API pública, conta, painel, autenticação, CSS
-│   ├── services/      projetos, pedidos, obras, autenticação
-│   ├── views/         documento e páginas
-│   └── seo/           head e JSON-LD
-└── public/
-    ├── css/           base, componentes e uma folha por página (servidas juntas)
-    ├── js/            um módulo por página
-    ├── img/           fotografias em webp, três tamanhos cada
-    └── fonts/         Newsreader e IBM Plex Mono
-```
+- Node.js 22+ e Express 5, páginas geradas no servidor.
+- JWT com refresh token `httpOnly` com rotação.
+- express-validator, helmet com CSP, express-rate-limit, compression.
+- JavaScript em módulos ES por página, sem bibliotecas.
+- Dados em memória com repositórios.
 
 ## 🚀 SEO e desempenho
 
@@ -137,11 +100,10 @@ planta/
 | Sobre (telemóvel) | 98 | 100 | 100 | 100 |
 | Contactos (telemóvel) | 98 | 100 | 100 | 100 |
 
-- Título, descrição, canonical, Open Graph e Twitter Card em todas as páginas; `robots.txt` e `sitemap.xml` gerados a partir dos projetos publicados
-- JSON-LD: `ProfessionalService` com os dois escritórios, `CreativeWork` em cada projeto, `Person`, `ItemList` e `BreadcrumbList`
-- Fotografias em webp com `srcset` em três larguras, largura e altura reservadas e `preload` da imagem principal
-- Fontes locais com `font-display: optional` e letras de reserva com as mesmas medidas, para a página não saltar
-- Um só ficheiro de CSS; a área de cliente e o painel não são indexados
+- Título, descrição, canonical, Open Graph, `robots.txt` e `sitemap.xml`.
+- JSON-LD: `ProfessionalService`, `CreativeWork`, `Person`, `ItemList` e `BreadcrumbList`.
+- Fotografias em webp com `srcset` e preload da principal; fontes com `font-display: optional`.
+- Área de cliente e painel não são indexados.
 
 ## ▶️ Como pôr a correr
 
@@ -151,7 +113,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Abre em `http://localhost:3007`. Contas para experimentar:
+Abre em `http://localhost:3007`.
 
 | Perfil | Email | Palavra-passe |
 | --- | --- | --- |
