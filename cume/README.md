@@ -4,7 +4,7 @@
 
 # Cume
 
-**Expedições de montanha (fictício), do Pico ao Mont Blanc. O site abre com o nome escondido atrás de um pico nevado e conta, ao rolar, o dia do cume: as fotografias mudam e a altitude vai subindo até aos 4061 metros.**
+**Expedições de montanha (fictício), do Pico ao Mont Blanc, com o dia do cume contado ao rolar.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -12,7 +12,7 @@
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-95–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -22,68 +22,38 @@
 
 ## 🏔️ Sobre o projeto
 
-A Cume é uma empresa inventada, do Porto, que leva grupos pequenos a cinco montanhas: Pico (Açores), Picos da Europa, Gran Paradiso, Grossglockner e Mont Blanc. A empresa, os guias, os clientes, as datas e os preços são fictícios. As montanhas, as altitudes, as vias e os refúgios são reais. As fotografias são do [Unsplash](https://unsplash.com/license) e pertencem aos seus autores.
+Uma empresa inventada do Porto que leva grupos pequenos a cinco montanhas: Pico, Picos da Europa, Gran Paradiso, Grossglockner e Mont Blanc. A empresa, os guias, os clientes, as datas e os preços são fictícios; as montanhas, as vias e os refúgios são reais. As fotografias são do [Unsplash](https://unsplash.com/license) e pertencem aos seus autores.
 
 ## ✨ Funcionalidades
 
 **Quem visita**
-- Página inicial com o nome atrás da montanha: o céu da fotografia foi recortado (`npm run recorte`), por isso a neve passa à frente das letras. Ao rolar, o nome e a montanha afastam-se a ritmos diferentes.
-- **A subida:** quatro momentos do dia do cume (04:00 no refúgio, 05:30 no glaciar, a aresta, o cume). Ao rolar, as fotografias trocam por trás do texto e um altímetro conta dos 2732 aos 4061 metros.
-- As cinco montanhas desenhadas lado a lado, cada uma com a altura certa.
-- Os quatro níveis como uma escada, as próximas saídas e os guias.
-- **Expedições:** filtro por nível e uma página por montanha com:
-  - os factos (nível, dias, grupo, guias por pessoa, preço);
-  - o perfil de altitude dia a dia, desenhado em SVG;
-  - o plano de cada dia, o que está incluído, o que não está e o que levar;
-  - as datas com os lugares livres.
-- **Calendário:** as saídas mês a mês, com filtro por montanha. Cada lugar é um quadrado; a partir de três pessoas a saída fica garantida.
-- **Guias** e **Preparação:** plano de treino de oito semanas e perguntas frequentes.
-- **Reservar:**
-  1. Escolher de 1 a 4 pessoas.
-  2. Preencher cada participante: nome, data de nascimento, experiência e contacto de emergência.
-  3. Escolher os extras: aluguer de material e quarto individual.
+- O nome escondido atrás da montanha e, ao rolar, quatro momentos do dia do cume com um altímetro que sobe dos 2732 aos 4061 metros.
+- As cinco montanhas desenhadas à escala.
+- Página de cada expedição com o perfil de altitude dia a dia, o plano, o que levar e as datas livres.
+- Calendário de saídas, guias e um plano de treino de oito semanas.
+- Reserva para 1 a 4 pessoas, com os dados de cada participante e extras. O sinal (30%) é calculado na hora.
+- A reserva confirma idades mínimas, experiência de glaciar para o Mont Blanc e lugares livres.
 
-  O total e o sinal (30%) são calculados na hora. A escolha fica guardada enquanto se entra na conta.
-- **Regras na reserva:**
-  - idade mínima de 18 anos nos glaciares e 14 anos nos trilhos;
-  - o Mont Blanc só aceita quem já fez glaciar;
-  - não há reservas a menos de 7 dias da partida;
-  - não se reservam mais lugares do que os livres.
-
-**Cliente (com conta)**
-- Vê as expedições com o código, os participantes, o total e o estado do pagamento.
-- Tem uma lista "antes de partir" (seguro, atestado, material) com barra de progresso.
-- Cancela segundo a política, e vê antes quanto recebe de volta:
-  - mais de 60 dias antes, devolvemos tudo menos 50 €;
-  - entre 30 e 60 dias, fica o sinal;
-  - menos de 30 dias, não há devolução.
-- Vê os avisos da equipa, como "a vigiar o tempo" ou uma saída cancelada e porquê.
+**Cliente**
+- Vê as expedições, o pagamento e uma lista "antes de partir" (seguro, atestado, material).
+- Cancela e vê antes quanto recebe de volta.
+- Recebe avisos da equipa, como "a vigiar o tempo".
 
 **Equipa**
-- **Saídas:** a lista com a ocupação e o estado, e um aviso das reservas com sinal por pagar.
-- **Em cada saída:**
-  - os participantes, a experiência de cada um e a lista "antes de partir";
-  - o pagamento de cada reserva (por pagar, sinal, total);
-  - as condições publicadas para os clientes (tudo a postos, a vigiar o tempo, adiada).
-- **Criar saídas.** Não deixa marcar a menos de 14 dias nem pôr um guia em duas saídas ao mesmo tempo.
-- **Cancelar uma saída.** Todas as reservas passam a canceladas, com o valor a devolver.
+- Saídas com ocupação, participantes e pagamentos.
+- Publica as condições de cada saída.
+- Cria saídas (sem guias em duas ao mesmo tempo) e cancela saídas com motivo.
 
 ## 🎨 O design
 
-**Conceito: o scroll é a subida.**
-- **O nome atrás da montanha.** "CUME" em Archivo muito larga e pesada, por trás de uma fotografia com o céu recortado. O fundo azul por trás das letras é um gradiente com as cores medidas no próprio céu da foto (`#0062ae` a `#1a8bd2`), para não se notar a costura.
-- **Câmara de cinema.**
-  - Na subida, as fotografias ficam presas atrás do texto e trocam com um fundido lento.
-  - O texto passa por cima e o altímetro, em letra mono, conta os metros entre um passo e o seguinte.
-- **Tipografia de montanha.**
-  - Archivo variável: muito estreita e pesada nos títulos, como placas de trilho; muito larga no logótipo.
-  - JetBrains Mono nas altitudes, horas e rótulos, como num altímetro.
-- **Cores:** noite (`#0d1a2b`), neve (`#f5f7fa`) e laranja de equipamento (`#ff6a2b`), usado só no que importa: o nível, o cume no perfil, o botão de confirmar.
-- **Vidro sobre as fotografias.** A próxima saída, os factos de cada montanha e os cartões levam vidro fosco (`backdrop-filter`) por cima das fotos.
-- **Movimento.**
-  - As secções sobem ao aparecer e o menu do telemóvel abre em ecrã inteiro.
-  - Com `prefers-reduced-motion`, o nome e a montanha deixam de se mexer.
-  - Sem JavaScript, a subida mostra cada passo com a sua fotografia.
+O scroll é a subida.
+
+- "CUME" em Archivo muito larga, atrás de uma fotografia com o céu recortado (`npm run recorte`). O azul por trás das letras foi tirado do céu da foto.
+- Na subida, as fotografias trocam por trás do texto com um fundido lento.
+- Archivo estreita nos títulos, como placas de trilho, e JetBrains Mono nas altitudes.
+- Cores: noite (`#0d1a2b`), neve (`#f5f7fa`) e laranja (`#ff6a2b`) só no que importa.
+- Vidro fosco por cima das fotografias.
+- Com `prefers-reduced-motion` nada se mexe; sem JavaScript, a subida mostra cada passo com a sua foto.
 
 ## 📸 Capturas
 
@@ -99,33 +69,19 @@ A Cume é uma empresa inventada, do Porto, que leva grupos pequenos a cinco mont
 
 ## 🛠️ Tecnologias
 
-| | |
-| --- | --- |
-| **Servidor** | Node.js 22+ e Express 5 em ES Modules, páginas públicas geradas no servidor |
-| **Sessão** | JWT de 15 minutos e refresh token numa cookie `httpOnly` `SameSite=Strict`, rodado a cada uso (um refresh repetido termina todas as sessões da conta) |
-| **Perfis** | `cliente` e `equipa`, com o perfil relido em cada pedido; o cliente só vê as suas reservas |
-| **Validação** | express-validator em todas as entradas (participantes, datas de nascimento, contactos, extras, pagamentos, condições), com o erro junto a cada campo |
-| **Segurança** | helmet (CSP sem scripts inline, HSTS em produção), express-rate-limit, bcryptjs, campo-armadilha e tempo mínimo no registo |
-| **Imagens** | Fotografias do Unsplash em webp de 480, 800, 1200 e 1920 px (`npm run fotos`), com `srcset`, medidas reservadas e preload da principal; céu recortado no Chrome sem janela (`npm run recorte`) |
-| **Fontes** | Archivo (variável em peso e largura) e JetBrains Mono locais, com `font-display: optional` e fontes de recurso com medidas parecidas. O nome da página inicial usa um ficheiro de 1 kB só com as letras C, U, M e E |
-| **Browser** | JavaScript em módulos ES, um por página, sem frameworks |
-| **Dados** | Repositórios em memória (`findAll`, `findById`, `create`, `update`, `remove`), com as saídas dos próximos 12 meses e a ocupação calculadas a partir de hoje |
-| **Testes** | `node:test` com os fluxos principais (`npm test`) |
+- Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor.
+- JWT de 15 minutos e refresh token `httpOnly` com rotação; perfis `cliente` e `equipa`.
+- express-validator, helmet com CSP, express-rate-limit, bcryptjs.
+- Fotografias em webp com `srcset` (`npm run fotos`).
+- Archivo e JetBrains Mono locais. O nome da página inicial usa um ficheiro de 1 kB só com as letras C, U, M e E.
+- Dados em memória com as saídas dos próximos 12 meses calculadas a partir de hoje.
+- Testes com `node:test` (`npm test`).
 
 ## 🚀 SEO e desempenho
 
-- Cada página tem título, descrição, canonical, Open Graph e Twitter Card. As expedições usam a sua fotografia na partilha.
-- JSON-LD:
-  - `TravelAgency` com as ofertas;
-  - um `TouristTrip` por montanha, com o itinerário dia a dia e as saídas como ofertas;
-  - um `Event` por saída, com o estado (adiada, cancelada);
-  - `FAQPage` na preparação e `BreadcrumbList`.
-- `robots.txt` e `sitemap.xml` deixam de fora as páginas privadas. Essas páginas também levam `noindex`.
-- Para o telemóvel:
-  - as fotografias da subida só se pedem ao primeiro scroll;
-  - as fotografias com muito detalhe de rocha e neve levam menos qualidade.
+Título, descrição, canonical, Open Graph, JSON-LD (`TravelAgency`, `TouristTrip`, `Event`, `FAQPage`, `BreadcrumbList`), `robots.txt` e `sitemap.xml`. As páginas privadas levam `noindex`. As fotos da subida só se pedem ao primeiro scroll.
 
-Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas · SEO. No telemóvel, a rede é 4G lenta simulada. Medido com o servidor em modo de produção.
+Lighthouse 12 (desempenho · acessibilidade · boas práticas · SEO), em modo de produção. No telemóvel, 4G lenta simulada.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -145,13 +101,11 @@ npm run dev        # http://localhost:3014
 npm test           # testes dos fluxos principais
 ```
 
-Para produção, copiar `.env.example` para `.env` e definir `SITE_URL` (com https) e os dois segredos JWT.
-
-Contas de teste:
+Em produção, copiar `.env.example` para `.env` e definir `SITE_URL` e os segredos JWT.
 
 | Perfil | Email | Palavra-passe |
 | --- | --- | --- |
-| Cliente (Gran Paradiso no verão com sinal pago, e o Pico já feito) | `cliente@cume.exemplo` | `cume-cliente-2026` |
+| Cliente (Gran Paradiso com sinal pago e o Pico já feito) | `cliente@cume.exemplo` | `cume-cliente-2026` |
 | Equipa | `equipa@cume.exemplo` | `cume-equipa-2026` |
 
 ## 🔌 API
