@@ -4,7 +4,7 @@
 
 # Fechadura
 
-**Escape rooms no Porto, com um site que abre fechado: para entrar é preciso descobrir o código do cadeado (ou carregar no atalho, que está sempre à vista)**
+**Escape rooms no Porto, com um site que abre trancado.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -13,7 +13,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-99%2B%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [SEO e desempenho](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#️-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -23,64 +23,41 @@
 
 ## 🔐 Sobre o projeto
 
-A Fechadura tem **quatro escape rooms em Cedofeita, no Porto**: um banco que faliu em 1932, um farol que se apagou numa noite de tempestade, um hotel com um quarto de onde ninguém fez o check-out e a cave de uma avó que levou a receita do doce para o túmulo.
+Quatro salas inventadas em Cedofeita: um banco que faliu em 1932, um farol apagado, um hotel com um quarto de onde ninguém saiu e a cave de uma avó.
 
-O site é o primeiro enigma. A página inicial abre com um **cadeado de quatro algarismos** e duas pistas em papel rasgado: os três primeiros números são o número da porta e o último é o número de salas no quadro. Quem não quer jogar tem um atalho logo em cima, e as salas estão sempre lá em baixo, no HTML, para quem procura no Google ou usa um leitor de ecrã.
+O site é o primeiro enigma. A página inicial abre com um cadeado de quatro algarismos e duas pistas. Quem não quer jogar tem um atalho sempre à vista, e as salas estão no HTML para o Google e para leitores de ecrã.
 
-Depois do cadeado, cada página é um objeto do mundo das salas: as salas estão num **quadro de cortiça com fio vermelho**, o arquivo é uma **gaveta de pastas de processo**, cada sala abre num **dossier confidencial** com a agenda ao lado, a reserva é uma **ficha de entrada** com o bilhete a preencher-se, os vouchers são **envelopes lacrados**, o registo de fugas é um **livro de registos** e as regras vêm numa **carta do game master**.
-
-Funciona **sem base de dados**: os dados vivem em memória e são gerados a partir do dia de hoje, por isso há sempre sessões ocupadas e livres nas próximas semanas e dois meses de fugas no registo. O backend está completo: login com JWT, horários livres calculados no servidor, reservas com voucher, cancelamentos até 24 horas antes e o painel do game master.
+Os dados ficam em memória e são gerados a partir de hoje, por isso há sempre sessões livres e ocupadas.
 
 ## ✨ Funcionalidades
 
-<table>
-  <tr>
-    <th width="33%">Para quem visita</th>
-    <th width="33%">Para o cliente</th>
-    <th width="33%">Para o game master</th>
-  </tr>
-  <tr valign="top">
-    <td>
-      • Cadeado de entrada com pistas (setas, teclado ou roda do rato)<br>
-      • Quadro das salas com a próxima sessão livre e o recorde<br>
-      • Arquivo com filtros: para estrear, para 6, sem degraus, difíceis<br>
-      • Dossier de cada sala com história, provas e ficha técnica<br>
-      • Agenda de 14 dias com as sessões livres de cada sala<br>
-      • Ficha de reserva com o bilhete a preencher-se<br>
-      • Voucher num envelope lacrado, com mensagem<br>
-      • Registo de fugas por mês e por sala<br>
-      • Regras e perguntas frequentes
-    </td>
-    <td>
-      • Criar conta (as reservas e vouchers com o mesmo email aparecem logo)<br>
-      • Próximas sessões em bilhetes<br>
-      • Mudar o número de pessoas ou cancelar até 24 horas antes<br>
-      • Histórico de fugas com o tempo e as pistas<br>
-      • Vouchers oferecidos e o seu estado<br>
-      • Dados pessoais
-    </td>
-    <td>
-      • Grelha do dia: salas × horas, com reservas, jogos e bloqueios<br>
-      • Registar o resultado de cada sessão (entra no registo de fugas)<br>
-      • Bloquear e desbloquear sessões com um clique<br>
-      • Cancelar reservas<br>
-      • Procurar reservas por código, nome ou equipa<br>
-      • Marcar vouchers como pagos
-    </td>
-  </tr>
-</table>
+**Quem visita**
+- Cadeado de entrada com pistas.
+- Quadro das salas com a próxima sessão livre e o recorde.
+- Dossier de cada sala com a história e uma agenda de 14 dias.
+- Reserva numa ficha, vouchers em envelopes lacrados e registo de fugas.
+
+**Cliente**
+- Próximas sessões em bilhetes.
+- Mudar o número de pessoas ou cancelar até 24 horas antes.
+- Histórico de fugas e vouchers oferecidos.
+
+**Game master**
+- Grelha do dia com salas, horas e reservas.
+- Registar o resultado de cada sessão.
+- Bloquear sessões, cancelar reservas e marcar vouchers como pagos.
 
 ## 🗝️ O design
 
-- **O site abre trancado.** O cadeado é feito com CSS e SVG: corpo de latão com parafusos, letras gravadas e fechadura, aro de aço com reflexos e uma janela afundada com quatro rodas. Cada roda é uma fita de algarismos que rola (setas, teclado, roda do rato ou arrastar com o dedo), com sombra de cilindro.
-- **Animações do cadeado**: cai no sítio quando a página abre, tem um brilho que passa pelo latão de tempos a tempos e uma lanterna que segue o rato. Com o código errado abana e as pistas mexem-se; com o certo o aro salta, o corpo dá um estalo, saltam faíscas de latão e a página desce até às salas. Tudo respeita `prefers-reduced-motion`. O relógio no canto conta 60 minutos desde que a página abriu.
-- **Ninguém fica fechado.** O atalho "Não quero jogar" está sempre à vista, o conteúdo está todo no HTML e as rodas funcionam com teclado e leitor de ecrã.
-- **Quadro de cortiça**: os casos estão presos com alfinetes, e o fio vermelho entre eles é desenhado em SVG a partir da posição real de cada alfinete, um pouco descaído, por isso acompanha qualquer largura de ecrã.
-- **Sombras em camadas**: cada papel tem uma sombra curta e escura junto à superfície e outra larga e suave, como se estivesse mesmo pousado; os cartões levantam-se ao passar o rato.
-- **Mapa dobrado** de Cedofeita, desenhado em SVG: quarteirões, jardim, rosa dos ventos, escala, vincos do papel e o caminho a pé desde o metro da Trindade, com o pino da porta a pulsar.
-- **Cada sala tem a sua cor** (latão, azul de farol, vermelho de alcatifa, verde de garrafa), que aparece no separador da pasta, na agenda, no bilhete e no livro de registos.
-- **Letras**: Anton para os títulos, como os carimbos e as etiquetas de arquivo, e Special Elite, uma letra de máquina de escrever, para tudo o que é papel.
-- **No telemóvel** as pistas passam para baixo do cadeado, os cartões deixam de estar tortos e o fio vermelho desaparece.
+Cada página é um objeto do mundo das salas: quadro de cortiça, pastas de processo, dossier confidencial, livro de registos.
+
+- O cadeado é feito em CSS e SVG, com rodas que se mexem com setas, teclado, roda do rato ou dedo. Com o código errado abana; com o certo abre e a página desce até às salas.
+- O fio vermelho do quadro é desenhado em SVG a partir da posição real dos alfinetes.
+- Mapa dobrado de Cedofeita em SVG, com o caminho a pé desde o metro da Trindade.
+- Cada sala tem a sua cor, que aparece na pasta, na agenda e no bilhete.
+- Anton nos títulos e Special Elite (máquina de escrever) no papel.
+- No telemóvel os cartões deixam de estar tortos e o fio desaparece.
+- Respeita `prefers-reduced-motion`.
 
 ## 📸 Capturas
 
@@ -114,19 +91,15 @@ Todas as páginas são responsivas (testadas de 360 px a 1920 px).
 
 ## 🧰 Tecnologias
 
-| | Tecnologia | Para quê |
-|---|---|---|
-| ⚙️ | **Node.js 22+** e **Express 5** | Servidor, API e páginas desenhadas no servidor |
-| 🔐 | **jsonwebtoken** e **bcryptjs** | Login com access token e refresh token, palavras-passe cifradas |
-| 🛡️ | **helmet**, **express-rate-limit**, **cors** | Cabeçalhos de segurança, CSP e limite de tentativas, reservas e vouchers |
-| ✅ | **express-validator** | Validação de todos os pedidos, com mensagens em português |
-| 🎨 | **HTML, CSS e JavaScript** | Frontend sem build; a tabela de preços é o mesmo módulo no servidor e no browser |
-| 🗜️ | **compression** | Respostas comprimidas com gzip |
-| 🔤 | **Anton** e **Special Elite** | Tipografia, servida pelo próprio site (só os caracteres latinos) |
+- Node.js 22+ e Express 5, páginas geradas no servidor.
+- JWT com refresh token e bcryptjs.
+- helmet com CSP, express-rate-limit, cors, compression.
+- express-validator com mensagens em português.
+- HTML, CSS e JavaScript sem build; a tabela de preços é o mesmo módulo no servidor e no browser.
 
 ## 📈 SEO e desempenho
 
-Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador):
+Lighthouse 12 (telemóvel com 4G lenta simulada / computador):
 
 | Página | Desempenho | Acessibilidade | Boas práticas | SEO |
 |---|:---:|:---:|:---:|:---:|
@@ -138,24 +111,13 @@ Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador)
 | Registo de fugas | 100 | 100 | 100 | 100 |
 | Antes de vir | 100 | 100 | 100 | 100 |
 
-**SEO**
-
-- Todas as páginas públicas são desenhadas no servidor. O `h1` da página inicial está no cadeado, com o nome e a descrição para quem não vê o ecrã.
-- Título, descrição, `canonical`, Open Graph e Twitter Card em cada página; cada sala usa a sua fotografia como imagem de partilha.
-- Dados estruturados (JSON-LD): `EntertainmentBusiness` com morada, horário, preços e o catálogo das salas, `Product` com `AggregateOffer` e as características de cada sala, `ItemList`, `FAQPage` e `BreadcrumbList`.
-- `/sitemap.xml` com as salas e `/robots.txt` que deixa de fora a API, a área de cliente e o painel.
-- O endereço público vem de `SITE_URL` no `.env`.
-
-**Desempenho e acessibilidade**
-
-- Um só ficheiro de CSS, com cache longa em produção.
-- Duas fontes com `font-display: optional`, `preload` da letra dos títulos e fonte de reserva com as mesmas medidas, para o texto não saltar.
-- Fotografias com `srcset`, `sizes` e dimensões; só a do dossier de cada sala é pré-carregada.
-- Contraste AA, navegação por teclado (rodas do cadeado, agenda, separadores), foco visível e `prefers-reduced-motion`.
+- Título, descrição, `canonical`, Open Graph e Twitter Card em cada página.
+- JSON-LD: `EntertainmentBusiness`, `Product` com `AggregateOffer`, `ItemList`, `FAQPage` e `BreadcrumbList`.
+- `sitemap.xml` com as salas e `robots.txt`.
+- Fontes com `font-display: optional`, imagens com `srcset`.
+- Contraste AA, teclado (rodas do cadeado incluídas) e `prefers-reduced-motion`.
 
 ## 🚀 Como pôr a correr
-
-Precisa do [Node.js](https://nodejs.org) 22 ou mais recente.
 
 ```bash
 cd fechadura
@@ -164,23 +126,16 @@ cp .env.example .env
 npm run dev
 ```
 
-Abrir **<http://localhost:3006>**. O `npm run dev` reinicia o servidor sempre que um ficheiro muda; em produção usar `npm start`.
+Abrir <http://localhost:3006>. Em produção, `npm start`. O código do cadeado é **1964**.
 
-O código do cadeado é **1964**.
-
-### Contas de demonstração
-
-Todas com a palavra-passe `fechadura123`.
+Todas as contas usam a palavra-passe `fechadura123`:
 
 | Email | Perfil | Para ver |
 |---|---|---|
-| `cliente@fechadura.pt` | Cliente | Uma sessão no Farol no sábado, duas fugas e um voucher oferecido |
-| `admin@fechadura.pt` | Game master | Painel com a grelha do dia, reservas e vouchers |
+| `cliente@fechadura.pt` | Cliente | Uma sessão no Farol, duas fugas e um voucher |
+| `admin@fechadura.pt` | Game master | Grelha do dia, reservas e vouchers |
 
-Há também um voucher ativo para experimentar na reserva: `CHAVE-4K7Q` (até 4 pessoas, qualquer sala).
-
-> [!NOTE]
-> Os dados estão em memória, por isso tudo volta ao estado inicial quando o servidor reinicia.
+Voucher para experimentar: `CHAVE-4K7Q` (até 4 pessoas). Os dados voltam ao início quando o servidor reinicia.
 
 ## 🔌 API
 
