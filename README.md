@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-17-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-18-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 18 | [Lanternas](lanternas/) | Site pessoal para aprender chinês, com lições da primária à universidade e uma app que funciona sem computador | 4 dez 2026 | 3020 |
 | 17 | [Pulso](pulso/) | Planos de treino em casa à medida, com um telemóvel e um relógio em 3D e uma app que funciona sem rede | 3 dez 2026 | 3017 |
 | 16 | [Linha](linha/) | Alfaiataria por medida no Chiado, com um pano de risca de giz em 3D que cede ao rato, desenhador de peças e provas marcadas | 2 dez 2026 | 3016 |
 | 15 | [Duelos](duelos/) | Votações "quem é melhor", com dois tubos que enchem com os votos e super-votos pagos | 29 nov 2026 | 3015 |
@@ -45,7 +46,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 30 nov a 6 dez 2026 | Linha, Pulso | 2 / 3 | ⏳ Em curso |
+| 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
 | 9 a 15 nov 2026 | Maré, Lente Studio, Cepa, Rotação | 4 / 3 | ✅ Cumprida |
@@ -53,6 +54,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="lanternas/"><img src="lanternas/docs/capa.jpg" alt="Lanternas" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Sexta, 4 dez 2026</strong></p>
+      <h3><a href="lanternas/">Lanternas</a></h3>
+      <p>Site pessoal para aprender chinês em português de Portugal, com cinco lanternas em 3D, uma por nível. Tem uma aula guiada por dia, escrita traço a traço e um dicionário de 125 mil entradas, e instala-se no telemóvel para funcionar sem o computador.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -205,7 +217,7 @@ O mais recente primeiro.
 
 ### ⏳ Próximo
 
-Ainda por escolher. Falta um site para a meta desta semana (30 nov a 6 dez).
+Ainda por escolher. A semana de 7 a 13 dez começa amanhã.
 
 ## 🧰 Base comum
 
