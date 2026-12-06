@@ -4,18 +4,16 @@
 
 # Cepa
 
-**Garrafeira no Porto — carta de vinhos portugueses, clube mensal e provas com os produtores**
+**Garrafeira no Porto, desenhada como uma carta de vinhos impressa.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-d63aff?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-663399?style=flat-square&logo=css&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-97%2B%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [SEO e desempenho](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -25,53 +23,35 @@
 
 ## 🍷 Sobre o projeto
 
-A Cepa é a loja online de uma **garrafeira no Porto** que só vende vinho português de pequenos produtores. Tem a carta completa com notas de prova, a história de cada produtor, um **clube de subscrição** com uma caixa por mês e **provas** na loja com lugares contados.
+Loja online de uma garrafeira inventada que só vende vinho português de pequenos produtores. Tem a carta com notas de prova, os produtores, um clube com uma caixa por mês e provas na loja.
 
-A página inicial não começa com uma fotografia, começa com uma pergunta: *“Esta noite há polvo à lagareiro, somos quatro e cada garrafa pode custar até 20 €.”* Cada parte da frase é um menu, e a sugestão do escanção muda à medida que se escolhe — com a razão de cada vinho e quantas garrafas levar.
+A página inicial começa com uma frase: *"Esta noite há polvo à lagareiro, somos quatro e cada garrafa pode custar até 20 €."* Cada parte é um menu e a sugestão de vinho muda à medida que se escolhe.
 
-O design parte de uma **carta de vinhos impressa**: papel com grão, vinhos em colunas (vinho, região, ano e preço) como numa carta de restaurante, régua dupla nos cabeçalhos, tipografia de rótulo (Newsreader e IBM Plex Mono) e um único tom de vinho. As garrafas não são fotografias: são **desenhadas em SVG** a partir dos dados de cada vinho — formato da garrafa, cor do vidro e rótulo próprio com nome e colheita.
+Os dados ficam em memória: 27 vinhos, 8 produtores, provas, encomendas e contas de exemplo.
 
-Funciona **sem base de dados**: os dados vivem em memória e já trazem 27 vinhos, 8 produtores (entre eles a Montes Ermos, de Freixo de Espada à Cinta), provas, encomendas e contas de exemplo, mas o backend está completo — login com JWT, maioridade verificada no registo, stock, descontos de sócio, reservas e painel de gestão.
+## 🎨 O design
+
+- Papel com grão, vinhos em colunas como numa carta de restaurante e um único tom de vinho.
+- Newsreader e IBM Plex Mono, como num rótulo.
+- As garrafas não são fotografias: são desenhadas em SVG a partir dos dados de cada vinho (formato, cor do vidro e rótulo).
+- No telemóvel, o menu abre como uma folha de papel.
 
 ## ✨ Funcionalidades
 
-<table>
-  <tr>
-    <th width="33%">Para quem visita</th>
-    <th width="33%">Para o cliente</th>
-    <th width="33%">Para a garrafeira</th>
-  </tr>
-  <tr valign="top">
-    <td>
-      • Sugestão de vinho para o jantar<br>
-      • Carta com filtros por tipo, região, prato e preço<br>
-      • Vista em carta ou em prateleira<br>
-      • Página de cada vinho com contrarrótulo<br>
-      • Produtores contados como capítulos<br>
-      • Provas com os lugares à vista<br>
-      • Clube com a caixa do mês<br>
-      • Newsletter
-    </td>
-    <td>
-      • Criar conta (só maiores de 18)<br>
-      • Cesto com preços do servidor<br>
-      • Envio ou levantamento na loja<br>
-      • Desconto automático de sócio<br>
-      • Histórico e cancelamento de encomendas<br>
-      • Reservar e cancelar lugares nas provas<br>
-      • Aderir, pausar ou mudar o plano do clube<br>
-      • Dados e morada de entrega
-    </td>
-    <td>
-      • Resumo de vendas e stock a acabar<br>
-      • Mudar o estado das encomendas<br>
-      • Editar preços e stock na própria tabela<br>
-      • Escolher a carta da semana<br>
-      • Lista de convidados de cada prova<br>
-      • Sócios do clube e respetivos planos
-    </td>
-  </tr>
-</table>
+**Quem visita**
+- Sugestão de vinho para o jantar.
+- Carta com filtros por tipo, região, prato e preço, em lista ou em prateleira.
+- Página de cada vinho e de cada produtor.
+- Provas com os lugares livres e o clube com a caixa do mês.
+
+**Cliente** (só maiores de 18)
+- Cesto com envio ou levantamento e desconto de sócio.
+- Encomendas, reservas em provas e gestão da subscrição do clube.
+
+**Garrafeira**
+- Vendas, stock a acabar e estado das encomendas.
+- Preços e stock editados na própria tabela, carta da semana.
+- Convidados de cada prova e sócios do clube.
 
 ## 📸 Capturas
 
@@ -99,20 +79,16 @@ Todas as páginas são responsivas (testadas de 360 px a 1920 px). No telemóvel
 
 ## 🧰 Tecnologias
 
-| | Tecnologia | Para quê |
-|---|---|---|
-| ⚙️ | **Node.js 22+** e **Express 5** | Servidor, API e páginas desenhadas no servidor |
-| 🔐 | **jsonwebtoken** e **bcryptjs** | Login com access token e refresh token, palavras-passe cifradas |
-| 🛡️ | **helmet**, **express-rate-limit**, **cors** | Cabeçalhos de segurança, CSP e limite de tentativas |
-| ✅ | **express-validator** | Validação de todos os pedidos, com mensagens em português |
-| 🎨 | **HTML, CSS e JavaScript** | Frontend sem build; os mesmos módulos desenham a carta no servidor e no browser |
-| 🍾 | **SVG** | Garrafas e rótulos gerados a partir dos dados de cada vinho |
-| 🗜️ | **compression** | Respostas comprimidas com gzip |
-| 🔤 | **Newsreader** e **IBM Plex Mono** | Tipografia, servida pelo próprio site |
+- Node.js 22+ e Express 5, páginas geradas no servidor.
+- JWT com refresh token e bcryptjs.
+- helmet com CSP, express-rate-limit, cors, compression.
+- express-validator com mensagens em português.
+- HTML, CSS e JavaScript sem build; os mesmos módulos desenham a carta no servidor e no browser.
+- Garrafas e rótulos em SVG.
 
 ## 📈 SEO e desempenho
 
-Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador):
+Lighthouse 12 (telemóvel com 4G lenta simulada / computador):
 
 | Página | Desempenho | Acessibilidade | Boas práticas | SEO |
 |---|:---:|:---:|:---:|:---:|
@@ -123,26 +99,13 @@ Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador)
 | Provas | 97 / 100 | 100 | 100 | 100 |
 | Clube | 100 / 100 | 100 | 100 | 100 |
 
-**SEO**
-
-- Todas as páginas públicas são desenhadas no servidor: a carta, os vinhos e os produtores chegam completos no HTML.
-- Título, descrição, `canonical`, Open Graph e Twitter Card para cada página e para cada vinho. A carta filtrada por tipo ou região (`/carta?tipo=tinto&regiao=douro`) tem título próprio — “Tintos do Douro”.
-- Dados estruturados (JSON-LD): `LiquorStore`, `Product` com preço e disponibilidade para cada vinho, `Event` para cada prova, `FAQPage` e `BreadcrumbList`.
-- Cada garrafa existe também como imagem própria em `/carta/<vinho>/garrafa.svg`.
-- `/sitemap.xml` gerado a partir da carta e `/robots.txt` que deixa de fora a API, o cesto, a conta e o painel.
-- O endereço público vem de `SITE_URL` no `.env`.
-
-**Desempenho e acessibilidade**
-
-- CSS comum e da página juntos num só pedido, com cache longa em produção.
-- Fontes servidas pelo site, só no peso usado (cerca de 60 KB no total), com `preload` e fontes de reserva com as mesmas medidas.
-- Imagens com `srcset`, `sizes` e dimensões; a primeira imagem é pré-carregada.
-- Filtros da carta funcionam sem JavaScript (formulário normal) e com JavaScript (sem recarregar a página).
-- Contraste AA, navegação por teclado, foco visível e respeito por `prefers-reduced-motion`.
+- Título, descrição, `canonical`, Open Graph e Twitter Card em cada página e em cada vinho.
+- JSON-LD: `LiquorStore`, `Product`, `Event`, `FAQPage` e `BreadcrumbList`.
+- `sitemap.xml` a partir da carta e `robots.txt`.
+- Os filtros da carta funcionam também sem JavaScript.
+- Contraste AA, teclado e `prefers-reduced-motion`.
 
 ## 🚀 Como pôr a correr
-
-Precisa do [Node.js](https://nodejs.org) 22 ou mais recente.
 
 ```bash
 cd cepa
@@ -151,20 +114,17 @@ cp .env.example .env
 npm run dev
 ```
 
-Abrir **<http://localhost:3000>**. O `npm run dev` reinicia o servidor sempre que um ficheiro muda; em produção usar `npm start`.
+Abrir <http://localhost:3000>. Em produção, `npm start`.
 
-### Contas de demonstração
-
-Todas com a palavra-passe `cepa1234` (também aparecem na página de entrar).
+Todas as contas usam a palavra-passe `cepa1234`:
 
 | Email | Perfil | Para ver |
 |---|---|---|
 | `cliente@cepa.pt` | Cliente | Encomendas e reservas em provas |
-| `socio@cepa.pt` | Cliente e sócio do clube | Desconto de 10% no cesto e gestão da subscrição |
+| `socio@cepa.pt` | Sócio do clube | Desconto de 10% e subscrição |
 | `admin@cepa.pt` | Garrafeira | Painel |
 
-> [!NOTE]
-> Os dados estão em memória, por isso tudo volta ao estado inicial quando o servidor reinicia.
+Os dados voltam ao início quando o servidor reinicia.
 
 ## 🔌 API
 
