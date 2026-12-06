@@ -4,7 +4,7 @@
 
 # Duelos
 
-**Votações "quem é melhor": um duelo por semana e um por dia. Cada lado tem um tubo de vidro que enche com os votos; os votos grátis enchem com cor, os super-votos pagos (1 € = 10 votos) entram às riscas por cima, e na hora dupla valem a dobrar. Com argumentos de cada lado, gráfico da evolução, votos ao vivo, sugestões de duelos e painel da equipa.**
+**Votações "quem é melhor", com dois tubos de vidro que enchem com os votos.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -13,7 +13,7 @@
 ![Testes](https://img.shields.io/badge/testes-16%20a%20passar-3ddc84?style=flat-square)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-98–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -23,101 +23,59 @@
 
 ## 🥊 Sobre o projeto
 
-O Duelos é uma ideia de negócio: discussões do tipo "quem é melhor" (Messi ou Ronaldo, francesinha ou bifana) em que toda a gente vota de graça e quem quiser dar mais força ao seu lado compra super-votos. O dinheiro dos super-votos é a receita do site.
+Uma ideia de negócio: discussões como Messi ou Ronaldo, em que toda a gente vota de graça e quem quiser dar mais força ao seu lado compra super-votos (1 € = 10 votos). Há um duelo por semana e um por dia.
 
-Esta versão é uma **demonstração**:
-- os votos, as contas, os argumentos, as sugestões e os pagamentos são fictícios;
-- os duelos começam com votos de exemplo e, com o servidor ligado, chegam votos novos sozinhos de 3 em 3 segundos para se ver os tubos a mexer;
-- uma faixa no topo de todas as páginas diz isto mesmo.
+**É uma demonstração.** Votos, contas, argumentos e pagamentos são fictícios. Com o servidor ligado chegam votos de exemplo de 3 em 3 segundos, e uma faixa no topo avisa disso. Com `DEMO=false` tudo começa a zero.
 
-Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a sério não se mostram votos inventados a quem paga.
+**Temas.** Nove categorias e 22 duelos: futebol, outros desportos, streamers, música, videojogos, séries e anime, tecnologia, comida e cidades.
 
-**Os temas, de todo o mundo.** Nove categorias e 22 duelos abertos ou marcados: futebol (Messi vs Ronaldo, Mbappé vs Haaland, Real Madrid vs Barcelona, Mourinho vs Guardiola), outros desportos (LeBron vs Jordan, Hamilton vs Verstappen), streamers e YouTubers (Kai Cenat vs IShowSpeed, MrBeast vs PewDiePie, StableRonaldo vs JasonTheWeen, Wuant vs Numeiro), música (Drake vs Kendrick Lamar, Bad Bunny vs The Weeknd, Taylor Swift vs Beyoncé), videojogos (GTA vs Red Dead, Fortnite vs Minecraft, PlayStation vs Xbox), séries, filmes e anime (Naruto vs One Piece, Breaking Bad vs Game of Thrones), tecnologia (iPhone vs Android), comida (ananás na pizza: sim ou não, pastel de nata vs bola de Berlim) e cidades (Porto vs Lisboa). No arquivo estão francesinha vs bifana, Federer vs Nadal, FIFA vs PES e Barbie vs Oppenheimer, e há sugestões à espera como Ninja vs xQc, Pelé vs Maradona e Eminem vs Tupac.
-
-**Pessoas e fotografias.** As pessoas dos duelos são figuras públicas reais e os pratos são reais. O site diz em todas as páginas que não tem ligação a elas e que não recebem dinheiro. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), todas com licença livre (CC BY, CC BY-SA ou CC0), e pertencem aos seus autores; o crédito aparece por baixo de cada duelo. **Quem ainda não tem fotografia com licença livre no site** (a maioria dos duelos novos) leva um **cartaz desenhado pelo site**: as iniciais em grande, em contorno, na cor do lado. Não se usam fotografias tiradas da internet sem licença. Usar a imagem de pessoas famosas num site que cobra dinheiro pode levantar questões de direito à imagem: antes de lançar a sério, isto deve ser visto por um jurista.
+**Pessoas e fotografias.** As figuras públicas são reais e o site diz que não tem ligação a elas. As fotografias são do [Wikimedia Commons](https://commons.wikimedia.org/), com licença livre, e pertencem aos seus autores. Quem não tem fotografia livre leva um cartaz com as iniciais. Antes de lançar a sério, o uso da imagem de pessoas famosas deve ser visto por um jurista.
 
 ## ✨ Funcionalidades
 
-**Quem visita (sem conta)**
-- **O duelo da semana** na página inicial: as duas fotografias em ecrã inteiro, a pergunta, um relógio até fechar e os dois tubos.
-- **Votar de graça:** um voto por pessoa em cada duelo (cookie anónima e limite por ligação). O tubo sobe na hora, os números contam até ao valor novo e o botão fica marcado.
-- **Tubos em direto:** a página pergunta ao servidor de 5 em 5 segundos e os tubos sobem quando chegam votos. Pára quando o separador não está à vista.
-- **Ao vivo:** uma lista com os últimos votos e super-votos ("3 votos para Messi, há 6 s"), na página inicial e em cada duelo aberto.
-- **Hora dupla em todas as páginas:** uma pastilha no cabeçalho diz quando é a próxima (21h) e, durante a hora dupla, quanto falta, a contar ao segundo. Muda sozinha quando começa ou acaba, sem recarregar a página.
-- **Página de cada duelo:**
-  - **evolução do duelo:** um gráfico de como a parte de cada lado mudou desde que abriu (desenhado no servidor, sem bibliotecas);
-  - **os números:** pontos, votos grátis, super-votos e quanto dos pontos veio de super-votos, lado a lado;
-  - **argumentos de cada lado**, em duas colunas, com apoios ▲ (sem conta, um por pessoa) e botão para denunciar;
-  - **duelo fechado:** o vencedor fica com uma faixa "Venceu" e o outro a cinzento, com a diferença de pontos;
-  - **imagem "Eu votei"** (1080 × 1350) criada no próprio browser, para descarregar ou partilhar nas redes;
-  - copiar a ligação, WhatsApp e o botão de partilhar do telemóvel.
-- **Todos os duelos** com filtro pelas nove categorias (futebol, outros desportos, streamers e YouTubers, música, videojogos, séries/filmes/anime, tecnologia, comida, cidades) e o número de duelos de cada uma; **categorias** em mosaico na página inicial (as que não têm fotografia levam o nome em contorno).
-- **Cartaz desenhado** para os lados sem fotografia com licença livre, também nos cartões, no arquivo, no super-voto e na imagem "Eu votei".
-- **Arquivo** com as fotografias dos dois lados, o vencedor, a barra final (com a parte paga às riscas) e filtro por categoria.
-- **Sugerir um duelo:** pergunta, dois lados e categoria. Na mesma página, as sugestões dos outros com um ＋ para as pedir também; as mais pedidas aparecem na página inicial.
-- **Como funciona:** regras, uma calculadora (quantos super-votos, se é hora dupla → quanto custa e quantos pontos dá), perguntas frequentes e "Gaste com calma".
-- **Contacto** com assunto (pagamento, conta, sugestão, imprensa) e dicas para não ter de esperar por resposta.
-- Termos, privacidade e cookies, com o aviso de cookies (só cookies necessárias), e uma página de erro própria.
+**Quem visita**
+- Voto grátis, um por pessoa em cada duelo. O tubo sobe na hora.
+- Os tubos atualizam de 5 em 5 segundos e há uma lista dos últimos votos.
+- Aviso da hora dupla (21h) em todas as páginas.
+- Em cada duelo: gráfico da evolução, os números, argumentos de cada lado e uma imagem "Eu votei" para partilhar.
+- Lista com filtro por categoria, arquivo dos duelos fechados e sugestões de duelos.
+- "Como funciona" com uma calculadora, e uma página de contacto.
 
-**Quem tem conta (só maiores de 18)**
-- Criar conta com a data de nascimento: menores de 18 não conseguem.
-- **Comprar super-votos:**
-  - escolher o lado, um pacote (1, 5, 10 ou 20) ou outro número de 1 a 50, e o método (MB WAY ou cartão);
-  - antes de pagar vê o tubo do seu lado a subir ("49,45% → 49,53%, +200 pontos"), quanto já gastou hoje e se é hora dupla;
-  - confirma que tem 18 anos e que percebeu que não é uma aposta nem dá prémio;
-  - o pagamento é **de teste**: é aceite logo e gera uma fatura com número.
-- **Argumentos:** um por duelo aberto (10 a 160 caracteres), que pode apagar.
-- **A minha conta**, em separadores:
-  - **Resumo:** gasto de hoje com barra, total desde sempre, os duelos abertos que está a apoiar e o histórico de super-votos com fatura;
-  - **Os meus votos:** os votos grátis dados com sessão (contam em qualquer aparelho) e se o seu lado ganhou;
-  - **Limites e pausa:** limite diário (5, 10, 20 ou 50 €) e pausa de 30 dias;
-  - **Perfil e dados:** mudar o nome e a palavra-passe, descarregar tudo o que o site guarda (JSON) e apagar a conta.
+**Quem tem conta** (só maiores de 18)
+- Comprar super-votos por MB WAY ou cartão (pagamento de teste). Antes de pagar vê quanto o tubo sobe.
+- Escrever um argumento por duelo.
+- Ver o que gastou, os votos dados e o histórico com faturas.
+- Limite diário, pausa de 30 dias, descarregar os dados e apagar a conta.
 
-**Criadores (comunidade)**
-- Qualquer conta de cliente (só maiores de 18) pode **ativar a conta de criador** no painel do criador: nome de criador (fica em `/criadores/nome`), nome público, apresentação e as regras aceites.
-- **Criar duelos**: pergunta, dois lados, categoria e duração (1 ou 7 dias). Os lados levam o cartaz com as iniciais.
-- **Revisão:** os duelos de quem não está certificado ficam "à espera de revisão" (sem página, sem votos e fora das listas) até a equipa aprovar; ao aprovar, abrem nesse momento.
-- **Comissão:** em cada super-voto dado a um duelo de criador, **60 %** vai para o criador e **40 %** para o site. Criadores **certificados** recebem **70 %**. Nos duelos oficiais fica tudo para o site. Cada compra guarda as duas partes.
-- **Ganhos e levantamentos:** o painel mostra o que os duelos geraram, a parte do criador, o saldo e o histórico. Levantamentos a partir de 20 €, que a equipa marca como pagos.
-- **Certificação:** pede-se no painel depois do primeiro duelo aprovado. Dá o selo ✓ azul, 70 % de comissão, até 10 duelos ativos (em vez de 3) e publicação sem revisão.
-- **Comunidade:** página com os criadores em destaque (certificados primeiro) e os duelos da comunidade; cada criador tem um **perfil público** com os seus duelos. Os duelos e cartões mostram "Criado por @nome ✓" e a percentagem que vai para quem criou.
-- Os duelos **não são apostas**: ninguém ganha prémios por votar. Os criadores ganham com os super-votos, como os streamers com as doações.
+**Criadores**
+- Qualquer conta pode ativar o perfil de criador e criar duelos, revistos pela equipa.
+- Recebe 60 % dos super-votos dos seus duelos (70 % se for certificado) e levanta a partir de 20 €.
+- Página da Comunidade e perfil público de cada criador.
+- Não são apostas: ninguém ganha prémios por votar.
 
-**Equipa**, em separadores:
-- **Resumo:** receita de hoje, compras e pessoas de hoje, receita total, próxima hora dupla e um gráfico de barras com a receita dos últimos 14 dias.
-- **Resumo** com a receita total, a parte do site e a parte dos criadores.
-- **Revisão** dos duelos da comunidade (aprovar ou rejeitar), **Criadores** (pedidos de certificação, certificar, recusar ou tirar a certificação) e **Levantamentos** (marcar como pago).
-- **Duelos:** todos, com o estado, os pontos e o dinheiro. Pode **editar** a pergunta e a hora de fecho, **encerrar** antes do tempo, **repetir** um duelo e **criar** novos (com as fotografias à vista, a opção "sem fotografia" para usar o cartaz e o endereço sugerido a partir dos nomes).
-- **Sugestões:** as dos visitantes por número de pedidos; "Usar" preenche logo o formulário do novo duelo.
-- **Argumentos:** os mais denunciados primeiro, com esconder e mostrar.
-- **Mensagens** do contacto, com lidas e por ler.
-- **Horas duplas especiais** de 1 a 6 horas, com nota.
-- Os separadores mostram quantas coisas há por ver (sugestões novas, mensagens por ler).
+**Equipa**
+- Receita dos últimos 14 dias, com a parte do site e a dos criadores.
+- Rever duelos, certificar criadores e marcar levantamentos como pagos.
+- Criar, editar e encerrar duelos, usar sugestões, moderar argumentos e ler mensagens.
+- Marcar horas duplas especiais.
 
 **Regras que o servidor garante**
-- Um voto grátis vale 1 ponto; um super-voto custa 1 € e vale 10 pontos (20 na hora dupla).
-- Só se vota (grátis ou pago) e só se escrevem argumentos em duelos abertos.
-- Com sessão, o voto grátis fica na conta: noutro aparelho já não se vota outra vez.
-- Ninguém gasta mais de 50 € por dia, nem mais do que o limite que escolheu. No máximo 50 super-votos por compra.
-- Em pausa não se compra nem se sobe o limite (baixar pode sempre).
-- Um argumento por pessoa em cada duelo; com 5 denúncias de pessoas diferentes fica escondido até a equipa decidir.
-- Ao apagar a conta, as faturas ficam (a lei obriga) mas sem ligação à pessoa.
-- A equipa não compra super-votos e os clientes não entram no painel.
+- Voto grátis vale 1 ponto, super-voto vale 10 (20 na hora dupla).
+- Ninguém gasta mais de 50 € por dia nem mais do que o seu limite.
+- Um argumento com 5 denúncias fica escondido até a equipa decidir.
+- Ao apagar a conta, as faturas ficam mas sem ligação à pessoa.
 
 ## 🎨 O design
 
-**Conceito: um combate com dois tubos de ensaio.**
-- **Arena.** As duas fotografias ocupam os lados do ecrã e desvanecem para o preto ao centro, onde fica o combate: a pergunta, o relógio e os tubos.
-- **Os tubos.** Cada tubo é de vidro, com reflexo, uma escala de laboratório e uma linha a tracejado a meio.
-  - Os votos grátis enchem com a cor do lado (azul-celeste ou dourado), com uma onda que se mexe à superfície.
-  - Os super-votos ficam por cima, às riscas brancas, para se ver logo quanto do tubo é pago. As mesmas riscas aparecem nas barras dos cartões e do arquivo.
-  - O lado que vai à frente fica a 90 % e o outro em proporção. Quando chegam votos, o tubo dá um pequeno salto.
-- **Cartazes** para quem não tem fotografia livre: as iniciais em Anton gigante, só em contorno, sobre riscas diagonais e um brilho azul (lado A) ou dourado (lado B), para os duelos de streamers ficarem com a mesma força dos de fotografia.
-- **Cartões dos duelos** com as duas fotografias cortadas na diagonal, o "VS" ao meio e o estado em cima ("Aberto · fecha em 2 h" com um ponto verde a pulsar, ou "🏆 Venceu Francesinha").
-- **Tipografia de cartaz de boxe.** Anton, alta e estreita, nos nomes, nas perguntas e nos títulos, sempre em maiúsculas. Manrope no resto.
-- **Cores:** preto azulado (`#07090d`), azul-celeste (`#6ec6ff`) para o lado A, dourado (`#f5c542`) para o lado B e para os super-votos, e um vermelho-laranja só para a hora dupla e o aviso 18+.
-- **No telemóvel** as duas fotografias ficam lado a lado em cima e os tubos por baixo; o "ao vivo" passa para baixo da lista e os argumentos ficam numa coluna.
-- **Movimento.** As ondas, o salto do tubo, a contagem dos números e o aviso da hora dupla param com `prefers-reduced-motion`.
+Um combate com dois tubos de ensaio.
+
+- As duas fotografias ocupam os lados e desvanecem para o preto ao centro, onde ficam a pergunta, o relógio e os tubos.
+- Os votos grátis enchem com a cor do lado, com uma onda à superfície. Os super-votos ficam por cima, às riscas.
+- Os cartazes sem fotografia têm as iniciais em Anton gigante, só em contorno.
+- Anton em maiúsculas nos títulos, como num cartaz de boxe, e Manrope no resto.
+- Cores: preto azulado (`#07090d`), azul-celeste (`#6ec6ff`) e dourado (`#f5c542`).
+- No telemóvel as fotografias ficam lado a lado em cima e os tubos por baixo.
+- As animações param com `prefers-reduced-motion`.
 
 ## 📸 Capturas
 
@@ -147,30 +105,21 @@ Com `DEMO=false` tudo começa a zero e não há votos automáticos: num site a s
 | ![Como funciona: a calculadora](docs/como-funciona.jpg) | ![Painel da equipa: sugestões dos visitantes](docs/equipa-sugestoes.jpg) |
 | ![A minha conta](docs/conta.jpg) | ![Painel da equipa: receita dos últimos 14 dias](docs/equipa.jpg) |
 
-
 ## 🛠️ Tecnologias
 
-| | |
-| --- | --- |
-| **Servidor** | Node.js 22+ e Express 5 em ES Modules, páginas públicas geradas no servidor (incluindo o gráfico da evolução, em SVG) |
-| **Sessão** | JWT de 15 minutos e refresh token numa cookie `httpOnly` `SameSite=Strict`, rodado a cada uso (um refresh repetido termina todas as sessões da conta) |
-| **Perfis** | `cliente` e `equipa`, com o perfil relido em cada pedido. Votar, apoiar argumentos e sugerir não precisa de conta: usa uma cookie anónima |
-| **Validação** | express-validator em todas as entradas (lado, pacote, telemóvel MB WAY, confirmações, argumentos, sugestões, contacto, duelos e horas duplas), com o erro junto a cada campo |
-| **Segurança** | helmet (CSP sem scripts inline, HSTS em produção), express-rate-limit (votos, compras, logins, escrita), bcryptjs, campo-armadilha e tempo mínimo no registo, nas sugestões e no contacto |
-| **Imagens** | Fotografias do Wikimedia Commons recortadas a 4:5 em webp de 320, 480, 800 e 1200 px (`npm run fotos`, precisa do ffmpeg), com `srcset`, medidas reservadas e preload da principal. A imagem "Eu votei" é feita num `canvas` no browser |
-| **Fontes** | Anton e Manrope locais, com `font-display: optional` e fontes de recurso com medidas parecidas |
-| **Browser** | JavaScript em módulos ES, um por página, sem frameworks. Separadores acessíveis (setas, Home, End) e janela `<dialog>` para editar duelos |
-| **Dados** | Repositórios em memória (`findAll`, `findById`, `create`, `update`, `remove`). As datas dos duelos são calculadas a partir de hoje, em hora de Lisboa; o servidor guarda um ponto do gráfico de cada duelo aberto de 15 em 15 minutos |
-| **Testes** | `node:test` com os fluxos principais, em três ficheiros (`npm test`, 16 testes) |
+- Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor (o gráfico da evolução é SVG).
+- JWT de 15 minutos e refresh token `httpOnly` com rotação; perfis `cliente` e `equipa`. Votar sem conta usa uma cookie anónima.
+- express-validator, helmet com CSP, express-rate-limit, bcryptjs.
+- Fotografias recortadas a 4:5 em webp com `srcset` (`npm run fotos`, precisa do ffmpeg). A imagem "Eu votei" é feita num `canvas`.
+- Anton e Manrope locais com `font-display: optional`.
+- Dados em memória, com as datas em hora de Lisboa.
+- 16 testes com `node:test` (`npm test`).
 
 ## 🚀 SEO e desempenho
 
-- Cada página tem título, descrição, canonical, Open Graph e Twitter Card. Cada duelo usa a sua fotografia na partilha e a página inicial usa uma imagem com os dois lados.
-- JSON-LD: `WebSite` e `Organization` na página inicial, `DiscussionForumPosting` com o número de votos em cada duelo, `FAQPage` em "Como funciona", `ContactPage` no contacto e `BreadcrumbList`.
-- `robots.txt` e `sitemap.xml` gerados pelo servidor (os duelos abertos mudam de hora a hora).
-- As páginas da conta, do painel e da compra levam `noindex`.
+Título, descrição, canonical, Open Graph, JSON-LD (`WebSite`, `Organization`, `DiscussionForumPosting`, `FAQPage`, `ContactPage`, `BreadcrumbList`), `robots.txt` e `sitemap.xml`. Conta, painel e compra levam `noindex`.
 
-Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas · SEO. No telemóvel, a rede é 4G lenta simulada. Medido com o servidor em modo de produção.
+Lighthouse 12 (desempenho · acessibilidade · boas práticas · SEO), em modo de produção. No telemóvel, 4G lenta simulada.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -189,7 +138,7 @@ Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas �
 | Duelo da comunidade | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Entrar | 100 · 100 · 100 · 66 | 100 · 100 · 100 · 66 |
 
-O SEO de 66 no entrar é de propósito: a página leva `noindex` para não aparecer no Google (o mesmo vale para o super-voto, a conta e o painel).
+O 66 no entrar é de propósito: a página leva `noindex`.
 
 ## ▶️ Como pôr a correr
 
@@ -201,26 +150,15 @@ npm start              # http://localhost:3015
 npm test               # testes dos fluxos
 ```
 
-As fotografias já estão em `public/img/fotos`. Para as descarregar de novo: `npm run fotos` (precisa do ffmpeg).
-
-**Contas de teste**
-
 | Perfil | Email | Palavra-passe |
 | --- | --- | --- |
 | Cliente (pode ativar a conta de criador) | `cliente@duelos.exemplo` | `duelos-cliente-2026` |
-| Criadora certificada (Debates da Inês) | `criador@duelos.exemplo` | `duelos-criador-2026` |
+| Criadora certificada | `criador@duelos.exemplo` | `duelos-criador-2026` |
 | Equipa | `equipa@duelos.exemplo` | `duelos-equipa-2026` |
 
-Os dados ficam em memória: ao reiniciar o servidor, tudo volta ao início e as sessões abertas terminam.
+Os dados ficam em memória e voltam ao início quando o servidor reinicia.
 
-**Para cobrar e pagar a sério** faltaria:
-- um prestador de pagamentos com contas para vendedores (por exemplo, o Stripe Connect), que confirma a identidade dos criadores e lhes paga diretamente;
-- os criadores passarem recibo ou fatura do que recebem (cada um declara os seus rendimentos);
-- ligar um prestador de pagamentos com MB WAY e cartão, no sítio marcado em `comprarSuperVotos`;
-- emitir faturas num programa certificado pela AT;
-- guardar os dados numa base de dados;
-- abrir atividade nas Finanças;
-- rever os termos e o uso das fotografias com um jurista.
+**Para cobrar a sério faltava:** um prestador de pagamentos com contas para criadores (como o Stripe Connect), MB WAY e cartão reais em `comprarSuperVotos`, faturas num programa certificado pela AT, uma base de dados, atividade aberta nas Finanças e os termos revistos por um jurista.
 
 ## 🔌 API
 
