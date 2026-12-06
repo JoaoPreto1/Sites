@@ -4,18 +4,16 @@
 
 # Maré
 
-**Casas de férias em Lagos, Algarve — reservas diretas, sem comissões**
+**Casas de férias em Lagos, com reservas diretas.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-d63aff?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-663399?style=flat-square&logo=css&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-95%2B%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [SEO e desempenho](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -25,48 +23,31 @@
 
 ## 🌊 Sobre o projeto
 
-O Maré é o site de uma pequena empresa familiar de **alojamento local** com seis casas de férias em Lagos. Os hóspedes pesquisam por datas, veem a disponibilidade em tempo real, reservam com experiências extra (barco, surf, vinhos…) e gerem tudo na sua área pessoal. A proprietária tem um painel para confirmar pedidos, mudar preços e bloquear datas.
+Site de uma pequena empresa familiar, inventada, com seis casas de alojamento local em Lagos. Os hóspedes procuram por datas, reservam com experiências extra (barco, surf, vinhos) e tratam de tudo na sua área. A proprietária confirma pedidos, muda preços e bloqueia datas.
 
-Funciona **sem base de dados**: os dados vivem em memória e já vêm com casas, reservas e contas de exemplo, mas todo o backend está pronto — login com JWT, permissões por perfil, validação, preços por época, disponibilidade e regras de cancelamento.
+Os dados ficam em memória, com casas, reservas e contas de exemplo.
+
+## 🎨 O design
+
+Claro e calmo, com fotografias grandes das casas. Instrument Serif nos títulos e Inter no texto. No telemóvel, menu lateral e uma barra fixa para reservar na página de cada casa.
 
 ## ✨ Funcionalidades
 
-<table>
-  <tr>
-    <th width="33%">Para quem visita</th>
-    <th width="33%">Para o hóspede</th>
-    <th width="33%">Para a proprietária</th>
-  </tr>
-  <tr valign="top">
-    <td>
-      • Pesquisa por datas e hóspedes<br>
-      • Filtros por vista mar, piscina, famílias<br>
-      • Ordenação por preço e avaliação<br>
-      • Calendário com preço por noite<br>
-      • Galeria em ecrã inteiro<br>
-      • Guia da região e experiências<br>
-      • Formulário de contacto e newsletter
-    </td>
-    <td>
-      • Criar conta e entrar<br>
-      • Reservar com experiências extra<br>
-      • Preço total com limpeza e taxa turística<br>
-      • Check-in online<br>
-      • Juntar experiências depois de reservar<br>
-      • Cancelar com regra dos 14 dias<br>
-      • Editar dados e palavra-passe
-    </td>
-    <td>
-      • Resumo com ocupação e faturação<br>
-      • Confirmar ou recusar pedidos<br>
-      • Ver chegadas e check-ins<br>
-      • Mudar preço, limpeza e estadia mínima<br>
-      • Esconder uma casa do site<br>
-      • Bloquear datas para obras<br>
-      • Ler mensagens do formulário
-    </td>
-  </tr>
-</table>
+**Quem visita**
+- Pesquisa por datas e hóspedes, com filtros (vista mar, piscina, famílias).
+- Calendário com o preço de cada noite e galeria em ecrã inteiro.
+- Guia da região, experiências, contacto e newsletter.
+
+**Hóspede**
+- Reserva com experiências extra e o total com limpeza e taxa turística.
+- Check-in online e juntar experiências depois.
+- Cancelar até 14 dias antes.
+
+**Proprietária**
+- Ocupação, faturação, chegadas e check-ins.
+- Confirmar ou recusar pedidos.
+- Mudar preços, limpeza e estadia mínima, esconder uma casa e bloquear datas.
+- Ler as mensagens do contacto.
 
 ## 📸 Capturas
 
@@ -92,19 +73,15 @@ Todas as páginas são responsivas (testadas de 360 px a 1920 px). A navegação
 
 ## 🧰 Tecnologias
 
-| | Tecnologia | Para quê |
-|---|---|---|
-| ⚙️ | **Node.js 22+** e **Express 5** | Servidor, API e páginas |
-| 🔐 | **jsonwebtoken** e **bcryptjs** | Login com access token e refresh token, palavras-passe cifradas |
-| 🛡️ | **helmet**, **express-rate-limit**, **cors** | Cabeçalhos de segurança, CSP e limite de tentativas |
-| ✅ | **express-validator** | Validação de todos os pedidos, com mensagens em português |
-| 🎨 | **HTML, CSS e JavaScript** | Frontend sem build, com módulos ES e ícones SVG próprios |
-| 🗜️ | **compression** | Respostas comprimidas com gzip |
-| 🔤 | **Instrument Serif** e **Inter** | Tipografia, servida pelo próprio site |
+- Node.js 22+ e Express 5.
+- JWT com refresh token e bcryptjs.
+- helmet com CSP, express-rate-limit, cors, compression.
+- express-validator com mensagens em português.
+- HTML, CSS e JavaScript sem build, com ícones SVG próprios.
 
 ## 📈 SEO e desempenho
 
-Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador):
+Lighthouse 12 (telemóvel com 4G lenta simulada / computador):
 
 | Página | Desempenho | Acessibilidade | Boas práticas | SEO |
 |---|:---:|:---:|:---:|:---:|
@@ -115,25 +92,13 @@ Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador)
 | A região | 98 / 100 | 100 | 100 | 100 |
 | Contactos | 98 / 100 | 100 | 100 | 100 |
 
-**SEO**
-
-- Título, descrição, `canonical`, Open Graph e Twitter Card gerados no servidor para cada página — incluindo cada casa, com o nome, a zona e o preço.
-- Dados estruturados (JSON-LD): `LodgingBusiness`, `VacationRental` com quartos, comodidades, avaliações e preços, `FAQPage`, `TouristDestination` e `BreadcrumbList`.
-- `/sitemap.xml` gerado a partir das casas ativas e `/robots.txt` que deixa de fora a API e as páginas privadas.
-- Páginas privadas (conta, reserva, painel, entrar) com `noindex`; casas inexistentes respondem com 404 verdadeiro.
-- O endereço público vem de `SITE_URL` no `.env`.
-
-**Desempenho e acessibilidade**
-
-- Fontes servidas pelo site com `preload` e fontes de reserva com as mesmas medidas, para a troca de fonte não mexer no layout.
-- Imagens com `srcset`, `sizes`, dimensões e `fetchpriority` na imagem principal (pré-carregada no `<head>`).
-- A página de cada casa já traz os dados no HTML, sem esperar pela API; ícones desenhados no servidor.
-- Compressão gzip e cache longa para as fontes.
-- Contraste AA em todo o texto, ordem de títulos correta e menu de telemóvel inacessível ao teclado quando fechado.
+- Título, descrição, `canonical`, Open Graph e Twitter Card em cada página e casa.
+- JSON-LD: `LodgingBusiness`, `VacationRental`, `FAQPage`, `TouristDestination` e `BreadcrumbList`.
+- `sitemap.xml` a partir das casas ativas e `robots.txt`. Páginas privadas com `noindex`.
+- Fontes com `preload`, imagens com `srcset` e a principal pré-carregada.
+- Contraste AA e ordem de títulos correta.
 
 ## 🚀 Como pôr a correr
-
-Precisa do [Node.js](https://nodejs.org) 22 ou mais recente.
 
 ```bash
 cd mare
@@ -142,11 +107,9 @@ cp .env.example .env
 npm run dev
 ```
 
-Abrir **<http://localhost:3000>**. O `npm run dev` reinicia o servidor sempre que um ficheiro muda; em produção usar `npm start`.
+Abrir <http://localhost:3000>. Em produção, `npm start`.
 
-### Contas de demonstração
-
-Todas com a palavra-passe `mare1234` (também aparecem na página de entrar).
+Todas as contas usam a palavra-passe `mare1234`:
 
 | Email | Perfil | Abre em |
 |---|---|---|
@@ -154,8 +117,7 @@ Todas com a palavra-passe `mare1234` (também aparecem na página de entrar).
 | `dono@mare.pt` | Proprietária | Painel das suas casas |
 | `admin@mare.pt` | Administração | Painel de todas as casas |
 
-> [!NOTE]
-> Os dados estão em memória, por isso tudo volta ao estado inicial quando o servidor reinicia.
+Os dados voltam ao início quando o servidor reinicia.
 
 ## 🔌 API
 
@@ -234,12 +196,11 @@ Todas as rotas começam por `/api`. As marcadas com 🔒 precisam do cabeçalho 
 
 ## 📋 Antes de ir para produção
 
-- [ ] Definir `JWT_ACCESS_SECRET` e `JWT_REFRESH_SECRET` longos no `.env` e `NODE_ENV=production` (o servidor recusa arrancar sem eles)
-- [ ] Definir `SITE_URL` com o domínio real (canonical, Open Graph e sitemap dependem dele) e submeter o `/sitemap.xml` no Google Search Console
-- [ ] Servir com HTTPS — em produção o cookie de refresh só viaja por ligação segura
-- [ ] Ligar os pagamentos (Stripe, Easypay ou MB Way) em `src/services/booking.service.js`
-- [ ] Enviar emails de confirmação ao hóspede e de aviso à proprietária
-- [ ] Trocar as fotografias pelas das casas reais e o número de registo de Alojamento Local no rodapé
+- [ ] Segredos JWT longos, `NODE_ENV=production` e `SITE_URL` com o domínio real
+- [ ] HTTPS
+- [ ] Pagamentos (Stripe, Easypay ou MB Way) em `src/services/booking.service.js`
+- [ ] Emails de confirmação
+- [ ] Fotografias das casas reais e número de registo de Alojamento Local
 
 ## 🙏 Créditos
 
