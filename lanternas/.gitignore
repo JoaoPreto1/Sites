@@ -1,0 +1,7 @@
+# progresso de quem estuda e respostas das APIs guardadas em cache
+dados/pessoal/
+dados/cache/
+# ficheiros descarregados (só servem para gerar dados/gerados)
+dados/brutos/
+# gerado por npm run app antes de arrancar
+public/sw.js
