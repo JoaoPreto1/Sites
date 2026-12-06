@@ -4,7 +4,7 @@
 
 # Zénite
 
-**Planetário e observatório em Coimbra (fictício). Um site em estilo suíço, com grelha à vista e tipografia grande, onde a página inicial abre com a Lua desta noite em 3D, na fase certa do dia. Os lugares da cúpula escolhem-se num mapa da sala.**
+**Planetário e observatório em Coimbra (fictício), em estilo suíço, com a Lua desta noite em 3D.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -13,7 +13,7 @@
 ![three.js](https://img.shields.io/badge/3D-three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-99–100%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [O design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -23,71 +23,42 @@
 
 ## 🔭 Sobre o projeto
 
-O Zénite é um planetário inventado, em Coimbra, com uma cúpula de 18 metros, 130 cadeiras e um telescópio no telhado. Os espetáculos, as sessões, as pessoas, os preços e os contactos são fictícios.
+Um planetário inventado com uma cúpula de 18 metros, 130 cadeiras e um telescópio no telhado. Espetáculos, sessões, pessoas, preços e contactos são fictícios.
 
-Não há fotografias. As imagens do espaço (Saturno, uma galáxia em espiral, as crateras da Lua, uma nebulosa, a constelação de Orionte, os rastos das estrelas e o interior da cúpula) são desenhadas pelo próprio site, com WebGL e canvas (`npm run arte`).
+Não há fotografias: as imagens do espaço são desenhadas pelo próprio site em WebGL e canvas (`npm run arte`).
 
 ## ✨ Funcionalidades
 
 **Quem visita**
-- Página inicial com a Lua desta noite em 3D, que se pode rodar com o rato ou o dedo:
-  - a luz vem do lado certo para a fase do dia;
-  - ao lado estão a percentagem iluminada, a idade da Lua, a próxima lua cheia e a próxima lua nova, e o estado do céu no telhado.
-- Sessões do dia (ou do dia seguinte, se as de hoje já acabaram), com uma barra que mostra quanto da sala já está ocupado. A próxima sessão aparece destacada a vermelho.
-- As próximas oito noites com a fase da Lua de cada uma, e as noites de telhado marcadas.
-- Programa dos próximos sete dias, com filtro por público (famílias, todos, pequenos, adultos). À segunda está fechado.
-- Página de cada espetáculo com texto, o que se aprende, duração, idade, preços e as próximas sessões.
-- **O céu hoje:**
-  - a fase da Lua;
-  - o calendário do mês, com a Lua desenhada em cada dia;
-  - um diagrama que explica porque é que a Lua muda de forma;
-  - as constelações a procurar na estação do ano.
-- Observatório, com o estado do céu publicado pela equipa (limpo, algumas nuvens ou tapado) e as próximas noites no telhado.
-- Escolas: os programas por ciclo e um formulário de pedido de visita.
-- Visitar: horário, tabela de preços, como chegar e acessibilidade.
-- Reservar:
-  1. Escolher os bilhetes: adulto, criança ou sénior.
-  2. Escolher os lugares num mapa da sala, com cinco anéis de cadeiras à volta do projetor, incluindo lugares para cadeira de rodas. Há também um botão "Escolher por mim", que procura lugares juntos na fila do meio.
-  3. Confirmar.
+- A Lua desta noite em 3D, com a sombra do lado certo, a percentagem iluminada e as próximas luas cheia e nova.
+- Sessões do dia com a ocupação da sala e as próximas oito noites com a fase da Lua.
+- Programa da semana com filtro por público e página de cada espetáculo.
+- O céu hoje: calendário das fases do mês e um diagrama de porque é que a Lua muda.
+- Observatório com o estado do céu no telhado, escolas e visitar.
+- Reserva em três passos: bilhetes, lugares num mapa da sala com cinco anéis de cadeiras (ou "Escolher por mim") e confirmação.
 
-  Se ainda não houver sessão iniciada, a escolha fica guardada enquanto se entra ou se cria conta.
-
-**Visitante (com conta)**
-- Vê os bilhetes próximos e os anteriores, com o código para mostrar à entrada.
-- Cancela até 2 horas antes da sessão; os lugares voltam logo a ficar livres.
-- Vê quando foi o planetário a cancelar uma sessão, e porquê.
-- Muda a palavra-passe.
+**Visitante**
+- Bilhetes com o código para a entrada.
+- Cancelar até 2 horas antes.
+- Ver porque é que o planetário cancelou uma sessão.
 
 **Equipa**
-- **Dia:** as sessões, com lugares vendidos, reservas e quantas pessoas já entraram. Pode escolher outro dia.
-- **Entrada:** escreve o código do bilhete (com ou sem `ZN-`, em maiúsculas ou minúsculas) e o painel mostra se a pessoa pode entrar. Um bilhete só entra uma vez e só no dia da sessão.
-- **Programa:** os próximos 14 dias. Pode criar sessões novas, sem sobrepor duas no mesmo sítio à mesma hora.
-- **Cancelar uma sessão** (avaria, céu tapado no telhado) com um motivo: todas as reservas confirmadas passam a canceladas e o visitante vê o motivo.
-- **Escolas:** aprova ou recusa os pedidos de visita, com uma resposta.
-- **Céu:** publica o estado do céu no telhado, que aparece na página inicial e no observatório.
+- Sessões do dia com vendas e entradas.
+- Dar entrada pelo código do bilhete (só uma vez e só no dia).
+- Criar e cancelar sessões, com motivo.
+- Aprovar visitas de escolas e publicar o estado do céu.
 
 ## 🎨 O design
 
-**Conceito: um cartaz suíço sobre o céu.**
-- **A grelha à vista.** As 12 colunas estão desenhadas no fundo de todas as páginas, em linhas finas, e tudo se alinha a elas: títulos, listas, tabelas e o mapa da sala.
-- **Tipografia grande.** Títulos em Inter muito pesada e apertada (até 170 px na página inicial). Os rótulos, horas e números vão em JetBrains Mono pequena e em maiúsculas, como numa ficha técnica.
-- **Três cores:** papel (`#f1efe9`), tinta (`#111`) e um vermelho (`#e63312`), usado só no que importa: a próxima sessão, o lugar escolhido, o dia de hoje.
-- **A Lua desta noite.**
-  - É 3D a sério (three.js), com crateras, mares e relevo desenhados num shader, sem texturas para descarregar.
-  - A direção do Sol é calculada a partir da fase do dia, por isso a sombra fica sempre do lado certo.
-  - Roda devagar e pode ser arrastada.
-  - À volta, em SVG, as órbitas e um satélite vermelho a dar a volta.
-- **Imagens do espaço como pranchas.** Cada espetáculo tem uma imagem escura gerada pelo site, para contrastar com o papel claro.
-- **A sala vista de cima.** Na página inicial, uma planta técnica dos cinco anéis de cadeiras. Na reserva, a mesma planta passa a ser o mapa onde se escolhem os lugares.
-- **Fases em todo o lado.** As fases da Lua são desenhadas em SVG para cada dia: no calendário do mês, nas oito noites e na página de entrar.
-- **Movimento.**
-  - Ao rolar, as secções sobem devagar.
-  - A seta de cada sessão roda ao passar o rato.
-  - O menu do telemóvel abre em ecrã inteiro.
-  - Tudo respeita `prefers-reduced-motion`: a Lua deixa de rodar sozinha e o satélite desaparece.
-- **3D leve.**
-  - Até o 3D arrancar, vê-se uma imagem da Lua tirada do próprio 3D, uma para cada uma das oito fases.
-  - O three.js só carrega 2,5 segundos depois de a página abrir (ou ao primeiro toque) e para de desenhar quando a Lua sai do ecrã.
+Um cartaz suíço sobre o céu.
+
+- A grelha de 12 colunas está desenhada no fundo de todas as páginas e tudo se alinha a ela.
+- Inter muito pesada nos títulos (até 170 px) e JetBrains Mono nos números e rótulos.
+- Três cores: papel (`#f1efe9`), tinta (`#111`) e vermelho (`#e63312`) só no que importa.
+- A Lua é three.js com crateras e mares feitos num shader, sem texturas para descarregar. Pode ser arrastada.
+- A planta da sala na página inicial é o mesmo mapa onde se escolhem os lugares.
+- As fases da Lua são desenhadas em SVG para cada dia.
+- O 3D só carrega 2,5 segundos depois de a página abrir e, até lá, mostra uma imagem da fase certa. Com `prefers-reduced-motion` a Lua não roda sozinha.
 
 ## 📸 Capturas
 
@@ -105,31 +76,21 @@ Não há fotografias. As imagens do espaço (Saturno, uma galáxia em espiral, a
 
 ## 🛠️ Tecnologias
 
-| | |
-| --- | --- |
-| **Servidor** | Node.js 22+ e Express 5 em ES Modules, páginas públicas geradas no servidor |
-| **Sessão** | JWT de 15 minutos e refresh token numa cookie `httpOnly` `SameSite=Strict`, rodado a cada uso (um refresh repetido termina todas as sessões da conta) |
-| **Perfis** | `visitante` e `equipa`, com o perfil relido em cada pedido; o visitante só vê os seus bilhetes |
-| **Validação** | express-validator em todas as entradas (lugares, bilhetes, datas, horas, códigos, pedidos de escola), com o erro junto a cada campo |
-| **Segurança** | helmet (CSP sem scripts inline, HSTS em produção), express-rate-limit, bcryptjs, campo-armadilha e tempo mínimo nos formulários públicos |
-| **Lua** | Fase calculada pelo ciclo médio de 29,53 dias a partir de uma lua nova conhecida. As datas podem desviar-se umas horas das efemérides oficiais, e o site diz isso |
-| **3D** | three.js, só com as peças usadas (`npm run vendor` gera `public/vendor/three.min.js`, 130 kB com gzip), carregado depois da página |
-| **Imagens** | Geradas pelo site com o Chrome sem janela (`npm run arte`), em webp de 480, 800 e 1200 px com `srcset`, medidas reservadas e preload da principal |
-| **Browser** | JavaScript em módulos ES, um por página, sem frameworks |
-| **Dados** | Repositórios em memória (`findAll`, `findById`, `create`, `update`, `remove`), com o programa e a ocupação calculados a partir de hoje: há sempre três semanas de sessões |
-| **Fontes** | Inter e JetBrains Mono locais, com `font-display: optional` e fontes de recurso com medidas parecidas |
-| **Testes** | `node:test` com os fluxos principais (`npm test`) |
+- Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor.
+- JWT de 15 minutos e refresh token `httpOnly` com rotação; perfis `visitante` e `equipa`.
+- express-validator, helmet com CSP, express-rate-limit, bcryptjs.
+- Fase da Lua pelo ciclo médio de 29,53 dias. Pode desviar-se umas horas das efemérides oficiais, e o site diz isso.
+- three.js só com as peças usadas (`npm run vendor`, 130 kB com gzip).
+- Imagens geradas com `npm run arte`, em webp com `srcset`.
+- Inter e JetBrains Mono locais com `font-display: optional`.
+- Dados em memória com três semanas de sessões a partir de hoje.
+- Testes com `node:test` (`npm test`).
 
 ## 🚀 SEO e desempenho
 
-- Cada página tem título, descrição, canonical, Open Graph e Twitter Card. Os espetáculos usam a sua imagem na partilha.
-- JSON-LD:
-  - `TouristAttraction` e `LocalBusiness` com morada, horário e acessibilidade;
-  - um `Event` para cada sessão, com hora de início no fuso de Lisboa, duração, idade, preço e disponibilidade (esgotada ou não);
-  - `ItemList` e `BreadcrumbList`.
-- `robots.txt` e `sitemap.xml` deixam de fora as páginas privadas (reservar, entrar, conta e painel). Essas páginas também levam `noindex`.
+Título, descrição, canonical, Open Graph, JSON-LD (`TouristAttraction`, `LocalBusiness`, `Event` por sessão, `ItemList`, `BreadcrumbList`), `robots.txt` e `sitemap.xml`. As páginas privadas levam `noindex`.
 
-Resultados do Lighthouse 12, em desempenho · acessibilidade · boas práticas · SEO. No telemóvel, a rede é 4G lenta simulada. Medido com o servidor em modo de produção.
+Lighthouse 12 (desempenho · acessibilidade · boas práticas · SEO), em modo de produção. No telemóvel, 4G lenta simulada.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -150,13 +111,11 @@ npm run dev        # http://localhost:3013
 npm test           # testes dos fluxos principais
 ```
 
-Para produção, copiar `.env.example` para `.env` e definir `SITE_URL` (com https) e os dois segredos JWT.
-
-Contas de teste:
+Em produção, copiar `.env.example` para `.env` e definir `SITE_URL` e os segredos JWT.
 
 | Perfil | Email | Palavra-passe |
 | --- | --- | --- |
-| Visitante (dois bilhetes para os próximos dias, um no telhado, e uma sessão já usada) | `visitante@zenite.exemplo` | `zenite-visita-2026` |
+| Visitante (dois bilhetes futuros e uma sessão já usada) | `visitante@zenite.exemplo` | `zenite-visita-2026` |
 | Equipa | `equipa@zenite.exemplo` | `zenite-equipa-2026` |
 
 ## 🔌 API
