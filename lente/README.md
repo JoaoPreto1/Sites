@@ -4,18 +4,16 @@
 
 # Lente Studio
 
-**Estúdio de fotografia e vídeo no Porto — portefólio e galerias privadas para clientes**
+**Estúdio de fotografia e vídeo no Porto, com portefólio e galerias privadas para clientes.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-d63aff?style=flat-square&logo=jsonwebtokens&logoColor=white)
 ![express-validator](https://img.shields.io/badge/Validação-express--validator-000000?style=flat-square&logo=express&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)
-![CSS](https://img.shields.io/badge/CSS-663399?style=flat-square&logo=css&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-97%2B%20·%20100%20·%20100%20·%20100-0cce6b?style=flat-square&logo=lighthouse&logoColor=white)
 
-[Funcionalidades](#-funcionalidades) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [SEO e desempenho](#-seo-e-desempenho) · [Como pôr a correr](#-como-pôr-a-correr) · [API](#-api)
+[Funcionalidades](#-funcionalidades) · [Design](#-o-design) · [Capturas](#-capturas) · [Tecnologias](#-tecnologias) · [Lighthouse](#-seo-e-desempenho) · [Correr](#-como-pôr-a-correr) · [API](#-api)
 
 </div>
 
@@ -25,52 +23,30 @@
 
 ## 📷 Sobre o projeto
 
-O Lente Studio é o site de um **estúdio de fotografia e vídeo** que trabalha com marcas de moda, música, editorial e hotelaria. Mostra o portefólio, os serviços com preços de referência, a equipa e o espaço, e recebe pedidos de orçamento.
+Site de um estúdio inventado que fotografa moda, música, editorial e hotelaria. Mostra o portefólio, os serviços, a equipa e o espaço, e recebe pedidos de orçamento.
 
-A parte mais importante é a **área de cliente**: cada cliente entra com email e palavra-passe e vê só as suas galerias privadas, onde marca as fotografias favoritas para retoque e descarrega o material final quando o estúdio o liberta. O estúdio gere tudo num painel: pedidos, galerias, clientes e projetos.
+O mais importante é a área de cliente: cada cliente vê só as suas galerias, marca favoritas para retoque e descarrega o material quando o estúdio o liberta. Os dados ficam em memória.
 
-Funciona **sem base de dados**: os dados vivem em memória e já trazem projetos, galerias, pedidos e contas de exemplo, mas o backend está completo — login com JWT, permissões por perfil, validação e regras de acesso às galerias.
+## 🎨 O design
 
-O design é escuro e editorial, para as fotografias serem as protagonistas: títulos em serifa clássica (Playfair Display), texto em Manrope, um único tom champanhe como destaque e grelhas com muito espaço.
+Escuro e editorial, para as fotografias mandarem. Playfair Display nos títulos, Manrope no texto, um só tom champanhe de destaque e grelhas com muito espaço. No telemóvel o menu abre em ecrã inteiro.
 
 ## ✨ Funcionalidades
 
-<table>
-  <tr>
-    <th width="33%">Para quem visita</th>
-    <th width="33%">Para o cliente</th>
-    <th width="33%">Para o estúdio</th>
-  </tr>
-  <tr valign="top">
-    <td>
-      • Portefólio com filtros por categoria<br>
-      • Vista em grelha ou em lista<br>
-      • Página de cada projeto com galeria<br>
-      • Serviços com preços e processo<br>
-      • Equipa, espaço e equipamento<br>
-      • Pedido de orçamento guiado<br>
-      • Newsletter
-    </td>
-    <td>
-      • Entrar na área de cliente<br>
-      • Ver só as suas galerias<br>
-      • Fotografias em ecrã inteiro<br>
-      • Marcar favoritas para retoque<br>
-      • Filtrar só as favoritas<br>
-      • Descarregar uma, as favoritas ou tudo<br>
-      • Aviso de quando a galeria expira
-    </td>
-    <td>
-      • Resumo com pedidos e downloads<br>
-      • Mudar o estado dos pedidos<br>
-      • Criar galerias para clientes<br>
-      • Ativar o download quando aprovado<br>
-      • Prolongar ou apagar galerias<br>
-      • Criar acessos de clientes<br>
-      • Publicar e destacar projetos
-    </td>
-  </tr>
-</table>
+**Quem visita**
+- Portefólio com filtros, em grelha ou lista, e página de cada projeto.
+- Serviços com preços de referência, equipa e espaço.
+- Pedido de orçamento guiado e newsletter.
+
+**Cliente**
+- Vê só as suas galerias, com fotografias em ecrã inteiro.
+- Marca favoritas e descarrega uma, as favoritas ou tudo.
+- Aviso de quando a galeria expira.
+
+**Estúdio**
+- Pedidos de orçamento e o seu estado.
+- Criar galerias, ativar o download, prolongar ou apagar.
+- Criar acessos de clientes e publicar projetos.
 
 ## 📸 Capturas
 
@@ -98,19 +74,15 @@ Todas as páginas são responsivas (testadas de 360 px a 1920 px). No telemóvel
 
 ## 🧰 Tecnologias
 
-| | Tecnologia | Para quê |
-|---|---|---|
-| ⚙️ | **Node.js 22+** e **Express 5** | Servidor, API e páginas |
-| 🔐 | **jsonwebtoken** e **bcryptjs** | Login com access token e refresh token, palavras-passe cifradas |
-| 🛡️ | **helmet**, **express-rate-limit**, **cors** | Cabeçalhos de segurança, CSP e limite de tentativas |
-| ✅ | **express-validator** | Validação de todos os pedidos, com mensagens em português |
-| 🎨 | **HTML, CSS e JavaScript** | Frontend sem build, com módulos ES e ícones SVG próprios |
-| 🗜️ | **compression** | Respostas comprimidas com gzip |
-| 🔤 | **Playfair Display** e **Manrope** | Tipografia, servida pelo próprio site |
+- Node.js 22+ e Express 5.
+- JWT com refresh token e bcryptjs.
+- helmet com CSP, express-rate-limit, cors, compression.
+- express-validator com mensagens em português.
+- HTML, CSS e JavaScript sem build, com ícones SVG próprios.
 
 ## 📈 SEO e desempenho
 
-Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador):
+Lighthouse 12 (telemóvel com 4G lenta simulada / computador):
 
 | Página | Desempenho | Acessibilidade | Boas práticas | SEO |
 |---|:---:|:---:|:---:|:---:|
@@ -121,25 +93,13 @@ Resultados do Lighthouse 12 (telemóvel com rede 4G lenta simulada / computador)
 | Estúdio | 99 / 100 | 100 | 100 | 100 |
 | Orçamento | 99 / 100 | 100 | 100 | 100 |
 
-**SEO**
-
-- Título, descrição, `canonical`, Open Graph e Twitter Card gerados no servidor para cada página — incluindo cada projeto, com cliente e categoria.
-- Dados estruturados (JSON-LD): `ProfessionalService`, `CreativeWork` para cada projeto com equipa e imagens, `Service` com preços, `FAQPage`, `AboutPage` com a equipa e `BreadcrumbList`.
-- `/sitemap.xml` gerado a partir dos projetos publicados e `/robots.txt` que deixa de fora a API, as galerias e o painel.
-- Área de cliente e painel com `noindex`; projetos inexistentes respondem com 404 verdadeiro.
-- O endereço público vem de `SITE_URL` no `.env`.
-
-**Desempenho e acessibilidade**
-
-- Fontes servidas pelo site com `preload` e fontes de reserva com as mesmas medidas, para a troca de fonte não mexer no layout.
-- Imagens com `srcset`, `sizes`, dimensões e `fetchpriority` na primeira imagem (pré-carregada no `<head>`).
-- Portefólio e projetos já trazem os dados no HTML, sem esperar pela API; cartões de serviços, filtros e ícones desenhados no servidor.
-- Compressão gzip e cache longa para as fontes.
-- Contraste AA em todo o texto sobre o fundo escuro; menu de ecrã inteiro inacessível ao teclado quando fechado.
+- Título, descrição, `canonical`, Open Graph e Twitter Card em cada página e projeto.
+- JSON-LD: `ProfessionalService`, `CreativeWork`, `Service`, `FAQPage`, `AboutPage` e `BreadcrumbList`.
+- `sitemap.xml` a partir dos projetos e `robots.txt`. Galerias e painel com `noindex`.
+- Fontes com `preload`, imagens com `srcset` e a primeira pré-carregada.
+- Contraste AA sobre o fundo escuro.
 
 ## 🚀 Como pôr a correr
-
-Precisa do [Node.js](https://nodejs.org) 22 ou mais recente.
 
 ```bash
 cd lente
@@ -148,23 +108,17 @@ cp .env.example .env
 npm run dev
 ```
 
-Abrir **<http://localhost:3000>**. O `npm run dev` reinicia o servidor sempre que um ficheiro muda; em produção usar `npm start`.
+Abrir <http://localhost:3000>. Em produção, `npm start`.
 
-### Contas de demonstração
-
-Todas com a palavra-passe `lente1234` (também aparecem na página de entrar).
+Todas as contas usam a palavra-passe `lente1234`:
 
 | Email | Perfil | Abre em |
 |---|---|---|
-| `cliente@lente.pt` | Cliente — Atelier Nove | 2 galerias (uma com download, outra só para ver) |
-| `banda@lente.pt` | Cliente — Ruído Branco | 1 galeria |
-| `estudio@lente.pt` | Administração | Painel do estúdio |
+| `cliente@lente.pt` | Cliente (Atelier Nove) | 2 galerias, uma com download |
+| `banda@lente.pt` | Cliente (Ruído Branco) | 1 galeria |
+| `estudio@lente.pt` | Estúdio | Painel |
 
-> [!NOTE]
-> Os dados estão em memória, por isso tudo volta ao estado inicial quando o servidor reinicia.
-
-> [!TIP]
-> Não há registo público: as contas de cliente são criadas pelo estúdio no painel, separador **Clientes**.
+Não há registo público: as contas de cliente são criadas no painel. Os dados voltam ao início quando o servidor reinicia.
 
 ## 🔌 API
 
@@ -232,11 +186,10 @@ Todas as rotas começam por `/api`. As marcadas com 🔒 precisam do cabeçalho 
 
 ## 📋 Antes de ir para produção
 
-- [ ] Definir `JWT_ACCESS_SECRET` e `JWT_REFRESH_SECRET` longos no `.env` e `NODE_ENV=production`
-- [ ] Definir `SITE_URL` com o domínio real (canonical, Open Graph e sitemap dependem dele) e submeter o `/sitemap.xml` no Google Search Console
-- [ ] Servir com HTTPS — em produção o cookie de refresh só viaja por ligação segura
-- [ ] Guardar as fotografias num serviço de ficheiros (S3, Cloudinary…) e gerar ZIPs para "descarregar tudo"
-- [ ] Enviar email ao cliente quando uma galeria é criada e ao estúdio quando chega um pedido
+- [ ] Segredos JWT longos, `NODE_ENV=production` e `SITE_URL` com o domínio real
+- [ ] HTTPS
+- [ ] Fotografias num serviço de ficheiros e ZIP para "descarregar tudo"
+- [ ] Emails ao cliente e ao estúdio
 - [ ] Trocar as fotografias de exemplo pelo portefólio real
 
 ## 🙏 Créditos
