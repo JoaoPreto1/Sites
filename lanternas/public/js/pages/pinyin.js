@@ -165,7 +165,7 @@ const ALVOS = [['妈', 'mā', 1], ['麻', 'má', 2], ['马', 'mǎ', 3], ['骂', 
 let alvo = ALVOS[0];
 caixaEspelho.innerHTML = `<div class="tom-escolha" role="group" aria-label="Sílaba">${ALVOS.map(([c, py], i) => `<button type="button" data-alvo="${i}"${i === 0 ? ' class="on"' : ''}><span class="zh">${c}</span> ${py}</button>`).join('')}</div>
   <canvas width="720" height="240" aria-label="Curva do tom: a linha larga é a certa, a fina é a tua voz"></canvas>
-  <div class="escrever__acoes"><button class="btn sec" type="button" data-espelho-ouvir>Ouvir o modelo</button><button class="btn" type="button" data-gravar>Gravar a minha voz (2 s)</button></div>
+  <div class="escrever__acoes"><button class="btn sec" type="button" data-espelho-ouvir>Ouvir o modelo</button><button class="btn" type="button" data-gravar>Gravar a minha voz</button><button class="btn sec" type="button" data-testar-mic>Testar o microfone</button></div>
   <p class="muted" data-espelho-msg aria-live="polite">A curva larga mostra o tom certo. Grava e compara a forma da tua linha.</p>`;
 const cv = caixaEspelho.querySelector('canvas');
 const g = cv.getContext('2d');
@@ -233,38 +233,54 @@ caixaEspelho.querySelectorAll('[data-alvo]').forEach((b) =>
 );
 caixaEspelho.querySelector('[data-espelho-ouvir]').onclick = () => falar(alvo[0]);
 
-// Deteção da altura da voz por autocorrelação
+// Deteção da altura da voz: autocorrelação normalizada (método de McLeod), que funciona também com microfones baixos
 function altura(buf, taxa) {
+  const N = buf.length;
   let rms = 0;
   for (const v of buf) rms += v * v;
-  if (Math.sqrt(rms / buf.length) < 0.015) return 0;
-  const minL = Math.floor(taxa / 500);
-  const maxL = Math.floor(taxa / 70);
-  let melhor = 0;
-  let melhorL = 0;
-  for (let l = minL; l <= maxL; l++) {
-    let s = 0;
-    for (let i = 0; i < buf.length - l; i++) s += buf[i] * buf[i + l];
-    if (s > melhor) {
-      melhor = s;
-      melhorL = l;
+  if (Math.sqrt(rms / N) < 0.004) return 0;
+  const minL = Math.floor(taxa / 600);
+  const maxL = Math.min(Math.floor(taxa / 65), N - 2);
+  const nsdf = new Float32Array(maxL + 2);
+  let max = 0;
+  for (let l = minL; l <= maxL + 1; l++) {
+    let ac = 0;
+    let m = 0;
+    for (let i = 0; i < N - l; i++) {
+      ac += buf[i] * buf[i + l];
+      m += buf[i] * buf[i] + buf[i + l] * buf[i + l];
+    }
+    nsdf[l] = m ? (2 * ac) / m : 0;
+    if (l <= maxL) max = Math.max(max, nsdf[l]);
+  }
+  // pouco periódico: é ruído, não é voz
+  if (max < 0.5) return 0;
+  for (let l = minL + 1; l <= maxL; l++) {
+    if (nsdf[l] >= 0.85 * max && nsdf[l] >= nsdf[l - 1] && nsdf[l] >= nsdf[l + 1]) {
+      const d = nsdf[l - 1] - 2 * nsdf[l] + nsdf[l + 1];
+      return taxa / (l + (d ? (0.5 * (nsdf[l - 1] - nsdf[l + 1])) / d : 0));
     }
   }
-  return melhorL ? taxa / melhorL : 0;
+  return 0;
 }
 
 caixaEspelho.querySelector('[data-gravar]').onclick = async (e) => {
   const btn = e.currentTarget;
   const msg = caixaEspelho.querySelector('[data-espelho-msg]');
+  if (!navigator.mediaDevices?.getUserMedia) return aviso('Este endereço não pode usar o microfone.');
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  // o AudioContext cria-se ainda dentro do toque: no telemóvel, depois do pedido de permissão ficaria parado
+  const ctx = new AudioContext();
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } });
-  } catch {
-    return aviso('O microfone não tem permissão.');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+  } catch (err) {
+    ctx.close();
+    return aviso(err.name === 'NotFoundError' ? 'Não encontrei nenhum microfone.' : err.name === 'NotReadableError' ? 'O microfone está a ser usado por outra app.' : 'O microfone está bloqueado: permite-o no cadeado ao lado do endereço.');
   }
+  await ctx.resume();
   btn.disabled = true;
   msg.textContent = `Diz “${alvo[1]}” agora…`;
-  const ctx = new AudioContext();
   const fonte = ctx.createMediaStreamSource(stream);
   const an = ctx.createAnalyser();
   an.fftSize = 2048;
@@ -276,9 +292,9 @@ caixaEspelho.querySelector('[data-gravar]').onclick = async (e) => {
     const passo = () => {
       an.getFloatTimeDomainData(buf);
       const f = altura(buf, ctx.sampleRate);
-      voz.push(f > 70 && f < 500 ? f : 0);
+      voz.push(f > 65 && f < 600 ? f : 0);
       desenharEspelho(voz);
-      if (performance.now() - inicio < 2000) requestAnimationFrame(passo);
+      if (performance.now() - inicio < 2500) requestAnimationFrame(passo);
       else fim();
     };
     passo();
@@ -286,7 +302,7 @@ caixaEspelho.querySelector('[data-gravar]').onclick = async (e) => {
   stream.getTracks().forEach((t) => t.stop());
   ctx.close();
   btn.disabled = false;
-  msg.textContent = voz.filter(Boolean).length < 4 ? 'Não ouvi bem. Fala mais perto do microfone.' : 'Compara a tua linha branca com a curva larga. A forma é o que importa, não a altura.';
+  msg.innerHTML = voz.filter(Boolean).length < 4 ? 'Não ouvi bem. Fala mais perto do microfone. <button class="btn sec mini" type="button" data-testar-mic>Testar o microfone</button>' : 'Compara a tua linha branca com a curva larga. A forma é o que importa, não a altura.';
 };
 
 // ---------- Sons difíceis ----------
