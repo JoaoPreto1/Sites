@@ -97,38 +97,200 @@ export function falar(texto, lang = 'zh-CN') {
   return voz;
 }
 
-// ---------- Reconhecimento de voz ----------
+// ---------- Microfone e reconhecimento de voz ----------
+// O reconhecimento de voz (Chrome, Edge, Chrome do Android) manda o som para o Google, por isso precisa de internet.
+// Sem ele (Firefox, sem rede) há o modo "gravar e comparar": gravas-te e ouves-te logo a seguir ao modelo.
 const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const temReconhecimento = Boolean(Reconhecimento);
+const noTelemovel = matchMedia('(pointer: coarse)').matches;
 const limparZh = (t) => t.replace(/[\s，。？！、,.?!“”"'：:；;…]/g, '');
 
-export function ouvirMicrofone(lang = 'zh-CN') {
+const COMO_PERMITIR = noTelemovel
+  ? 'No Chrome do telemóvel: toca no cadeado (ou no ⓘ) ao lado do endereço > Permissões > Microfone > Permitir.'
+  : 'Clica no cadeado ao lado do endereço > Microfone > Permitir, e recarrega a página.';
+const COMO_ESCOLHER = noTelemovel ? '' : ' No Windows, escolhe o microfone certo em Definições > Sistema > Som > Entrada.';
+const MENSAGENS = {
+  'not-allowed': `O microfone está bloqueado. ${COMO_PERMITIR}`,
+  'service-not-allowed': noTelemovel ? 'O reconhecimento de voz está desligado no telemóvel: confirma que a app Google está instalada e ativa.' : 'Este browser não deixa usar o reconhecimento de voz. Usa o Chrome ou o Edge.',
+  'audio-capture': `Não encontrei nenhum microfone a funcionar.${COMO_ESCOLHER}`,
+  network: 'O reconhecimento de voz precisa de internet. Sem rede, usa “Gravar e comparar”.',
+  'no-speech': 'Não ouvi nada. Fala logo a seguir ao sinal, mais perto do microfone.',
+  'language-not-supported': 'Este browser não reconhece chinês. Usa o Chrome ou o Edge.',
+  aborted: 'Parei de ouvir.',
+  'sem-reconhecimento': 'Este browser não tem reconhecimento de voz (usa o Chrome ou o Edge). Podes gravar-te e comparar.',
+  NotAllowedError: `O microfone está bloqueado. ${COMO_PERMITIR}`,
+  NotFoundError: `Não encontrei nenhum microfone.${COMO_ESCOLHER}`,
+  NotReadableError: 'O microfone está a ser usado por outra app (uma chamada, o Discord…). Fecha-a e tenta outra vez.',
+  'sem-acesso': 'Este endereço não pode usar o microfone. Abre o Lanternas em localhost ou na app instalada.',
+};
+// erros em que vale a pena oferecer o modo "gravar e comparar"
+const SEM_RECONHECIMENTO = ['sem-reconhecimento', 'network', 'service-not-allowed', 'language-not-supported'];
+
+export class ErroMicrofone extends Error {
+  constructor(codigo) {
+    super(MENSAGENS[codigo] ?? `O microfone deu um erro (${codigo}).`);
+    this.codigo = codigo;
+  }
+}
+
+// Pede o microfone uma vez (assim o browser mostra o pedido de permissão e sabe-se logo se há microfone)
+let microfoneOk = false;
+async function pedirMicrofone() {
+  if (microfoneOk) return;
+  if (!navigator.mediaDevices?.getUserMedia) throw new ErroMicrofone('sem-acesso');
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // larga logo o microfone: no Android o reconhecimento falha se outra coisa o estiver a usar
+    s.getTracks().forEach((t) => t.stop());
+    microfoneOk = true;
+  } catch (err) {
+    throw new ErroMicrofone(err.name in MENSAGENS ? err.name : 'audio-capture');
+  }
+}
+
+let aOuvir = null;
+export async function ouvirMicrofone(lang = 'zh-CN', { aoOuvir } = {}) {
+  if (!Reconhecimento) throw new ErroMicrofone('sem-reconhecimento');
+  // a voz do modelo a tocar estraga o reconhecimento (e no Android chega a pará-lo)
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  audio?.pause();
+  await pedirMicrofone();
+  aOuvir?.abort();
   return new Promise((resolve, reject) => {
-    if (!Reconhecimento) return reject(new Error('O reconhecimento de voz precisa do Chrome ou do Edge.'));
     const r = new Reconhecimento();
+    aOuvir = r;
     r.lang = lang;
     r.maxAlternatives = 5;
-    r.interimResults = false;
-    let ok = false;
+    r.interimResults = true;
+    r.continuous = false;
+    let finais = null;
+    let parcial = '';
+    let erro = null;
+    // se a pessoa não parar de falar (ou houver barulho), pára ao fim de 8 segundos
+    const limite = setTimeout(() => r.stop(), 8000);
     r.onresult = (e) => {
-      ok = true;
-      resolve([...e.results[0]].map((a) => a.transcript));
+      const res = e.results[e.results.length - 1];
+      if (res.isFinal) finais = [...res].map((a) => a.transcript);
+      else {
+        parcial = res[0].transcript;
+        aoOuvir?.(parcial);
+      }
     };
-    r.onerror = (e) => reject(new Error(e.error === 'not-allowed' ? 'O microfone não tem permissão.' : e.error === 'no-speech' ? 'Não ouvi nada. Tenta outra vez.' : `Erro: ${e.error}`));
-    r.onend = () => !ok && reject(new Error('Não ouvi nada. Tenta outra vez.'));
-    r.start();
+    r.onerror = (e) => (erro = e.error);
+    r.onend = () => {
+      clearTimeout(limite);
+      if (aOuvir === r) aOuvir = null;
+      if (finais?.length) resolve(finais);
+      else if (parcial) resolve([parcial]);
+      else reject(new ErroMicrofone(erro ?? 'no-speech'));
+    };
+    try {
+      r.start();
+    } catch {
+      clearTimeout(limite);
+      reject(new ErroMicrofone('aborted'));
+    }
   });
 }
 
-// Compara o que se ouviu com o alvo: devolve { certo, ouvido, parecido }
-export async function avaliarFala(alvo) {
-  const alternativas = await ouvirMicrofone();
+// Pinyin sem tons e com tons, só letras (para comparar o que se disse com o que se queria)
+const semTons = (p = '') => p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const soLetras = (p = '') => p.normalize('NFC').toLowerCase().replace(/[^\p{L}]/gu, '');
+// igual, ou o alvo dentro do que se ouviu (só para alvos compridos, para "ma" não contar dentro de "shima")
+const bate = (ouvido, alvo, minimo) => Boolean(ouvido && alvo) && (ouvido === alvo || (alvo.length >= minimo && ouvido.includes(alvo)));
+
+// Compara o que se ouviu com o alvo pelos caracteres e pelo som (o chinês tem muitos caracteres com o mesmo som)
+export async function avaliarFala(alvo, opcoes) {
+  const alternativas = (await ouvirMicrofone('zh-CN', opcoes)).map((t) => t.trim()).filter(Boolean);
+  const pinyinDe = (t) => api(`/pinyin?t=${encodeURIComponent(t)}`).then((r) => r.pinyin).catch(() => '');
+  const [pAlvo, ...pOuvidos] = await Promise.all([alvo, ...alternativas].map(pinyinDe));
   const a = limparZh(alvo);
-  const melhor = alternativas.find((t) => limparZh(t) === a) ?? alternativas.find((t) => limparZh(t).includes(a)) ?? alternativas[0];
-  const certo = limparZh(melhor) === a || limparZh(melhor).includes(a);
-  // parecido: mesmos caracteres na maioria
-  const comuns = [...a].filter((c) => limparZh(melhor).includes(c)).length;
-  return { certo, ouvido: melhor, parecido: !certo && comuns / a.length >= 0.5 };
+  const avaliadas = alternativas.map((t, i) => {
+    const z = limparZh(t);
+    const p = pOuvidos[i];
+    // 4: os mesmos caracteres; 3: outros caracteres com o mesmo som e os mesmos tons; 2: o mesmo som com outros tons; 1: metade dos caracteres
+    const nota = bate(z, a, 2) ? 4 : bate(soLetras(p), soLetras(pAlvo), 4) ? 3 : bate(semTons(p), semTons(pAlvo), 4) ? 2 : [...a].filter((c) => z.includes(c)).length / a.length >= 0.5 ? 1 : 0;
+    return { t, p, nota };
+  });
+  const melhor = avaliadas.sort((x, y) => y.nota - x.nota)[0] ?? { t: '', p: '', nota: 0 };
+  return { certo: melhor.nota >= 3, sonsCertos: melhor.nota === 2, parecido: melhor.nota === 1, ouvido: melhor.t, pinyinOuvido: melhor.p, pinyinAlvo: pAlvo };
+}
+
+// Gravar e comparar: grava 3 segundos e toca o modelo seguido da tua gravação
+export async function gravarComparar(texto, caixa) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new ErroMicrofone('sem-acesso');
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (err) {
+    throw new ErroMicrofone(err.name in MENSAGENS ? err.name : 'audio-capture');
+  }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const partes = [];
+  const rec = new MediaRecorder(s);
+  rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+  const parado = new Promise((ok) => (rec.onstop = ok));
+  rec.start();
+  for (let n = 3; n > 0; n--) {
+    caixa.innerHTML = `<span class="mic-gravar">● A gravar… ${n}</span> Diz «<span class="zh">${esc(texto)}</span>».`;
+    await new Promise((ok) => setTimeout(ok, 1000));
+  }
+  rec.stop();
+  await parado;
+  s.getTracks().forEach((t) => t.stop());
+  const url = URL.createObjectURL(new Blob(partes, { type: rec.mimeType }));
+  const eu = new Audio(url);
+  caixa.innerHTML = `Ouve o modelo e depois a tua voz. <button class="btn sec mini" type="button" data-falar="${esc(texto)}">Modelo</button> <button class="btn sec mini" type="button" data-ouvir-me>A minha voz</button>`;
+  caixa.querySelector('[data-ouvir-me]').onclick = () => eu.play();
+  falar(texto);
+  setTimeout(() => eu.play().catch(() => {}), Math.max(1400, [...texto].length * 450));
+}
+
+// Testar o microfone: mostra qual é e o nível do som durante 5 segundos
+export async function testarMicrofone(caixa) {
+  if (!navigator.mediaDevices?.getUserMedia) return (caixa.textContent = MENSAGENS['sem-acesso']);
+  // o AudioContext cria-se já, ainda dentro do toque (no telemóvel, depois do pedido de permissão ficaria parado)
+  const ctx = new AudioContext();
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  } catch (err) {
+    ctx.close();
+    caixa.textContent = (MENSAGENS[err.name] ?? MENSAGENS['audio-capture']);
+    return;
+  }
+  await ctx.resume();
+  const nome = s.getAudioTracks()[0]?.label || 'microfone';
+  const outros = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications' && d.label && !nome.includes(d.label));
+  caixa.innerHTML = `<p>A usar: <b>${esc(nome)}</b></p><div class="mic-nivel" role="meter" aria-label="Nível do som" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p class="muted" data-mic-msg>Fala durante 5 segundos (diz 你好).</p>`;
+  const barra = caixa.querySelector('.mic-nivel');
+  const an = ctx.createAnalyser();
+  an.fftSize = 1024;
+  ctx.createMediaStreamSource(s).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  let maximo = 0;
+  const inicio = performance.now();
+  await new Promise((fim) => {
+    const passo = () => {
+      an.getFloatTimeDomainData(buf);
+      let q = 0;
+      for (const v of buf) q += v * v;
+      const rms = Math.sqrt(q / buf.length);
+      maximo = Math.max(maximo, rms);
+      const pct = Math.min(100, Math.round(Math.sqrt(rms / 0.2) * 100));
+      barra.firstElementChild.style.width = `${pct}%`;
+      barra.setAttribute('aria-valuenow', String(pct));
+      if (performance.now() - inicio < 5000) requestAnimationFrame(passo);
+      else fim();
+    };
+    passo();
+  });
+  s.getTracks().forEach((t) => t.stop());
+  ctx.close();
+  const msg = caixa.querySelector('[data-mic-msg]');
+  if (maximo < 0.003) msg.textContent = `Não chegou som nenhum. Confirma que o microfone não está em silêncio (há auscultadores com um botão para isso).${outros.length ? ` Há outros microfones neste aparelho (${outros.map((d) => d.label).join(', ')}): escolhe o certo como predefinido.${COMO_ESCOLHER}` : COMO_ESCOLHER}`;
+  else if (maximo < 0.02) msg.textContent = `Chega som, mas muito baixo. Fala mais perto do microfone ou aumenta o volume de entrada.${COMO_ESCOLHER}`;
+  else msg.textContent = temReconhecimento ? 'O microfone está a funcionar. Já podes usar os botões de repetir.' : 'O microfone está a funcionar, mas este browser não reconhece a fala: usa “Gravar e comparar” ou o Chrome/Edge.';
 }
 
 // ---------- Hanzi Writer ----------
@@ -168,30 +330,65 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const rep = e.target.closest('[data-repetir]');
-  if (rep) {
-    const linha = rep.closest('li, .cartao, .exercicio') ?? rep.parentElement;
-    let res = linha.querySelector('.voz-res');
-    if (!res) {
-      res = document.createElement('div');
-      res.className = 'voz-res';
-      res.setAttribute('aria-live', 'polite');
-      linha.append(res);
+  if (rep) return repetir(rep);
+  const teste = e.target.closest('[data-testar-mic]');
+  if (teste) {
+    let caixa = teste.parentElement.querySelector('.mic-teste');
+    if (!caixa) {
+      caixa = document.createElement('div');
+      caixa.className = 'mic-teste';
+      caixa.setAttribute('aria-live', 'polite');
+      teste.insertAdjacentElement('afterend', caixa);
     }
-    rep.classList.add('ativo');
-    res.textContent = 'A ouvir… fala agora.';
-    try {
-      const { certo, ouvido, parecido } = await avaliarFala(rep.dataset.repetir);
-      const { pinyin } = await api(`/pinyin?t=${encodeURIComponent(ouvido)}`);
-      res.innerHTML = certo
-        ? `<span class="ok">Muito bem!</span> Ouvi «<span class="zh">${esc(ouvido)}</span>» · ${pinyinCor(pinyin)}`
-        : `<span class="no">${parecido ? 'Quase.' : 'Ainda não.'}</span> Ouvi «<span class="zh">${esc(ouvido)}</span>» · ${pinyinCor(pinyin)}. Ouve outra vez e repete.`;
-    } catch (err) {
-      res.textContent = err.message;
-    } finally {
-      rep.classList.remove('ativo');
-    }
+    teste.disabled = true;
+    await testarMicrofone(caixa).catch((err) => (caixa.textContent = err.message));
+    teste.disabled = false;
+    return;
+  }
+  const gravar = e.target.closest('[data-gravar-comparar]');
+  if (gravar) {
+    gravar.disabled = true;
+    const caixa = gravar.closest('.voz-res');
+    await gravarComparar(gravar.dataset.gravarComparar, caixa).catch((err) => (caixa.textContent = err.message));
   }
 });
+
+// Repetir: ouve a pessoa e diz se acertou nos caracteres, só nos sons, ou não
+async function repetir(rep) {
+  if (rep.classList.contains('ativo')) return;
+  const linha = rep.closest('li, .cartao, .exercicio') ?? rep.parentElement;
+  let res = linha.querySelector('.voz-res');
+  if (!res) {
+    res = document.createElement('div');
+    res.className = 'voz-res';
+    res.setAttribute('aria-live', 'polite');
+    linha.append(res);
+  }
+  const texto = rep.dataset.repetir;
+  // sem reconhecimento de voz no browser, vai direto para gravar e comparar
+  if (!temReconhecimento) {
+    rep.classList.add('ativo');
+    await gravarComparar(texto, res).catch((err) => (res.textContent = err.message));
+    rep.classList.remove('ativo');
+    return;
+  }
+  rep.classList.add('ativo');
+  res.innerHTML = '<span class="mic-gravar">● A ouvir…</span> fala agora.';
+  try {
+    const r = await avaliarFala(texto, { aoOuvir: (t) => (res.innerHTML = `<span class="mic-gravar">● A ouvir…</span> <span class="zh">${esc(t)}</span>`) });
+    const ouvi = `Ouvi «<span class="zh">${esc(r.ouvido)}</span>» · ${pinyinCor(r.pinyinOuvido)}`;
+    res.innerHTML = r.certo
+      ? `<span class="ok">Muito bem!</span> ${ouvi}`
+      : r.sonsCertos
+        ? `<span class="quase">Os sons estão certos, faltam os tons.</span> ${ouvi}. Devia ser ${pinyinCor(r.pinyinAlvo)}: ouve outra vez e repara na subida e descida da voz.`
+        : `<span class="no">${r.parecido ? 'Quase.' : 'Ainda não.'}</span> ${ouvi}. Devia ser ${pinyinCor(r.pinyinAlvo)}. Ouve outra vez e repete.`;
+  } catch (err) {
+    const codigo = err.codigo ?? '';
+    res.innerHTML = `${esc(err.message)}${SEM_RECONHECIMENTO.includes(codigo) ? ` <button class="btn sec mini" type="button" data-gravar-comparar="${esc(texto)}">Gravar e comparar</button>` : ''}${['no-speech', 'audio-capture', 'NotFoundError'].includes(codigo) ? ' <button class="btn sec mini" type="button" data-testar-mic>Testar o microfone</button>' : ''}`;
+  } finally {
+    rep.classList.remove('ativo');
+  }
+}
 
 // ---------- Menu do telemóvel ----------
 const menuBtn = document.querySelector('.menu-btn');

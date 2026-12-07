@@ -566,3 +566,14 @@ button.tom:hover{border-color:var(--ouro)}
 @media (max-width:480px){.folha{--cel:calc((100vw - 32px - 44px) / 4)}}
 [data-estudo-sugestoes] button{width:auto;min-width:52px;padding:0 10px;color:var(--papel)}
 @media (max-width:720px){.tres-quadros figure:first-child .quadro{width:150px}}
+
+/* ---------- Microfone ---------- */
+.btn.mini{padding:7px 14px;font-size:13px}
+.voz-res .quase{color:var(--ouro);font-weight:700}
+.mic-gravar{color:var(--vermelho);font-weight:700;animation:piscar 1s infinite}
+@keyframes piscar{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.mic-gravar{animation:none}}
+.mic-teste{display:grid;gap:8px;margin-top:12px;max-width:520px}
+.mic-nivel{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.mic-nivel i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--ouro),var(--laranja));transition:width .08s}
+.explica .btn.mini{margin-top:10px}

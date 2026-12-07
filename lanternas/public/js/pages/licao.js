@@ -203,9 +203,7 @@ function tracar() {
 // 4. Falar: ouvir e repetir cada palavra
 function falarPasso() {
   return (alvo) => {
-    if (!temReconhecimento) {
-      alvo.innerHTML = '<div class="explica"><p>O reconhecimento de voz precisa do Chrome ou do Edge. Podes ouvir e repetir em voz alta sem correção.</p></div>';
-    }
+    alvo.innerHTML = `<div class="explica"><p>${temReconhecimento ? 'Ouve cada palavra e toca no microfone para a repetires. O site diz se acertaste nos sons e nos tons (precisa de internet).' : 'Este browser não reconhece a fala: toca no microfone para te gravares e ouvires logo a seguir ao modelo. Para teres correção, usa o Chrome ou o Edge.'}</p><button class="btn sec mini" type="button" data-testar-mic>Testar o microfone</button></div>`;
     alvo.insertAdjacentHTML(
       'beforeend',
       `<ul class="frases">${L.itens.map((it) => `<li><div class="f__zh zh">${esc(it.h)}</div><div class="f__py">${pinyinCor(it.p)}</div><div class="f__pt">${esc(significado(it))}</div><div class="f__acoes"><button class="ic-btn" type="button" data-falar="${esc(it.h)}" aria-label="Ouvir"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button><button class="ic-btn repetir" type="button" data-repetir="${esc(it.h)}" aria-label="Repetir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></li>`).join('')}</ul>`,
