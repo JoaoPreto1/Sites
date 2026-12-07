@@ -519,3 +519,50 @@ button.tom:hover{border-color:var(--ouro)}
 .app-botoes label.btn{position:relative}
 .app-botoes label.btn:focus-within{outline:2px solid var(--ouro);outline-offset:3px}
 .app-msg{min-height:1.5em;padding:0 0 32px;color:var(--ouro2);font-weight:600}
+
+/* ---------- Lição: ver, copiar e escrever de memória ---------- */
+.tres-quadros figure{display:grid;gap:8px;justify-items:center;margin:0}
+.tres-quadros figcaption{font-size:14px;color:var(--suave);font-weight:600}
+.tres-quadros .quadro{width:min(240px,80vw);height:auto;aspect-ratio:1}
+.quadro__tampa{position:absolute;inset:0;display:none;place-items:center;font-family:var(--serif);font-size:72px;color:#b9ae96;border-radius:inherit;background:#efe5cf;pointer-events:none}
+.bloqueado .quadro__tampa{display:grid}
+.bloqueado{opacity:.55}
+.bloqueado figcaption::after{content:' · depois de copiar'}
+.quadro.tapado::after{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,#e9dec6 0 10px,#e3d6bb 10px 20px);pointer-events:none}
+
+/* ---------- Sala de estudo: folha de caderno ---------- */
+.estudo__form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:640px}
+.estudo__form>label{font-weight:600}
+.estudo__campos{display:flex;flex-wrap:wrap;gap:10px;min-width:0;position:relative}
+.estudo__campos input{flex:1 1 160px;min-width:0;font-family:var(--zh);font-size:28px;padding:8px 16px;border-radius:14px;border:1px solid rgba(246,234,210,.25);background:var(--cartao);color:var(--papel)}
+.estudo__campos select{padding:10px 14px;border-radius:14px;border:1px solid rgba(246,234,210,.25);background:var(--cartao);color:var(--papel);font:inherit}
+.estudo__topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.estudo__topo>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.estudo__zh{font-size:48px;line-height:1}
+.estudo__py{font-size:20px;font-weight:600}
+.estudo__pt{flex-basis:100%}
+.estudo__conta{color:var(--ouro2);font-weight:600}
+.folha{--cel:clamp(56px,calc((min(100vw,1200px) - 160px) / 10),104px);background:#f4ecda;border-radius:18px;padding:22px 18px 22px 42px;display:grid;gap:18px;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.folha::before{content:'';position:absolute;top:0;bottom:0;left:26px;width:2px;background:rgba(200,70,62,.55)}
+.folha__linha{display:grid;grid-template-columns:repeat(10,var(--cel));gap:0;padding-bottom:18px;border-bottom:1px solid rgba(60,90,160,.22);justify-content:start}
+.folha__cel{width:var(--cel);height:var(--cel);position:relative;border:1px solid rgba(200,70,62,.55);margin-left:-1px;background:#f8f1e2}
+.folha__cel svg.grelha rect{display:none}
+.folha__cel.modelo{cursor:pointer;background:#fff8ea}
+.folha__cel.modelo:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;z-index:1}
+.folha__cel svg.grelha{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.folha__cel svg:not(.grelha){touch-action:none;position:relative;display:block}
+.folha__cel.feito{background:#e3f4e9}
+.folha__cel.feito-erros{background:#fbefd6}
+.folha__cel.feito::after,.folha__cel.feito-erros::after{content:'✓';position:absolute;top:2px;right:5px;font-size:13px;font-weight:700;color:#1f8a5a;pointer-events:none}
+.folha__cel.feito-erros::after{color:#b46a14}
+.folha__cel.erro{animation:abanar .3s}
+@keyframes abanar{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.folha__cel.erro{animation:none;background:#fbe1dc}}
+@media (max-width:720px){
+  .folha{--cel:calc((100vw - 32px - 44px) / 5);padding:16px 10px 16px 30px}
+  .folha::before{left:18px}
+  .estudo__zh{font-size:40px}
+}
+@media (max-width:480px){.folha{--cel:calc((100vw - 32px - 44px) / 4)}}
+[data-estudo-sugestoes] button{width:auto;min-width:52px;padding:0 10px;color:var(--papel)}
+@media (max-width:720px){.tres-quadros figure:first-child .quadro{width:150px}}

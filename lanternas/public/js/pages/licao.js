@@ -139,22 +139,55 @@ function tracar() {
       }
       const c = chars[i];
       const it = L.itens.find((x) => x.h.includes(c));
-      alvo.innerHTML = `<div class="exercicio"><div class="barra"><i style="width:${(i / chars.length) * 100}%"></i></div><p class="pergunta">Carácter ${i + 1} de ${chars.length} · ${pinyinCor(it?.p ?? '')} · ${esc(significado(it ?? {}))}</p><div class="quadros"><div class="quadro" data-ver>${grelhaSvg}</div><div class="quadro" data-escrever>${grelhaSvg}</div></div><p class="muted" data-estado>À esquerda vês a ordem dos traços; à direita escreves tu.</p><div class="cartao__acoes"><button class="btn sec" type="button" data-animar>Ver outra vez</button><button class="btn sec" type="button" data-saltar>Saltar</button></div></div>`;
-      const ver = HW.create(alvo.querySelector('[data-ver]'), c, { ...opcoesEscrita, width: 260, height: 260, showOutline: true });
+      alvo.innerHTML = `<div class="exercicio"><div class="barra"><i style="width:${(i / chars.length) * 100}%"></i></div><p class="pergunta">Carácter ${i + 1} de ${chars.length} · ${pinyinCor(it?.p ?? '')} · ${esc(significado(it ?? {}))}</p>
+        <div class="quadros tres-quadros">
+          <figure><div class="quadro" data-ver>${grelhaSvg}</div><figcaption>1. Vê a ordem</figcaption></figure>
+          <figure><div class="quadro" data-escrever>${grelhaSvg}</div><figcaption>2. Copia por cima</figcaption></figure>
+          <figure class="bloqueado" data-memoria-fig><div class="quadro" data-memoria>${grelhaSvg}<span class="quadro__tampa" aria-hidden="true">?</span></div><figcaption>3. De memória</figcaption></figure>
+        </div>
+        <p class="muted" data-estado aria-live="polite">Vê a ordem dos traços e copia no segundo quadro. Depois escreves sem ver.</p><div class="cartao__acoes"><button class="btn sec" type="button" data-animar>Ver outra vez</button><button class="btn sec" type="button" data-saltar>Saltar</button></div></div>`;
+      const lado = Math.min(240, alvo.querySelector('[data-escrever]').clientWidth || 240);
+      const ladoVer = Math.min(240, alvo.querySelector('[data-ver]').clientWidth || 240);
+      const ver = HW.create(alvo.querySelector('[data-ver]'), c, { ...opcoesEscrita, width: ladoVer, height: ladoVer, showOutline: true });
       ver.animateCharacter();
-      const esc2 = HW.create(alvo.querySelector('[data-escrever]'), c, { ...opcoesEscrita, width: 260, height: 260, showCharacter: false, showOutline: true, showHintAfterMisses: 2 });
+      const esc2 = HW.create(alvo.querySelector('[data-escrever]'), c, { ...opcoesEscrita, width: lado, height: lado, showCharacter: false, showOutline: true, showHintAfterMisses: 2 });
+      const mem = HW.create(alvo.querySelector('[data-memoria]'), c, { ...opcoesEscrita, width: lado, height: lado, showCharacter: false, showOutline: false });
       const estado = alvo.querySelector('[data-estado]');
+      const seguinte = () =>
+        setTimeout(() => {
+          i++;
+          proximo();
+        }, 1300);
+      // 3.º quadro: o modelo fica tapado e escreve-se sem contorno; a dica só aparece ao fim de 3 enganos
+      const deMemoria = () => {
+        ver.hideCharacter();
+        ver.hideOutline();
+        alvo.querySelector('[data-ver]').classList.add('tapado');
+        alvo.querySelector('[data-memoria-fig]').classList.remove('bloqueado');
+        alvo.querySelector('[data-animar]').remove();
+        estado.textContent = 'Agora sem ver: escreve no terceiro quadro, de memória.';
+        // no telemóvel os quadros ficam uns por baixo dos outros: mostra o terceiro
+        alvo.querySelector('[data-memoria-fig]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        mem.quiz({
+          showHintAfterMisses: 3,
+          onMistake: (d) => (estado.textContent = d.mistakesOnStroke >= 3 ? `Traço ${d.strokeNum + 1}: segue a dica a laranja.` : `Traço ${d.strokeNum + 1}: não é esse. Lembra-te da ordem.`),
+          onCorrectStroke: (d) => (estado.textContent = `Traço ${d.strokeNum + 1} certo, de memória!`),
+          onComplete: (d) => {
+            ver.showCharacter();
+            alvo.querySelector('[data-ver]').classList.remove('tapado');
+            estado.textContent = d.totalMistakes ? `De memória, com ${d.totalMistakes} engano(s).` : 'De memória e sem enganos. Muito bem!';
+            api('/escrita', { method: 'POST', body: { c } }).catch(() => {});
+            falar(c);
+            seguinte();
+          },
+        });
+      };
       esc2.quiz({
         onMistake: (d) => (estado.textContent = `Esse traço não está certo (${d.totalMistakes} erro${d.totalMistakes > 1 ? 's' : ''}).`),
         onCorrectStroke: (d) => (estado.textContent = `Traço ${d.strokeNum + 1} certo!`),
         onComplete: (d) => {
-          estado.textContent = d.totalMistakes ? `Feito, com ${d.totalMistakes} erro(s).` : 'Perfeito!';
-          api('/escrita', { method: 'POST', body: { c } }).catch(() => {});
-          falar(c);
-          setTimeout(() => {
-            i++;
-            proximo();
-          }, 1100);
+          estado.textContent = d.totalMistakes ? `Copiado, com ${d.totalMistakes} erro(s). Agora de memória…` : 'Copiado! Agora de memória…';
+          setTimeout(deMemoria, 900);
         },
       });
       alvo.querySelector('[data-animar]').onclick = () => ver.animateCharacter();
