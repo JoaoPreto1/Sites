@@ -22,6 +22,7 @@ router.get('/sotaques', (req, res) => enviar(res, { titulo: 'Sotaques', caminho:
 router.get('/radicais', (req, res) => enviar(res, { titulo: 'Radicais e peças', caminho: '/radicais', corpo: v.radicais(), scripts: ['radicais'], dados: { radicais: RADICAIS } }));
 router.get('/hoje', (req, res) => enviar(res, { titulo: 'Aula de hoje', caminho: '/hoje', corpo: v.hoje(), scripts: ['hoje'] }));
 router.get('/testes', (req, res) => enviar(res, { titulo: 'Testes', caminho: '/testes', corpo: v.testes(), scripts: ['testes'] }));
+router.get('/estudo', (req, res) => enviar(res, { titulo: 'Sala de estudo', caminho: '/estudo', corpo: v.estudo(), scripts: ['estudo'] }));
 router.get('/app', (req, res) => enviar(res, { titulo: 'App no telemóvel', caminho: '/app', corpo: v.app(), scripts: ['app'] }));
 router.get('/revisao',(req, res) => enviar(res, { titulo: 'Revisão', caminho: '/revisao', corpo: v.revisao(), scripts: ['revisao'] }));
 

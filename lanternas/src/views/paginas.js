@@ -31,6 +31,7 @@ export const inicio = () => `<section class="ceu" aria-label="As cinco lanternas
   <div class="grelha-ferramentas">
     <a class="ferr" href="/pinyin"><span class="zh">声</span><b>Pinyin e tons</b><small>O abecedário, os 4 tons, o ditado e o espelho de voz.</small></a>
     <a class="ferr" href="/escrever"><span class="zh">写</span><b>Escrever</b><small>Traça qualquer carácter; o site corrige cada traço.</small></a>
+    <a class="ferr" href="/estudo"><span class="zh">习</span><b>Sala de estudo</b><small>Linhas de caderno com a mesma palavra para imitar.</small></a>
     <a class="ferr" href="/dicionario"><span class="zh">典</span><b>Dicionário</b><small>125 mil entradas, peças, origem e frases reais.</small></a>
     <a class="ferr" href="/frases"><span class="zh">说</span><b>Frases</b><small>Restaurante, compras, transportes, saúde e provérbios.</small></a>
     <a class="ferr" href="/gramatica"><span class="zh">法</span><b>Gramática</b><small>As regras explicadas em português, com exemplos.</small></a>
@@ -169,3 +170,20 @@ export const app = () => `${cab('App no telemóvel', 'Sem <i>computador</i>', 'P
   <div class="app-botoes"><button class="btn sec" type="button" data-app="exportar">Guardar num ficheiro</button><label class="btn sec">Repor de um ficheiro<input type="file" accept="application/json,.json" data-app-ficheiro class="sr"></label></div>
 </section>
 <p class="app-msg" data-app-msg role="status" aria-live="polite"></p>`;
+
+export const estudo = () => `${cab('Sala de estudo', 'Linhas de <i>caderno</i>', 'Como no caderno da escola chinesa: uma linha por carácter, com o modelo no início, quadros para copiar por cima e o resto para escreveres de memória.')}
+<section class="bloco estudo">
+  <form class="estudo__form" data-estudo-form>
+    <label for="estudo-p">Palavra ou carácter</label>
+    <div class="estudo__campos"><input id="estudo-p" name="p" maxlength="4" autocomplete="off" placeholder="学习" lang="zh">
+      <label class="sr" for="estudo-linhas">Linhas por carácter</label>
+      <select id="estudo-linhas" name="linhas"><option value="1">1 linha</option><option value="2" selected>2 linhas</option><option value="3">3 linhas</option></select>
+      <button class="btn" type="submit">Abrir no caderno</button></div>
+  </form>
+  <div class="sugestoes" data-estudo-sugestoes></div>
+</section>
+<section class="bloco" data-estudo-folha-bloco hidden>
+  <div class="estudo__topo"><div data-estudo-palavra></div><p class="estudo__conta" data-estudo-conta aria-live="polite"></p></div>
+  <div class="folha" data-estudo-folha></div>
+  <div class="cartao__acoes"><button class="btn sec" type="button" data-estudo-mais>Mais uma linha</button><button class="btn sec" type="button" data-estudo-limpar>Apagar e recomeçar</button></div>
+</section>`;
