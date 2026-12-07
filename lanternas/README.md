@@ -37,6 +37,7 @@ São 943 lições de 12 palavras, distribuídas por cinco níveis. Não há cont
 - Primária (4 anos), 2.º ciclo (HSK 1–2), 3.º ciclo (HSK 3–5), Secundário (HSK 6 e 7-9) e Universidade.
 - Cada lição tem seis passos: aprender, ouvir, traçar, falar, ler frases reais e teste. Com 60% ou mais fica feita.
 - No passo traçar há três quadros: vês a ordem, copias por cima e escreves de memória, com o modelo tapado.
+- Os traços podem ser feitos por qualquer ordem e em qualquer direção, e vale juntar vários traços sem levantar o dedo. O botão "Ver a ordem dos traços" continua a mostrar a ordem tradicional.
 - No passo falar o site compara o que disseste pelo pinyin: diz se acertaste, se os sons estão certos mas os tons não, ou o que devia ser. Há um botão para testar o microfone (nível do som e qual está a ser usado) e, se o reconhecimento falhar, podes gravar-te e ouvir-te logo a seguir ao modelo.
 
 **Ferramentas**
