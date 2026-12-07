@@ -36,10 +36,12 @@ São 943 lições de 12 palavras, distribuídas por cinco níveis. Não há cont
 **Lições e níveis**
 - Primária (4 anos), 2.º ciclo (HSK 1–2), 3.º ciclo (HSK 3–5), Secundário (HSK 6 e 7-9) e Universidade.
 - Cada lição tem seis passos: aprender, ouvir, traçar, falar, ler frases reais e teste. Com 60% ou mais fica feita.
+- No passo traçar há três quadros: vês a ordem, copias por cima e escreves de memória, com o modelo tapado.
 
 **Ferramentas**
 - **Pinyin e tons:** tabela com som, ditado de tons e um espelho de voz que desenha a curva da tua voz.
 - **Escrever:** ordem dos traços de qualquer carácter, com correção traço a traço.
+- **Sala de estudo:** uma folha de caderno com a mesma palavra em linhas. Primeiro o modelo, depois quadros para copiar e o resto de memória.
 - **Dicionário:** 125 mil entradas do CC-CEDICT, em chinês, pinyin, português ou inglês, com frases do Tatoeba.
 - Frases, gramática, sotaques e radicais.
 - **Testes:** teste rápido, treino de ouvido, teste de nível, simulados do HSK 1 a 6 e testes de cada ano.
