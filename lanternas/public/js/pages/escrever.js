@@ -75,7 +75,7 @@ info.addEventListener('click', (e) => {
     estado.textContent = 'Escreve no quadro, traço a traço.';
     escritor.quiz({
       showHintAfterMisses: 2,
-      onMistake: (s) => (estado.textContent = `Traço ${s.strokeNum + 1}: não é bem assim. ${s.mistakesOnStroke >= 2 ? 'Segue a dica a laranja.' : 'Tenta outra vez.'}`),
+      onMistake: (s) => (estado.textContent = `Esse traço não é bem assim. ${s.mistakesOnStroke >= 2 ? 'Segue a dica a laranja.' : 'Tenta outra vez.'}`),
       onCorrectStroke: (s) => (estado.textContent = `Traço ${s.strokeNum + 1} certo. Faltam ${s.strokesRemaining}.`),
       onComplete: (s) => {
         estado.textContent = s.totalMistakes ? `Feito, com ${s.totalMistakes} engano(s).` : 'Perfeito, sem enganos!';

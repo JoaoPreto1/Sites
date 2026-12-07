@@ -8,6 +8,7 @@ import { palavras } from './services/dados.js';
 import { LICOES } from './services/curriculo.js';
 import api from './api.js';
 import paginas from './paginas.js';
+import { hanziLivre } from './services/hanziLivre.js';
 
 const PORT = Number(process.env.PORT) || 3020;
 const pasta = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -56,7 +57,9 @@ app.use('/api', api);
 const longo = { maxAge: '30d', immutable: true };
 app.use('/hanzi', express.static(pasta('../node_modules/hanzi-writer-data'), longo));
 app.use('/wenkai', express.static(pasta('../node_modules/lxgw-wenkai-webfont'), longo));
-app.use('/vendor/hanzi-writer.js', express.static(pasta('../node_modules/hanzi-writer/dist/hanzi-writer.min.js')));
+// HanziWriter com o quiz a aceitar qualquer ordem e direção dos traços (ver services/hanziLivre.js).
+const hanziJs = hanziLivre();
+app.get('/vendor/hanzi-writer.js', (req, res) => res.type('js').set('Cache-Control', 'no-cache').send(hanziJs));
 app.use('/vendor/three.module.js', express.static(pasta('../node_modules/three/build/three.module.js')));
 app.use(paginas);
 app.use(express.static(pasta('../public'), { maxAge: 0 }));

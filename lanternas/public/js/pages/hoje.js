@@ -147,7 +147,7 @@ async function escrever(c) {
   const quiz = () =>
     w.quiz({
       showHintAfterMisses: 2,
-      onMistake: (s) => (estado.textContent = `Traço ${s.strokeNum + 1}: tenta outra vez.`),
+      onMistake: (s) => (estado.textContent = `Esse traço não bate certo: tenta outra vez.`),
       onCorrectStroke: (s) => (estado.textContent = `Certo. Faltam ${s.strokesRemaining}.`),
       onComplete: async (s) => {
         await api('/escrita', { method: 'POST', body: { c } }).catch(() => {});

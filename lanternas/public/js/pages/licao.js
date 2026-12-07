@@ -170,7 +170,7 @@ function tracar() {
         alvo.querySelector('[data-memoria-fig]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
         mem.quiz({
           showHintAfterMisses: 3,
-          onMistake: (d) => (estado.textContent = d.mistakesOnStroke >= 3 ? `Traço ${d.strokeNum + 1}: segue a dica a laranja.` : `Traço ${d.strokeNum + 1}: não é esse. Lembra-te da ordem.`),
+          onMistake: (d) => (estado.textContent = d.mistakesOnStroke >= 3 ? `Segue a dica a laranja.` : `Esse traço não bate com nenhum dos que faltam.`),
           onCorrectStroke: (d) => (estado.textContent = `Traço ${d.strokeNum + 1} certo, de memória!`),
           onComplete: (d) => {
             ver.showCharacter();
