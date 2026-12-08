@@ -18,7 +18,7 @@ export const PRIMARIA = [
         ],
         itens: [
           ['妈', 'mā', 'mãe'],
-          ['爸', 'bà', 'pai'],
+          ['爸', 'bà', 'pai (forma curta de 爸爸)'],
           ['你', 'nǐ', 'tu'],
           ['我', 'wǒ', 'eu'],
           ['好', 'hǎo', 'bom'],
@@ -187,11 +187,12 @@ export const PRIMARIA = [
         resumo: 'Pai, mãe, irmãos e avós.',
         explicacao: [
           'Em chinês há palavras diferentes para o irmão mais velho e o mais novo, e para os avós do lado do pai e do lado da mãe.',
+          '爸爸 e 妈妈 são as palavras do dia a dia, como “pai” e “mãe” (ou “papá” e “mamã”). Em textos e situações formais usa-se 父亲 fùqīn (pai) e 母亲 mǔqīn (mãe): é por isso que o tradutor do Google mostra 父亲. As duas estão certas.',
           '我家有四口人 quer dizer “a minha casa tem quatro bocas de pessoas”: assim se diz quantas pessoas tem a família.',
         ],
         itens: [
-          ['爸爸', 'bàba', 'pai'],
-          ['妈妈', 'māma', 'mãe'],
+          ['爸爸', 'bàba', 'pai (papá); mais formal: 父亲 fùqīn'],
+          ['妈妈', 'māma', 'mãe (mamã); mais formal: 母亲 mǔqīn'],
           ['哥哥', 'gēge', 'irmão mais velho'],
           ['姐姐', 'jiějie', 'irmã mais velha'],
           ['弟弟', 'dìdi', 'irmão mais novo'],
@@ -481,7 +482,7 @@ export const PRIMARIA = [
           ['你好', 'nǐ hǎo', 'olá'],
           ['十', 'shí', 'dez'],
           ['好', 'hǎo', 'bom'],
-          ['妈妈', 'māma', 'mãe'],
+          ['妈妈', 'māma', 'mãe (mamã); mais formal: 母亲 mǔqīn'],
           ['红色', 'hóngsè', 'vermelho'],
           ['什么', 'shénme', 'o quê'],
           ['三个人', 'sān gè rén', 'três pessoas'],
