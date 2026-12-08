@@ -8,7 +8,7 @@ const porNivel = (n) => palavras.filter((w) => w.l === n);
 function licoesDe(lista, prefixo) {
   const licoes = [];
   for (let i = 0; i < lista.length; i += TAMANHO) {
-    const itens = lista.slice(i, i + TAMANHO).map((w) => [w.s, w.p, null]);
+    const itens = lista.slice(i, i + TAMANHO).map((w) => [w.s, w.p, w.pt ?? null]);
     licoes.push({
       id: `${prefixo}-${licoes.length + 1}`,
       titulo: `Lição ${licoes.length + 1}`,

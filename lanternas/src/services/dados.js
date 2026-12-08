@@ -1,9 +1,15 @@
 // Carrega os dados abertos (gerados por scripts/preparar-dados.mjs) e cria índices de pesquisa.
 import { comAcentos, semTons } from './pinyin.js';
 import { lerDados as ler } from './plataforma.js';
+import { HSK1 } from '../conteudo/hsk1.js';
 
 
 export const palavras = ler('palavras.json');
+// HSK 1 revisto à mão: leitura e significado em português confirmados (ver src/conteudo/hsk1.js)
+for (const w of palavras) {
+  const r = HSK1[w.s];
+  if (r) [w.p, w.pt] = r;
+}
 export const caracteres = ler('caracteres.json');
 const cedictBruto = ler('cedict.json');
 
@@ -15,8 +21,23 @@ for (const e of cedict) {
   porSimplificado.get(e.s).push(e);
 }
 
+// Nas palavras revistas, os significados em inglês passam a começar pela leitura certa
+// (ex.: 跟 gēn «with; to follow» e não «heel»; 那 nà «that» e não nuó «beautiful»)
+const soLetras = (p = '') => p.normalize('NFD').replace(/[̀-ͯ\s'’-]/g, '');
+for (const w of palavras) {
+  if (!w.pt) continue;
+  const certas = (porSimplificado.get(w.s) ?? []).filter((e) => soLetras(e.p) === soLetras(w.p));
+  if (!certas.length) continue;
+  const exata = certas.find((e) => e.p.replace(/[\s'’-]/g, '') === w.p.replace(/[\s'’-]/g, '')) ?? certas[0];
+  const limpar = (m) => m.filter((x) => !/^(used in|variant of|see |surname|old variant)/i.test(x));
+  const primeiro = limpar(exata.m);
+  if (primeiro.length) w.m = [...new Set([...primeiro, ...w.m])].slice(0, 4);
+}
+
 export const hskDe = new Map(palavras.map((w) => [w.s, w.l]));
 export const palavraHsk = new Map(palavras.map((w) => [w.s, w]));
+// Leitura e significado revistos de uma palavra, se existirem (sobrepõem-se ao que ficou guardado no progresso)
+export const revisto = (h) => (palavraHsk.get(h)?.pt ? { p: palavraHsk.get(h).p, pt: palavraHsk.get(h).pt } : {});
 
 // Divide um texto chinês em palavras do dicionário (a mais comprida primeiro)
 export function segmentar(texto) {

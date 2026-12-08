@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dados": "node scripts/preparar-dados.mjs",
+    "verificar": "node scripts/verificar-hsk.mjs",
     "app": "node scripts/gerar-app.mjs",
     "predev": "node scripts/gerar-app.mjs",
     "dev": "node --watch src/servidor.js",

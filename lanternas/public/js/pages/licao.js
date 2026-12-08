@@ -83,6 +83,7 @@ function cartao(it) {
     <div class="cartao__py">${pinyinCor(it.p)}</div>
     <div class="cartao__pt">${esc(significado(it)) || '<span class="muted">a traduzir…</span>'}</div>
     ${it.pt && it.en?.length ? `<div class="cartao__en">${esc(it.en.slice(0, 2).join('; '))}</div>` : ''}
+    ${it.auto && it.pt ? '<p class="cartao__auto">Tradução automática: confirma pelo inglês.</p>' : ''}
     ${pecas.map((c) => `<div class="pecas"><span class="zh">${c.c}</span> = ${c.pecas.map((p) => `<span class="peca" title="${esc(p.definicao)}">${p.c}</span>`).join(' + ')}</div>`).join('')}
     ${um?.origem?.hint ? `<p class="origem">${esc(um.origem.hint)}</p>` : ''}
     ${it.t !== it.h ? `<p class="cartao__en">Tradicional: <span class="zh">${esc(it.t)}</span></p>` : ''}

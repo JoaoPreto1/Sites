@@ -21,7 +21,8 @@ const ingles = (h) => limparEn(palavraHsk.get(h)?.m?.[0] ?? '');
 // Uma palavra pronta para perguntas: { h, p, pt }
 function palavra(h, p, pt) {
   const en = ingles(h);
-  return { h, p: p ?? palavraHsk.get(h)?.p ?? '', pt: pt ?? traducaoGuardada(en) ?? en, en };
+  const r = palavraHsk.get(h);
+  return { h, p: (r?.pt && r.p) || p || r?.p || '', pt: r?.pt ?? pt ?? traducaoGuardada(en) ?? en, en };
 }
 
 // Traduz de uma vez os significados que ainda só existem em inglês (para não misturar línguas)

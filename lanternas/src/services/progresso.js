@@ -1,5 +1,6 @@
 // Progresso guardado neste computador (ou no telemóvel, na app) — o site é só para uso pessoal.
 import { gravarPessoal, lerPessoal } from './plataforma.js';
+import { revisto } from './dados.js';
 
 // Metas prontas a escolher (por dia)
 export const METAS = {
@@ -127,7 +128,7 @@ export function revisoes(limite = 30) {
     .filter(([, c]) => c.proxima <= hoje())
     .sort((a, b) => a[1].caixa - b[1].caixa)
     .slice(0, limite)
-    .map(([h, c]) => ({ h, ...c }));
+    .map(([h, c]) => ({ h, ...c, ...revisto(h) }));
 }
 
 export function responderRevisao(h, certo) {

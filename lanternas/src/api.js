@@ -51,7 +51,10 @@ router.get('/licao/:id', validar([param('id').isString().isLength({ max: 20 })])
       h,
       p,
       pt: pt ?? en.map(traducaoGuardada).find(Boolean) ?? null,
-      en,
+      // significado sem revisão humana (vem da tradução automática do inglês do dicionário)
+      auto: !pt,
+      // nas palavras revistas à mão o inglês do dicionário não aparece: começa às vezes por sentidos raros (跟 «heel»)
+      en: palavraHsk.get(h)?.pt ? [] : en,
       t: porSimplificado.get(h)?.[0]?.t ?? h,
       hsk: hskDe.get(h) ?? null,
       chars: [...h].filter((c) => /\p{Script=Han}/u.test(c)).map((c) => ({ c, ...infoCaractere(c), palavras: undefined })),
@@ -122,7 +125,11 @@ router.get('/dicionario', validar([query('q').isString().trim().isLength({ min: 
     const m = r.m
       .map((x) => x.replace(/\s*\(?CL:[^)]*\)?/g, '').replace(/[㐀-鿿]+\|([㐀-鿿]+)/g, '$1').replace(/\[[^\]]*\]/g, '').trim())
       .filter((x) => x && !/^CL:/.test(x));
-    return { ...r, m: m.length ? m : r.m, cl, pt: traducaoGuardada(m[0] ?? r.m[0]) };
+    // no HSK 1, se a leitura for a revista, usa o significado revisto em vez da tradução automática
+    const rev = palavraHsk.get(r.s);
+    const igual = (x = '') => x.toLowerCase().replace(/[\s'’-]/g, '');
+    const ptRevisto = rev?.pt && igual(rev.p) === igual(r.p) ? rev.pt : null;
+    return { ...r, m: m.length ? m : r.m, cl, pt: ptRevisto ?? traducaoGuardada(m[0] ?? r.m[0]) };
   });
   res.json({ ingles, resultados });
 });
@@ -154,7 +161,7 @@ router.get('/palavras', validar([query('hsk').optional().isInt({ min: 1, max: 7 
   const { hsk = 1, n = 20, chars = false } = matchedData(req, { locations: ['query'] });
   const lista = palavras.filter((w) => w.l === hsk && (!chars || w.s.length === 1));
   const escolhidas = [...lista].sort(() => Math.random() - 0.5).slice(0, n);
-  res.json({ palavras: escolhidas.map((w) => ({ s: w.s, p: w.p, m: w.m[0], pt: traducaoGuardada(w.m[0]) })) });
+  res.json({ palavras: escolhidas.map((w) => ({ s: w.s, p: w.p, m: w.m[0], pt: w.pt ?? traducaoGuardada(w.m[0]) })) });
 });
 
 // Um carácter de exemplo para cada sílaba e tom (o mais frequente), para a tabela do pinyin
