@@ -149,6 +149,7 @@ main{padding:0 clamp(16px,4vw,56px) 40px}
 .opcoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(620px,100%)}
 .opcoes button{border:1px solid var(--linha);background:rgba(255,255,255,.03);border-radius:14px;padding:14px;cursor:pointer;font-size:17px;text-align:center}
 .opcoes button:hover{border-color:var(--ouro)}
+.opcoes.respondida button{cursor:default}.opcoes.respondida button:hover{border-color:var(--linha)}.opcoes.respondida button.certa{border-color:var(--verde)}.opcoes.respondida button.errada{border-color:var(--vermelho)}
 .opcoes button.certa{background:rgba(89,214,163,.18);border-color:var(--verde)}
 .opcoes button.errada{background:rgba(255,107,107,.16);border-color:var(--vermelho)}
 .opcoes .zh{font-size:30px}

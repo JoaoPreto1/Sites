@@ -109,12 +109,17 @@ function ouvir() {
       alvo.querySelector('[data-tocar]').onclick = () => falar(it.h);
       alvo.querySelectorAll('[data-h]').forEach((b) =>
         b.addEventListener('click', () => {
+          // só conta o primeiro toque: os outros botões ficam bloqueados até à pergunta seguinte
+          if (alvo.querySelector('.opcoes.respondida')) return;
+          alvo.querySelector('.opcoes').classList.add('respondida');
+          alvo.querySelectorAll('.opcoes button').forEach((x) => (x.disabled = true));
           const ok = b.dataset.h === it.h;
           if (ok) certas++;
           b.classList.add(ok ? 'certa' : 'errada');
           alvo.querySelector(`[data-h="${CSS.escape(it.h)}"]`).classList.add('certa');
           b.insertAdjacentHTML('beforeend', `<br><small>${pinyinCor(it.p)}</small>`);
           setTimeout(() => {
+            if (!alvo.isConnected) return; // mudaste de passo entretanto
             i++;
             ronda();
           }, ok ? 700 : 1600);
@@ -266,11 +271,15 @@ function teste() {
       }
       alvo.querySelectorAll('[data-k]').forEach((b) =>
         b.addEventListener('click', () => {
+          if (alvo.querySelector('.opcoes.respondida')) return;
+          alvo.querySelector('.opcoes').classList.add('respondida');
+          alvo.querySelectorAll('.opcoes button').forEach((x) => (x.disabled = true));
           const ok = opcoes[Number(b.dataset.k)] === it;
           if (ok) certas++;
           b.classList.add(ok ? 'certa' : 'errada');
           alvo.querySelector(`[data-k="${opcoes.indexOf(it)}"]`).classList.add('certa');
           setTimeout(() => {
+            if (!alvo.isConnected) return;
             i++;
             ronda();
           }, ok ? 600 : 1500);
