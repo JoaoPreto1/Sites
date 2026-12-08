@@ -12,6 +12,12 @@ const guardar = (nome, dados) => {
 
 // 1. Vocabulário HSK (novo HSK 3.0: níveis 1 a 6 e 7-9)
 const hsk = JSON.parse(readFileSync(`${raiz}brutos/hsk.json`, 'utf8'));
+const leituraPrincipal = {};
+for (const linha of readFileSync(`${raiz}brutos/makemeahanzi.txt`, 'utf8').split('\n')) {
+  if (!linha.trim()) continue;
+  const c = JSON.parse(linha);
+  if (c.pinyin?.[0]) leituraPrincipal[c.character] = c.pinyin[0];
+}
 const palavras = [];
 const PARTICULAS = new Set(['了', '的', '着', '地', '得', '吧', '呢']);
 for (const w of hsk) {
@@ -21,7 +27,13 @@ for (const w of hsk) {
   const rara = (f) => f.meanings.every((m) => /^(used in|variant of|see |surname|old variant|\(dialect\)|\(old\))/i.test(m));
   // nas partículas (e nas palavras que são sobretudo partículas: 吗, 啊, 嘛…), a leitura do dia a dia é a do tom neutro
   const neutra = (PARTICULAS.has(w.simplified) || w.pos?.[0] === 'y') && w.forms.find((f) => f.transcriptions.numeric.endsWith('5'));
-  const forma = neutra || [...w.forms].sort((a, b) => Number(rara(a)) - Number(rara(b)) || b.meanings.length - a.meanings.length)[0];
+  // leituras só literárias ou antigas (那 nuó «beautiful», 没 mò «drowned») ficam para trás
+  const antiga = (f) => f.meanings.every((m) => /^\((literary|archaic|old|classical|dialect)\)|^(drowned|grain)/i.test(m));
+  // num carácter sozinho, a leitura principal do Make Me a Hanzi desempata (年 nián «year», não «grain»)
+  const principal = (f) => w.simplified.length === 1 && leituraPrincipal[w.simplified] === f.transcriptions.pinyin;
+  const forma =
+    neutra ||
+    [...w.forms].sort((a, b) => Number(rara(a)) - Number(rara(b)) || Number(antiga(a)) - Number(antiga(b)) || Number(principal(b)) - Number(principal(a)) || b.meanings.length - a.meanings.length)[0];
   palavras.push({
     s: w.simplified,
     t: forma.traditional,
