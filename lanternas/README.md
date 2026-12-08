@@ -174,4 +174,5 @@ As respostas das APIs ficam em `dados/cache/`, fora do git, para não pedir duas
 **Notas:**
 - A voz e o microfone funcionam melhor no Edge ou no Chrome. O reconhecimento de voz precisa de internet e usa o microfone que estiver por defeito no sistema. Noutros browsers fica só o gravar e comparar.
 - Algumas frases do Tatoeba estão em português do Brasil.
-- As traduções automáticas podem ter erros, por isso o inglês original aparece sempre ao lado.
+- O HSK 1 (506 palavras) e a primária foram revistos à mão: leitura e significado em português. O pinyin de cada palavra é confirmado no CC-CEDICT com `npm run verificar`.
+- Do HSK 2 para cima os significados ainda vêm de tradução automática e podem ter erros. Nesses cartões aparece o aviso «Tradução automática» e o inglês do dicionário ao lado.
