@@ -76,6 +76,7 @@ export const definirVelocidade = (v) => {
 let audio = null;
 function falarOnline(texto, lang) {
   audio?.pause();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   const l = { 'zh-TW': 'zh-TW', 'zh-HK': 'yue' }[lang] ?? 'zh-CN';
   audio = new Audio(`/api/voz?l=${l}&t=${encodeURIComponent(texto.slice(0, 180))}`);
   audio.playbackRate = velocidade;
@@ -84,6 +85,12 @@ function falarOnline(texto, lang) {
 }
 
 export function falar(texto, lang = 'zh-CN') {
+  // pára sempre o som anterior, venha ele da voz do browser ou da voz online (que pode chegar atrasada)
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio = null;
+  }
   if (!('speechSynthesis' in window)) return falarOnline(texto, lang);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
