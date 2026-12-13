@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-18-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-19-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 19 | [Turno](turno/) | Escalas para restaurantes, com trocas de turno que confirmam as 11 horas de descanso e horas prontas para o salário | 13 dez 2026 | 3018 |
 | 18 | [Lanternas](lanternas/) | Site pessoal para aprender chinês, com lições da primária à universidade e uma app que funciona sem computador | 4 dez 2026 | 3020 |
 | 17 | [Pulso](pulso/) | Planos de treino em casa à medida, com um telemóvel e um relógio em 3D e uma app que funciona sem rede | 3 dez 2026 | 3017 |
 | 16 | [Linha](linha/) | Alfaiataria por medida no Chiado, com um pano de risca de giz em 3D que cede ao rato, desenhador de peças e provas marcadas | 2 dez 2026 | 3016 |
@@ -46,6 +47,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
+| 7 a 13 dez 2026 | Turno | 1 / 3 | ⏳ Em curso |
 | 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
 | 16 a 22 nov 2026 | Bairro, Fechadura, Planta, Freixo | 4 / 3 | ✅ Cumprida |
@@ -54,6 +56,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="turno/"><img src="turno/docs/capa.jpg" alt="Turno" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Domingo, 13 dez 2026</strong></p>
+      <h3><a href="turno/">Turno</a></h3>
+      <p>App de escalas para restaurantes (fictícia). A gerência faz a semana numa grelha e vê o custo antes de publicar; a equipa pede trocas no telemóvel e o Turno só deixa aprovar as que cumprem as 11 horas de descanso. As horas do ponto saem num CSV para o salário.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
