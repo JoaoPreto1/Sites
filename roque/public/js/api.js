@@ -126,6 +126,6 @@ export async function api(path, { method = 'GET', body, auth = false } = {}) {
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error ?? 'Algo correu mal. Tente outra vez.', res.status, data.details);
+  if (!res.ok) throw new ApiError(data.error ?? 'Algo correu mal. Tenta outra vez.', res.status, data.details);
   return data;
 }
