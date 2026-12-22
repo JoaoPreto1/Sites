@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-20-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-21-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 21 | [Vaivém](vaivem/) | Mapa 3D do Porto visto de cima, com pesquisa de ruas, passeio aéreo e modo noite | 22 dez 2026 | 3022 |
 | 20 | [Roque](roque/) | Clube de xadrez em Braga, com um tabuleiro 3D para rever partidas e um torneio que se emparelha sozinho | 22 dez 2026 | 3021 |
 | 19 | [Turno](turno/) | Escalas para restaurantes, com trocas de turno que confirmam as 11 horas de descanso e horas prontas para o salário | 13 dez 2026 | 3018 |
 | 18 | [Lanternas](lanternas/) | Site pessoal para aprender chinês, com lições da primária à universidade e uma app que funciona sem computador | 4 dez 2026 | 3020 |
@@ -48,7 +49,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 21 a 27 dez 2026 | Roque | 1 / 3 | ⏳ Em curso |
+| 21 a 27 dez 2026 | Roque, Vaivém | 2 / 3 | ⏳ Em curso |
 | 7 a 13 dez 2026 | Turno | 1 / 3 | Ficou a meio |
 | 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
@@ -58,6 +59,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="vaivem/"><img src="vaivem/docs/capa.jpg" alt="Vaivém" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Terça, 22 dez 2026</strong></p>
+      <h3><a href="vaivem/">Vaivém</a></h3>
+      <p>O Porto em 3D visto de cima, com as ruas e os edifícios verdadeiros do OpenStreetMap. Procura-se uma rua e o mapa voa até lá. À noite acendem-se as janelas.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
