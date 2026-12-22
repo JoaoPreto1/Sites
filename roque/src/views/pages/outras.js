@@ -1,0 +1,1 @@
+export const naoEncontrada = () => `<section class="pag"><h1 class="titulo">Lance impossível</h1><p class="intro">Esta página não existe, ou mudou de casa.</p><p><a class="bt" href="/">Voltar ao início</a></p></section>`;
