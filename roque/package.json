@@ -1,0 +1,31 @@
+{
+  "name": "roque",
+  "version": "1.0.0",
+  "description": "Roque (fictício): clube de xadrez com torneio suíço emparelhado sozinho, Elo, partidas para rever num tabuleiro 3D, mesas e aulas",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "vendor": "esbuild scripts/three.js --bundle --minify --format=esm --legal-comments=none --outfile=public/vendor/three.min.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
