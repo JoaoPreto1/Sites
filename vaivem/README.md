@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-74_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-75_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -94,9 +94,10 @@
 - A posição dos autocarros chega com cerca de um minuto de atraso. O site calcula o que andaram entretanto, por isso é aproximada: as travagens e as paragens entre leituras são simuladas.
 - O trânsito é medido pelo andamento dos autocarros face ao horário, nos últimos 15 minutos. Só há informação nas ruas por onde passaram.
 - Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
-- Dos 85 538 edifícios, 13 626 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
+- Dos 85 440 edifícios, 13 565 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
 - As estátuas são aproximadas: nem todas têm a pose e a direção certas.
+- Os shoppings, as torres e as lojas têm a planta verdadeira. As cores, os materiais e o sítio dos letreiros são aproximados, e só alguns foram feitos a partir de fotografias.
 - Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
 - O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai de 7 de setembro a 31 de dezembro de 2026.
 - Os avisos só tocam com o Vaivém aberto num separador.
@@ -116,6 +117,8 @@
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
 - Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Bolhão, o Carmo, o Coliseu, a Câmara de Gaia, o antigo Palácio de Cristal, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
+- Os shoppings e os edifícios grandes não são casas em ponto grande: o NorteShopping tem o estacionamento no telhado, o El Corte Inglés é de vidro verde, e o Mercado do Bom Sucesso tem a abóbada curva. O Silo Auto, o Planetário e o Terminal de Cruzeiros também têm forma própria.
+- Escritórios, supermercados, parques de estacionamento, armazéns e prédios altos têm cada um a sua fachada. As lojas grandes têm letreiro e entrada de vidro.
 - Cada linha tem a cor oficial da STCP, no número, no autocarro e no percurso.
 - O azul forte só marca o que está escolhido.
 
@@ -149,6 +152,14 @@
 | --- | --- |
 | ![Metro da linha D a atravessar a Ponte Luiz I](docs/metro.jpg) | ![O Douro com a luz do fim da tarde](docs/poente.jpg) |
 
+| NorteShopping | El Corte Inglés |
+| --- | --- |
+| ![NorteShopping com carros no telhado e letreiro](docs/norteshopping.jpg) | ![El Corte Inglés de vidro verde, em Gaia](docs/corteingles.jpg) |
+
+| Mercado do Bom Sucesso | Shopping no telemóvel |
+| --- | --- |
+| ![Abóbada de vidro do Mercado do Bom Sucesso](docs/bomsucesso.jpg) | ![NorteShopping no telemóvel](docs/shopping-tel.jpg) |
+
 | Comboios em Campanhã | Estou neste |
 | --- | --- |
 | ![Estação de Campanhã com as próximas partidas](docs/comboios.jpg) | ![A cidade vista de dentro do metro](docs/janela.jpg) |
@@ -170,6 +181,7 @@
 - Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor.
 - MapLibre GL para o mapa e o relevo, three.js para as casas, as árvores e os monumentos.
 - As casas são construídas num processo à parte (Web Worker), só para a zona que se está a ver.
+- As texturas das fachadas e dos telhados são calculadas na placa gráfica, sem imagens para descarregar. Só se desenha o pedaço da cidade que está à vista, o que cortou cerca de dois terços dos triângulos no telemóvel.
 - O percurso a pé e de autocarro é calculado no servidor, com os horários da STCP e as ruas do OpenStreetMap, e conta com as subidas.
 - helmet com CSP sem scripts inline, express-validator, express-rate-limit e compression.
 - Edifícios, pontes e relevo corrigido são servidos pelo próprio site. As ruas vêm do OpenFreeMap e o relevo de base dos Terrain Tiles, por isso é preciso internet.
