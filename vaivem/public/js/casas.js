@@ -64,11 +64,28 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=9');
+  const processo = new Worker('/vendor/casas.worker.js?v=10');
+  // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
+  const luzes = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
+    vertexShader: `attribute vec2 canto; attribute float qual; uniform float longe, ecra; varying vec2 vC; varying float vQ, vD;
+      void main() { vC = canto; vQ = qual; vec4 p = projectionMatrix * vec4(position, 1.0); vD = p.w / longe; if (qual > 0.5) { p.xy += canto * vec2(ecra, 1.0) * max(p.w * 0.006, 1.5); } p.z -= (qual > 0.5 ? 0.0009 : 0.0005) * p.w; gl_Position = p; }`,
+    fragmentShader: `uniform float noite, denso; varying vec2 vC; varying float vQ, vD;
+      void main() { float d = 1.0 - min(1.0, length(vC)); float f = vQ > 0.5 ? d * d : d * 0.42; f *= noite * (1.0 - smoothstep(1.6, 4.2 - denso, vD)); if (f < 0.004) discard; gl_FragColor = vec4(mix(vec3(1.0, 0.66, 0.3), vec3(1.0, 0.86, 0.6), vQ * d) * f, 1.0); }`,
+  });
+  const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]], acesos = new T.Group();
+  let verLuzes = true;
+  acesos.renderOrder = 5; cena.add(acesos);
+  const acender = (l) => {
+    const n = l.length / 3, pos = new Float32Array(n * 24), canto = new Float32Array(n * 16), qual = new Float32Array(n * 8), ind = new Uint32Array(n * 12);
+    for (let i = 0; i < n; i++) for (let q = 0; q < 2; q++) CANTOS.forEach(([a, b], k) => { const v = i * 8 + q * 4 + k; pos.set(q ? [l[i * 3], l[i * 3 + 1] + 4.95, l[i * 3 + 2]] : [l[i * 3] + a * 8, l[i * 3 + 1] + 0.45, l[i * 3 + 2] + b * 8], v * 3); canto.set([a, b], v * 2); qual[v] = q; if (!k) ind.set([v, v + 1, v + 2, v, v + 2, v + 3], (i * 2 + q) * 6); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('canto', new T.BufferAttribute(canto, 2)); g.setAttribute('qual', new T.BufferAttribute(qual, 1)); g.setIndex(new T.BufferAttribute(ind, 1)); g.computeBoundingSphere();
+    const o = new T.Mesh(g, luzes); o.renderOrder = 5; acesos.add(o); return o;
+  };
   const quadrados = new Map(), maximo = movel ? 6 : 14, grupo = new T.Group();
   grupo.userData.sombra = true;
   cena.add(grupo);
-  const pintar = (l, h, dir) => { const u = material.uniforms; u.noite.value = l.k; u.janelas.value = l.janelas; u.quente.value = l.quente; u.claro.value = l.sol; u.denso.value = l.nevoeiro; u.dirSol.value.copy(dir); material.uniforms.nevoa.value.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
+  const pintar = (l, h, dir) => { const u = material.uniforms; u.noite.value = l.k; luzes.uniforms.noite.value = Math.max(0, Math.min(1, (l.k - 0.45) / 0.4)); u.janelas.value = l.janelas; u.quente.value = l.quente; u.claro.value = l.sol; u.denso.value = l.nevoeiro; u.dirSol.value.copy(dir); material.uniforms.nevoa.value.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
   pintar(luz.e, nevoa, luz.dir);
 
   processo.onmessage = ({ data: d }) => {
@@ -84,6 +101,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     g.computeBoundingSphere();
     q.malha = new T.Mesh(g, material);
     grupo.add(q.malha);
+    if (d.lampadas.length) q.luzes = acender(d.lampadas);
     sombra.velho();
     mapa.triggerRepaint();
   };
@@ -107,14 +125,15 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     }
     // Larga da memória os quadrados que já ficaram para trás
     const velhos = [...quadrados].sort((a, b) => b[1].usado - a[1].usado).slice(maximo + 4);
-    for (const [k, q] of velhos) { if (q.malha) { grupo.remove(q.malha); q.malha.geometry.dispose(); } quadrados.delete(k); }
+    for (const [k, q] of velhos) { if (q.malha) { grupo.remove(q.malha); q.malha.geometry.dispose(); } if (q.luzes) { acesos.remove(q.luzes); q.luzes.geometry.dispose(); } quadrados.delete(k); }
   }
   let espera = 0;
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
   let vezes = 1;
-  return { pintar, longe(v) { vezes = v; }, antes(m) {
+  return { pintar, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
     grupo.visible = mapa.getZoom() >= 14;
+    acesos.visible = grupo.visible && verLuzes && luzes.uniforms.noite.value > 0; luzes.uniforms.ecra.value = mapa.getCanvas().clientHeight / mapa.getCanvas().clientWidth;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso
     const c = mapa.getCenter(), x = (c.lng + 180) / 360, y = (1 - Math.asinh(Math.tan((c.lat * Math.PI) / 180)) / Math.PI) / 2;
     material.uniforms.longe.value = (m[3] * x + m[7] * y + m[15]) * vezes;

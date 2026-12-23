@@ -223,6 +223,51 @@ function arvores(m, t, paraMetros, chao, porMetro, limite) {
   }
 }
 
+// Candeeiros ao longo das ruas: um poste fino em cada sítio e, para a noite, onde está a luz
+const RUA = { primary: [4.6, 30], secondary: [4.6, 30], tertiary: [3.6, 32], minor: [3.3, 34], pedestrian: [2.6, 28] };
+const POSTE = cor('#3f4a4c'), LUZ = cor('#f4ecd2');
+function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
+  const c = t.layers.transportation, g = new OffscreenCanvas(GRELHA, GRELHA).getContext('2d', { willReadFrequently: true }), k = GRELHA / 4096, casas = t.layers.building, sai = [], ha = new Set();
+  g.scale(k, k);
+  for (let i = 0; i < (casas?.length ?? 0); i++) { g.beginPath(); for (const r of casas.feature(i).loadGeometry()) r.forEach((p, j) => (j ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.fill('evenodd'); }
+  // Nem em cima de carris nem no meio de outra rua
+  for (let i = 0; i < (c?.length ?? 0); i++) {
+    const f = c.feature(i), { class: q, brunnel } = f.properties, meia = /rail|transit/.test(q) ? 2.6 : RUA[q] ? RUA[q][0] - 1 : 0;
+    if (f.type !== 2 || !meia || brunnel === 'tunnel') continue;
+    g.lineWidth = (meia * 2) / porMetro; g.beginPath(); for (const l of f.loadGeometry()) l.forEach((p, j) => (j ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
+  }
+  const d = g.getImageData(0, 0, GRELHA, GRELHA).data, ocupado = (x, y) => d[(Math.floor(y * k) * GRELHA + Math.floor(x * k)) * 4 + 3] > 110;
+  for (let i = 0; i < (c?.length ?? 0); i++) {
+    const f = c.feature(i), { class: classe, subclass: sub, brunnel } = f.properties, r = RUA[classe] ?? (sub === 'pedestrian' ? RUA.pedestrian : null);
+    if (f.type !== 2 || !r || brunnel) continue;
+    const passo = (r[1] * folga) / porMetro, meia = r[0] / porMetro;
+    for (const l of f.loadGeometry()) {
+      let falta = passo * 0.4, n = 0;
+      for (let q = 1; q < l.length; q++) {
+        const a = l[q - 1], dx = l[q].x - a.x, dy = l[q].y - a.y, c2 = Math.hypot(dx, dy);
+        for (; falta < c2; falta += passo) {
+          const cx = a.x + (dx * falta) / c2, cy = a.y + (dy * falta) / c2, nx = -dy / c2, ny = dx / c2;
+          for (const s of n++ % 2 ? [1, -1] : [-1, 1]) {
+            const x = cx + nx * meia * s, y = cy + ny * meia * s, chave = `${Math.round(x * porMetro / 9)},${Math.round(y * porMetro / 9)}`;
+            if (x < 0 || y < 0 || x >= 4096 || y >= 4096 || ocupado(x, y) || ha.has(chave)) continue;
+            ha.add(chave);
+            const [X, Z] = paraMetros(x, y), Y = chao([X, Z]);
+            if (Y < 1.2) break;
+            prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X - nx * s * 0.5, Y + 4.8, Z - ny * s * 0.5, 0.26, 0.32, LUZ);
+            sai.push(X - nx * s * 0.5, Y, Z - ny * s * 0.5);
+            break;
+          }
+        }
+        falta -= c2;
+      }
+    }
+  }
+  return new Float32Array(sai);
+}
+function prisma(m, x, y, z, r, h, c) {
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, b = ((i + 1) / 3) * Math.PI * 2, n = (a + b) / 2, v = [[a, 0], [b, 0], [b, h], [a, h]].map(([q, s]) => m.v(x + Math.cos(q) * r, y + s, z + Math.sin(q) * r, Math.cos(n), 0, Math.sin(n), c, LISO)); m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
+}
+
 self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite, detalhe } }) => {
   try {
     const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=3`), altitudes(x, y)]);
@@ -240,7 +285,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     const salto = Math.max(1, a.length / 2 / limite);
     for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length]); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
-    const o = m.fim();
-    self.postMessage({ chave, ...o }, [o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
+    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), o = m.fim();
+    self.postMessage({ chave, ...o, lampadas }, [lampadas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }
 };
