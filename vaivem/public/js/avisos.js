@@ -16,10 +16,10 @@ export function aEscuta(a, d = new Date()) {
 export function frase(a, passagens) {
   const p = passagens.find((x) => x.em / 60 <= a.antes);
   if (!p) return null;
-  const metro = a.sitio.startsWith('estacao/'), min = Math.floor(p.em / 60), quem = `O ${metro ? 'metro ' : ''}${p.nome} para ${p.destino}`;
-  return { titulo: min < 1 ? `${quem} está a chegar` : `${quem} está a ${min} ${min === 1 ? 'minuto' : 'minutos'}`, corpo: `${metro ? 'Estação' : 'Paragem'} ${a.nome}, ${p.direto ? 'em direto' : `pelo horário das ${p.hora}`}` };
+  const metro = a.sitio.startsWith('estacao/'), comboio = a.sitio.startsWith('gare/'), min = Math.floor(p.em / 60), quem = `O ${metro ? `metro ${p.nome}` : comboio ? 'comboio' : p.nome} para ${p.destino}`;
+  return { titulo: min < 1 ? `${quem} está a chegar` : `${quem} está a ${min} ${min === 1 ? 'minuto' : 'minutos'}`, corpo: `${metro || comboio ? 'Estação' : 'Paragem'} ${a.nome}, ${p.direto ? 'em direto' : `pelo horário das ${p.hora}`}` };
 }
-export const descrever = (a) => `${a.linha ? `${a.sitio.startsWith('estacao/') ? 'Metro' : 'Linha'} ${a.linhaNome}` : 'Qualquer linha'}, ${a.tipo === 'proximo' ? 'o próximo' : `a partir das ${a.as}, ${DIAS[a.dias]}`}, ${a.antes} min antes`;
+export const descrever = (a) => `${a.linha ? `${a.sitio.startsWith('estacao/') ? 'Metro' : a.sitio.startsWith('gare/') ? 'Comboio' : 'Linha'} ${a.linhaNome}` : 'Qualquer linha'}, ${a.tipo === 'proximo' ? 'o próximo' : `a partir das ${a.as}, ${DIAS[a.dias]}`}, ${a.antes} min antes`;
 
 export function avisos({ buscar, dizer, abrir }) {
   const ler = () => { try { const l = JSON.parse(localStorage.getItem(CHAVE)); return Array.isArray(l) ? l.filter((a) => a?.id && a.sitio && a.antes) : []; } catch { return []; } };
@@ -54,7 +54,7 @@ export function avisos({ buscar, dizer, abrir }) {
     ocupado = true;
     for (const a of ha) {
       try {
-        const [c, id] = a.sitio.split('/'), { passagens } = await buscar(`/api/${c === 'estacao' ? 'estacoes' : 'paragens'}/${id}/proximos${a.linha ? `?linha=${a.linha}` : ''}`), f = frase(a, passagens);
+        const [c, id] = a.sitio.split('/'), { passagens } = await buscar(`/api/${{ estacao: 'estacoes', gare: 'gares' }[c] ?? 'paragens'}/${id}/proximos${a.linha ? `?linha=${a.linha}` : ''}`), f = frase(a, passagens);
         // Outro separador pode já ter avisado
         if (!f || !ler().some((x) => x.id === a.id && aEscuta(x))) continue;
         lista = a.tipo === 'proximo' || a.dias === 'uma' ? ler().filter((x) => x.id !== a.id) : ler().map((x) => (x.id === a.id ? { ...x, ultimo: diaDe(new Date()) } : x));
@@ -66,7 +66,7 @@ export function avisos({ buscar, dizer, abrir }) {
   }
   setInterval(ver, 20_000);
   setTimeout(ver, 4000);
-  navigator.serviceWorker?.addEventListener('message', (e) => { if (/^(paragem|estacao)\/[a-z0-9-]+$/.test(e.data?.sitio)) abrir(e.data.sitio); });
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (/^(paragem|estacao|gare)\/[a-z0-9-]+$/.test(e.data?.sitio)) abrir(e.data.sitio); });
 
   /** O formulário que abre por baixo dos botões da ficha. */
   function formulario({ sitios, linhas, linha }, fechar) {

@@ -16,13 +16,14 @@ export function cartaoAutocarro(f, aSeguir, seguir) {
   return caixa;
 }
 
-/** Um metro no mapa: tudo calculado pelo horário, e diz-se isso logo no início. */
+/** Um metro ou um comboio no mapa: tudo calculado pelo horário, e diz-se isso logo no início. */
 export function cartaoMetro(f, aSeguir, seguir) {
+  const [dela, delas] = f.comboio ? ['comboio', 'gare'] : ['metro', 'estacao'];
   const caixa = document.createDocumentFragment();
-  caixa.append(el('h2', { id: 'ficha-nome', tabIndex: -1 }, placa(f.linha), ` ${f.destino}`), el('p', { className: 'tipo', textContent: `Pelo horário, ${f.agora}${f.tunel ? ', debaixo da terra' : ''}` }),
-    el('div', { className: 'acoes' }, el('button', { type: 'button', id: 'seguir', textContent: aSeguir ? 'Deixar de seguir' : 'Seguir no mapa', onclick: seguir }), ligar(`metro/${f.linha.id}`, 'Ver a linha toda')),
-    el('h3', { textContent: 'Próximas estações' }), el('ol', { className: 'percurso-linha' }, ...f.seguintes.map((p) => el('li', {}, ligar(`estacao/${p.id}`, el('span', { textContent: p.nome }), el('small', { textContent: p.min < 1 ? 'agora' : `${p.min} min, ${p.hora}` }))))),
-    el('p', { className: 'nota', textContent: 'Posição estimada. O Metro do Porto não publica onde andam os veículos: se este vier atrasado, o Vaivém não sabe.' }));
+  caixa.append(el('h2', { id: 'ficha-nome', tabIndex: -1 }, placa(f.linha), ` ${f.destino}`), el('p', { className: 'tipo', textContent: `${f.numero ? `Comboio ${f.numero}. ` : ''}Pelo horário, ${f.agora}${f.tunel ? ', debaixo da terra' : ''}` }),
+    el('div', { className: 'acoes' }, el('button', { type: 'button', id: 'seguir', textContent: aSeguir ? 'Deixar de seguir' : 'Seguir no mapa', onclick: seguir }), ligar(`${dela}/${f.linha.id}`, 'Ver a linha toda')),
+    el('h3', { textContent: 'Próximas estações' }), el('ol', { className: 'percurso-linha' }, ...f.seguintes.map((p) => el('li', {}, (p.noMapa === false ? el : ligar)(...(p.noMapa === false ? ['div', {}] : [`${delas}/${p.id}`]), el('span', { textContent: p.nome }), el('small', { textContent: p.min < 1 ? 'agora' : `${p.min} min, ${p.hora}` }))))),
+    el('p', { className: 'nota', textContent: `Posição estimada. ${f.comboio ? 'A CP não tem posições abertas' : 'O Metro do Porto não publica onde andam os veículos'}: se este vier atrasado, o Vaivém não sabe.` }));
   caixa.querySelector('.percurso-linha').style.setProperty('--cor', f.linha.cor);
   return caixa;
 }
@@ -35,7 +36,7 @@ export function listaAvisos(l, descrever, tirar) {
   }));
 }
 
-const ORDEM = [['linha', 'Autocarros'], ['metro', 'Metro'], ['paragem', 'Paragens'], ['estacao', 'Estações'], ['historia', 'Monumentos'], ['lugar', 'Lugares'], ['rua', 'Ruas']];
+const ORDEM = [['linha', 'Autocarros'], ['metro', 'Metro'], ['comboio', 'Comboios'], ['paragem', 'Paragens'], ['estacao', 'Estações de metro'], ['gare', 'Estações de comboio'], ['historia', 'Monumentos'], ['lugar', 'Lugares'], ['rua', 'Ruas']];
 export function listaFavoritos(l, tirar) {
   const caixa = document.createDocumentFragment();
   if (!l.length) { caixa.append(el('p', { className: 'vazio', textContent: 'Ainda não guardaste nada. Abre uma rua, um monumento, uma paragem ou uma linha e carrega em Guardar.' })); return caixa; }
@@ -45,7 +46,7 @@ export function listaFavoritos(l, tirar) {
     caixa.append(el('h2', { textContent: nome }), el('ul', { className: 'guardados' }, ...deste.map((f) => {
       const x = el('button', { type: 'button', textContent: 'Tirar', onclick: () => tirar(f) });
       x.setAttribute('aria-label', `Tirar ${f.nome} dos favoritos`);
-      return el('li', {}, ligar(f.sitio, ...(c === 'linha' || c === 'metro' ? [placa({ nome: f.nome.replace('Linha ', '').replace(' do metro', ''), cor: f.cor }), el('span', { textContent: f.nome })] : [el('span', { textContent: f.nome })])), x);
+      return el('li', {}, ligar(f.sitio, ...(['linha', 'metro', 'comboio'].includes(c) ? [placa({ nome: f.nome.replace('Linha ', '').replace(' do metro', '').replace(/^Urbanos d[eo] /, ''), cor: f.cor }), el('span', { textContent: f.nome })] : [el('span', { textContent: f.nome })])), x);
     })));
   }
   return caixa;

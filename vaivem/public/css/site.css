@@ -255,3 +255,6 @@ details[open] > summary::before { rotate: 45deg; }
   .alarme { flex-wrap: wrap; justify-content: flex-end; } .alarme div { flex: 1 0 100%; }
   .painel-luz { top: 12px; right: 68px; left: 12px; width: auto; }
 }
+/* Os nomes dos comboios são compridos: a placa cresce com eles */
+.comprida li { grid-template-columns: 92px 1fr auto; }
+.placas.largas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }

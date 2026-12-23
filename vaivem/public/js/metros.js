@@ -1,7 +1,9 @@
-// Os metros no mapa. O Metro do Porto não diz onde eles andam: a posição é calculada só pelo horário.
+// Os metros e os comboios no mapa. Ninguém publica onde eles andam: a posição é calculada só pelo horário.
 import { solido, placas as fazerPlacas, em, tocado } from './pecas.js';
 
 const PARADO = 18, CARRO = 11.8;
+// Quantas carruagens e que comprimento tem cada comboio, por alto
+const COMPOSICAO = { U: [4, 16.4], R: [3, 23], IR: [4, 23], IC: [6, 26], AP: [6, 26] };
 
 /** Quanto do caminho entre duas estações já fez: arranca, mantém e trava. */
 export function avanco(u, r = 0.22) {
@@ -10,19 +12,19 @@ export function avanco(u, r = 0.22) {
   return u < r ? (v * u * u) / (2 * r) : u > 1 - r ? 1 - (v * (1 - u) ** 2) / (2 * r) : v * (u - r / 2);
 }
 /** Posição numa viagem que começou há t segundos. */
-export function lugar(dist, tempos, t) {
+export function lugar(dist, tempos, t, paras = null) {
   const n = tempos.length - 1;
   if (t <= 0) return { s: dist[0], parado: true, i: 0 };
   if (t >= tempos[n]) return { s: dist[n], parado: true, i: n };
   let i = 1; while (tempos[i] <= t) i++;
   const a = tempos[i - 1], b = tempos[i], troco = dist[i] - dist[i - 1],
     // O horário só tem minutos certos: onde o tempo é curto, para menos para não passar dos 80 km/h
-    para = Math.min(PARADO, Math.max(5, b - a - troco / 17.3)), u = (t - a) / (b - a - para);
+    para = paras ? Math.max(b - a > 40 ? 12 : 4, Math.min(paras[i], b - a - troco / 45)) : Math.min(PARADO, Math.max(5, b - a - troco / 17.3)), u = (t - a) / (b - a - para);
   return u >= 1 ? { s: dist[i], parado: true, i } : { s: dist[i - 1] + (dist[i] - dist[i - 1]) * avanco(u), parado: false, i };
 }
 
-export function metros(camada, mapa, rede, { movel, calmo }) {
-  const { T, cena, camara, xz, chao } = camada, MAX = 130, chegou = performance.now();
+export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
+  const { T, cena, camara, xz, chao } = camada, MAX = comboio ? 90 : 130, sigla = comboio ? 'c' : 'm', chegou = performance.now();
   const linhas = new Map(rede.linhas.map(([id, nome, cor, percurso]) => [id, { id, nome, cor, percurso }]));
   const tracos = rede.tracos.map((t, n) => {
     const p = [], s = [], ll = [], tipo = rede.tipos[n];
@@ -33,7 +35,7 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
     for (let i = 1; i < s.length; i++) if (tipo[i] === '2') { if (tipo[i - 1] !== '2' || !pontes.length) pontes.push({ a: i - 1, b: i }); else pontes.at(-1).b = i; }
     return { p, s, ll, tipo, pontes };
   });
-  const padroes = rede.padroes.map((p, i) => ({ ...p, i, linha: linhas.get(p.linha), t: tracos[i] }));
+  const padroes = rede.padroes.map((p, i) => ({ ...p, i, linha: linhas.get(p.linha), t: tracos[p.traco ?? i], carros: comboio ? COMPOSICAO[p.tipo] ?? COMPOSICAO.R : [3, CARRO] }));
   let visivel = true, filtro = null, escolhido = null, relogio, listados = -1e9, ativos = new Map();
   const segundo = () => rede.seg + (performance.now() - chegou) / 1000;
 
@@ -41,10 +43,13 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
   const cinza = [0.09, 0.11, 0.14], preto = [0.03, 0.03, 0.035], branco = [0.95, 0.95, 0.96];
   const corpo = solido(T, [[0, 0.85, 0, CARRO, 0.7, 2.65], [0, 3.1, 0, CARRO, 0.2, 2.4]]);
   const resto = solido(T, [[0, 1.45, 0, CARRO, 0.5, 2.66, branco], [0, 2.32, 0, CARRO - 0.1, 1.25, 2.56, cinza], [0, 3.35, 0, 5, 0.35, 1.7, branco], ...[-3.6, 0, 3.6].flatMap((x) => [-1, 1].map((s) => [x, 1.95, s * 1.3, 1.3, 2, 0.08, branco])), [0, 0.35, 0, 7, 0.5, 2, preto]]);
-  const conjunto = (extra) => [[corpo, new T.MeshLambertMaterial(extra)], [resto, new T.MeshLambertMaterial({ vertexColors: true, ...extra })]].map(([g, m]) => { const o = new T.InstancedMesh(g, m, MAX * 3); o.count = 0; o.frustumCulled = false; m.transparent = true; o.renderOrder = 13; o.instanceMatrix.setUsage(T.DynamicDrawUsage); cena.add(o); return o; });
+  // O comboio é de chapa clara, com a cor da linha numa faixa e a frente envidraçada
+  const chapa = [0.86, 0.87, 0.88], faixa = solido(T, [[0, 1.35, 0, CARRO, 0.5, 2.98], [0, 3.55, 0, CARRO, 0.16, 2.7]]);
+  const carruagem = solido(T, [[0, 0.95, 0, CARRO - 0.05, 0.5, 2.9, chapa], [0, 2.4, 0, CARRO - 0.04, 1.75, 2.9, chapa], [0, 2.45, 0, CARRO - 0.9, 0.85, 2.95, cinza], [0, 3.75, 0, CARRO * 0.6, 0.35, 1.8, [0.6, 0.62, 0.64]], ...[-3.2, 3.2].flatMap((x) => [-1, 1].map((s) => [x, 2.1, s * 1.46, 0.9, 1.9, 0.08, chapa])), ...[-1, 1].map((s) => [s * (CARRO / 2 - 0.01), 2.65, 0, 0.12, 0.95, 2.2, preto]), ...[-4, 4].map((x) => [x, 0.4, 0, 2, 0.6, 2.2, preto])]);
+  const conjunto = (extra) => [[comboio ? faixa : corpo, new T.MeshLambertMaterial(extra)], [comboio ? carruagem : resto, new T.MeshLambertMaterial({ vertexColors: true, ...extra })]].map(([g, m]) => { const o = new T.InstancedMesh(g, m, MAX * (comboio ? 6 : 3)); o.count = 0; o.frustumCulled = false; m.transparent = true; o.renderOrder = 13; o.instanceMatrix.setUsage(T.DynamicDrawUsage); cena.add(o); return o; });
   // Debaixo da terra veem-se à transparência
   const fora = conjunto({}), dentro = conjunto({ opacity: 0.42, depthTest: false, depthWrite: false });
-  const placas = fazerPlacas(T, camada, mapa, [...linhas.values()], MAX, true);
+  const placas = fazerPlacas(T, camada, mapa, [...linhas.values()], MAX, !comboio, comboio ? 170 : 100);
 
   const listar = (agora) => {
     const novos = new Map();
@@ -53,8 +58,8 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
       if (h - 45 > agora) break;
       const tempos = p.tempos[p.partidas[k + 1]];
       if (h + tempos.at(-1) + 25 < agora) continue;
-      const id = `m${p.i}-${h}`;
-      novos.set(id, ativos.get(id) ?? { id, p, h, tempos, linha: p.linha, k: -1 });
+      const id = `${sigla}${p.linha.id}-${p.destino}-${p.paragens.length}-${p.traco ?? p.i}-${h}`;
+      novos.set(id, ativos.get(id) ?? { id, p, h, tempos, paras: p.paras?.[p.partidas[k + 1]], numero: p.numeros?.[k / 2], linha: p.linha, k: -1 });
     }
     ativos = novos; listados = agora;
   };
@@ -73,11 +78,13 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
   camada.cada.push((mpp) => {
     const agora = segundo();
     if (Math.abs(agora - listados) > 5) listar(agora);
-    const e = Math.max(1, Math.min(3.6, (mpp * 25) / 22)), alcance = mpp * Math.max(innerWidth, innerHeight) * 1.7, [cx, cz] = xz(mapa.getCenter().toArray());
+    const e = Math.max(1, Math.min(comboio ? 2.6 : 3.6, (mpp * 25) / 22)), alcance = mpp * Math.max(innerWidth, innerHeight) * 1.7, [cx, cz] = xz(mapa.getCenter().toArray());
     let n = 0, nf = 0, nd = 0;
     for (const b of ativos.values()) {
       b.k = -1;
-      const { t, dist } = b.p, l = lugar(dist, b.tempos, agora - b.h);
+      const { t, dist } = b.p, l = lugar(dist, b.tempos, agora - b.h, b.paras), [quantos, comp] = b.p.carros;
+      // Nas pontas da linha o comboio fica todo dentro da estação
+      if (comboio) l.s = Math.max(t.s[0] + (quantos * comp) / 2, Math.min(t.s.at(-1) - (quantos * comp) / 2, l.s));
       Object.assign(b, { s: l.s, parado: l.parado, i: l.i });
       const c = em(t, l.s);
       b.x = b.px = c[0]; b.z = b.pz = c[1]; b.tunel = t.tipo[c[2]] === '1';
@@ -85,12 +92,12 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
       b.r = Math.atan2(-(f[1] - r[1]), f[0] - r[0]);
       if (n >= MAX || !mostra(b) || Math.hypot(b.x - cx, b.z - cz) > alcance) continue;
       const grande = b.id === escolhido ? e * 1.15 : e, malhas = b.tunel ? dentro : fora;
-      for (const k of [-1, 0, 1]) {
-        const s = l.s + k * (CARRO + 0.35) * grande, a = em(t, s + 5 * grande), z = em(t, s - 5 * grande), ya = altura(t, s + 5 * grande, a[2], a[0], a[1]), yz = altura(t, s - 5 * grande, z[2], z[0], z[1]);
+      for (let q0 = 0; q0 < quantos; q0++) {
+        const k = q0 - (quantos - 1) / 2, meio = comp * 0.42 * grande, s = l.s + k * (comp + 0.35) * grande, a = em(t, s + meio), z = em(t, s - meio), ya = altura(t, s + meio, a[2], a[0], a[1]), yz = altura(t, s - meio, z[2], z[0], z[1]);
         const y = (ya + yz) / 2;
-        if (!k) { b.y = y; b.topo = y + 3.7 * grande; }
-        eul.set(0, Math.atan2(-(a[1] - z[1]), a[0] - z[0]), Math.max(-0.12, Math.min(0.12, Math.atan2(ya - yz, 10 * grande))));
-        mat.compose(pos.set((a[0] + z[0]) / 2, y + 0.15, (a[1] + z[1]) / 2), quat.setFromEuler(eul), esc.setScalar(grande));
+        if (q0 === quantos >> 1) { b.y = y; b.topo = y + 3.7 * grande; }
+        eul.set(0, Math.atan2(-(a[1] - z[1]), a[0] - z[0]), Math.max(-0.12, Math.min(0.12, Math.atan2(ya - yz, 2 * meio))));
+        mat.compose(pos.set((a[0] + z[0]) / 2, y + 0.15, (a[1] + z[1]) / 2), quat.setFromEuler(eul), esc.set((grande * comp) / CARRO, grande, grande));
         const q = b.tunel ? nd++ : nf++;
         for (const o of malhas) o.setMatrixAt(q, mat);
         malhas[0].setColorAt(q, cor.set(b.linha.cor));
@@ -106,7 +113,8 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
 
   // Uma linha por cor no mapa, lado a lado onde partilham os carris
   const LADO = { a: -2, b: -1, bexp: -1, c: 0, d: 0, e: 1, f: 2 }, feitas = [], sobre = [];
-  for (const id of linhas.keys()) {
+  // Os carris dos comboios já estão no mapa: só o metro leva cor
+  for (const id of comboio ? [] : linhas.keys()) {
     if (id === 'bexp') continue;
     const p = padroes.filter((q) => q.linha.id === id).sort((a, b) => b.dist.length - a.dist.length)[0], { ll, tipo } = p.t;
     let i = 0;
@@ -149,7 +157,7 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
   const horas = (s) => { const m = Math.floor((((s % 86400) + 86400) % 86400) / 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
   listar(segundo());
   return {
-    linhas, tracos, desenho: { type: 'FeatureCollection', features: feitas },
+    comboio, linhas, tracos, tracoDe: (n) => tracos[rede.quais ? rede.quais[n] : n], desenho: { type: 'FeatureCollection', features: feitas },
     tem: (id) => ativos.has(id),
     quantos: () => { listar(segundo()); return ativos.size; },
     ver(v) { visivel = v; mapa.triggerRepaint(); },
@@ -163,8 +171,8 @@ export function metros(camada, mapa, rede, { movel, calmo }) {
     ficha(id) {
       const b = ativos.get(id);
       if (!b) return null;
-      const l = lugar(b.p.dist, b.tempos, segundo() - b.h), nome = (i) => rede.estacoes[b.p.paragens[i]];
-      return { id, linha: b.linha, destino: b.p.destino, tunel: b.tunel, agora: l.parado ? `parado em ${nome(l.i)[1]}` : `a caminho de ${nome(l.i)[1]}`, seguintes: b.p.paragens.map((_, i) => ({ id: nome(i)[0], nome: nome(i)[1], i, min: relativo(b.h + b.tempos[i]), hora: horas(b.h + b.tempos[i]) })).filter((x) => x.i >= l.i).slice(0, 10) };
+      const l = lugar(b.p.dist, b.tempos, segundo() - b.h, b.paras), nome = (i) => rede.estacoes[b.p.paragens[i]];
+      return { id, comboio, numero: b.numero, linha: b.linha, destino: b.p.destino, tunel: b.tunel, agora: l.parado ? `parado em ${nome(l.i)[1]}` : `a caminho de ${nome(l.i)[1]}`, seguintes: b.p.paragens.map((_, i) => ({ id: nome(i)[0], nome: nome(i)[1], ...(comboio && !nome(i)[4] && { noMapa: false }), i, min: relativo(b.h + b.tempos[i]), hora: horas(b.h + b.tempos[i]) })).filter((x) => x.i >= l.i).slice(0, 10) };
     },
   };
 }

@@ -15,8 +15,8 @@ export function solido(T, partes) {
 }
 
 /** Placas com o número da linha, sempre viradas para nós. */
-export function placas(T, camada, mapa, linhas, MAX, redonda = false) {
-  const COL = 10, LIN = Math.ceil(linhas.length / COL), CW = 100, CH = 60, tela = Object.assign(document.createElement('canvas'), { width: COL * CW, height: LIN * CH }), pincel = tela.getContext('2d');
+export function placas(T, camada, mapa, linhas, MAX, redonda = false, CW = 100) {
+  const COL = Math.floor(1000 / CW), LIN = Math.ceil(linhas.length / COL), CH = 60, tela = Object.assign(document.createElement('canvas'), { width: COL * CW, height: LIN * CH }), pincel = tela.getContext('2d');
   pincel.font = '700 34px "Instrument Sans", "Segoe UI", sans-serif'; pincel.textAlign = 'center'; pincel.textBaseline = 'middle';
   linhas.forEach((l, i) => {
     l.i = i;
@@ -34,7 +34,7 @@ export function placas(T, camada, mapa, linhas, MAX, redonda = false) {
   const malha = new T.Mesh(g, new T.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, uniforms: { tela: { value: textura }, ecra: { value: new T.Vector2(1, 1) }, tam: { value: 1 } },
     vertexShader: `attribute vec3 sitio; attribute vec2 qual; uniform vec2 ecra; uniform float tam; varying vec2 vUv;
-      void main() { float k = floor(qual.x + .5); vUv = vec2((mod(k, ${COL}.) + position.x + .5) / ${COL}., 1. - (floor(k / ${COL}.) + 1. - position.y) / ${LIN}.); vec4 c = projectionMatrix * vec4(sitio, 1.); c.xy += (position.xy * vec2(40., 24.) * tam * qual.y + vec2(0., 4.)) / ecra * 2. * c.w; gl_Position = c; }`,
+      void main() { float k = floor(qual.x + .5); vUv = vec2((mod(k, ${COL}.) + position.x + .5) / ${COL}., 1. - (floor(k / ${COL}.) + 1. - position.y) / ${LIN}.); vec4 c = projectionMatrix * vec4(sitio, 1.); c.xy += (position.xy * vec2(${(CW * 0.4).toFixed(1)}, 24.) * tam * qual.y + vec2(0., 4.)) / ecra * 2. * c.w; gl_Position = c; }`,
     fragmentShader: 'uniform sampler2D tela; varying vec2 vUv; void main() { vec4 c = texture2D(tela, vUv); if (c.a < .05) discard; gl_FragColor = c; }',
   }));
   malha.frustumCulled = false; malha.renderOrder = 20; camada.cima.add(malha);
