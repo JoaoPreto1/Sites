@@ -36,4 +36,13 @@ export const lugares = [...cru.lugares]
   .sort((a, b) => b.w - a.w)
   .map((l) => indice({ id: slugUnico(l.n, l.f), classe: 'lugar', nome: l.n, tipo: l.t, freguesias: l.f ? [l.f] : [], centro: l.c, conhecido: l.w === 1 }));
 
+// As estátuas, os bustos, as esculturas e as fontes vêm à parte. Entram no fim, para os outros sítios não mudarem de endereço
+const arte = JSON.parse(fs.readFileSync(new URL('../../dados/esculturas.json', import.meta.url), 'utf8')).lista;
+const perto = (a, b) => Math.hypot((a[0] - b[0]) * 83830, (a[1] - b[1]) * 111195) < 60;
+for (const { n, t, c, a, d } of arte) {
+  const mais = { ...(a && { autor: a }), ...(d && { feito: d }) }, ja = lugares.find((l) => l.tipo === 'Monumento' && slug(l.nome) === slug(n) && perto(l.centro, c));
+  if (ja) Object.assign(ja, mais, { tipo: t });
+  else lugares.push(indice({ id: slugUnico(n), classe: 'lugar', nome: n, tipo: t, freguesias: [], centro: c, conhecido: false, ...mais }));
+}
+
 export const recolhido = cru.recolhido;
