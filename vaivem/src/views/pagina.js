@@ -33,8 +33,13 @@ export const GRUPO_ICONES = [
   ['farmacias', 'Farmácias', '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>'],
   ['wc', 'Casas de banho', '<circle cx="7" cy="4.8" r="1.7"/><circle cx="17" cy="4.8" r="1.7"/><path d="M5 9h4v5.5H8V20H6v-5.5H5zM17 9l-2.7 6.5H16V20h2v-4.5h1.7z"/>'],
   ['agua', 'Bebedouros', '<path d="M12 3.5c3.5 4.5 5.5 7.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-3.2 2-6 5.5-10.5z"/>'],
+  ['restaurantes', 'Restaurantes', '<path d="M7 3v7a2 2 0 0 1-4 0V3M5 12v9M5 3v5M17 21v-7h-2.5c0-6 1-9.5 2.5-11z"/>'],
+  ['cafes', 'Cafés', '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h2a2.5 2.5 0 0 1 0 5h-2M8 3v2.5M12 3v2.5"/>'],
+  ['lojas', 'Lojas', '<path d="M4 10v10h16V10M3 9.5 5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>'],
+  ['saude', 'Saúde', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'],
+  ['hoteis', 'Dormir', '<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3H10v6"/><circle cx="6.5" cy="11.5" r="1.8"/>'],
 ];
-export const DIA_A_DIA = ['supermercados', 'shoppings', 'farmacias', 'wc', 'agua'];
+export const DIA_A_DIA = ['restaurantes', 'cafes', 'lojas', 'supermercados', 'shoppings', 'farmacias', 'saude', 'hoteis', 'wc', 'agua'];
 
 const ABAS = [
   ['explorar', 'Explorar', '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
@@ -98,22 +103,43 @@ ${fotografia(f)}<p class="conto">${esc(f.texto)}</p>
 // Supermercados, shoppings e farmácias dizem se estão abertos; das casas de banho mostra-se o que se sabe
 const COM_HORAS = ['Supermercado', 'Farmácia', 'Centro comercial', 'Casa de banho'];
 function abertoHtml(f) {
-  if (!COM_HORAS.includes(f.tipo)) return '';
+  if (!COM_HORAS.includes(f.tipo) && !f.horario) return '';
   const e = estado(f.horario), dias = e ? semana(f.horario) : [], sabe = [f.paga === true ? 'Paga-se para entrar.' : f.paga === false ? 'É grátis.' : '', f.rodas === true ? 'Dá para cadeira de rodas.' : f.rodas === false ? 'Não dá para cadeira de rodas.' : ''].filter(Boolean);
   return `<p class="aberto${e ? (e.aberto ? ' sim' : ' nao') : ''}">${frase(e)}</p>${sabe.map((t) => `<p class="onde">${t}</p>`).join('')}
 ${dias.length ? `<dl class="semana">${dias.map(([d, h]) => `<div><dt>${d}</dt><dd>${h}</dd></div>`).join('')}</dl>` : ''}
 ${e ? `<p class="nota">${e.duvida ? 'Hoje é feriado: este horário pode não valer. ' : ''}Horário do OpenStreetMap, escrito por voluntários. Pode estar desatualizado.</p>` : ''}`;
 }
+// O que se sabe de cada sítio: morada, telefone, página e o que lá há
+const TEM = { esplanada: 'esplanada', levar: 'comida para levar', entrega: 'entregas em casa', internet: 'internet sem fios', vegetariano: 'pratos vegetarianos' };
+const telefone = (t) => { const m = /^(?:\+351|00351)?(\d{3})(\d{3})(\d{3})$/.exec(t); return m ? `${m[1]} ${m[2]} ${m[3]}` : t; };
+const DIAS_MISSA = { Mo: 'segunda', Tu: 'terça', We: 'quarta', Th: 'quinta', Fr: 'sexta', Sa: 'sábado', Su: 'domingo', PH: 'feriados' };
+/** "Mo-Fr 08:00,19:15; Su 11:00" em dias e horas; o que não se percebe não se mostra. */
+export function missas(t) {
+  const l = (t ?? '').split(';').map((r) => /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)[-,]?)+)\s+((?:\d{1,2}:\d{2}(?:,\s*)?)+)$/.exec(r.trim()));
+  return l.every(Boolean) ? l.map(([, d, h]) => { const n = d.split(',').map((x) => { const p = x.split('-').map((y) => DIAS_MISSA[y]); return p.length > 1 ? `${p[0]} a ${p[1]}` : p[0]; }).join(', '); return [n[0].toUpperCase() + n.slice(1), h.replace(/,\s*/g, ', ')]; }) : [];
+}
+const linha = (d, icone, t) => `<li>${i(d)}<span><small>${icone}</small>${t}</span></li>`;
+function contactos(f) {
+  const l = [];
+  if (f.morada || f.dentro) l.push(linha('<path d="M12 21c4.5-5 7-8.3 7-11.500a7 7 0 0 0-14 0C5 12.7 7.5 16 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', 'Morada', [f.dentro && `<b>Dentro de ${esc(f.dentro)}</b>`, f.morada && `<b>${esc(f.morada)}</b>`, [f.postal, f.concelho].filter(Boolean).map(esc).join(' ')].filter(Boolean).join('<br>')));
+  if (f.telefone) l.push(linha('<path d="M6 3.500h3.500l1.5 4.5-2 1.500a11 11 0 0 0 5.5 5.500l1.5-2 4.5 1.500V18a2.5 2.5 0 0 1-2.5 2.500A15.5 15.5 0 0 1 3.5 6 2.5 2.5 0 0 1 6 3.500z"/>', 'Telefone', `<a href="tel:${esc(f.telefone)}">${esc(telefone(f.telefone))}</a>`));
+  if (f.site) { let casa = f.site; try { casa = new URL(f.site).hostname.replace(/^www\./, ''); } catch { /* fica o endereço todo */ } l.push(linha('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>', 'Página', `<a href="${esc(f.site)}" rel="noopener nofollow">${esc(casa)}</a>`)); }
+  const extra = [f.cozinha && `<p class="onde">Cozinha: ${esc(f.cozinha.join(', '))}</p>`, f.tem && `<p class="onde">Tem: ${f.tem.map((k) => TEM[k]).join(', ')}</p>`, f.rodas === undefined && f.cadeira !== undefined && `<p class="onde">${['Não dá para cadeira de rodas.', 'Dá para cadeira de rodas.', 'Cadeira de rodas: só em parte.'][f.cadeira]}</p>`, f.outros && `<p class="onde">Também conhecido por: ${esc(f.outros.slice(0, 4).join('; '))}</p>`].filter(Boolean).join('');
+  const h = missas(f.missas), hora = h.length ? `<h3>Missas e celebrações</h3><dl class="semana">${h.map(([d, x]) => `<div><dt>${d}</dt><dd>${x}</dd></div>`).join('')}</dl>${f.horario ? '' : '<p class="nota">Horário do OpenStreetMap, escrito por voluntários. Pode estar desatualizado.</p>'}` : '';
+  const falta = [!f.horario && !h.length && 'horário', !f.telefone && 'telefone', !f.site && 'página'].filter(Boolean);
+  return `${l.length ? `<ul class="contactos">${l.join('')}</ul>` : ''}${extra}${hora}${f.sitio && falta.length === 3 ? '<p class="nota">O OpenStreetMap ainda não tem o horário nem os contactos deste sítio.</p>' : ''}`;
+}
+
 export function fichaHtml(f) {
   if (['paragem', 'linha', 'estacao', 'metro', 'gare', 'comboio'].includes(f.classe)) return fichaTransporte(f);
   if (f.classe === 'historia') return fichaHistoria(f);
   const ligar = (o) => `<li><a href="/${o.classe}/${o.id}" data-ir="${o.classe}/${o.id}"><span>${esc(o.nome)}</span>${o.a != null ? `<small>${o.a < 15 ? 'mesmo aqui' : `a ${metrosTexto(o.a)}`}</small>` : ''}</a></li>`;
-  const onde = f.freguesias.length > 1 ? `Passa por ${f.freguesias.length} freguesias: ${f.freguesias.join('; ')}` : f.freguesias[0] || 'Porto';
+  const onde = f.freguesias.length > 1 ? `Passa por ${f.freguesias.length} freguesias: ${f.freguesias.join('; ')}` : [f.freguesias[0], f.concelho === f.freguesias[0] ? null : f.concelho].filter(Boolean).join(', ') || 'Porto';
   return `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
 <p class="tipo">${esc(f.tipo)}${f.metros ? `, cerca de ${metrosTexto(Math.round(f.metros / 10) * 10)}` : ''}</p>
 <p class="onde">${esc(onde)}</p>${f.autor ? `<p class="onde">Autor: ${esc(f.autor)}</p>` : ''}${f.feito ? `<p class="onde">Ano: ${f.feito}</p>` : ''}
 ${acoes(f)}
-${abertoHtml(f)}${f.obra ? `<p class="conto">${esc(f.obra.texto)}</p>` : ''}${f.obra ? `<p class="nota"><a href="${esc(encodeURI(f.obra.fonte))}" rel="noopener">${/wikipedia/.test(f.obra.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>` : ''}
+${abertoHtml(f)}${f.classe === 'lugar' ? contactos(f) : ''}${f.obra ? `<p class="conto">${esc(f.obra.texto)}</p>` : ''}${f.obra ? `<p class="nota"><a href="${esc(encodeURI(f.obra.fonte))}" rel="noopener">${/wikipedia/.test(f.obra.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>` : ''}
 ${f.historia ? `<h3>História</h3><ul class="linhas"><li><a href="/historia/${f.historia.id}" data-ir="historia/${f.historia.id}"><span>${esc(f.historia.nome)}</span><small>${esc(f.historia.quando)}</small></a></li></ul>` : ''}
 ${f.rua ? `<h3>Na rua</h3><ul class="linhas">${ligar(f.rua)}</ul>` : ''}
 ${f.cruza?.length ? `<h3>Cruza com</h3><ul class="linhas">${f.cruza.map(ligar).join('')}</ul>` : ''}
@@ -161,7 +187,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
   <form class="procura" role="search" action="/" autocomplete="off">
     <label class="so-leitor" for="q">Procurar rua, lugar, paragem ou linha no Porto</label>
     ${i('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')}
-    <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Rua, sítio, paragem ou linha" role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
+    <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Rua, loja, igreja, paragem…" role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
     <button type="button" id="limpar" aria-label="Limpar pesquisa" hidden>${i('<path d="m6 6 12 12M18 6 6 18"/>')}</button>
     <a class="lingua" id="lingua" href="OUTRALINGUA" hreflang="${ingles ? 'pt' : 'en'}" lang="${ingles ? 'pt' : 'en'}" title="${ingles ? 'Em português' : 'In English'}">${ingles ? 'PT' : 'EN'}</a>
   </form>
@@ -178,6 +204,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
         ${ABAS.map(([id, nome, d], n) => `<button type="button" role="tab" id="aba-${id}" aria-controls="folha-${id}" aria-selected="${n === 0}"${n ? ' tabindex="-1"' : ''}>${i(d)}<span>${nome}</span></button>`).join('')}
       </div>
       <div class="folha" role="tabpanel" id="folha-explorar" aria-labelledby="aba-explorar">
+        <div class="convite" id="convite" role="group" aria-label="Localização" hidden><p><strong>Queres ver onde estás?</strong> A tua posição fica no telemóvel, não é guardada nem enviada.</p><div><button type="button" data-sim>Mostrar onde estou</button><button type="button" data-nao>Agora não</button></div></div>
         <button type="button" id="instalar" class="instalar" hidden>${i('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'.replace(/500/g, '5'))}<span><strong>Instalar no ecrã principal</strong><small>Abre em ecrã inteiro e guarda os horários dos favoritos.</small></span></button>
         <div class="tit"><h2>Mostrar no mapa</h2><button type="button" id="tirar-grupos" class="passeio" hidden>Tirar todos</button></div>
         ${[['Visitar', (id) => !DIA_A_DIA.includes(id)], ['Dia a dia', (id) => DIA_A_DIA.includes(id)]].map(([t, sim]) => `<h3 class="sub">${t}</h3>
@@ -254,7 +281,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
   <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="2D, ver mesmo de cima">2D</button>
   <button type="button" id="luz" aria-label="Luz e tempo" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
   <button type="button" id="limpo" aria-label="Ver só a cidade">${i('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')}</button>
-  <button type="button" id="aqui" aria-label="Onde estou">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
+  <button type="button" id="aqui" aria-label="Onde estou" aria-pressed="false">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
 </div>
 <section class="painel-luz" id="painel-luz" aria-label="Luz e tempo" hidden>
   <p class="tempo-agora" id="tempo-agora">A ver o tempo que faz…</p>

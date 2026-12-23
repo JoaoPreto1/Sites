@@ -28,8 +28,9 @@ const validar = (req, res, next) => {
   next();
 };
 
-router.get('/pesquisa', query('q').isString().trim().isLength({ min: 2, max: 80 }).withMessage('Escreve pelo menos 2 letras.'), validar, (req, res) => {
-  res.set('Cache-Control', 'public, max-age=300').json(pesquisar(req.dados.q));
+router.get('/pesquisa', query('q').isString().trim().isLength({ min: 2, max: 80 }).withMessage('Escreve pelo menos 2 letras.'), query('lng').optional().isFloat({ min: -8.8, max: -8.4 }).toFloat(), query('lat').optional().isFloat({ min: 41, max: 41.3 }).toFloat(), validar, (req, res) => {
+  const { q, lng, lat } = req.dados;
+  res.set('Cache-Control', 'public, max-age=300').json(pesquisar(q, 12, lng && lat ? [lng, lat] : null));
 });
 
 router.get(

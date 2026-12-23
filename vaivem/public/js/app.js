@@ -2,6 +2,7 @@ import { BASE } from '/js/base.js';
 import { favoritos } from '/js/favoritos.js';
 import { percursos } from '/js/percurso.js';
 import { folha as criarFolha, EM_PE } from '/js/folha.js';
+import { posicao as criarPosicao } from '/js/posicao.js';
 import { avisos as criarAvisos, descrever } from '/js/avisos.js';
 
 // Em inglês, o que os módulos escrevem é traduzido antes de se ver
@@ -15,7 +16,7 @@ const voos = JSON.parse(caixaMapa.dataset.voos);
 const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'gares', 'gares-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
 let bus, metros, comboios, vivo, povo, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
-let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, passeio = 0, pedido = 0;
+let mapa, ml, estilos, monumentos, pino, atual = null, paleta, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
 async function buscar(url) {
@@ -235,15 +236,39 @@ if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) $('#instal
 pronto.finally(() => navigator.serviceWorker?.register('/sw.js').then(guardarFavoritos).catch(() => {}));
 
 /* ---------- pesquisa ---------- */
-let achados = [], ativo = -1, espera, ultima = 0;
+// Os resultados aparecem à medida que se escreve; sem nada escrito, mostra os últimos que se abriram
+const RECENTES = 'vaivem:recentes', recentes = () => { try { return JSON.parse(localStorage.getItem(RECENTES)) ?? []; } catch { return []; } };
+const SINAIS = { rua: '<path d="M8 3 5 21M16 3l3 18M12 4v3M12 11v3M12 18v2"/>', porta: '<path d="M6 21V4h12v17M3.5 21h17M14.5 12.500v.1"/>', transporte: '<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11.500h14M8 20v-3M16 20v-3"/>', recente: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', sitio: '<path d="M12 21c4.5-5 7-8.3 7-11.500a7 7 0 0 0-14 0C5 12.7 7.5 16 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>' };
+let achados = [], ativo = -1, espera, ultima = 0, guarda = new Map();
 const fechar = () => { lista.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); ativo = -1; $('#corpo').hidden = false; };
+const sinal = (r) => {
+  const b = r.grupo || r.classe === 'grupo' ? document.querySelector(`[data-grupo="${r.grupo ?? r.id}"] svg`)?.cloneNode(true) : null;
+  if (b) return b;
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  s.innerHTML = SINAIS[r.recente ? 'recente' : SINAIS[r.classe] ? r.classe : ['paragem', 'linha', 'estacao', 'metro', 'gare', 'comboio'].includes(r.classe) ? 'transporte' : 'sitio'];
+  return s;
+};
+// Marca no nome as letras que já se escreveram
+const simples = (t) => [...t].map((c) => c.normalize('NFD')[0].toLowerCase()).join('');
+function marcado(nome, texto, em = 'strong') {
+  const no = document.createElement(em), n = simples(nome), corte = new Set();
+  for (const p of simples(texto).split(/[^a-z0-9]+/).filter(Boolean)) for (const m of n.matchAll(new RegExp(`(?<![a-z0-9])${p}`, 'g'))) for (let i = 0; i < p.length; i++) corte.add(m.index + i);
+  const letras = [...nome];
+  for (let i = 0; i < letras.length;) { let j = i; while (j < letras.length && corte.has(j) === corte.has(i)) j++; const t = letras.slice(i, j).join(''); no.append(corte.has(i) ? Object.assign(document.createElement('mark'), { textContent: t }) : t); i = j; }
+  return no;
+}
 function desenhar() {
+  const meu = onde.qual(), escrito = q.value.trim();
   lista.replaceChildren(...achados.map((r, i) => {
-    const li = Object.assign(document.createElement('li'), { id: `r${i}` });
+    const li = Object.assign(document.createElement('li'), { id: `r${i}` }), corpo = Object.assign(document.createElement('div'), { className: 'texto' });
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', i === ativo);
     if (r.cor) li.style.setProperty('--cor', r.cor), li.classList.add('de-linha');
-    li.append(Object.assign(document.createElement('strong'), { textContent: r.nome }), Object.assign(document.createElement('span'), { textContent: [r.tipo, r.morada ?? r.freguesias[0]].filter(Boolean).join(', ') }));
+    const nome = r.classe === 'grupo' ? document.querySelector(`[data-grupo="${r.id}"] span`)?.textContent ?? r.id : r.nome;
+    corpo.append(marcado(nome, escrito), r.outro && !r.recente ? marcado(`${r.outro}, ${[r.tipo, r.concelho !== 'Porto' ? r.concelho : null].filter(Boolean).join(', ')}`, escrito, 'span') : Object.assign(document.createElement('span'), { textContent: r.classe === 'grupo' ? `Mostrar ${r.quantos} no mapa` : [r.outro, r.tipo, r.dentro ? `em ${r.dentro}` : r.morada ?? r.freguesias?.[0]?.split(',')[0], r.concelho && r.concelho !== 'Porto' ? r.concelho : null].filter(Boolean).join(', ') }));
+    li.append(sinal(r), corpo);
+    if (meu && r.centro) { const d = Math.hypot((r.centro[0] - meu[0]) * 83830, (r.centro[1] - meu[1]) * 111195); li.append(Object.assign(document.createElement('small'), { textContent: d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km` })); }
     li.onmousedown = (e) => e.preventDefault();
     li.onclick = () => escolher(i);
     return li;
@@ -255,20 +280,30 @@ function desenhar() {
   ativo >= 0 ? q.setAttribute('aria-activedescendant', `r${ativo}`) : q.removeAttribute('aria-activedescendant');
   lista.children[ativo]?.scrollIntoView({ block: 'nearest' });
 }
-function escolher(i) { const r = achados[i]; if (!r) return; q.value = r.nome; q.blur(); ir(`${r.classe}/${r.id}`); }
+function escolher(i) {
+  const r = achados[i]; if (!r) return;
+  if (r.classe === 'grupo') { q.value = ''; $('#limpar').hidden = true; achados = []; q.blur(); fechar(); if (!ligados.has(r.id)) document.querySelector(`[data-grupo="${r.id}"]`)?.click(); if (folha.nivel() === 'alto') folha.mostrar(); return; }
+  q.value = r.nome; q.blur();
+  const { recente, outro, ...novo } = r;
+  try { localStorage.setItem(RECENTES, JSON.stringify([novo, ...recentes().filter((x) => x.classe !== r.classe || x.id !== r.id)].slice(0, 6))); } catch { /* sem memória */ }
+  ir(`${r.classe}/${r.id}`);
+}
 async function procurar() {
   const t = q.value.trim(), n = ++ultima;
   $('#limpar').hidden = !q.value;
-  if (t.length < 2) { achados = []; fechar(); return dizer(); }
+  if (t.length < 2) { achados = t ? [] : recentes().map((r) => ({ ...r, recente: true })); ativo = -1; dizer(); return achados.length && document.activeElement === q ? desenhar() : fechar(); }
   try {
-    const { resultados, porta } = await buscar(`/api/pesquisa?q=${encodeURIComponent(t)}`);
+    // O centro do mapa serve para pôr primeiro o que está mais perto
+    const c = mapa?.getCenter(), perto = c && c.lng > -8.8 && c.lng < -8.4 && c.lat > 41 && c.lat < 41.3 ? `&lng=${c.lng.toFixed(2)}&lat=${c.lat.toFixed(2)}` : '', url = `/api/pesquisa?q=${encodeURIComponent(t)}${perto}`;
+    const { resultados, porta } = guarda.get(url) ?? await buscar(url);
+    guarda.set(url, { resultados, porta }); if (guarda.size > 60) guarda.delete(guarda.keys().next().value);
     if (n !== ultima) return;
     achados = resultados; ativo = -1; desenhar();
-    dizer(!achados.length ? 'Nada com esse nome no concelho do Porto. Experimenta só uma parte do nome.' : porta ? 'Não encontrei esse número: mostro a rua toda.' : '');
+    dizer(!achados.length ? 'Nada com esse nome. Experimenta só uma parte do nome, ou o tipo de sítio.' : porta ? 'Não encontrei esse número: mostro a rua toda.' : '');
   } catch (e) { if (n === ultima) dizer(e.message); }
 }
-q.oninput = () => { clearTimeout(espera); espera = setTimeout(procurar, 110); };
-q.onfocus = () => { if (q.value) q.select(); };
+q.oninput = () => { clearTimeout(espera); espera = setTimeout(procurar, 70); };
+q.onfocus = () => { if (q.value) q.select(); else procurar(); };
 q.onblur = () => setTimeout(() => { if (document.activeElement !== q) fechar(); }, 120);
 q.onkeydown = (e) => {
   if (e.key === 'Escape') { if (!lista.hidden) fechar(); else { q.value = ''; procurar(); } }
@@ -287,7 +322,7 @@ addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test
 const GRUPOS_CHAVE = 'vaivem:grupos', botoesGrupo = [...document.querySelectorAll('[data-grupo]')], ligados = new Map();
 const pedidos = new Map(), lerGrupo = (g) => { if (!pedidos.has(g)) pedidos.set(g, buscar(`/api/grupos/${g}`).catch((e) => { pedidos.delete(g); throw e; })); return pedidos.get(g); };
 let figuras, aberta = null, horas = null;
-const abertos = $('#so-abertos'), COM_HORAS = ['supermercados', 'shoppings', 'farmacias', 'wc'], EN = BASE ? { 'Casa de banho': 'Toilet', Bebedouro: 'Drinking water' } : {};
+const abertos = $('#so-abertos'), COM_HORAS = ['supermercados', 'shoppings', 'farmacias', 'wc', 'restaurantes', 'cafes', 'lojas', 'saude'], EN = BASE ? { 'Casa de banho': 'Toilet', Bebedouro: 'Drinking water' } : {};
 const arteDe = (f) => (['Estátua', 'Busto', 'Escultura'].includes(f?.tipo) ? 'estatuas' : f?.tipo === 'Fonte' ? 'fontes' : null);
 // A ficha de uma estátua mostra-a em 3D mesmo com o grupo desligado
 const abrirArte = (f) => { const g = arteDe(f); if (g !== aberta) { aberta = g; mostrarGrupos().catch(() => {}); } };
@@ -360,9 +395,6 @@ comando('#mais', () => suave({ zoom: mapa.getZoom() + 1 }));
 comando('#menos', () => suave({ zoom: mapa.getZoom() - 1 }));
 // No telemóvel não há botão do norte: visto de cima, o mapa fica logo direito
 comando('#vista', () => suave(mapa.getPitch() < 8 ? { pitch: 60 } : { pitch: 0, ...(movel && { bearing: 0 }) }));
-comando('#aqui', async () => {
-  try { mover({ center: await aqui(), zoom: 17, pitch: 50 }); } catch (e) { dizer(e.message); }
-});
 /* ---------- só a cidade ---------- */
 let escondidas = [];
 function limpar(sim) {
@@ -377,21 +409,9 @@ function limpar(sim) {
 comando('#limpo', () => limpar(true));
 $('#sair-limpo').onclick = () => limpar(false);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('limpo')) limpar(false); });
-function aqui() { return new Promise((ok, mal) => {
-  if (!navigator.geolocation) return mal(new Error('Este browser não sabe dizer onde estás.'));
-  dizer('À procura da tua posição…');
-  navigator.geolocation.getCurrentPosition(
-    ({ coords: c }) => {
-      if (c.longitude < -8.78 || c.longitude > -8.44 || c.latitude < 41.07 || c.latitude > 41.27) return mal(new Error('Estás fora da zona do mapa, que só mostra o Porto.'));
-      dizer();
-      eu?.remove();
-      eu = new ml.Marker({ element: Object.assign(document.createElement('div'), { className: 'eu' }) }).setLngLat([c.longitude, c.latitude]).addTo(mapa);
-      ok([c.longitude, c.latitude]);
-    },
-    (e) => mal(new Error(e.code === 1 ? 'Não deste autorização para ver a tua posição. Podes mudá-lo no cadeado, ao lado do endereço.' : 'Não consegui saber onde estás. Tenta outra vez ao ar livre.')),
-    { enableHighAccuracy: true, timeout: 12000 },
-  );
-}); }
+const onde = criarPosicao({ botao: $('#aqui'), convite: $('#convite'), dizer, mover, livre: () => !seguido && !viagemDentro && !passeio, pegar: async () => { await pronto; return { mapa, ml }; } });
+function aqui() { return onde.agora(); }
+pronto.then(() => onde.comecar({ movel, voar: location.pathname.replace(/^\/en/, '').length < 2 })).catch(() => {});
 
 /* ---------- desenhar por cima do mapa ---------- */
 const cores = () => paleta;

@@ -50,7 +50,7 @@ export function percursos({ buscar, dizer, mapa: pegarMapa, camada, mostrarFio, 
       pontos[k] = null; clearTimeout(espera);
       const t = c.value.trim(), eu = ++n;
       if (t.length < 2) { achados = []; return fechar(); }
-      espera = setTimeout(async () => { try { const { resultados } = await buscar(`/api/pesquisa?q=${encodeURIComponent(t)}`); if (eu !== n) return; achados = resultados.filter((r) => r.classe !== 'linha').slice(0, 6); ativo = -1; desenhar(); if (!achados.length) dizer('Nada com esse nome no Porto. Experimenta só uma parte do nome.'); else dizer(); } catch (e) { dizer(e.message); } }, 110);
+      espera = setTimeout(async () => { try { const { resultados } = await buscar(`/api/pesquisa?q=${encodeURIComponent(t)}`); if (eu !== n) return; achados = resultados.filter((r) => r.centro && r.classe !== 'linha').slice(0, 6); ativo = -1; desenhar(); if (!achados.length) dizer('Nada com esse nome no Porto. Experimenta só uma parte do nome.'); else dizer(); } catch (e) { dizer(e.message); } }, 110);
     };
     c.onkeydown = (e) => {
       if (e.key === 'Escape') fechar();

@@ -25,14 +25,16 @@ function calha(s, d) {
 export function doDia(h, d) {
   if (h.trim() === '24/7') return [[0, 1440]];
   let sai = [], semana = false;
-  for (const r of h.split(';').map((x) => x.trim()).filter(Boolean)) {
-    const m = HORAS.exec(r); if (!m) return null;
+  // Uma vírgula depois de uma hora junta mais um horário ao de trás; o que está entre aspas são só notas
+  const regras = h.replace(/"[^"]*"|\bPH -1 day[^;]*|\bopen\b(?=\s*(;|$|"))/g, '').replace(/(\d{2}:\d{2})\+/g, '$1').replace(/(?<=:\d{2}),\s*(?=[A-Z][a-z][ ,-])/g, ';&').split(';').map((x) => x.trim()).filter((x) => x && x !== '&');
+  for (const crua of regras) {
+    const junta = crua[0] === '&', r = junta ? crua.slice(1) : crua, m = HORAS.exec(r); if (!m) return null;
     const quando = m[1].replace(/:$/, '').split(',').map((x) => x.trim()).filter(Boolean), sim = quando.map((x) => calha(x, d));
     if (sim.includes(null)) return null;
     if (/^open$/i.test(m[2])) continue;
     if (!quando.length || quando.some((x) => /^(Su|Mo|Tu|We|Th|Fr|Sa)/.test(x))) semana = true;
     if (quando.length && !sim.includes(true)) continue;
-    sai = [...m[2].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)].map(([, a, b, c, e]) => { const i = +a * 60 + +b, f = +c * 60 + +e; return [i, f <= i ? f + 1440 : f]; });
+    sai = [...(junta ? sai : []), ...[...m[2].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)].map(([, a, b, c, e]) => { const i = +a * 60 + +b, f = +c * 60 + +e; return [i, f <= i ? f + 1440 : f]; })];
   }
   return semana ? sai : null;
 }

@@ -34,7 +34,13 @@ a { color: inherit; }
 .procura input::placeholder { color: var(--tinta-2); opacity: 1; }
 #limpar { width: 40px; height: 40px; display: grid; place-items: center; }
 #resultados { overflow-y: auto; padding: 0 8px 12px; }
-#resultados li { padding: 9px 10px; border-radius: 8px; cursor: pointer; display: grid; }
+#resultados li { padding: 9px 10px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 52px; }
+#resultados li > svg { flex: none; color: var(--tinta-2); } #resultados .texto { display: grid; min-width: 0; flex: 1; } #resultados li > small { flex: none; font-size: 13px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+#resultados .texto > span { display: block; }
+#resultados strong { font-weight: 500; overflow-wrap: anywhere; } #resultados mark { background: none; color: inherit; font-weight: 750; }
+.convite { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--azul-claro); font-size: 14.5px; } .convite p { margin: 0 0 10px; } .convite div { display: flex; gap: 8px; flex-wrap: wrap; }
+.convite button { min-height: 44px; padding: 0 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid currentColor; background: none; color: inherit; } .convite [data-sim] { background: #1648c8; border-color: #1648c8; color: #fff; }
+.contactos { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; gap: 10px; } .contactos li { display: flex; gap: 12px; } .contactos svg { flex: none; margin-top: 2px; color: var(--tinta-2); } .contactos small { display: block; font-size: 13px; color: var(--tinta-2); } .contactos b { font-weight: 500; } .contactos a { display: inline-block; padding: 4px 0; overflow-wrap: anywhere; }
 #resultados li:hover, #resultados [aria-selected="true"] { background: var(--azul-claro); }
 #resultados span, .voos span { font-size: 13.5px; color: var(--tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 strong { font-weight: 600; }
@@ -210,6 +216,8 @@ details[open] > summary::before { rotate: 45deg; }
 #luz[aria-expanded="true"] { background: var(--azul-claro); color: var(--azul); }
 
 .pino { width: 30px; height: 40px; background: #1c55b8; clip-path: path("M15 40C15 40 0 25 0 15a15 15 0 1 1 30 0C30 25 15 40 15 40ZM15 9a6 6 0 1 0 0 12 6 6 0 1 0 0-12Z"); }
+.eu-erro { border-radius: 50%; background: #1c55b826; border: 1px solid #1c55b866; pointer-events: none; }
+#aqui.ligado { color: #1648c8; } .noite #aqui.ligado { color: #8fb8ff; } #aqui[aria-pressed="true"] { background: #1648c8; color: #fff; }
 .eu { width: 20px; height: 20px; border-radius: 50%; background: #1c55b8; border: 3px solid #fff; box-shadow: 0 0 0 6px #1c55b840; }
 .sem-js { position: fixed; right: 80px; top: 24px; }
 #mapa .maplibregl-ctrl-attrib { font-size: 12px; }
