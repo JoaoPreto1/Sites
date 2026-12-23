@@ -34,7 +34,7 @@ const JARDIM = [[-8.614779, 41.146179, 12]], RELVA = cor('#7fb35c');
 const sorte = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 async function altitudes(x, y) {
-  const r = await fetch(`/mapa/relevo/${Z}/${x}/${y}.png?v=3`);
+  const r = await fetch(`/mapa/relevo/${Z}/${x}/${y}.png?v=4`);
   const img = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const g = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0);

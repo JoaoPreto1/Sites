@@ -164,7 +164,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     const h = terreno(x, z) ?? y ?? 0;
     return y !== null && y - h > 7 ? y : h;
   };
-  fetch('/mapa/pontes?v=3').then((r) => r.json()).then((d) => {
+  fetch('/mapa/pontes?v=4').then((r) => r.json()).then((d) => {
     pontes = tabuleiros(T, d, xz);
     pontes.pintar(estado.p);
     for (const [id, g] of pontes.malhas) (obras.get(id)?.grupo ?? cena).add(g);

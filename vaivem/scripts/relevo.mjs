@@ -57,15 +57,20 @@ function distancias(de) {
 }
 // Distância de cada ponto à água, em metros
 const d = distancias((i) => agua[i]);
+// E a distância à margem, negativa dentro de água e alisada: a beira sobe e desce sempre ao mesmo ritmo, para a água a cortar a direito e não aos dentes
+let beira = distancias((i) => !agua[i]);
+for (let i = 0; i < d.length; i++) beira[i] = Math.max(-30, Math.min(30, d[i] - beira[i]));
+for (let n = 0; n < 2; n++) { const b = Float32Array.from(beira); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (Math.abs(beira[i]) > 8) continue; let t = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) t += beira[i + v * W + u]; b[i] = t / 9; } beira = b; }
 
 const novo = new Float32Array(h), oceano = px([-8.672, 41.15])[0];
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const i = y * W + x, m = d[i] * METRO;
-  if (agua[i]) { novo[i] = 0.4; continue; }
+  const rampa = 0.4 + beira[i] * METRO * 0.42;
+  if (agua[i]) { novo[i] = Math.max(-4, Math.min(rampa, 0.4)); continue; }
   if (m > 70) continue;
   // O cais fica a uns 4 m e a encosta só sobe depois dele
   const teto = 4 + Math.max(0, m - 9) * 1.15, chao = x > oceano ? Math.min(3.2, 1 + m * 0.5) : Math.min(2, m * 0.2);
-  novo[i] = Math.max(chao, Math.min(h[i], teto));
+  novo[i] = Math.min(Math.max(chao, Math.min(h[i], teto)), Math.max(0.4, rampa));
 }
 /* ---------- onde as pontes chegam a terra ---------- */
 // [ponta em terra, outra ponta, altitude do tabuleiro, meia largura da plataforma, metros para dentro]

@@ -91,7 +91,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=16');
+  const processo = new Worker('/vendor/casas.worker.js?v=17');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
