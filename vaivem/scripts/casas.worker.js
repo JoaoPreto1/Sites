@@ -4,6 +4,7 @@ import clareiras from './clareiras.json';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import earcut from 'earcut';
+import { obras } from './obras.js';
 
 const Z = 14, N = 2 ** Z, GRELHA = 1024, ANDAR = 3.1;
 const cor = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -11,13 +12,18 @@ const CENTRO = ['#f3ead6', '#efe4cc', '#f7f4ec', '#f1e7d2', '#efd9a7', '#e8c06f'
 const FORA = ['#f7f4ec', '#f3ead6', '#efe9dc', '#ffffff', '#ece2cd', '#e9d3ae', '#e3c3a5', '#d8d3c8', '#dfc79b', '#cfd6d6'].map(cor);
 const ALTOS = ['#f0ece2', '#e4ddcf', '#d9d6cf', '#efe3c8', '#cdc9c1', '#e6cdb0', '#c9b8a4'].map(cor);
 const TELHAS = ['#cb7450', '#bf6a4a', '#d58a62', '#b46248', '#c67d5c', '#b87258'].map(cor);
-const PLANOS = ['#c6c3bb', '#b4b7b8', '#d2cdc0', '#a9a9a4'].map(cor);
+const PLANOS = ['#d3cfc5', '#c3c5c4', '#dad4c6', '#bdbab2'].map(cor);
 const COPAS = ['#5f9a4c', '#74ad57', '#4d8747', '#8ab860'].map(cor);
 const GRANITO = cor('#c4b79e');
 const TELHA = 85, LISO = 170, COPA = 255;
+// Coberturas com textura: laje com juntas, estacionamento marcado, vidro e chapa. O desenho está em public/js/casas.js
+const LAJE = 180, LUGARES = 190, TETO_VIDRO = 200, TETO_CHAPA = 210;
 // O que é cada edifício, tal como em scripts/edificios.mjs. A parede guarda o número para o desenho das janelas.
 const [CASA, PREDIO, NAVE, IGREJA, PUBLICO, ANEXO, COBERTO, RUINA, NOBRE] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-const parede = (estilo) => estilo * 5, CEGA = parede(ANEXO);
+const [LOJA, VIDRACA, FITAS, PARQUE, CHAPA, VARANDAS, PASTILHA] = [9, 10, 11, 12, 13, 14, 15];
+const TONS = { [LOJA]: ['#e2dfd7', '#d6d3ca', '#cfd3d4', '#e6dccb'], [VIDRACA]: ['#8fa9b5', '#7e98a6', '#9fb0b4', '#8a9a92'], [FITAS]: ['#e4ddcd', '#d9d6cf', '#cfc4b2', '#e9e6df'], [PARQUE]: ['#c9c6be', '#bdbab2'], [CHAPA]: ['#cdd2d3', '#b9c3c8', '#d8d3c5', '#a9b9c1', '#c5b9a6'], [VARANDAS]: ['#efe9dc', '#e6dccb', '#f4f1ea', '#d9cbb6', '#e2d5c6'], [PASTILHA]: ['#d9c7a8', '#c7b39a', '#b9c4bd', '#d8b89c', '#a9b7c0', '#c99f7f', '#dcd6c6'] };
+for (const k in TONS) TONS[k] = TONS[k].map(cor);
+const parede = (estilo) => estilo * 2, CEGA = parede(ANEXO);
 // [longitude, latitude, raio em metros]
 const DE_GRANITO = [[-8.61440, 41.14575, 45], [-8.61121, 41.1428, 40], [-8.61085, 41.14985, 45], [-8.60960, 41.14550, 50], [-8.6158, 41.14135, 35]];
 // Aqui estão os modelos feitos à mão, por isso as casas do mapa saem
@@ -114,19 +120,19 @@ function telhadoEmPonta(m, r, topo, c, sobe, redondo, tipo) {
   for (let k = 0; k < n; k++) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; face(m, k === n - 1 ? [em(p, k), em(q, k), em(p, n)] : [em(p, k), em(q, k), em(q, k + 1), em(p, k + 1)], c, tipo); }
 }
 
-function tampa(m, aneis, y, c, tipo, alto = () => 0) {
+function tampa(m, aneis, y, c, tipo, alto = () => 0, u = [1, 0]) {
   const plano = [], furos = [];
   aneis.forEach((a, i) => { if (i) furos.push(plano.length / 2); for (const p of a) plano.push(p[0], p[1]); });
   const base = [];
-  for (let i = 0; i < plano.length; i += 2) base.push(m.v(plano[i], y + alto(plano[i], plano[i + 1]), plano[i + 1], 0, 1, 0, c, tipo, plano[i], plano[i + 1]));
+  for (let i = 0; i < plano.length; i += 2) base.push(m.v(plano[i], y + alto(plano[i], plano[i + 1]), plano[i + 1], 0, 1, 0, c, tipo, plano[i] * u[0] + plano[i + 1] * u[1], plano[i + 1] * u[0] - plano[i] * u[1]));
   const t = earcut(plano, furos);
   for (let i = 0; i < t.length; i += 3) m.t(base[t[i]], base[t[i + 1]], base[t[i + 2]]);
 }
 
 const VIDRO = cor('#8fb0bf'), AR = cor('#dcdcd6');
 const hex = (n) => [((n - 1) >> 16) & 255, ((n - 1) >> 8) & 255, (n - 1) & 255];
-const LARGURA = [2.7, 3.3, 6, 7, 3.2, 9, 9, 4, 5];
-function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, linhas, pontos, aguas], passar, chao, perto, longeDoCentro, detalhe) {
+const LARGURA = [2.7, 3.3, 6, 7, 3.2, 9, 9, 4, 5, 7, 3, 4.5, 5.5, 8, 4.6, 3.4];
+function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, linhas, pontos, aguas, x = {}], passar, chao, perto, longeDoCentro, detalhe, letreiros) {
   const aneis = linhas.map((l) => { const r = []; for (let i = 0; i < l.length; i += 2) r.push(passar(l[i], l[i + 1])); return r; });
   const fora = aneis[0], s = area(fora), r = retangulo(fora);
   if (!r) return;
@@ -141,11 +147,13 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
   const medido = marcas & 1, altura = Math.max(0.4, alto - base + (medido || k > IGREJA ? 0 : h1 * 0.9 - 0.3)), piso = med + base, max = Math.max(...cotas);
   // Numa encosta os andares contam-se do lado mais baixo, mas a porta de cima tem de ficar fora da terra
   const topo = !base && max - min > 3.5 && altura > 6 ? Math.max(min + altura, max + 2.8) : piso + (k === RUINA ? Math.min(altura, 6) : altura);
-  const andares = k === IGREJA || k === NOBRE ? Math.max(1, Math.round(altura / 8)) : k === NAVE ? Math.max(1, Math.round(altura / 6)) : Math.max(1, Math.round(altura / ANDAR));
-  const paleta = k === PREDIO || alto > 19 || k === NAVE || k === PUBLICO || s > 420 || marcas & 4 ? ALTOS : longeDoCentro(centro) ? FORA : CENTRO;
+  const andares = k === IGREJA || k === NOBRE ? Math.max(1, Math.round(altura / 8)) : k === NAVE || k === CHAPA ? Math.max(1, Math.round(altura / 6)) : k === LOJA ? Math.max(1, Math.round(altura / 5)) : Math.max(1, Math.round(altura / ANDAR));
+  const paleta = TONS[k] ?? (k === PREDIO || alto > 19 || k === NAVE || k === PUBLICO || s > 420 || marcas & 4 ? ALTOS : longeDoCentro(centro) ? FORA : CENTRO);
   const fachada = corParede ? hex(corParede) : k === RUINA ? cor('#a59c8c') : granito ? GRANITO : k === IGREJA ? cor('#f1ede3') : paleta[Math.floor(h0 * paleta.length)];
   const cega = parede(k === COBERTO ? ANEXO : k), pe = k === COBERTO ? topo - 0.5 : base ? piso : min - 1.5, vPe = ((pe - (topo - altura)) / altura) * andares;
-  const telha = jardim ? RELVA : corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
+  const telha = jardim || x.r ? RELVA : corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
+  if (x.l) letreiros.push({ t: x.l, m: x.m, fora, topo, min: med, altura });
+  if (x.o && x.o !== 'oval') return OBRAS[x.o](m, { fora, aneis, min, piso, topo, fachada, ponto: passarDe(centro, x.o) });
   // Telhado de uma água: uma das paredes fica mais alta
   const sobe1 = forma === 3 ? rh || Math.min(W * 0.16, 1.6) : 0, d = r.x2 - r.x1 < r.y2 - r.y1 ? [r.u, r.x1, r.x2] : [[-r.u[1], r.u[0]], r.y1, r.y2];
   const alem = sobe1 ? (x, z) => sobe1 * Math.max(0, Math.min(1, (x * d[0][0] + z * d[0][1] - d[1]) / (d[2] - d[1]))) : () => 0;
@@ -157,7 +165,7 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
     const vaos = l < 1.8 ? 0 : Math.max(1, Math.round(l / LARGURA[k])), u0 = Math.floor(sorte(p[0], q[1]) * 400), n = [dz / l, 0, -dx / l], tipo = vaos ? cega : CEGA, y1 = topo + alem(...p), y2 = topo + alem(...q);
     const v = (y) => andares + ((y - topo) / altura) * andares;
     // Cada parede conta os andares a partir do chão que tem à frente: do lado de baixo da encosta há mais
-    const encosta = vaos && !base && (k === CASA || k === PREDIO || k === NAVE || k === PUBLICO), pd = altura / andares, zero = topo - altura;
+    const encosta = vaos && !base && (k === CASA || k === PREDIO || k === NAVE || k === PUBLICO || k >= LOJA), pd = altura / andares, zero = topo - altura;
     const partes = encosta ? Math.max(1, Math.min(vaos, 6, Math.ceil(Math.abs(chao(p) - chao(q)) / pd - 0.4))) : 1;
     for (let w = 0; w < partes; w++) {
       const i1 = Math.round((vaos * w) / partes), i2 = Math.round((vaos * (w + 1)) / partes), t1 = vaos ? i1 / vaos : 0, t2 = vaos ? i2 / vaos : 1;
@@ -168,6 +176,14 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
     }
   }
   if (k === RUINA) return;
+  // Faixa com a cor da marca no cimo da parede
+  if (x.m && k === LOJA && !jardim) for (let i = 0; i < fora.length; i++) {
+    const p = fora[i], q = fora[(i + 1) % fora.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [(q[1] - p[1]) / l, 0, -(q[0] - p[0]) / l], c = hex(parseInt(x.m.slice(1), 16) + 1), e = 0.14, h = Math.min(1.3, altura * 0.14);
+    if (l < 2) continue;
+    const v = [[p, topo - h], [q, topo - h], [q, topo + 0.1], [p, topo + 0.1]].map(([a, y]) => m.v(a[0] + n[0] * e, y, a[1] + n[2] * e, ...n, c, CEGA)); m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]);
+  }
+  if (x.v) { tampa(m, aneis, topo, telha, TETO_VIDRO, () => 0, r.u); return; }
+  if (x.o === 'oval') OBRAS.oval(m, { fora, topo, u: r.u });
   const simples = aneis.length === 1 && s / r.s > 0.86 && fora.length < 6;
   if (forma === 5 || forma === 4 || forma === 6) return telhadoEmPonta(m, fora, topo, telha, rh || (forma === 5 ? W * 0.5 : Math.min(W * 0.5, 12)), forma === 5, forma === 5 ? LISO : TELHA);
   if ((forma === 7 && s / r.s > 0.7) || ((forma === 1 || forma === 2) && simples)) telhadoSimples(m, r, topo, telha, forma, rh || (forma === 7 ? W * 0.25 : Math.min(W * (k === IGREJA ? 0.36 : 0.27), k === IGREJA ? 6 : 3.6)), fachada, atravessado);
@@ -176,23 +192,58 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
     const e = (rh || Math.min(max / 10 * (k === IGREJA ? 0.7 : 0.54), k === IGREJA ? 6 : 4)) / max;
     for (const f of aguas) { const v = f.map((i) => { const [x, z] = passar(pontos[i * 3], pontos[i * 3 + 1]); return [x, topo + pontos[i * 3 + 2] * e, z]; }); if (v.length === 3 || convexo(v)) face(m, v, telha, TELHA); else faceLivre(m, v, telha, TELHA); }
   } else {
-    tampa(m, aneis, topo - murete, telha, forma === 0 && !(k === CASA && !corTelhado && s < 90) ? LISO : TELHA, alem);
+    const plano = jardim || x.r ? LISO : k === PARQUE || x.p ? LUGARES : k === CHAPA || (k === NAVE && s > 300) ? TETO_CHAPA : s > 220 ? LAJE : LISO;
+    tampa(m, aneis, topo - murete, telha, forma === 0 && !(k === CASA && !corTelhado && s < 90) ? plano : TELHA, alem, r.u);
     // Coberturas grandes: claraboias em fila e caixas de ar condicionado, para não serem um plano liso
-    if (detalhe && murete && !jardim && s > 380 && W > 14) {
+    if (detalhe && murete && !jardim && !x.r && !x.p && k !== PARQUE && s > 380 && W > 14) {
       const { u, x1, x2, y1, y2 } = r, em = (x, y) => [x * u[0] - y * u[1], x * u[1] + y * u[0]], caixa = (x, y, a, b, h, c, t) => { const q = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, j]) => em(x + i, y + j)); if (q.every((p) => dentroDe(p, fora) && !aneis.slice(1).some((f) => dentroDe(p, f)))) bloco(m, q, topo - 0.7, topo - murete + h, c, t); };
       const passo = Math.max(9, Math.sqrt(s) / 4);
       for (let x = x1 + passo / 2; x < x2; x += passo) for (let y = y1 + passo / 2; y < y2; y += passo) { const h = sorte(x, y); if (h < 0.45) caixa(x, y, 2.4, 0.9, 0.55, VIDRO, VIDRO); else if (h < 0.68) caixa(x, y, 1.1, 0.8, 1.2, AR, AR); }
     }
     // Casa das máquinas do elevador
-    if (murete && andares > 4 && W > 9 && k < NAVE + 3 && !jardim) { const x = 2 + h0 * 1.5, z = 2 + h1 * 2, u = r.u, q = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([a, b]) => [centro[0] + a * u[0] - b * u[1], centro[1] + a * u[1] + b * u[0]]); if (dentroDe(centro, fora)) bloco(m, q, topo - 0.6, topo + 2.3, fachada, telha); }
+    if (murete && andares > 4 && W > 9 && (k < NAVE + 3 || k > CHAPA || k === FITAS || k === VIDRACA) && !jardim) { const x = 2 + h0 * 1.5, z = 2 + h1 * 2, u = r.u, q = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([a, b]) => [centro[0] + a * u[0] - b * u[1], centro[1] + a * u[1] + b * u[0]]); if (dentroDe(centro, fora)) bloco(m, q, topo - 0.6, topo + 2.3, fachada, telha); }
   }
   // Chaminés, uma em cada três casas
   if (detalhe && (k === CASA) && forma === 1 && h1 > 0.62 && W > 5) { const x = centro[0] + r.u[0] * W * 0.2, z = centro[1] + r.u[1] * W * 0.2; if (dentroDe([x, z], fora)) bloco(m, [[-0.45, -0.35], [0.45, -0.35], [0.45, 0.35], [-0.45, 0.35]].map(([a, b]) => [x + a * r.u[0] - b * r.u[1], z + a * r.u[1] + b * r.u[0]]), topo, topo + Math.min(W * 0.27, 3.4) + 0.9, fachada, telha); }
 }
 const dentroDe = (p, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; };
-function bloco(m, q, y1, y2, c, c2) {
-  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, 0, -(b[0] - a[0]) / l], v = [m.v(a[0], y1, a[1], ...n, c, CEGA), m.v(b[0], y1, b[1], ...n, c, CEGA), m.v(b[0], y2, b[1], ...n, c, CEGA), m.v(a[0], y2, a[1], ...n, c, CEGA)]; m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
+function bloco(m, q, y1, y2, c, c2, t = CEGA) {
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, 0, -(b[0] - a[0]) / l], v = [m.v(a[0], y1, a[1], ...n, c, t), m.v(b[0], y1, b[1], ...n, c, t, Math.round(l / 1.6)), m.v(b[0], y2, b[1], ...n, c, t, Math.round(l / 1.6), 1), m.v(a[0], y2, a[1], ...n, c, t, 0, 1)]; m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
   tampa(m, [q], y2, c2, LISO);
+}
+const OBRAS = obras({ face, tampa, bloco, area, cor, tipos: { CEGA, LISO, LAJE, LUGARES, VIDRO: TETO_VIDRO, CHAPA: TETO_CHAPA, VIDRACA, FITAS, PARQUE, parede } });
+// O mercado do Bom Sucesso tem a nave desenhada em metros a partir de um ponto do mapa
+let passarDe = () => null;
+// Em que parede fica o letreiro: a maior das que dão para a rua. Os edifícios grandes têm outro, noutro lado
+function ondeFica(l, ruas, longeDe = null) {
+  let melhor = null;
+  for (let i = 0; i < l.fora.length; i++) {
+    const p = l.fora[i], q = l.fora[(i + 1) % l.fora.length], c = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (c < 7) continue;
+    const n = [(q[1] - p[1]) / c, -(q[0] - p[0]) / c], x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2;
+    if (longeDe && n[0] * longeDe.n[0] + n[1] * longeDe.n[1] > 0.4) continue;
+    if (dentroDe([x + n[0] * 3, z + n[1] * 3], l.fora)) continue;
+    let d = 80; for (const [a, b] of ruas) { const dx = a - x, dz = b - z; if (dx * n[0] + dz * n[1] > 0) d = Math.min(d, Math.hypot(dx, dz)); }
+    const nota = Math.min(c, 45) - d * 0.9;
+    if (!melhor || nota > melhor.nota) melhor = { nota, x, z, n, c };
+  }
+  return melhor;
+}
+function porLetreiros(m, lista, t, paraMetros) {
+  const c = t.layers.transportation, ruas = [], sai = [];
+  if (!lista.length) return sai;
+  for (let i = 0; i < (c?.length ?? 0); i++) { const f = c.feature(i); if (f.type === 2 && /minor|primary|secondary|tertiary|trunk|service/.test(f.properties.class)) for (const l of f.loadGeometry()) for (let j = 1; j < l.length; j++) { const a = l[j - 1], b = l[j], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 30)); for (let k = 0; k <= n; k++) ruas.push(paraMetros(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n)); } }
+  for (const l of lista) {
+    const um = ondeFica(l, ruas), dois = um && l.altura > 11.5 ? ondeFica(l, ruas, um) : null;
+    for (const o of [um, dois]) {
+    if (!o) continue;
+    const alt = Math.min(6, Math.max(1.9, l.altura * 0.27)), larg = Math.min(o.c * 0.9, l.t.length * alt * 0.62 + alt);
+    sai.push({ t: l.t, m: l.m, x: o.x + o.n[0] * 2, z: o.z + o.n[1] * 2, y: l.topo - Math.min(1.5, l.altura * 0.14) - alt * 0.5 - 0.3, n: o.n, alt: Math.min(alt, larg / (l.t.length * 0.5)), larg });
+    // Entrada: caixa de vidro com pala, por baixo do letreiro
+    if (l.altura < 25) { const e = [-o.n[1], o.n[0]], w = Math.min(o.c * 0.3, 7), q = (a, b) => [[-a, -1], [a, -1], [a, b], [-a, b]].map(([i, j]) => [o.x + e[0] * i + o.n[0] * j, o.z + e[1] * i + o.n[1] * j]), r = q(w, 1.6), ch = l.min; if (area(r) < 0) r.reverse(); const p = q(w + 1.2, 3.4); if (area(p) < 0) p.reverse(); const k = Math.min(3.6, l.altura * 0.5); bloco(m, r, ch - 1.5, ch + k, cor('#93aeb9'), VIDRO, parede(VIDRACA)); bloco(m, p, ch + k, ch + k + 0.4, cor('#e9e7e0'), cor('#e9e7e0')); }
+    }
+  }
+  return sai;
 }
 const convexo = (v) => { let s = 0; for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length], c = v[(i + 2) % v.length], k = (b[0] - a[0]) * (c[2] - b[2]) - (b[2] - a[2]) * (c[0] - b[0]); if (Math.abs(k) < 1e-3) continue; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); } return true; };
 // Uma água com reentrâncias: triângulos vistos de cima, mas com uma só inclinação
@@ -374,9 +425,26 @@ function prisma(m, x, y, z, r, h, c) {
   for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, b = ((i + 1) / 3) * Math.PI * 2, n = (a + b) / 2, v = [[a, 0], [b, 0], [b, h], [a, h]].map(([q, s]) => m.v(x + Math.cos(q) * r, y + s, z + Math.sin(q) * r, Math.cos(n), 0, Math.sin(n), c, LISO)); m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
 }
 
+// Arruma os triângulos em 16 pedaços do quadrado, para a página só desenhar os que estão à vista
+function partir(o, x0, z0, lado) {
+  const N = 4, n = o.ind.length / 3, onde = new Uint8Array(n), conta = new Uint32Array(N * N + 1), { pos, ind } = o;
+  const cel = (v, a) => Math.max(0, Math.min(N - 1, Math.floor(((v - a) / lado) * N)));
+  for (let i = 0; i < n; i++) { const p = ind[i * 3] * 3; onde[i] = cel(pos[p + 2], z0) * N + cel(pos[p], x0); conta[onde[i] + 1]++; }
+  for (let i = 0; i < N * N; i++) conta[i + 1] += conta[i];
+  const novo = new Uint32Array(ind.length), vai = conta.slice(), pedacos = [];
+  for (let i = 0; i < n; i++) { const k = vai[onde[i]]++ * 3; novo[k] = ind[i * 3]; novo[k + 1] = ind[i * 3 + 1]; novo[k + 2] = ind[i * 3 + 2]; }
+  for (let c = 0; c < N * N; c++) {
+    if (conta[c] === conta[c + 1]) continue;
+    const a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity];
+    for (let i = conta[c] * 3; i < conta[c + 1] * 3; i++) for (let k = 0; k < 3; k++) { const v = pos[novo[i] * 3 + k]; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v; }
+    pedacos.push([conta[c] * 3, (conta[c + 1] - conta[c]) * 3, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2]);
+  }
+  o.ind = novo; o.pedacos = pedacos;
+  return o;
+}
 self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite, detalhe } }) => {
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=3`), altitudes(x, y)]);
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=4`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);
@@ -393,12 +461,15 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
       const apoio = e.some((q) => { if (q === b || q[1] >= b[1] || q[2] < b[1] - 15) return false; const r = []; for (let i = 0; i < q[9][0].length; i += 2) r.push([q[9][0][i], q[9][0][i + 1]]); return prova.some((p) => dentroDe(p, r)); });
       if (!apoio) b[1] = 0;
     }
-    for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe);
+    const letreiros = [], [bx, bz] = pontoDe([-8.62915, 41.15586]);
+    passarDe = () => ([a, b]) => [bx + a, bz + b];
+    for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe, letreiros);
+    const placas = porLetreiros(m, letreiros, t, paraMetros);
     // Primeiro as árvores que estão no mapa, uma a uma; depois as das matas e jardins
     const salto = Math.max(1, a.length / 2 / limite);
     for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
-    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = m.fim();
-    self.postMessage({ chave, ...o, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
+    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = partir(m.fim(), x0, z0, lado);
+    self.postMessage({ chave, ...o, placas, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }
 };

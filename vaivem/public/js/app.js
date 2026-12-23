@@ -49,6 +49,9 @@ const pronto = (async () => {
     minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: true },
     locale: { 'Map.Title': 'Mapa 3D do Porto' },
   });
+  // O relevo vinha com quatro vezes mais triângulos do que os nossos dados têm de pormenor
+  const chaoLeve = () => { if (mapa.terrain) mapa.terrain.meshSize = 64; };
+  mapa.on('terrain', chaoLeve); chaoLeve();
   mapa.setPadding(margem());
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   window.__mapa = mapa;
@@ -67,7 +70,7 @@ const pronto = (async () => {
   $('#espera').textContent = '';
   setTimeout(() => $('.capa')?.closest('picture').remove(), 1200);
   agulha();
-  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=5'), import('/js/monumentos.js')]);
+  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=6'), import('/js/monumentos.js')]);
   monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel });
   mapa.addLayer(monumentos, 'paragens');
   // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
