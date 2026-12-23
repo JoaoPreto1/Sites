@@ -64,7 +64,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=8');
+  const processo = new Worker('/vendor/casas.worker.js?v=9');
   const quadrados = new Map(), maximo = movel ? 6 : 14, grupo = new T.Group();
   grupo.userData.sombra = true;
   cena.add(grupo);

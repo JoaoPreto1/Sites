@@ -1,5 +1,7 @@
 // Os monumentos com história, modelados à mão em metros reais sobre a planta de cada um.
 // Simplificados: as proporções gerais estão certas, os ornamentos são sugeridos.
+import { palacios } from '/js/palacios.js';
+
 export function antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, obra, sitio, xz }) {
   const G = { granito: mat('#b3a896'), claro: mat('#cdc3b1'), cal: mat('#efe9dc'), telha: mat('#c06f4d'), ardosia: mat('#5d6b78'), escuro: mat('#39424c'), vidro: mat('#6f8fa3'), ferro: mat('#5f7d72'), bronze: mat('#7d9a8a'), pedra: mat('#978d7e'), madeira: mat('#7a5638'), azulejo: mat('#5b85bd'), ouro: mat('#d8b45a') };
   const caixa = (g, x, y, z, lx, ly, lz, m, ry = 0) => { const o = peca(new T.BoxGeometry(lx, ly, lz), m, g); o.position.set(x, y + ly / 2, z); o.rotation.y = ry; return o; };
@@ -34,6 +36,9 @@ export function antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, 
     for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { caixa(g, x - lx / 2 + 0.25 + (i / n) * (lx - 0.5), y + 0.7, z + s * (lz / 2 - 0.25), 0.25, 0.9, 0.25, G.claro); caixa(g, x + s * (lx / 2 - 0.25), y + 0.7, z - lz / 2 + 0.25 + (i / n) * (lz - 0.5), 0.25, 0.9, 0.25, G.claro); }
   };
   const merloes = (g, x1, z1, x2, z2, y, m = G.granito) => { const d = Math.hypot(x2 - x1, z2 - z1), n = Math.max(2, Math.round(d / 2)), a = Math.atan2(-(z2 - z1), x2 - x1); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, o = caixa(g, x1 + (x2 - x1) * t, y, z1 + (z2 - z1) * t, 1.05, 1.5, 0.7, m, a); void o; } };
+
+  const pecas = { G, caixa, rolo, torno, aguas, piramide, vao, disco, cruz, urna, cimalha, varanda };
+  palacios({ T, mat, peca, obra, sitio, pecas });
 
   /* ---------- Igreja e Torre dos Clérigos ---------- */
   obra('clerigos', () => {
@@ -192,6 +197,7 @@ export function antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, 
 
   /* ---------- Torre da Câmara Municipal ---------- */
   obra('camara-municipal', () => {
+    pecas.camara();
     const g = sitio(-16.5, 0, -321.8, -9.5), b = 87;
     caixa(g, 0, b, 0, 12.4, 37, 12.4, G.claro); cimalha(g, 0, b + 37, 0, 13.8, 13.8); caixa(g, 0, b + 37.8, 0, 10.4, 11, 10.4, G.claro); varanda(g, 0, b + 48.8, 0, 12, 12);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { caixa(g, sx * 5, b + 30, sz * 5, 2, 18.8, 2, G.granito); urna(g, sx * 5.2, b + 49.5, sz * 5.2, 1.3); }
