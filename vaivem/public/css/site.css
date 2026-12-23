@@ -380,3 +380,5 @@ details[open] > summary::before { rotate: 45deg; }
 .lingua { flex: none; min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--azul); text-decoration: none; }
 .lingua:hover { background: var(--azul-claro); }
 .procura:has(#limpar:not([hidden])) .lingua, [data-folha="baixo"] .lingua { display: none; }
+.estacao-ano { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 14.5px; }
+.estacao-ano select { min-height: 44px; }

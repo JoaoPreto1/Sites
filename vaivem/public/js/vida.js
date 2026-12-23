@@ -38,7 +38,7 @@ export function vida(camada, mapa, dados, { movel, calmo, luz }) {
     casco([[-15, 2.7, 0.2, 1.7], [-12, 3.1, -0.4, 1.7], [8, 3.1, -0.4, 1.7], [12.5, 1.9, -0.1, 1.95], [16, 0.15, 0.7, 2.3]], branco, clara),
     solido(T, [[-2, 2.75, 0, 22, 2.1, 5.2, branco], [-2, 2.95, 0, 21.4, 1.05, 5.28, vidro], [-2, 3.95, 0, 23, 0.2, 5.7, branco], [7, 4.85, 0, 3, 1.6, 3.2, branco], [8.2, 5.05, 0, 0.8, 0.8, 3.24, vidro], [-6, 6, 0, 13, 0.14, 5, azul], ...[-12, -6, 0].flatMap((x) => [-2.3, 2.3].map((z) => [x, 5, z, 0.12, 2, 0.12, branco])), [-2, 1.45, 0, 26, 0.28, 6.24, azul]]),
   ]);
-  const quantos = movel ? 3 : 5, monte = (g, m, n) => { const o = new T.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.instanceMatrix.setUsage(T.DynamicDrawUsage); cena.add(o); return o; };
+  const quantos = movel ? 3 : 5, monte = (g, m, n) => { const o = new T.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.userData.reflete = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); cena.add(o); return o; };
   const cascos = monte(rabelo, lambert(), ATRACADOS + quantos), velas = monte(pano, new T.MeshLambertMaterial({ side: T.DoubleSide }), ATRACADOS + quantos), brancos = monte(passeio, lambert(), quantos);
   // A esteira atrás de quem navega
   const rasto = (() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -46, 0, -9, -30, 0, -3, 0, 0, 0, -30, 0, 3, -46, 0, 9], 3)); return monte(g, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide }), quantos); })();
@@ -75,7 +75,7 @@ export function vida(camada, mapa, dados, { movel, calmo, luz }) {
   let ativos = [];
   camada.cada.push((mpp) => {
     const zoom = mapa.getZoom(), agora = performance.now() / 1000, [cx, cz] = xz(mapa.getCenter().toArray()), alcance = mpp * Math.max(innerWidth, innerHeight) * 1.7, dentro = (x, z) => Math.hypot(x - cx, z - cz) < alcance;
-    const mostra = visivel && zoom >= 13.6, balanco = calmo.matches ? 0 : 1, e = Math.max(1, Math.min(2.4, mpp * 1.1)), agua = 0.35;
+    const mostra = visivel && zoom >= 13.6, balanco = calmo.matches ? 0 : 1, e = Math.max(1, Math.min(2.4, mpp * 1.1)), agua = 0.45;
     let nc = 0, nb = 0, nr = 0, ne = 0;
     if (mostra) for (const b of parados) if (dentro(b.x, b.z)) { por(cascos, nc, b.x, agua + balanco * 0.07 * Math.sin(agora * 0.9 + b.n * 2), b.z, rumoCais, balanco * 0.018 * Math.sin(agora * 0.7 + b.n), 1); velas.setMatrixAt(nc, mat); velas.setColorAt(nc++, eC.set(VELAS[b.n])); }
     // À noite só ficam os do cais

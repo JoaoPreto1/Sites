@@ -405,6 +405,10 @@ async function ligarVida() {
     const m = await import('/js/vida.js');
     vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico').then((d) => (acertarHoras(d), d)), { movel, calmo, luz: () => luz.estado() });
     window.__vida = vivo;
+    const e = await import('/js/estacoes.js'), festa = e.natal(monumentos, mapa, { luz: () => luz.estado(), calmo }), qual = $('#estacao-ano');
+    // Sem escolha, é a estação de hoje, e as luzes de Natal só na altura delas
+    const vestir = () => { const v = qual.value; monumentos.estacao(v === '' ? e.estacaoDe(new Date()) : v === '4' ? e.INVERNO : +v); festa.ver(v === '4' || (v === '' && e.eNatal(new Date()))); };
+    qual.onchange = vestir; vestir();
     verTransportes(); aplicarFiltro();
     const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos.`; };
     contar();

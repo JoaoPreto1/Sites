@@ -1,3 +1,4 @@
+import { agua } from '/js/agua.js';
 import { casas } from './casas.js';
 import { antigos } from './antigos.js';
 import { sombras } from './sombras.js';
@@ -207,7 +208,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   const cima = new T.Scene();
   const o = ml.MercatorCoordinate.fromLngLat(ORIGEM, 0), s = o.meterInMercatorCoordinateUnits();
   base.makeTranslation(o.x, o.y, 0).scale(new T.Vector3(s, -s, s)).multiply(new T.Matrix4().makeRotationX(Math.PI / 2));
-  let sombra, estado = { e: inicial, p: paleta };
+  let sombra, rio, estado = { e: inicial, p: paleta };
   // Direção para o sol, com o norte para trás (z negativo)
   const dirDe = ({ alt, az }) => { const a = az * RAD, h = alt * RAD; return new T.Vector3(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)); };
   const luz = (e, p) => {
@@ -216,8 +217,12 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     sol.position.copy(estado.dir); sol.intensity = 0.4 + 2 * e.sol * (1 - e.k); ceu.intensity = 0.75 + 1.05 * (1 - e.k);
     sol.color.set('#fff6e6').lerp(new T.Color('#ff9a4d'), e.quente * 0.8);
     bairro?.pintar(e, p.nevoa, estado.dir);
+    rio?.pintar(e, p, estado.dir);
     sombra?.sol(estado.dir, e.sol * (1 - e.k * 0.8));
   };
+  // Há água por perto? O meio do Douro, ponto a ponto, e o mar para lá da Foz
+  const DOURO = [[-8.672, 41.1482], [-8.655, 41.1482], [-8.64, 41.1475], [-8.632, 41.1451], [-8.624, 41.1429], [-8.616, 41.1391], [-8.608, 41.1404], [-8.6, 41.1411], [-8.592, 41.1388], [-8.584, 41.1417], [-8.574, 41.1445]].map(xz);
+  const aVista = () => { const [x, z] = xz(mapa.getCenter().toArray()), r = Math.min(2600, mpp() * Math.max(innerWidth, innerHeight) * 1.3) + 250; return x < -5600 || DOURO.some((p, i) => { const q = DOURO[i + 1]; if (!q) return false; const a = q[0] - p[0], b = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * a + (z - p[1]) * b) / (a * a + b * b))); return Math.hypot(p[0] + a * t - x, p[1] + b * t - z) < r; }); };
   luz(inicial, paleta);
   const camada = {
     id: 'monumentos', type: 'custom', renderingMode: '3d', luz,
@@ -242,8 +247,9 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     dentro(sim) { cima.visible = !sim; fita.material.visible = !sim; bairro.longe(sim ? 9 : 1); mapa.triggerRepaint(); },
     limpo(sim) { cima.visible = !sim; fita.material.visible = !sim; mapa.triggerRepaint(); },
     candeeiros(v) { bairro?.candeeiros(v); mapa?.triggerRepaint(); },
+    estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
     casas: () => bairro?.quantos() ?? 0,
-    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); luz(estado.e, estado.p); },
+    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p); },
     render(gl, a) {
       if (mapa.getZoom() < 10) return;
       bairro.antes(a.defaultProjectionData.mainMatrix);
@@ -252,6 +258,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       fita.material.uniforms.meia.value = Math.max(1.3, e * 2.6); fita.material.uniforms.passo.value = Math.max(9, e * 13);
       viajante.scale.setScalar(Math.max(4, e * 10)); nucleo.scale.setScalar(Math.max(2.8, e * 7));
       for (const f of cada) f(e);
+      rio.antes(camara, aVista());
       // De longe só se veem as placas dos números
       if (mapa.getZoom() < 12.5) return;
       if (perto) perto.visible = mapa.getZoom() >= 14;
@@ -260,7 +267,12 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       r3.render(cena, camara);
     },
     // O retrato para as sombras faz-se antes de o mapa começar a desenhar
-    prerender() { if (mapa.getZoom() < 14.2) return; r3.resetState(); sombra.retratar(r3); r3.resetState(); },
+    prerender(gl, a) {
+      if (mapa.getZoom() < 14) return;
+      r3.resetState(); sombra.retratar(r3);
+      rio.refletir(r3, camara, new T.Matrix4().fromArray(a.defaultProjectionData.mainMatrix).multiply(base), aVista());
+      r3.resetState();
+    },
   };
   return camada;
 }

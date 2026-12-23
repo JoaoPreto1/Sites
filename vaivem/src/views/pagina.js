@@ -226,6 +226,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
   <div class="tempo hora-sol"><label for="hora-sol">Ver a cidade às</label><output id="hora-sol-valor" for="hora-sol"></output><input id="hora-sol" type="range" min="0" max="1435" step="5"></div>
   <p class="nota" id="sol-hoje"></p>
   <label class="troca"><input type="checkbox" id="ver-tempo" checked><span>Mostrar chuva e nevoeiro</span></label>
+  <label class="estacao-ano"><span>Estação do ano</span><select id="estacao-ano"><option value="">A de agora</option><option value="0">Primavera</option><option value="1">Verão</option><option value="2">Outono</option><option value="3">Inverno</option><option value="4">Natal nos Aliados</option></select></label>
 </section>
 </main>
 <noscript><p class="sem-js">O mapa 3D precisa de JavaScript para funcionar.</p></noscript>

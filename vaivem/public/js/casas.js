@@ -7,7 +7,7 @@ uniform float longe;
 void main() { vCor = cor; vN = normal; vUv = uv; vP = position; gl_Position = projectionMatrix * vec4(position, 1.0); vD = gl_Position.w / longe; }`;
 const FRAGMENTO = `
 varying vec4 vCor; varying vec3 vN; varying vec2 vUv; varying float vD; varying vec3 vP;
-uniform float noite, janelas, quente, claro, denso; uniform vec3 nevoa, dirSol;
+uniform float estacao, noite, janelas, quente, claro, denso; uniform vec3 nevoa, dirSol;
 ${LER_SOMBRA}
 float sorte(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float caixa(vec2 p, vec2 m, vec2 s) { vec2 d = smoothstep(m + s, m - s, abs(p)); return d.x * d.y; }
@@ -73,14 +73,25 @@ void main() {
     float f = fwidth(vUv.x);
     c *= 1.0 - 0.13 * (1.0 - smoothstep(0.12, 0.4, f)) * smoothstep(0.1, 0.9, abs(fract(vUv.x * 1.6) - 0.5) * 2.0);
   }
+  // Árvores: a folha caduca muda com a estação; no inverno ficam os ramos
+  if (tipo > 2.5) {
+    float qual = vUv.x, h = vUv.y, perto = 1.0 - smoothstep(0.4, 1.2, fwidth(vP.y));
+    vec3 cel = floor(vP * 2.2); float folha = sorte(cel.xz + cel.y * 3.7);
+    if (qual < 0.5) {
+      if (estacao > 2.5) { c = mix(vec3(0.50, 0.43, 0.36), vec3(0.62, 0.54, 0.45), h); if (perto > 0.5 && folha < 0.56) discard; }
+      else if (estacao > 1.5) { c = h < 0.3 ? vec3(0.86, 0.66, 0.24) : h < 0.62 ? vec3(0.85, 0.49, 0.20) : h < 0.82 ? vec3(0.72, 0.32, 0.18) : mix(c, vec3(0.75, 0.66, 0.28), 0.6); }
+      else if (estacao < 0.5) c = h < 0.12 ? vec3(0.93, 0.72, 0.80) : h < 0.18 ? vec3(0.66, 0.55, 0.84) : mix(c, vec3(0.66, 0.83, 0.42), 0.4);
+    }
+    c *= 0.88 + 0.24 * mix(0.5, folha, perto);
+  }
   vec3 dia = c * (0.66 * vec3(0.95, 0.99, 1.06) + mix(0.13, 0.46 * sol, claro) * mix(vec3(1.06, 1.0, 0.9), vec3(1.5, 0.95, 0.55), quente)) + brilho * 0.4 * (1.0 - noite);
   vec3 escuro = c * vec3(0.24, 0.29, 0.40) * (0.8 + 0.4 * n.y) + brilho * 0.85;
   gl_FragColor = vec4(mix(mix(dia, escuro, noite), nevoa, smoothstep(2.0 - denso * 0.75, 6.5 - denso * 2.0, vD) * (0.85 + denso * 0.07)), 1.0);
 }`;
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
-  const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=12');
+  const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
+  const processo = new Worker('/vendor/casas.worker.js?v=13');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
@@ -91,7 +102,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   });
   const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]], acesos = new T.Group();
   let verLuzes = true;
-  acesos.renderOrder = 5; cena.add(acesos);
+  acesos.renderOrder = 5; acesos.userData.reflete = true; cena.add(acesos);
   const acender = (l) => {
     const n = l.length / 3, pos = new Float32Array(n * 24), canto = new Float32Array(n * 16), qual = new Float32Array(n * 8), ind = new Uint32Array(n * 12);
     for (let i = 0; i < n; i++) for (let q = 0; q < 2; q++) CANTOS.forEach(([a, b], k) => { const v = i * 8 + q * 4 + k; pos.set(q ? [l[i * 3], l[i * 3 + 1] + 4.95, l[i * 3 + 2]] : [l[i * 3] + a * 8, l[i * 3 + 1] + 0.45, l[i * 3 + 2] + b * 8], v * 3); canto.set([a, b], v * 2); qual[v] = q; if (!k) ind.set([v, v + 1, v + 2, v, v + 2, v + 3], (i * 2 + q) * 6); });
@@ -147,7 +158,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
   let vezes = 1;
-  return { pintar, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
+  return { pintar, estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
     grupo.visible = mapa.getZoom() >= 14;
     acesos.visible = grupo.visible && verLuzes && luzes.uniforms.noite.value > 0; luzes.uniforms.ecra.value = mapa.getCanvas().clientHeight / mapa.getCanvas().clientWidth;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso

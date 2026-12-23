@@ -198,13 +198,35 @@ function faceLivre(m, v, c, tipo) {
   for (let i = 0; i < t.length; i += 3) face(m, [v[t[i]], v[t[i + 1]], v[t[i + 2]]], c, tipo);
 }
 
-function arvore(m, x, y, z, raio, c) {
-  const alt = raio * 2.3, aneis = [[0.32, 0.82], [0.72, 0.78]], base = m.v(x, y + alt * 0.12, z, 0, -1, 0, c, COPA), linhas = [];
-  aneis.forEach(([h, r], k) => { const l = []; for (let i = 0; i < 6; i++) { const a = ((i + k / 2) / 6) * Math.PI * 2, s = Math.sin(a), q = Math.cos(a); l.push(m.v(x + q * raio * r, y + alt * h, z + s * raio * r, q * 0.8, k ? 0.6 : -0.1, s * 0.8, c, COPA)); } linhas.push(l); });
-  const cimo = m.v(x, y + alt, z, 0, 1, 0, c, COPA), [a, b] = linhas;
+// Quatro árvores: folha caduca (plátano, tília), folha que não cai, pinheiro-manso e palmeira.
+// O uv diz ao desenho qual é e dá-lhe um número à sorte, para as cores de cada estação.
+const [CADUCA, PERENE, PINHEIRO, PALMEIRA] = [0, 1, 2, 3], TRONCO = cor('#7b6653'), TRONCO_PINHO = cor('#8a5f47'), RAMO = cor('#5f8a45'), PINHO = cor('#4a7a45');
+function tronco(m, x, y, z, r, h, c) {
+  const v = []; for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2, q = Math.cos(a), s = Math.sin(a); v.push([m.v(x + q * r, y, z + s * r, q, 0, s, c, LISO), m.v(x + q * r * 0.7, y + h, z + s * r * 0.7, q, 0, s, c, LISO)]); }
+  for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; m.t(a[0], b[0], b[1]); m.t(a[0], b[1], a[1]); }
+}
+function copa(m, x, y, z, raio, alt, aneis, c, qual, h) {
+  const base = m.v(x, y, z, 0, -1, 0, c, COPA, qual, h), linhas = aneis.map(([q, r], k) => { const l = []; for (let i = 0; i < 6; i++) { const a = ((i + k / 2) / 6 + h) * Math.PI * 2, s = Math.sin(a), o = Math.cos(a), R = raio * r * (0.86 + 0.28 * sorte(i + k * 7, h * 91)); l.push(m.v(x + o * R, y + alt * q, z + s * R, o * 0.8, q > 0.5 ? 0.6 : -0.1, s * 0.8, c, COPA, qual, h)); } return l; });
+  const cimo = m.v(x, y + alt, z, 0, 1, 0, c, COPA, qual, h), [a, b] = linhas;
   for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; m.t(base, a[i], a[j]); m.t(a[i], a[j], b[i]); m.t(a[j], b[j], b[i]); m.t(b[i], b[j], cimo); }
 }
-
+function arvore(m, x, y, z, raio, c, qual = CADUCA) {
+  const h = sorte(x, z);
+  if (qual === PALMEIRA) {
+    const alto = 6 + h * 5, t = y + alto; tronco(m, x, y, z, 0.32, alto, TRONCO);
+    for (let i = 0; i < 9; i++) {
+      const a = ((i + h) / 9) * Math.PI * 2, q = Math.cos(a), s = Math.sin(a), l = 0.42, p = (d, dy, e) => m.v(x + q * d - s * l * e, t + dy, z + s * d + q * l * e, q * 0.35, 0.9, s * 0.35, RAMO, COPA, qual, h);
+      const n = p(0, 0, 0), a1 = p(1.5, 0.75, 1), a2 = p(1.5, 0.75, -1), b1 = p(2.7, 0.1, 0.9), b2 = p(2.7, 0.1, -0.9), f = p(3.5, -1.2, 0);
+      m.t(n, a1, a2); m.t(a1, b1, a2); m.t(a2, b1, b2); m.t(b1, f, b2);
+    }
+    return;
+  }
+  if (qual === PINHEIRO) { const alto = raio * 2.2; tronco(m, x, y, z, 0.28, alto, TRONCO_PINHO); return copa(m, x, y + alto * 0.86, z, raio * 1.25, raio * 1.05, [[0.28, 1], [0.7, 0.72]], PINHO, qual, h); }
+  const pe = raio * (qual === CADUCA ? 0.8 : 0.45); tronco(m, x, y, z, 0.2 + raio * 0.04, pe + raio * 0.5, TRONCO);
+  copa(m, x, y + pe, z, raio, raio * 1.9, [[0.3, 0.92], [0.7, 0.8]], c, qual, h);
+}
+// Junto ao mar há palmeiras, nas matas pinheiros, nas ruas quase só folha caduca
+const especie = (x, z, h, onde) => (x < -4300 && z > -2600 && onde !== 'mata' ? (h < 0.45 ? PALMEIRA : h < 0.7 ? PERENE : CADUCA) : onde === 'mata' ? (h < 0.34 ? PINHEIRO : h < 0.72 ? PERENE : CADUCA) : onde === 'jardim' ? (h < 0.1 ? PINHEIRO : h < 0.45 ? PERENE : CADUCA) : h < 0.22 ? PERENE : CADUCA);
 function arvores(m, t, paraMetros, chao, porMetro, limite) {
   const g = new OffscreenCanvas(GRELHA, GRELHA).getContext('2d', { willReadFrequently: true }), k = GRELHA / 4096;
   g.scale(k, k);
@@ -221,16 +243,16 @@ function arvores(m, t, paraMetros, chao, porMetro, limite) {
     const px = x + sorte(x, y) * passo, py = y + sorte(y, x) * passo;
     if (px >= 4096 || py >= 4096) continue;
     const i = (Math.floor(py * k) * GRELHA + Math.floor(px * k)) * 4, verde = d[i] / 255, h = sorte(px, py);
-    if (verde) { if (h < verde * 0.5) sitios.push([px, py, 1]); continue; }
+    if (verde) { if (h < verde * 0.5) sitios.push([px, py, 1, verde > 0.9 ? 'mata' : 'jardim']); continue; }
     // Sem nada marcado no mapa: mato nas escarpas e uma ou outra árvore nos quintais
     if (d[i + 3] || h > 0.4) continue;
     const [mx, mz] = paraMetros(px, py), a = chao([mx, mz]), decl = Math.hypot(chao([mx + 5, mz]) - a, chao([mx, mz + 5]) - a) / 5;
-    if (a > 5 && (decl > 0.42 ? h < 0.4 : h < 0.05)) sitios.push([px, py, decl > 0.42 ? 0.62 : 0.85]);
+    if (a > 5 && (decl > 0.42 ? h < 0.4 : h < 0.05)) sitios.push([px, py, decl > 0.42 ? 0.62 : 0.85, decl > 0.42 ? 'mato' : 'quintal']);
   }
   const salto = Math.max(1, sitios.length / limite);
   for (let i = 0; i < sitios.length; i += salto) {
-    const [px, py, e] = sitios[Math.floor(i)], [x, z] = paraMetros(px, py), h = sorte(px, py * 3);
-    arvore(m, x, chao([x, z]) - 0.3, z, (2 + h * 2.3) * e, COPAS[Math.floor(sorte(py, px * 7) * COPAS.length)]);
+    const [px, py, e, onde] = sitios[Math.floor(i)], [x, z] = paraMetros(px, py), h = sorte(px, py * 3);
+    arvore(m, x, chao([x, z]) - 0.3, z, (2 + h * 2.3) * e, COPAS[Math.floor(sorte(py, px * 7) * COPAS.length)], onde === 'mato' ? PERENE : especie(x, z, sorte(px * 5, py), onde));
   }
 }
 
@@ -301,7 +323,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe);
     // Primeiro as árvores que estão no mapa, uma a uma; depois as das matas e jardins
     const salto = Math.max(1, a.length / 2 / limite);
-    for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length]); }
+    for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
     const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), o = m.fim();
     self.postMessage({ chave, ...o, lampadas }, [lampadas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);

@@ -1,13 +1,13 @@
 // O desenho do mapa: telha, calçada, jardins e rio azul, de dia e de noite.
 export const PALETAS = {
   dia: {
-    terra: '#ebe5d6', relva: '#b5d694', jardim: '#c3dda4', mata: '#8fbf78', campo: '#a4cf7f', cemiterio: '#cfdcc0', areia: '#f3dea6', agua: '#4f9fc9', sombra: '#5d5546', luz: '#ffffff',
+    terra: '#ebe5d6', relva: '#b5d694', jardim: '#c3dda4', mata: '#8fbf78', campo: '#a4cf7f', cemiterio: '#cfdcc0', areia: '#f3dea6', agua: '#4f9fc9', cais: '#d3c9b4', sombra: '#5d5546', luz: '#ffffff',
     passeio: '#d8cfbd', via: '#a3a9ae', viaGrande: '#8f969d', viaRapida: '#7c848c', traco: '#ffffff', calcada: '#e6d5b3', caminho: '#d9c08c', carril: '#6d6259', travessas: '#a89880',
     telhado: '#d98e68', casa: '#d98e68', casaAlta: '#d9d2c4',
     texto: '#2b3036', halo: '#fffdf6', textoAgua: '#0f4766', ceu: '#8fc7ea', horizonte: '#e6f1f4', nevoa: '#dfe9ea', lento: '#ffb000', parado: '#d4152f', selecao: '#1648c8', paragem: '#0b5c8a', historia: '#7a3414',
   },
   noite: {
-    terra: '#1d232c', relva: '#1f3530', jardim: '#22392f', mata: '#1a322b', campo: '#28483a', cemiterio: '#243530', areia: '#3b372d', agua: '#0c2338', sombra: '#04060a', luz: '#33404e',
+    terra: '#1d232c', relva: '#1f3530', jardim: '#22392f', mata: '#1a322b', campo: '#28483a', cemiterio: '#243530', areia: '#3b372d', agua: '#0c2338', cais: '#2c3036', sombra: '#04060a', luz: '#33404e',
     passeio: '#2b323b', via: '#4b525b', viaGrande: '#6d5a3c', viaRapida: '#86683b', traco: '#d9c08c', calcada: '#3a3a38', caminho: '#4a4538', carril: '#6d7078', travessas: '#3b4048',
     telhado: '#4a3936', casa: '#4a3936', casaAlta: '#4b5561',
     texto: '#e3e9ee', halo: '#141a21', textoAgua: '#8fbbd8', ceu: '#0a1220', horizonte: '#24303f', nevoa: '#18202a', lento: '#ffc23d', parado: '#ff5468', selecao: '#7fb0ff', paragem: '#8fd0f5', historia: '#f0b48a',
@@ -84,6 +84,8 @@ export function estilo(p) {
       mancha('campos', 'landuse', classe('pitch', 'stadium', 'playground'), p.campo),
       { id: 'encostas', type: 'hillshade', source: 'encostas', paint: { 'hillshade-shadow-color': p.sombra, 'hillshade-highlight-color': p.luz, 'hillshade-accent-color': p.sombra, 'hillshade-exaggeration': 0.22, 'hillshade-illumination-direction': Math.round(p.azimute ?? 215) % 360 } },
       { id: 'agua', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': p.agua } },
+      // O muro do cais: esconde os dentes que o relevo faz na beira do rio
+      { id: 'cais', type: 'line', source: 'omt', 'source-layer': 'water', minzoom: 14, filter: ['all', ['==', ['get', 'class'], 'river'], ['!=', ['get', 'brunnel'], 'tunnel']], paint: { 'line-color': p.cais, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, 1.6, 20, 102] } },
       mancha('calcada', 'transportation', ['all', ['==', ['geometry-type'], 'Polygon'], classe('path')], p.calcada),
       mancha('telhados', 'building', true, p.telhado, 13),
       vias('caminhos', classe('path', 'track'), p.caminho, larg(0.3, 1, 7), 14.5, [2, 1.2]),
