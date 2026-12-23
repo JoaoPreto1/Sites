@@ -6,20 +6,28 @@ import earcut from 'earcut';
 
 const Z = 14, N = 2 ** Z, GRELHA = 1024, ANDAR = 3.1;
 const cor = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const FACHADAS = ['#f3ead6', '#f3ead6', '#ffffff', '#efd9a7', '#e8c06f', '#d98a5b', '#c9604a', '#e9b9a4', '#a9c4d6', '#5f8fbf', '#b9cfae', '#cfc8ba', '#ded7c8'].map(cor);
+const CENTRO = ['#f3ead6', '#efe4cc', '#f7f4ec', '#f1e7d2', '#efd9a7', '#e8c06f', '#d98a5b', '#b9604c', '#e9b9a4', '#a9c4d6', '#7d9cbb', '#b9cfae', '#cfc8ba', '#8fae9b', '#c4b79e', '#ded7c8'].map(cor);
+const FORA = ['#f7f4ec', '#f3ead6', '#efe9dc', '#ffffff', '#ece2cd', '#e9d3ae', '#e3c3a5', '#d8d3c8', '#dfc79b', '#cfd6d6'].map(cor);
+const ALTOS = ['#f0ece2', '#e4ddcf', '#d9d6cf', '#efe3c8', '#cdc9c1', '#e6cdb0', '#c9b8a4'].map(cor);
 const TELHAS = ['#cb7450', '#bf6a4a', '#d58a62', '#b46248', '#c67d5c', '#b87258'].map(cor);
-const PLANOS = ['#cbc8c0', '#b9bcbd', '#d8d3c6'].map(cor);
+const PLANOS = ['#c6c3bb', '#b4b7b8', '#d2cdc0', '#a9a9a4'].map(cor);
 const COPAS = ['#5f9a4c', '#74ad57', '#4d8747', '#8ab860'].map(cor);
 const GRANITO = cor('#c4b79e');
-const PAREDE = 0, TELHA = 85, LISO = 170, COPA = 255;
+const TELHA = 85, LISO = 170, COPA = 255;
+// O que é cada edifício, tal como em scripts/edificios.mjs. A parede guarda o número para o desenho das janelas.
+const [CASA, PREDIO, NAVE, IGREJA, PUBLICO, ANEXO, COBERTO, RUINA, NOBRE] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const parede = (estilo) => estilo * 5, CEGA = parede(ANEXO);
 // [longitude, latitude, raio em metros]
 const DE_GRANITO = [[-8.61440, 41.14575, 45], [-8.61121, 41.1428, 40], [-8.61085, 41.14985, 45], [-8.60960, 41.14550, 50], [-8.6158, 41.14135, 35]];
-const TIRAR = [[-8.63078, 41.15888, 30], [-8.58375, 41.1618, 60], [-8.62589, 41.14682, 30]];
+// Aqui estão os modelos feitos à mão, por isso as casas do mapa saem
+const TIRAR = [[-8.63078, 41.15888, 30], [-8.58375, 41.1618, 60], [-8.62589, 41.14682, 30],
+  ...[[-8.614634, 41.14566, 6], [-8.614437, 41.145723, 7], [-8.614234, 41.145768, 9], [-8.614043, 41.145813, 13], [-8.6139, 41.145858, 7], [-8.611323, 41.142782, 36], [-8.610512, 41.145561, 9], [-8.610512, 41.145822, 8], [-8.610297, 41.145804, 19], [-8.610357, 41.145354, 18], [-8.609939, 41.145597, 25], [-8.610703, 41.149896, 5], [-8.689914, 41.168575, 13]],
+  [-8.609581, 41.145570, 50]];
 
 const sorte = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 async function altitudes(x, y) {
-  const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`);
+  const r = await fetch(`/mapa/relevo/${Z}/${x}/${y}.png?v=3`);
   const img = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const g = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0);
@@ -65,82 +73,116 @@ function retangulo(r) {
 }
 
 function face(m, pts, c, tipo) {
-  const [a, b, d] = pts;
-  const p = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
-  let n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  // Normal pela soma dos lados: não falha quando os primeiros pontos estão em linha
+  let n = [0, 0, 0];
+  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; n[0] += (p[1] - q[1]) * (p[2] + q[2]); n[1] += (p[2] - q[2]) * (p[0] + q[0]); n[2] += (p[0] - q[0]) * (p[1] + q[1]); }
+  if (Math.hypot(...n) < 1e-4) return;
   const l = Math.hypot(...n) || 1, s = n[1] < 0 ? -1 : 1;
   n = n.map((k) => (k / l) * s);
   const base = pts.map((v) => m.v(...v, ...n, c, tipo, v[0] * n[2] - v[2] * n[0], v[1]));
   for (let i = 2; i < base.length; i++) m.t(base[0], base[i - 1], base[i]);
 }
 
-function telhadoDeAguas(m, r, topo, c, semente) {
-  let { u, x1, x2, y1, y2 } = r;
-  let L = x2 - x1, W = y2 - y1;
-  if (W > L) { [x1, x2, y1, y2] = [y1, y2, -x2, -x1]; u = [-u[1], u[0]]; [L, W] = [W, L]; }
+// Telhado sobre um retângulo: de quatro águas, de duas (com a empena na parede) ou em abóbada
+function telhadoSimples(m, r, topo, c, forma, sobe, fachada, atravessado) {
+  let { u, x1, x2, y1, y2 } = r, L = x2 - x1, W = y2 - y1;
+  if (W > L !== atravessado) { [x1, x2, y1, y2] = [y1, y2, -x2, -x1]; u = [-u[1], u[0]]; [L, W] = [W, L]; }
   const o = 0.2, em = (x, y, h) => [x * u[0] - y * u[1], h, x * u[1] + y * u[0]];
   x1 -= o; x2 += o; y1 -= o; y2 += o;
-  const sobe = Math.min(W * 0.3, 3.4), meio = (y1 + y2) / 2, h = topo + sobe;
-  const recuo = semente > 0.72 ? 0 : Math.min(W * 0.42, L / 2 - 0.2);
+  if (forma === 7) {
+    const n = 7, em2 = (k) => { const a = (k / n) * Math.PI; return [(y1 + y2) / 2 - (Math.cos(a) * (y2 - y1)) / 2, topo + Math.sin(a) * sobe]; };
+    for (let k = 0; k < n; k++) { const [p, h] = em2(k), [q, i] = em2(k + 1); face(m, [em(x1, p, h), em(x2, p, h), em(x2, q, i), em(x1, q, i)], c, LISO); for (const x of [x1, x2]) face(m, [em(x, (y1 + y2) / 2, topo), em(x, p, h), em(x, q, i)], fachada, CEGA); }
+    return;
+  }
+  const meio = (y1 + y2) / 2, h = topo + sobe, recuo = forma === 2 ? 0 : Math.min(W * 0.45, L / 2 - 0.1);
   const a = em(x1, y1, topo), b = em(x2, y1, topo), d = em(x2, y2, topo), e = em(x1, y2, topo), f = em(x1 + recuo, meio, h), g = em(x2 - recuo, meio, h);
-  face(m, [a, b, g, f], c, TELHA); face(m, [e, d, g, f], c, TELHA); face(m, [b, d, g], c, TELHA); face(m, [a, e, f], c, TELHA);
+  face(m, [a, b, g, f], c, TELHA); face(m, [e, d, g, f], c, TELHA);
+  face(m, [b, d, g], recuo ? c : fachada, recuo ? TELHA : CEGA); face(m, [a, e, f], recuo ? c : fachada, recuo ? TELHA : CEGA);
+}
+// Cúpulas, pirâmides e cones: a planta vai encolhendo até ao centro
+function telhadoEmPonta(m, r, topo, c, sobe, redondo, tipo) {
+  const cx = r.reduce((t, p) => t + p[0], 0) / r.length, cz = r.reduce((t, p) => t + p[1], 0) / r.length, n = redondo ? 7 : 1;
+  const em = (p, k) => { const a = (k / n) * Math.PI / 2, e = redondo ? Math.cos(a) : 1 - k / n; return [cx + (p[0] - cx) * e, topo + (redondo ? Math.sin(a) : k / n) * sobe, cz + (p[1] - cz) * e]; };
+  for (let k = 0; k < n; k++) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; face(m, k === n - 1 ? [em(p, k), em(q, k), em(p, n)] : [em(p, k), em(q, k), em(q, k + 1), em(p, k + 1)], c, tipo); }
 }
 
-function telhadoRecuado(m, r, topo, c, d) {
-  const n = r.length, dentro = [];
-  for (let i = 0; i < n; i++) {
-    const p = r[(i + n - 1) % n], a = r[i], b = r[(i + 1) % n];
-    const l1 = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1, l2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const n1 = [-(a[1] - p[1]) / l1, (a[0] - p[0]) / l1], n2 = [-(b[1] - a[1]) / l2, (b[0] - a[0]) / l2];
-    const k = 1 + n1[0] * n2[0] + n1[1] * n2[1];
-    if (k < 0.35) return false;
-    dentro.push([a[0] + ((n1[0] + n2[0]) / k) * d, a[1] + ((n1[1] + n2[1]) / k) * d]);
-  }
-  // Se alguma aresta virou ao contrário, o recuo não cabe nesta planta
-  for (let i = 0; i < n; i++) {
-    const a = r[i], b = r[(i + 1) % n], e = dentro[i], f = dentro[(i + 1) % n];
-    if ((b[0] - a[0]) * (f[0] - e[0]) + (b[1] - a[1]) * (f[1] - e[1]) <= 0) return false;
-  }
-  for (let i = 0; i < n; i++) { const j = (i + 1) % n; face(m, [[r[i][0], topo, r[i][1]], [r[j][0], topo, r[j][1]], [dentro[j][0], topo + d * 0.6, dentro[j][1]], [dentro[i][0], topo + d * 0.6, dentro[i][1]]], c, TELHA); }
-  tampa(m, [dentro], topo + d * 0.6, c, TELHA);
-  return true;
-}
-
-function tampa(m, aneis, y, c, tipo) {
+function tampa(m, aneis, y, c, tipo, alto = () => 0) {
   const plano = [], furos = [];
   aneis.forEach((a, i) => { if (i) furos.push(plano.length / 2); for (const p of a) plano.push(p[0], p[1]); });
   const base = [];
-  for (let i = 0; i < plano.length; i += 2) base.push(m.v(plano[i], y, plano[i + 1], 0, 1, 0, c, tipo, plano[i], plano[i + 1]));
+  for (let i = 0; i < plano.length; i += 2) base.push(m.v(plano[i], y + alto(plano[i], plano[i + 1]), plano[i + 1], 0, 1, 0, c, tipo, plano[i], plano[i + 1]));
   const t = earcut(plano, furos);
   for (let i = 0; i < t.length; i += 3) m.t(base[t[i]], base[t[i + 1]], base[t[i + 2]]);
 }
 
-function casa(m, aneis, alto, baixo, chao, perto) {
-  const fora = aneis[0], s = area(fora);
-  if (s < 5) return;
-  const r = retangulo(fora);
+const hex = (n) => [((n - 1) >> 16) & 255, ((n - 1) >> 8) & 255, (n - 1) & 255];
+const LARGURA = [2.7, 3.3, 6, 7, 3.2, 9, 9, 4, 5];
+function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, linhas, pontos, aguas], passar, chao, perto, longeDoCentro, detalhe) {
+  const aneis = linhas.map((l) => { const r = []; for (let i = 0; i < l.length; i += 2) r.push(passar(l[i], l[i + 1])); return r; });
+  const fora = aneis[0], s = area(fora), r = retangulo(fora);
   if (!r) return;
   const centro = [fora.reduce((t, p) => t + p[0], 0) / fora.length, fora.reduce((t, p) => t + p[1], 0) / fora.length];
   if (perto(TIRAR, centro)) return;
-  const h0 = sorte(centro[0], centro[1]), h1 = sorte(centro[1], centro[0]), granito = perto(DE_GRANITO, centro);
+  base /= 10; alto /= 10; rh /= 10;
+  const atravessado = forma > 15; forma %= 16;
+  const h0 = sorte(centro[0], centro[1]), h1 = sorte(centro[1], centro[0]), W = Math.min(r.x2 - r.x1, r.y2 - r.y1);
+  const granito = perto(DE_GRANITO, centro) || k === NOBRE || (k === IGREJA && h0 > 0.45) || (marcas & 4 && h0 > 0.6 && k !== CASA);
   const cotas = fora.map(chao), min = Math.min(...cotas), med = cotas.reduce((a, b) => a + b, 0) / cotas.length;
-  const altura = alto - baixo + (alto <= 6 ? h1 * 1.3 : 0), piso = baixo ? med + baixo : med, topo = piso + altura;
-  const andares = Math.max(1, Math.round(altura / ANDAR)), grande = alto > 24 || s > 2600;
-  const fachada = granito ? GRANITO : grande ? FACHADAS[[0, 2, 11, 12][Math.floor(h0 * 4)]] : FACHADAS[Math.floor(h0 * FACHADAS.length)];
-  const pe = baixo ? piso : min - 1.5, vPe = ((pe - piso) / altura) * andares;
+  const medido = marcas & 1, altura = Math.max(0.4, alto - base + (medido || k > IGREJA ? 0 : h1 * 0.9 - 0.3)), piso = med + base, max = Math.max(...cotas);
+  // Numa encosta os andares contam-se do lado mais baixo, mas a porta de cima tem de ficar fora da terra
+  const topo = !base && max - min > 3.5 && altura > 6 ? Math.max(min + altura, max + 2.8) : piso + (k === RUINA ? Math.min(altura, 6) : altura);
+  const andares = k === IGREJA || k === NOBRE ? Math.max(1, Math.round(altura / 8)) : k === NAVE ? Math.max(1, Math.round(altura / 6)) : Math.max(1, Math.round(altura / ANDAR));
+  const paleta = k === PREDIO || alto > 19 || k === NAVE || k === PUBLICO || s > 420 || marcas & 4 ? ALTOS : longeDoCentro(centro) ? FORA : CENTRO;
+  const fachada = corParede ? hex(corParede) : k === RUINA ? cor('#a59c8c') : granito ? GRANITO : k === IGREJA ? cor('#f1ede3') : paleta[Math.floor(h0 * paleta.length)];
+  const cega = parede(k === COBERTO ? ANEXO : k), pe = k === COBERTO ? topo - 0.5 : base ? piso : min - 1.5, vPe = ((pe - (topo - altura)) / altura) * andares;
+  const telha = corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
+  // Telhado de uma água: uma das paredes fica mais alta
+  const sobe1 = forma === 3 ? rh || Math.min(W * 0.16, 1.6) : 0, d = r.x2 - r.x1 < r.y2 - r.y1 ? [r.u, r.x1, r.x2] : [[-r.u[1], r.u[0]], r.y1, r.y2];
+  const alem = sobe1 ? (x, z) => sobe1 * Math.max(0, Math.min(1, (x * d[0][0] + z * d[0][1] - d[1]) / (d[2] - d[1]))) : () => 0;
+  // Terraços com murete: a cobertura fica um pouco abaixo do cimo da parede
+  const murete = forma === 0 && k !== COBERTO && k !== RUINA && altura > 5 ? 0.6 : 0;
   for (const a of aneis) for (let i = 0; i < a.length; i++) {
     const p = a[i], q = a[(i + 1) % a.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz);
-    if (l < 0.3) continue;
-    const vaos = l < 2 ? 0 : Math.max(1, Math.round(l / 2.7)), u0 = Math.floor(sorte(p[0], q[1]) * 400), n = [dz / l, 0, -dx / l];
-    const k = [m.v(p[0], pe, p[1], ...n, fachada, PAREDE, u0, vPe), m.v(q[0], pe, q[1], ...n, fachada, PAREDE, u0 + vaos, vPe), m.v(q[0], topo, q[1], ...n, fachada, PAREDE, u0 + vaos, andares), m.v(p[0], topo, p[1], ...n, fachada, PAREDE, u0, andares)];
-    m.t(k[0], k[1], k[2]); m.t(k[0], k[2], k[3]);
+    if (l < 0.25) continue;
+    const vaos = l < 1.8 ? 0 : Math.max(1, Math.round(l / LARGURA[k])), u0 = Math.floor(sorte(p[0], q[1]) * 400), n = [dz / l, 0, -dx / l], tipo = vaos ? cega : CEGA, y1 = topo + alem(...p), y2 = topo + alem(...q);
+    const v = (y) => andares + ((y - topo) / altura) * andares;
+    // Cada parede conta os andares a partir do chão que tem à frente: do lado de baixo da encosta há mais
+    const encosta = vaos && !base && (k === CASA || k === PREDIO || k === NAVE || k === PUBLICO), pd = altura / andares, zero = topo - altura;
+    const partes = encosta ? Math.max(1, Math.min(vaos, 6, Math.ceil(Math.abs(chao(p) - chao(q)) / pd - 0.4))) : 1;
+    for (let w = 0; w < partes; w++) {
+      const i1 = Math.round((vaos * w) / partes), i2 = Math.round((vaos * (w + 1)) / partes), t1 = vaos ? i1 / vaos : 0, t2 = vaos ? i2 / vaos : 1;
+      const a1 = [p[0] + dx * t1, p[1] + dz * t1], a2 = [p[0] + dx * t2, p[1] + dz * t2], y3 = y1 + (y2 - y1) * t1, y4 = y1 + (y2 - y1) * t2;
+      const f0 = encosta ? Math.min(andares - 1, Math.ceil((Math.max(chao(a1), chao(a2)) - zero) / pd - 0.35)) : 0;
+      const c = [m.v(a1[0], pe, a1[1], ...n, fachada, tipo, u0 + i1, vPe - f0), m.v(a2[0], pe, a2[1], ...n, fachada, tipo, u0 + i2, vPe - f0), m.v(a2[0], y4, a2[1], ...n, fachada, tipo, u0 + i2, v(y4) - f0), m.v(a1[0], y3, a1[1], ...n, fachada, tipo, u0 + i1, v(y3) - f0)];
+      m.t(c[0], c[1], c[2]); m.t(c[0], c[2], c[3]);
+    }
   }
-  const telha = TELHAS[Math.floor(h1 * TELHAS.length)], W = Math.min(r.x2 - r.x1, r.y2 - r.y1);
-  if (alto <= 24 && aneis.length === 1) {
-    if (s / r.s > 0.8 && W > 2.5 && W < 17) return telhadoDeAguas(m, r, topo, telha, h0);
-    if (fora.length <= 24 && s < 2600) for (const d of [Math.min(2.6, W * 0.24), Math.min(1, W * 0.1)]) if (d > 0.3 && telhadoRecuado(m, fora, topo, telha, d)) return;
+  if (k === RUINA) return;
+  const simples = aneis.length === 1 && s / r.s > 0.86 && fora.length < 6;
+  if (forma === 5 || forma === 4 || forma === 6) return telhadoEmPonta(m, fora, topo, telha, rh || (forma === 5 ? W * 0.5 : Math.min(W * 0.5, 12)), forma === 5, forma === 5 ? LISO : TELHA);
+  if ((forma === 7 && s / r.s > 0.7) || ((forma === 1 || forma === 2) && simples)) telhadoSimples(m, r, topo, telha, forma, rh || (forma === 7 ? W * 0.25 : Math.min(W * (k === IGREJA ? 0.36 : 0.27), k === IGREJA ? 6 : 3.6)), fachada, atravessado);
+  else if (pontos && aguas) {
+    let max = 0; for (let i = 2; i < pontos.length; i += 3) max = Math.max(max, pontos[i]);
+    const e = (rh || Math.min(max / 10 * (k === IGREJA ? 0.7 : 0.54), k === IGREJA ? 6 : 4)) / max;
+    for (const f of aguas) { const v = f.map((i) => { const [x, z] = passar(pontos[i * 3], pontos[i * 3 + 1]); return [x, topo + pontos[i * 3 + 2] * e, z]; }); if (v.length === 3 || convexo(v)) face(m, v, telha, TELHA); else faceLivre(m, v, telha, TELHA); }
+  } else {
+    tampa(m, aneis, topo - murete, telha, forma === 0 && !(k === CASA && !corTelhado && s < 90) ? LISO : TELHA, alem);
+    // Casa das máquinas do elevador
+    if (murete && andares > 4 && W > 9 && k < NAVE + 3) { const x = 2 + h0 * 1.5, z = 2 + h1 * 2, u = r.u, q = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([a, b]) => [centro[0] + a * u[0] - b * u[1], centro[1] + a * u[1] + b * u[0]]); if (dentroDe(centro, fora)) bloco(m, q, topo - 0.6, topo + 2.3, fachada, telha); }
   }
-  tampa(m, aneis, topo, grande ? (granito ? GRANITO : PLANOS[Math.floor(h1 * 3)]) : telha, grande ? LISO : TELHA);
+  // Chaminés, uma em cada três casas
+  if (detalhe && (k === CASA) && forma === 1 && h1 > 0.62 && W > 5) { const x = centro[0] + r.u[0] * W * 0.2, z = centro[1] + r.u[1] * W * 0.2; if (dentroDe([x, z], fora)) bloco(m, [[-0.45, -0.35], [0.45, -0.35], [0.45, 0.35], [-0.45, 0.35]].map(([a, b]) => [x + a * r.u[0] - b * r.u[1], z + a * r.u[1] + b * r.u[0]]), topo, topo + Math.min(W * 0.27, 3.4) + 0.9, fachada, telha); }
+}
+const dentroDe = (p, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; };
+function bloco(m, q, y1, y2, c, c2) {
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, 0, -(b[0] - a[0]) / l], v = [m.v(a[0], y1, a[1], ...n, c, CEGA), m.v(b[0], y1, b[1], ...n, c, CEGA), m.v(b[0], y2, b[1], ...n, c, CEGA), m.v(a[0], y2, a[1], ...n, c, CEGA)]; m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
+  tampa(m, [q], y2, c2, LISO);
+}
+const convexo = (v) => { let s = 0; for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length], c = v[(i + 2) % v.length], k = (b[0] - a[0]) * (c[2] - b[2]) - (b[2] - a[2]) * (c[0] - b[0]); if (Math.abs(k) < 1e-3) continue; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); } return true; };
+// Uma água com reentrâncias: triângulos vistos de cima, mas com uma só inclinação
+function faceLivre(m, v, c, tipo) {
+  const t = earcut(v.flatMap((p) => [p[0], p[2]]));
+  for (let i = 0; i < t.length; i += 3) face(m, [v[t[i]], v[t[i + 1]], v[t[i + 2]]], c, tipo);
 }
 
 function arvore(m, x, y, z, raio, c) {
@@ -165,45 +207,36 @@ function arvores(m, t, paraMetros, chao, porMetro, limite) {
   for (let y = 0; y < 4096; y += passo) for (let x = 0; x < 4096; x += passo) {
     const px = x + sorte(x, y) * passo, py = y + sorte(y, x) * passo;
     if (px >= 4096 || py >= 4096) continue;
-    const verde = d[(Math.floor(py * k) * GRELHA + Math.floor(px * k)) * 4] / 255;
-    if (verde && sorte(px, py) < verde * 0.5) sitios.push([px, py]);
+    const i = (Math.floor(py * k) * GRELHA + Math.floor(px * k)) * 4, verde = d[i] / 255, h = sorte(px, py);
+    if (verde) { if (h < verde * 0.5) sitios.push([px, py, 1]); continue; }
+    // Sem nada marcado no mapa: mato nas escarpas e uma ou outra árvore nos quintais
+    if (d[i + 3] || h > 0.4) continue;
+    const [mx, mz] = paraMetros(px, py), a = chao([mx, mz]), decl = Math.hypot(chao([mx + 5, mz]) - a, chao([mx, mz + 5]) - a) / 5;
+    if (a > 5 && (decl > 0.42 ? h < 0.4 : h < 0.05)) sitios.push([px, py, decl > 0.42 ? 0.62 : 0.85]);
   }
   const salto = Math.max(1, sitios.length / limite);
   for (let i = 0; i < sitios.length; i += salto) {
-    const [px, py] = sitios[Math.floor(i)], [x, z] = paraMetros(px, py), h = sorte(px, py * 3);
-    arvore(m, x, chao([x, z]) - 0.3, z, 2 + h * 2.3, COPAS[Math.floor(sorte(py, px * 7) * COPAS.length)]);
+    const [px, py, e] = sitios[Math.floor(i)], [x, z] = paraMetros(px, py), h = sorte(px, py * 3);
+    arvore(m, x, chao([x, z]) - 0.3, z, (2 + h * 2.3) * e, COPAS[Math.floor(sorte(py, px * 7) * COPAS.length)]);
   }
 }
 
-self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite } }) => {
+self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite, detalhe } }) => {
   try {
-    const [resposta, alt] = await Promise.all([fetch(url), altitudes(x, y)]);
-    const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer())));
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=3`), altitudes(x, y)]);
+    const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
-    const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro];
+    const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);
     const chao = ([mx, mz]) => alt((mx - x0) / lado, (mz - z0) / lado);
     const lng0 = ox * 360 - 180;
     const pontoDe = ([lng, lat]) => [((lng - lng0) / 360) / s, ((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 - oy) / s];
     const cache = new Map();
     const perto = (lista, c) => lista.some((p) => { if (!cache.has(p)) cache.set(p, pontoDe(p)); const q = cache.get(p); return Math.hypot(q[0] - c[0], q[1] - c[1]) < p[2]; });
-    const m = malha(), b = t.layers.building;
-    for (let i = 0; b && i < b.length; i++) {
-      const f = b.feature(i), p = f.properties;
-      if (p.hide_3d) continue;
-      let atual = null;
-      const fechar = () => {
-        if (!atual) return;
-        // As casas na margem vêm repetidas no quadrado do lado: fica com elas o que tem o centro
-        const c = atual.px.reduce((q, v) => [q[0] + v.x, q[1] + v.y], [0, 0]).map((v) => v / atual.px.length);
-        if (c[0] >= 0 && c[0] < 4096 && c[1] >= 0 && c[1] < 4096) casa(m, atual.aneis, p.render_height || 6, p.render_min_height || 0, chao, perto);
-      };
-      for (const anel of f.loadGeometry()) {
-        const px = anel.slice(0, -1), r = px.map((v) => paraMetros(v.x, v.y));
-        if (r.length < 3) continue;
-        if (area(r) > 0) { fechar(); atual = { px, aneis: [r] }; } else atual?.aneis.push(r);
-      }
-      fechar();
-    }
+    const m = malha(), longeDoCentro = (c) => Math.hypot(c[0], c[1] - 100) > 1900;
+    for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe);
+    // Primeiro as árvores que estão no mapa, uma a uma; depois as das matas e jardins
+    const salto = Math.max(1, a.length / 2 / limite);
+    for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length]); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
     const o = m.fim();
     self.postMessage({ chave, ...o }, [o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);

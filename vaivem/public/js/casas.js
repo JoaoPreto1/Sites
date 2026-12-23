@@ -1,52 +1,75 @@
+import { LER_SOMBRA } from '/js/sombras.js';
 // Pede as casas quadrado a quadrado a um processo à parte e desenha as que estão perto do olhar.
 const N = 2 ** 14;
 const VERTICE = `
-attribute vec4 cor; varying vec4 vCor; varying vec3 vN; varying vec2 vUv; varying float vD;
+attribute vec4 cor; varying vec4 vCor; varying vec3 vN; varying vec2 vUv; varying float vD; varying vec3 vP;
 uniform float longe;
-void main() { vCor = cor; vN = normal; vUv = uv; gl_Position = projectionMatrix * vec4(position, 1.0); vD = gl_Position.w / longe; }`;
+void main() { vCor = cor; vN = normal; vUv = uv; vP = position; gl_Position = projectionMatrix * vec4(position, 1.0); vD = gl_Position.w / longe; }`;
 const FRAGMENTO = `
-varying vec4 vCor; varying vec3 vN; varying vec2 vUv; varying float vD;
-uniform float noite; uniform vec3 nevoa;
+varying vec4 vCor; varying vec3 vN; varying vec2 vUv; varying float vD; varying vec3 vP;
+uniform float noite, janelas, quente, claro, denso; uniform vec3 nevoa, dirSol;
+${LER_SOMBRA}
 float sorte(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float caixa(vec2 p, vec2 m, vec2 s) { vec2 d = smoothstep(m + s, m - s, abs(p)); return d.x * d.y; }
 void main() {
   vec3 n = normalize(vN), c = vCor.rgb, brilho = vec3(0.0);
   float tipo = vCor.a * 3.0;
-  float sol = max(0.0, dot(n, normalize(vec3(-0.6, 1.0, 0.75))));
+  float sol = max(0.0, dot(n, dirSol));
+  if (sol > 0.0) sol *= 1.0 - tapado(vP + n * 0.9, 0.0025);
   if (tipo < 0.5) {
+    float est = floor(vCor.a * 51.0 + 0.5);
     vec2 w = fwidth(vUv), q = vec2(fract(vUv.x) - 0.5, fract(vUv.y) - 0.5), cel = floor(vUv);
     float ve = 1.0 - smoothstep(0.22, 0.6, max(w.x, w.y));
     vec2 s = max(w * 0.7, vec2(0.004));
-    float terreo = step(cel.y, 0.5), acima = step(0.0, vUv.y);
-    vec2 meia = mix(vec2(0.2, 0.29), vec2(0.27, 0.38), terreo);
-    vec2 p = q - vec2(0.0, mix(0.02, -0.1, terreo));
-    float cant = caixa(p, meia + vec2(0.055, 0.035), s) * acima, vid = caixa(p, meia, s) * acima;
+    float loja = est < 0.5 ? 1.0 : 0.0, terreo = step(cel.y, 0.5) * loja, acima = step(0.0, vUv.y);
+    // Janela de cada tipo: casa, prédio, armazém, igreja, serviço público, anexo, coberto, ruína, monumento
+    vec2 meia = vec2(0.2, 0.29), sobre = vec2(0.055, 0.035); float baixo = 0.02, luzes = 1.0;
+    if (est > 7.5) { meia = vec2(0.09, 0.2); luzes = 0.15; }
+    else if (est > 6.5) { meia = vec2(0.17, 0.26); luzes = 0.0; }
+    else if (est > 4.5) { meia = vec2(0.0); acima = 0.0; luzes = 0.0; }
+    else if (est > 3.5) { meia = vec2(0.33, 0.27); sobre = vec2(0.03, 0.03); luzes = 0.6; }
+    else if (est > 2.5) { meia = vec2(0.13, 0.25); luzes = 0.12; }
+    else if (est > 1.5) { meia = vec2(0.4, 0.1); baixo = 0.28; sobre = vec2(0.01); luzes = 0.35; }
+    else if (est > 0.5) { meia = vec2(0.31, 0.24); sobre = vec2(0.02, 0.02); }
+    meia = mix(meia, vec2(0.27, 0.38), terreo);
+    vec2 p = q - vec2(0.0, mix(baixo, -0.1, terreo));
+    // Nas igrejas e nos monumentos o vão acaba em arco
+    if (est > 7.5 || (est > 2.5 && est < 3.5)) meia.x *= sqrt(max(0.05, 1.0 - pow(max(0.0, (p.y - meia.y * 0.4) / (meia.y * 0.6)), 2.0)));
+    float cant = caixa(p, meia + sobre, s) * acima, vid = caixa(p, meia, s) * acima;
     float travessa = 1.0 - smoothstep(0.014, 0.014 + s.x, abs(p.x));
-    float r = sorte(cel), acesa = step(0.62, r) * noite;
+    float r = sorte(cel), acesa = step(1.0 - janelas * luzes, r);
     vec3 vidro = mix(vec3(0.27, 0.36, 0.43), vec3(0.48, 0.60, 0.68), smoothstep(-0.3, 0.3, p.y) * 0.7 + r * 0.2);
     vidro = mix(vidro, mix(vec3(0.45, 0.24, 0.16), vec3(0.20, 0.36, 0.30), step(0.5, r)), terreo * step(0.45, r));
-    vidro = mix(vidro, vec3(0.93), travessa * (1.0 - terreo) * 0.8);
+    vidro = mix(vidro, vec3(0.93), travessa * (1.0 - terreo) * 0.8 * loja);
+    if (est > 6.5 && est < 7.5) vidro = vec3(0.16, 0.15, 0.14);
+    // Estores corridos em alguns andares dos prédios
+    if (est > 0.5 && est < 1.5) vidro = mix(vidro, vec3(0.88, 0.86, 0.81), step(0.62, r) * step(0.35 * r, p.y + 0.1));
     vec3 perto = mix(mix(c, vec3(0.86, 0.83, 0.77), cant), vidro, vid);
-    perto = mix(perto, vec3(0.70, 0.67, 0.61), 1.0 - smoothstep(0.09, 0.09 + s.y, vUv.y));
-    c = mix(mix(c, vec3(0.42, 0.48, 0.53), 0.17), perto, ve);
-    brilho = vec3(1.0, 0.72, 0.36) * acesa * mix(0.2, vid, ve);
+    // Laje das varandas
+    if (est > 0.5 && est < 1.5) perto *= 1.0 - 0.16 * (1.0 - smoothstep(0.05, 0.05 + s.y, fract(vUv.y)));
+    if (est < 4.5) perto = mix(perto, vec3(0.70, 0.67, 0.61), 1.0 - smoothstep(0.09, 0.09 + s.y, vUv.y));
+    float cheia = meia.x * meia.y * 4.0;
+    c = mix(mix(c, vec3(0.42, 0.48, 0.53), cheia * 0.75), perto, ve);
+    float tom = sorte(cel + 7.0);
+    brilho = mix(vec3(1.0, 0.66, 0.30), vec3(1.0, 0.86, 0.62), tom) * acesa * (0.55 + 0.45 * tom) * mix(cheia * 0.85, vid, ve);
     c *= 0.86 + 0.14 * smoothstep(-0.5, 2.0, vUv.y);
   } else if (tipo < 1.5) {
     float f = fwidth(vUv.x);
     c *= 1.0 - 0.13 * (1.0 - smoothstep(0.12, 0.4, f)) * smoothstep(0.1, 0.9, abs(fract(vUv.x * 1.6) - 0.5) * 2.0);
   }
-  vec3 dia = c * (0.66 * vec3(0.95, 0.99, 1.06) + 0.46 * sol * vec3(1.06, 1.0, 0.9));
+  vec3 dia = c * (0.66 * vec3(0.95, 0.99, 1.06) + mix(0.13, 0.46 * sol, claro) * mix(vec3(1.06, 1.0, 0.9), vec3(1.5, 0.95, 0.55), quente)) + brilho * 0.4 * (1.0 - noite);
   vec3 escuro = c * vec3(0.24, 0.29, 0.40) * (0.8 + 0.4 * n.y) + brilho * 0.85;
-  gl_FragColor = vec4(mix(mix(dia, escuro, noite), nevoa, smoothstep(2.0, 6.5, vD) * 0.85), 1.0);
+  gl_FragColor = vec4(mix(mix(dia, escuro, noite), nevoa, smoothstep(2.0 - denso * 0.75, 6.5 - denso * 2.0, vD) * (0.85 + denso * 0.07)), 1.0);
 }`;
 
-export function casas(T, mapa, cena, { ox, oy, s }, { noite, nevoa, movel }) {
-  const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { noite: { value: noite ? 1 : 0 }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js');
+export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
+  const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
+  const processo = new Worker('/vendor/casas.worker.js?v=8');
   const quadrados = new Map(), maximo = movel ? 6 : 14, grupo = new T.Group();
+  grupo.userData.sombra = true;
   cena.add(grupo);
-  const pintar = (n, h) => { material.uniforms.noite.value = n ? 1 : 0; material.uniforms.nevoa.value.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
-  pintar(noite, nevoa);
+  const pintar = (l, h, dir) => { const u = material.uniforms; u.noite.value = l.k; u.janelas.value = l.janelas; u.quente.value = l.quente; u.claro.value = l.sol; u.denso.value = l.nevoeiro; u.dirSol.value.copy(dir); material.uniforms.nevoa.value.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
+  pintar(luz.e, nevoa, luz.dir);
 
   processo.onmessage = ({ data: d }) => {
     const q = quadrados.get(d.chave);
@@ -61,6 +84,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { noite, nevoa, movel }) {
     g.computeBoundingSphere();
     q.malha = new T.Mesh(g, material);
     grupo.add(q.malha);
+    sombra.velho();
     mapa.triggerRepaint();
   };
 
@@ -79,7 +103,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { noite, nevoa, movel }) {
       const chave = `${x}/${y}`;
       if (quadrados.has(chave)) { quadrados.get(chave).usado = agora; continue; }
       quadrados.set(chave, { usado: agora });
-      processo.postMessage({ chave, x, y, url: url.replace('{z}', 14).replace('{x}', x).replace('{y}', y), origem: [ox, oy, s], limite: movel ? 900 : 2600 });
+      processo.postMessage({ chave, x, y, url: url.replace('{z}', 14).replace('{x}', x).replace('{y}', y), origem: [ox, oy, s], limite: movel ? 900 : 2600, detalhe: !movel });
     }
     // Larga da memória os quadrados que já ficaram para trás
     const velhos = [...quadrados].sort((a, b) => b[1].usado - a[1].usado).slice(maximo + 4);
