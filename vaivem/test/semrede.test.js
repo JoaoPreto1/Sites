@@ -19,7 +19,7 @@ test('de madrugada juntam-se as passagens do dia seguinte, e um dia que não foi
 });
 test('tudo o que a app guarda ao instalar existe mesmo', () => com(async (u) => {
   const l = await (await fetch(`${u}/api/instalar`)).json();
-  for (const e of l.filter((x) => x !== '/en')) assert.equal((await fetch(u + e)).status, 200, e);
+  for (const e of l) assert.equal((await fetch(u + e)).status, 200, e);
   const m = await (await fetch(`${u}/manifesto.webmanifest`)).json();
   for (const i of m.icons) assert.ok(fs.existsSync(new URL(`../public${i.src}`, import.meta.url)));
 }));

@@ -2,7 +2,9 @@ import { cabeca, esc } from '../seo/cabeca.js';
 import { voos } from '../data/voos.js';
 import { tinta } from '../../public/js/cor.js';
 import { recolhido } from '../data/porto.js';
-import { historia } from '../data/historia.js';
+import { historia as historiaPt } from '../data/historia.js';
+import { historiaEn } from '../data/historia-en.js';
+import { tr, trHtml } from '../../public/js/ingles.js';
 import { linhas, origem } from '../data/stcp.js';
 import { linhas as linhasMetro, origem as origemMetro } from '../data/metro.js';
 import { linhas as linhasComboio, origem as origemComboio } from '../data/comboios.js';
@@ -86,25 +88,30 @@ ${f.cruza?.length ? `<h3>Cruza com</h3><ul class="linhas">${f.cruza.map(ligar).j
 ${f.perto.length ? `<h3>Ali perto</h3><ul class="linhas">${f.perto.map(ligar).join('')}</ul>` : ''}`;
 }
 
-export function pagina({ ficha, caminho }) {
+/** Uma ficha com os textos da língua pedida. */
+export const naLingua = (f, ingles) => (!ingles || !f ? f : f.classe === 'historia' ? { ...f, ...historiaEn[f.id] } : f.historia ? { ...f, historia: { ...f.historia, nome: historiaEn[f.historia.id].nome, quando: historiaEn[f.historia.id].quando } } : f);
+export const fichaNaLingua = (f, ingles) => (ingles ? trHtml(fichaHtml(naLingua(f, true))) : fichaHtml(f));
+
+export function pagina({ ficha: crua, caminho, ingles = false }) {
+  const ficha = naLingua(crua, ingles), L = ingles ? tr : (t) => t, historia = ingles ? historiaPt.map((h) => ({ ...h, ...historiaEn[h.id] })) : historiaPt;
   const titulo = ficha ? { comboio: `${ficha.nome}: horário e mapa 3D | Vaivém`, gare: `Estação ${ficha.nome}: próximos comboios | Vaivém`, metro: `${ficha.nome}: horário e mapa 3D | Vaivém`, estacao: `Metro ${ficha.nome}: próximos metros | Vaivém`, linha: `${ficha.nome} da STCP em direto | Vaivém`, paragem: `Paragem ${ficha.nome} (${ficha.codigo}): próximos autocarros | Vaivém`, historia: `${ficha.nome}: história e modelo 3D | Vaivém` }[ficha.classe] ?? `${ficha.nome}, Porto: vê no mapa 3D | Vaivém` : 'Vaivém: o Porto em 3D, visto de cima';
   const descricao = ficha
     ? { comboio: `${ficha.nome}, ${ficha.percurso}: estações, próximas partidas e posição estimada pelo horário da CP, num mapa 3D do Porto.`, gare: `Próximos comboios na estação ${ficha.nome}, pelo horário oficial da CP, num mapa 3D da cidade.`, metro: `${ficha.nome} do Porto, ${ficha.percurso}: estações, próximas partidas e posição estimada pelo horário, num mapa 3D.`, estacao: `Próximos metros na estação ${ficha.nome} do Metro do Porto, pelo horário oficial, num mapa 3D da cidade.`, linha: `${ficha.nome} da STCP, ${ficha.percurso}: onde andam os autocarros agora, paragens e próximas partidas, num mapa 3D do Porto.`, paragem: `Próximos autocarros na paragem ${ficha.nome} (${ficha.codigo}), em direto e pelo horário da STCP.`, historia: `${ficha.nome}: a história e o modelo 3D, no mapa do Porto. ${(ficha.texto ?? '').split('. ')[0]}.` }[ficha.classe] ?? `${ficha.nome} (${ficha.tipo.toLowerCase()}) no mapa 3D do Porto, com relevo, edifícios em altura, ruas que cruza e o que há por perto.`
     : 'O Porto em 3D com os autocarros da STCP em direto, o metro e os comboios pelo horário, avisos de chegada, percursos a pé e a história dos monumentos.';
   const dados = ficha
     ? { '@context': 'https://schema.org', '@type': 'Place', name: ficha.classe === 'linha' ? `${ficha.nome} da STCP` : ficha.nome, address: { '@type': 'PostalAddress', addressLocality: 'Porto', addressCountry: 'PT' }, geo: { '@type': 'GeoCoordinates', latitude: ficha.centro[1], longitude: ficha.centro[0] } }
-    : { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Vaivém', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'pt-PT', description: descricao, areaServed: { '@type': 'City', name: 'Porto' } };
+    : { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Vaivém', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: ingles ? 'en' : 'pt-PT', description: L(descricao), areaServed: { '@type': 'City', name: 'Porto' } };
   // De noite no Porto, a página já chega escura
   const escuro = alturaDoSol(Date.now(), ...PORTO) < -4, capa = escuro ? 'porto-noite' : 'porto';
-  return `<!doctype html>
-<html lang="pt-PT"${escuro ? ' class="noite"' : ''}>
+  const html = `<!doctype html>
+<html lang="${ingles ? 'en' : 'pt-PT'}"${escuro ? ' class="noite"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="${escuro ? '#1e262e' : '#e4e8ea'}">
-${cabeca({ titulo, descricao, caminho, dados })}
+${cabeca({ titulo, descricao, caminho, dados, ingles })}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifesto.webmanifest">
+<link rel="manifest" href="/manifesto${ingles ? '-en' : ''}.webmanifest">
 <link rel="apple-touch-icon" href="/img/icone-180.png">
 <meta name="apple-mobile-web-app-title" content="Vaivém">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -124,6 +131,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
     ${i('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')}
     <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Rua, sítio, paragem ou linha" role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
     <button type="button" id="limpar" aria-label="Limpar pesquisa" hidden>${i('<path d="m6 6 12 12M18 6 6 18"/>')}</button>
+    <a class="lingua" id="lingua" href="OUTRALINGUA" hreflang="${ingles ? 'pt' : 'en'}" lang="${ingles ? 'pt' : 'en'}" title="${ingles ? 'Em português' : 'In English'}">${ingles ? 'PT' : 'EN'}</a>
   </form>
   <ul id="resultados" role="listbox" aria-label="Resultados" hidden></ul>
   <p id="sem-rede" class="sem-rede" role="status" hidden></p>
@@ -223,4 +231,5 @@ ${cabeca({ titulo, descricao, caminho, dados })}
 <noscript><p class="sem-js">O mapa 3D precisa de JavaScript para funcionar.</p></noscript>
 </body>
 </html>`;
+  return (ingles ? trHtml(html) : html).replace('OUTRALINGUA', ingles ? esc(caminho) : `/en${caminho === '/' ? '' : esc(caminho)}`);
 }

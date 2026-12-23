@@ -43,6 +43,6 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const { sitio } = e.notification.data ?? {};
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((l) => { if (!l[0]) return self.clients.openWindow(`/${sitio ?? ''}`); l[0].postMessage({ sitio }); return l[0].focus(); }));
+  const { sitio, base = '' } = e.notification.data ?? {};
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((l) => { if (!l[0]) return self.clients.openWindow(`${base}/${sitio ?? ''}`); l[0].postMessage({ sitio }); return l[0].focus(); }));
 });

@@ -1,4 +1,5 @@
 // Avisos de chegada. Ficam neste browser e só funcionam com o Vaivém aberto, mesmo noutro separador.
+import { BASE } from './base.js';
 const CHAVE = 'vaivem:avisos', JANELA = 90;
 const el = (tag, props = {}, ...f) => { const o = Object.assign(document.createElement(tag), props); o.append(...f); return o; };
 const diaDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -42,7 +43,8 @@ export function avisos({ buscar, dizer, abrir }) {
     while (caixa.children.length > 3) caixa.firstChild.remove();
     tocar();
     if ('Notification' in window && Notification.permission === 'granted') {
-      const o = { body: f.corpo, icon: '/img/icone-192.png', tag: a.id, data: { sitio: a.sitio } };
+      if (BASE) { const { tr } = await import('/js/ingles.js'); f = { titulo: tr(f.titulo), corpo: tr(f.corpo) }; }
+      const o = { body: f.corpo, icon: '/img/icone-192.png', tag: a.id, data: { sitio: a.sitio, base: BASE } };
       try { const r = await navigator.serviceWorker?.getRegistration(); r ? await r.showNotification(f.titulo, o) : new Notification(f.titulo, o); } catch { /* fica o aviso no ecrã */ }
     }
   }

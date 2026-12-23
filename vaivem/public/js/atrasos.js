@@ -1,4 +1,5 @@
 // A tabela das linhas mais atrasadas e o gráfico por hora.
+import { BASE } from '/js/base.js';
 import { placa } from '/js/fichas.js';
 const el = (tag, props = {}, ...f) => { const o = Object.assign(document.createElement(tag), props); o.append(...f); return o; };
 const sinal = (n) => (n > 0 ? `mais ${n}%` : n < 0 ? `menos ${-n}%` : 'o mesmo');
@@ -31,7 +32,7 @@ export function painelAtrasos(sitio, seletor, buscar) {
       const max = Math.max(1, ...r.linhas.map((l) => l.mais));
       sitio.replaceChildren(barras(r.horas, { hora, escolher: (h) => { hora = h; ler(); } }),
         r.linhas.length ? el('ol', { className: 'atrasadas' }, ...r.linhas.map((l) => {
-          const a = el('a', { href: `/linha/${l.id}` }, placa(l), el('span', { className: 'medida' }, el('i')), el('strong', { textContent: `+${l.mais} min` })), i = a.querySelector('i');
+          const a = el('a', { href: `${BASE}/linha/${l.id}` }, placa(l), el('span', { className: 'medida' }, el('i')), el('strong', { textContent: `+${l.mais} min` })), i = a.querySelector('i');
           a.dataset.ir = `linha/${l.id}`; a.title = l.percurso; a.setAttribute('aria-label', `Linha ${l.nome}, ${l.percurso}: mais ${l.mais} minutos numa viagem de ${l.viagem}`);
           i.style.width = `${(l.mais / max) * 100}%`;
           return el('li', {}, a);

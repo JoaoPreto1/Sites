@@ -1,8 +1,11 @@
+import { BASE } from '/js/base.js';
 import { favoritos } from '/js/favoritos.js';
 import { percursos } from '/js/percurso.js';
 import { folha as criarFolha, EM_PE } from '/js/folha.js';
 import { avisos as criarAvisos, descrever } from '/js/avisos.js';
 
+// Em inglês, o que os módulos escrevem é traduzido antes de se ver
+if (BASE) (await import('/js/ingles.js')).vigiar();
 const $ = (s) => document.querySelector(s);
 const caixaMapa = $('#mapa'), q = $('#q'), lista = $('#resultados'), aviso = $('#aviso'), ficha = $('#ficha'), inicio = $('#inicio');
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -115,13 +118,13 @@ async function ir(sitio, { ficar = false, historico = true } = {}) {
   largarSeguido();
   fechar();
   try {
-    const f = await buscar(`/ficha/${sitio}`);
+    const f = await buscar(`${BASE}/ficha/${sitio}`);
     if (n !== pedido) return;
     dizer();
     $('#ficha-corpo').innerHTML = f.html;
     mostrar(true);
     document.title = `${f.nome}${f.classe === 'linha' || f.classe === 'paragem' ? ' da STCP' : ['metro', 'estacao', 'comboio', 'gare'].includes(f.classe) ? '' : ', Porto'} | Vaivém`;
-    if (historico) history.pushState({ sitio }, '', `/${sitio}`);
+    if (historico) history.pushState({ sitio }, '', `${BASE}/${sitio}`);
     $('#ficha-nome').focus({ preventScroll: true });
     semRede(f);
     await marcar(f, ficar);
@@ -185,11 +188,11 @@ function largar(historico = true) {
   if (aba === 'ir') viagem.ativo(true);
   q.value = '';
   $('#limpar').hidden = true;
-  if (historico && location.pathname !== '/') history.pushState({}, '', '/');
+  if (historico && location.pathname !== (BASE || '/')) history.pushState({}, '', BASE || '/');
 }
 $('#voltar').onclick = () => { largar(); $('.abas [aria-selected=true]').focus({ preventScroll: true }); };
 addEventListener('popstate', () => viagemDentro?.sair());
-addEventListener('popstate', () => { const m = location.pathname.match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
+addEventListener('popstate', () => { const m = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ir]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -270,6 +273,7 @@ q.onkeydown = (e) => {
   desenhar();
 };
 $('.procura').onsubmit = async (e) => { e.preventDefault(); clearTimeout(espera); const i = ativo; if (i < 0) await procurar(); escolher(Math.max(0, i)); };
+$('#lingua').onclick = (e) => { e.preventDefault(); location.href = BASE ? location.pathname.slice(3) || '/' : `/en${location.pathname === '/' ? '' : location.pathname}`; };
 $('#limpar').onclick = () => { q.value = ''; procurar(); q.focus(); };
 addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
 
@@ -587,7 +591,7 @@ function prepararFicha(f) {
   if (f.classe === 'linha') { naRua(f.id); atrasoDaLinha(f.id); }
   if (['paragem', 'estacao', 'gare'].includes(f.classe)) relogioFicha = setInterval(async () => {
     if (document.hidden) return;
-    try { const n = await buscar(`/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) if (n.guardado) semRede(n); else e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
+    try { const n = await buscar(`${BASE}/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) if (n.guardado) semRede(n); else e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
   }, 20_000);
 }
 const acertarGuardar = () => document.querySelectorAll('[data-guardar]').forEach((b) => { const t = favoritos.tem(b.dataset.guardar); b.setAttribute('aria-pressed', t); b.querySelector('span').textContent = t ? 'Guardado' : 'Guardar'; });
@@ -683,7 +687,7 @@ $('#so-favoritos').onchange = async (e) => {
 };
 
 /* ---------- história ---------- */
-async function ligarHistoria() { historia = await buscar('/api/historia'); verAno(+$('#ano').value); }
+async function ligarHistoria() { historia = await buscar(`/api/historia${BASE && '?lingua=en'}`); verAno(+$('#ano').value); }
 function verAno(y, emprestado = false) {
   if (emprestado) anoAntes ??= +$('#ano').value; else anoAntes = null;
   $('#ano').value = y;
@@ -721,8 +725,8 @@ abas.forEach((t, i) => {
   t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abrirAba(abas[(i + d + abas.length) % abas.length].id.slice(4), true); } };
 });
 
-const doEndereco = location.pathname.match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/)?.[1];
-if (caixaMapa.dataset.ficha) buscar(`/ficha/${caixaMapa.dataset.ficha}`).then((f) => { semRede(f); return marcar(f, false); }).catch((e) => dizer(e.message));
+const doEndereco = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/)?.[1];
+if (caixaMapa.dataset.ficha) buscar(`${BASE}/ficha/${caixaMapa.dataset.ficha}`).then((f) => { semRede(f); return marcar(f, false); }).catch((e) => dizer(e.message));
 // Sem rede, uma página que não se tinha aberto chega como a inicial
 else if (doEndereco) ir(doEndereco, { historico: false });
 const pedida = new URLSearchParams(location.search).get('aba');

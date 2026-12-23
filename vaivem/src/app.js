@@ -6,7 +6,7 @@ import { env } from './config/env.js';
 import api from './routes/api.routes.js';
 import mapa from './routes/mapa.routes.js';
 import paginas, { naoEncontrada } from './routes/paginas.routes.js';
-import { fichaHtml } from './views/pagina.js';
+import { fichaNaLingua, naLingua } from './views/pagina.js';
 import { fichaDe } from './services/ficha.service.js';
 import { pastaForte } from './utils/comprimir.js';
 
@@ -47,10 +47,10 @@ app.use((req, res, next) => {
 app.use(compression());
 
 // O mesmo HTML da ficha serve a página e o painel
-app.get('/ficha/:classe/:id', async (req, res) => {
-  const f = await fichaDe(req.params.classe, req.params.id);
+app.get(['/ficha/:classe/:id', '/en/ficha/:classe/:id'], async (req, res) => {
+  const ingles = req.path.startsWith('/en/'), cru = await fichaDe(req.params.classe, req.params.id), f = naLingua(cru, ingles);
   if (!f) return res.status(404).json({ erro: 'Não encontrámos esse sítio.' });
-  res.set('Cache-Control', 'no-cache').json({ html: fichaHtml(f), id: f.id, nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, cor: f.cor, camara: f.camara, ano: f.ano, ate: f.ate, tracos: f.sentidos?.map((s) => s.traco), linhas: f.classe === 'rua' ? f.linhas : undefined });
+  res.set('Cache-Control', 'no-cache').json({ html: fichaNaLingua(cru, ingles), id: f.id, nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, cor: f.cor, camara: f.camara, ano: f.ano, ate: f.ate, tracos: f.sentidos?.map((s) => s.traco), linhas: f.classe === 'rua' ? f.linhas : undefined });
 });
 app.use('/vendor', pastaForte(fileURLToPath(new URL('../public/vendor', import.meta.url))));
 app.use('/mapa', mapa);
