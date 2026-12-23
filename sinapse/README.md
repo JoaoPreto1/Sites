@@ -28,33 +28,33 @@ O mesmo cérebro existe de duas maneiras, e um botão troca entre elas.
 
 Ao trocar, uma linha atravessa o ecrã e muda tudo por onde passa, incluindo a cor e a largura das letras. Também funciona dentro da veia.
 
-Cada projeto está numa zona que tem a ver com ele, e cada zona tem um objeto 3D próprio lá dentro.
+Cada zona junta projetos do mesmo tema, e cada uma tem um objeto 3D próprio lá dentro.
 
-| Zona | O que faz | Projetos | Objeto |
-| --- | --- | :-: | --- |
-| Hipocampo | Guarda os caminhos e os lugares | 8 | Ponte Luiz I |
-| Córtex pré-frontal | Planeia, calcula e decide | 6 | Peças de xadrez |
-| Área da linguagem | Palavras e conversas | 3 | Lanternas |
-| Córtex motor | O corpo e as mãos | 2 | Barra com pesos |
-| Córtex visual | Tudo o que se vê | 7 | Planetas |
-| Córtex auditivo | Tudo o que se ouve | 2 | Gira-discos |
-| Tronco cerebral | O que mantém tudo a funcionar | 4 | Lótus |
-| Cerebelo | Sobre mim | | |
+| Tema | Zona | O que faz a zona | Projetos | Objeto |
+| --- | --- | --- | :-: | --- |
+| Mapas e viagens | Hipocampo | Guarda os caminhos e os lugares | 7 | Ponte Luiz I |
+| Jogos e estratégia | Córtex pré-frontal | Planeia, calcula e decide | 3 | Peças de xadrez |
+| Aprender e comunicar | Área da linguagem | Trata das palavras | 3 | Lanternas |
+| Saúde e movimento | Córtex motor | Comanda o corpo | 2 | Barra com pesos |
+| Imagem e design | Córtex visual | Trata do que se vê | 6 | Planetas |
+| Lojas e marcas | Córtex auditivo | Ouve quem está do outro lado | 5 | Gira-discos |
+| Gestão e serviços | Tronco cerebral | Mantém tudo a funcionar | 6 | Rodas dentadas |
+| Sobre mim | Cerebelo | | | |
 
-| Pré-frontal | Linguagem | Auditivo |
+| Jogos e estratégia | Aprender e comunicar | Lojas e marcas |
 | --- | --- | --- |
 | ![Peças de xadrez por baixo do Roque](docs/zona-xadrez.jpg) | ![Lanternas de vidro](docs/zona-lanternas.jpg) | ![Gira-discos por baixo da Rotação](docs/zona-disco.jpg) |
 
 ## Funcionalidades
 
-- **Rodar o cérebro** com o rato ou o dedo. Ao passar por uma zona, ela acende e o nome do projeto fica marcado.
+- **Rodar o cérebro** com o rato ou o dedo. Ao passar por uma zona, ela acende e o título fica marcado.
 - **Entrar numa veia:** a câmara aproxima-se, a veia abre e segue-se até ao projeto, sem mudar de página nem esperar.
 - **Dentro do projeto:** imagens num ecrã 3D, o objeto da zona, o que é, com que foi feito e o código, ou a indicação de que é privado.
 - **Passar de projeto em projeto:** na mesma zona só muda o ecrã. Para outra zona, a câmara recua ao cérebro e entra pela outra veia.
 - **Sobre mim** em `/sobre`: percurso, o que sei fazer e as ligações para me contactar.
 - **Voltar atrás** com o botão do browser, a tecla Esc ou "Voltar ao cérebro". Cada projeto tem o seu endereço.
 - **O visual escolhido fica guardado**, e a página seguinte já sai certa do servidor.
-- **Lista simples** com todos os projetos em `/projetos`, arrumados por zona.
+- **Lista simples** com todos os projetos em `/projetos`, arrumados por tema.
 - **Sem 3D** a página continua a funcionar, com uma imagem do cérebro. Com movimento reduzido, a viagem passa a uma transição suave.
 
 | A veia abre | Vidro por dentro | Fios por dentro |
