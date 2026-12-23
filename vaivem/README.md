@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-60_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-64_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -59,12 +59,17 @@
 **História**
 - Vinte e sete monumentos com datas, fonte e fotografia, com o autor indicado. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas, a Ponte Pênsil e o Palácio de Cristal.
 
+**Estátuas, universidades, mercados e outros sítios**
+- Doze grupos que se ligam e desligam, cada um com a sua cor: miradouros, metro e comboio, museus, jardins, igrejas, mercados, estátuas, fontes, universidades, teatros e cinemas, bibliotecas e praias. Começam desligados e o browser lembra-se dos que ficam ligados.
+- As estátuas e as fontes aparecem em 3D. D. Pedro IV, Vímara Peres, o Infante, a Rotunda da Boavista, a Fonte dos Leões, a She Changes e mais uma dúzia têm forma própria. As outras são figuras simples no sítio certo.
+- A ficha diz o autor e o ano, quando o OpenStreetMap os tem.
+
 **Favoritos**
 - Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
 
 **Mapa**
-- Procurar entre 2269 ruas, 1530 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
-- Miradouros, museus, jardins, igrejas e mercados, passeio aéreo, vista 2D ou 3D.
+- Procurar entre 2269 ruas, 1813 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
+- Passeio aéreo, vista 2D ou 3D.
 - A luz é a da hora: o sol muda de sítio, os edifícios fazem sombra e as janelas acendem-se ao anoitecer. Também se pode escolher outra hora.
 - Chuva e nevoeiro no mapa quando os há no aeroporto do Porto.
 
@@ -84,6 +89,7 @@
 - Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
 - Dos 85 538 edifícios, 13 626 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
+- As estátuas são aproximadas: nem todas têm a pose e a direção certas.
 - Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
 - O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai de 7 de setembro a 31 de dezembro de 2026.
 - Os avisos só tocam com o Vaivém aberto num separador.
@@ -113,6 +119,10 @@
 | Trânsito | Clérigos |
 | --- | --- |
 | ![Ruas lentas a amarelo junto à Rotunda da Boavista](docs/transito.jpg) | ![Igreja e Torre dos Clérigos com a história ao lado](docs/clerigos.jpg) |
+
+| Estátuas ligadas | Fonte dos Leões |
+| --- | --- |
+| ![Estátua de D. Pedro IV em 3D, com a ficha ao lado](docs/estatua.jpg) | ![A Fonte dos Leões em 3D, com a Igreja do Carmo ao fundo](docs/leoes.jpg) |
 
 | 1825, com a Ponte das Barcas | Ribeira de perto |
 | --- | --- |
@@ -161,8 +171,9 @@ Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 23 dez
 | Metro D | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Paragem | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Linha 500 | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
-| Clérigos | 98 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Clérigos | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Comboios de Braga | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Estátua de D. Pedro IV | 99 · 100 · 100 · 100 | não medido |
 
 ## Como pôr a correr
 
@@ -173,7 +184,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -195,7 +206,7 @@ npm test
 | GET | `/api/rede` | Linhas, paragens e traçados |
 | GET | `/api/historia` | Os monumentos e as datas |
 | GET | `/api/perto?lng=-8.61&lat=41.14` | A rua mais próxima de um ponto |
-| GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus |
+| GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus ou as estátuas |
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id` e `/api/lugar/:id` | A ficha e o desenho no mapa |
 
