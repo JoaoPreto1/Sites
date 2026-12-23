@@ -21,7 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
-| 22 | [Sinapse](sinapse/) | Portefólio dentro de um cérebro 3D, em fios de luz ou em vidro, com uma viagem por uma veia até ao projeto | 23 dez 2026 | 3023 |
+| 22 | [Sinapse](sinapse/) | Portefólio dentro de um cérebro 3D, em fios de luz ou em vidro, com 32 projetos em sete zonas e uma viagem pelas veias | 23 dez 2026 | 3023 |
 | 21 | [Vaivém](vaivem/) | Mapa 3D do Porto com os autocarros da STCP em direto, metro, comboios, paragens, percursos e história | 23 dez 2026 | 3022 |
 | 20 | [Roque](roque/) | Clube de xadrez em Braga, com um tabuleiro 3D para rever partidas e um torneio que se emparelha sozinho | 22 dez 2026 | 3021 |
 | 19 | [Turno](turno/) | Escalas para restaurantes, com trocas de turno que confirmam as 11 horas de descanso e horas prontas para o salário | 13 dez 2026 | 3018 |

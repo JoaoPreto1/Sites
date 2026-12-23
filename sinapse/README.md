@@ -9,13 +9,13 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-9_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-11_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
 ![O cérebro a meio da troca: vidro à esquerda, fios de luz à direita](docs/capa.jpg)
 
-> Esta é a primeira versão: só a veia do Vaivém está aberta. As outras zonas já se escolhem no cérebro e mostram o projeto e o código. A forma do cérebro e o sítio de cada zona são aproximados, não servem para estudar anatomia.
+> São 32 projetos em sete zonas, e uma oitava, o cerebelo, com a parte sobre mim. A forma do cérebro e o sítio de cada zona são aproximados, não servem para estudar anatomia.
 
 ## O conceito
 
@@ -28,16 +28,33 @@ O mesmo cérebro existe de duas maneiras, e um botão troca entre elas.
 
 Ao trocar, uma linha atravessa o ecrã e muda tudo por onde passa, incluindo a cor e a largura das letras. Também funciona dentro da veia.
 
-Cada projeto está numa zona que tem a ver com ele. O Vaivém, que é um mapa, está no hipocampo, a parte do cérebro que guarda os caminhos.
+Cada projeto está numa zona que tem a ver com ele, e cada zona tem um objeto 3D próprio lá dentro.
+
+| Zona | O que faz | Projetos | Objeto |
+| --- | --- | :-: | --- |
+| Hipocampo | Guarda os caminhos e os lugares | 8 | Ponte Luiz I |
+| Córtex pré-frontal | Planeia, calcula e decide | 6 | Peças de xadrez |
+| Área da linguagem | Palavras e conversas | 3 | Lanternas |
+| Córtex motor | O corpo e as mãos | 2 | Barra com pesos |
+| Córtex visual | Tudo o que se vê | 7 | Planetas |
+| Córtex auditivo | Tudo o que se ouve | 2 | Gira-discos |
+| Tronco cerebral | O que mantém tudo a funcionar | 4 | Lótus |
+| Cerebelo | Sobre mim | | |
+
+| Pré-frontal | Linguagem | Auditivo |
+| --- | --- | --- |
+| ![Peças de xadrez por baixo do Roque](docs/zona-xadrez.jpg) | ![Lanternas de vidro](docs/zona-lanternas.jpg) | ![Gira-discos por baixo da Rotação](docs/zona-disco.jpg) |
 
 ## Funcionalidades
 
 - **Rodar o cérebro** com o rato ou o dedo. Ao passar por uma zona, ela acende e o nome do projeto fica marcado.
 - **Entrar numa veia:** a câmara aproxima-se, a veia abre e segue-se até ao projeto, sem mudar de página nem esperar.
-- **Dentro do projeto:** imagens num ecrã 3D, a Ponte Luiz I feita barra a barra, o que é, com que foi feito e o código.
+- **Dentro do projeto:** imagens num ecrã 3D, o objeto da zona, o que é, com que foi feito e o código, ou a indicação de que é privado.
+- **Passar de projeto em projeto:** na mesma zona só muda o ecrã. Para outra zona, a câmara recua ao cérebro e entra pela outra veia.
+- **Sobre mim** em `/sobre`: percurso, o que sei fazer e as ligações para me contactar.
 - **Voltar atrás** com o botão do browser, a tecla Esc ou "Voltar ao cérebro". Cada projeto tem o seu endereço.
 - **O visual escolhido fica guardado**, e a página seguinte já sai certa do servidor.
-- **Lista simples** com todos os projetos em `/projetos`.
+- **Lista simples** com todos os projetos em `/projetos`, arrumados por zona.
 - **Sem 3D** a página continua a funcionar, com uma imagem do cérebro. Com movimento reduzido, a viagem passa a uma transição suave.
 
 | A veia abre | Vidro por dentro | Fios por dentro |
@@ -48,7 +65,7 @@ Cada projeto está numa zona que tem a ver com ele. O Vaivém, que é um mapa, e
 
 ## Como é feito
 
-- O cérebro é todo gerado por código em `scripts/modelo.mjs`: as dobras, as veias e 17 551 fios. Não há modelos 3D descarregados.
+- O cérebro é todo gerado por código em `scripts/modelo.mjs`: as dobras, as veias e 17 551 fios. Os objetos das zonas estão em `public/js/cena/objetos.js`. Não há modelos 3D descarregados.
 - three.js só com as partes usadas, e shaders próprios para os fios, o vidro e a veia.
 - Node.js com Express 5. As páginas saem completas do servidor e o JavaScript só acrescenta a cena.
 - `helmet` com CSP sem scripts na página, `express-validator`, `express-rate-limit` e `compression`.
@@ -61,8 +78,10 @@ Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 13, medido a 23 dez
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
-| Início | 96 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Início | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Vaivém | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Roque | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Sobre mim | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Lista de projetos | 95 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 
 ## Como pôr a correr
@@ -81,7 +100,7 @@ Abre em http://localhost:3023. Para usar outra porta ou endereço público, ver 
 | `npm run modelo` | Volta a gerar o cérebro |
 | `npm run vendor` | Volta a empacotar o three.js |
 
-O nome que aparece no site muda-se em `src/config/pessoa.js` e os projetos em `src/data/projetos.js`.
+O nome e os textos sobre mim mudam-se em `src/config/pessoa.js`, os projetos em `src/data/projetos.js` e as zonas em `src/data/zonas.js`. As imagens saem das capturas do portefólio com `node scripts/imagens.mjs <pasta do portefólio>`.
 
 ## Endereços
 
@@ -89,5 +108,6 @@ O nome que aparece no site muda-se em `src/config/pessoa.js` e os projetos em `s
 | --- | --- |
 | `GET /` | O cérebro |
 | `GET /projetos` | A lista simples |
-| `GET /projetos/:slug` | O projeto dentro da veia, ou a lista se a veia ainda não abriu |
+| `GET /projetos/:slug` | O projeto dentro da veia da sua zona |
+| `GET /sobre` | Sobre mim e contactos |
 | `GET /sitemap.xml`, `GET /robots.txt` | Para os motores de busca |
