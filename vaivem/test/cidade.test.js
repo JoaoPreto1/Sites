@@ -48,10 +48,20 @@ test('os edifícios têm planta, altura e telhado que fazem sentido', () => {
   const { e, a } = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../dados/edificios/7800_6133.json.gz', import.meta.url))));
   assert.ok(e.length > 1000 && a.length % 2 === 0);
   for (const [k, base, alto, , , , , andares, , linhas, pontos, aguas] of e) {
-    assert.ok(k >= 0 && k <= 8 && alto > base && alto < 1500 && andares >= 1);
+    assert.ok(k >= 0 && k <= 15 && alto > base && alto < 1500 && andares >= 1);
     assert.ok(linhas[0].length >= 6);
     if (aguas) for (const f of aguas) assert.ok(f.every((i) => i * 3 + 2 < pontos.length));
   }
+});
+test('os shoppings e os edifícios grandes têm desenho e letreiro próprios', () => {
+  const pasta = new URL('../dados/edificios/', import.meta.url), nomes = new Set(), obras = new Set();
+  for (const f of fs.readdirSync(pasta)) for (const b of JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(f, pasta)))).e) {
+    const x = b[12];
+    if (x?.l) nomes.add(x.l);
+    if (x?.o) { obras.add(x.o); assert.ok(b[0] > 0, x.o); }
+  }
+  for (const n of ['NorteShopping', 'GaiaShopping', 'ArrábidaShopping', 'El Corte Inglés', 'Hospital de São João']) assert.ok(nomes.has(n), n);
+  for (const o of ['cruzeiros', 'bomsucesso', 'corte', 'silo', 'planetario', 'oval']) assert.ok(obras.has(o), o);
 });
 test('o relevo e as casas só respondem para o Porto', async (t) => {
   const s = app.listen(0); t.after(() => s.close());
