@@ -112,10 +112,11 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   let espera = 0;
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
-  return { pintar, antes(m) {
+  let vezes = 1;
+  return { pintar, longe(v) { vezes = v; }, antes(m) {
     grupo.visible = mapa.getZoom() >= 14;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso
     const c = mapa.getCenter(), x = (c.lng + 180) / 360, y = (1 - Math.asinh(Math.tan((c.lat * Math.PI) / 180)) / Math.PI) / 2;
-    material.uniforms.longe.value = m[3] * x + m[7] * y + m[15];
+    material.uniforms.longe.value = (m[3] * x + m[7] * y + m[15]) * vezes;
   }, quantos: () => [...quadrados.values()].filter((q) => q.malha).length };
 }

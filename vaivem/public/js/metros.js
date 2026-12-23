@@ -36,7 +36,7 @@ export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
     return { p, s, ll, tipo, pontes };
   });
   const padroes = rede.padroes.map((p, i) => ({ ...p, i, linha: linhas.get(p.linha), t: tracos[p.traco ?? i], carros: comboio ? COMPOSICAO[p.tipo] ?? COMPOSICAO.R : [3, CARRO] }));
-  let visivel = true, filtro = null, escolhido = null, relogio, listados = -1e9, ativos = new Map();
+  let visivel = true, filtro = null, escolhido = null, dentroDe = null, relogio, listados = -1e9, ativos = new Map();
   const segundo = () => rede.seg + (performance.now() - chegou) / 1000;
 
   /* ---------- modelo: três carros articulados ---------- */
@@ -90,7 +90,7 @@ export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
       b.x = b.px = c[0]; b.z = b.pz = c[1]; b.tunel = t.tipo[c[2]] === '1';
       const f = em(t, l.s + 6), r = em(t, l.s - 6);
       b.r = Math.atan2(-(f[1] - r[1]), f[0] - r[0]);
-      if (n >= MAX || !mostra(b) || Math.hypot(b.x - cx, b.z - cz) > alcance) continue;
+      if (b.id === dentroDe || n >= MAX || !mostra(b) || Math.hypot(b.x - cx, b.z - cz) > alcance) continue;
       const grande = b.id === escolhido ? e * 1.15 : e, malhas = b.tunel ? dentro : fora;
       for (let q0 = 0; q0 < quantos; q0++) {
         const k = q0 - (quantos - 1) / 2, meio = comp * 0.42 * grande, s = l.s + k * (comp + 0.35) * grande, a = em(t, s + meio), z = em(t, s - meio), ya = altura(t, s + meio, a[2], a[0], a[1]), yz = altura(t, s - meio, z[2], z[0], z[1]);
@@ -166,6 +166,12 @@ export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
     tocar: (p) => tocado(T, mapa, camara, p, ativos.values()),
     rumo(id) { const b = ativos.get(id); return b?.r === undefined ? null : 90 - (b.r * 180) / Math.PI; },
     onde(id) { const b = ativos.get(id); return b?.x === undefined ? null : camada.lnglat(b.x, b.z); },
+    dentro(id) { dentroDe = id; mapa.triggerRepaint(); },
+    olho(id) {
+      const b = ativos.get(id); if (b?.x === undefined) return null;
+      const c = em(b.p.t, b.s);
+      return { x: b.x, z: b.z, y: altura(b.p.t, b.s, c[2], b.x, b.z), r: b.r, tunel: b.tunel };
+    },
     traco: (id) => ativos.get(id)?.p.t.ll,
     /** O que se mostra na ficha deste metro. */
     ficha(id) {

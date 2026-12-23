@@ -258,3 +258,34 @@ details[open] > summary::before { rotate: 45deg; }
 /* Os nomes dos comboios são compridos: a placa cresce com eles */
 .comprida li { grid-template-columns: 92px 1fr auto; }
 .placas.largas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+
+/* Dentro do veículo: a moldura da janela e o letreiro por cima */
+.acoes .principal { background: var(--azul); color: var(--papel); }
+.a-bordo .painel, .a-bordo .comandos, .a-bordo .painel-luz, .a-bordo .epoca, .a-bordo .maplibregl-control-container, .a-bordo .aviso { visibility: hidden; }
+.dentro { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: space-between; touch-action: none; cursor: grab; animation: entrar .5s; color: #f3f5f6; }
+.dentro:active { cursor: grabbing; }
+.vidro { position: absolute; inset: 0; pointer-events: none; border: solid #23292f; border-width: 84px 26px 92px; }
+.vidro::before { content: ""; position: absolute; inset: -14px; border: 14px solid #23292f; border-radius: 46px; box-shadow: inset 0 0 0 5px #0c0f12, inset 0 0 44px #0007; }
+.vidro::after { content: ""; position: absolute; left: 0; right: 0; bottom: -92px; height: 5px; background: var(--cor); }
+.dentro header, .dentro footer { position: relative; display: flex; align-items: center; gap: 18px; padding: 0 34px; }
+.dentro header { height: 84px; justify-content: space-between; }
+.dentro footer { height: 92px; }
+.dentro h2 { font-size: 21px; } .dentro h2 .placa { font-size: 17px; }
+.proxima { padding: 9px 16px; border-radius: 6px; background: #0c0f12; color: #ffb84d; font-weight: 600; font-size: 18px; }
+.la-fora { flex: 1; font-size: 17px; font-weight: 600; }
+.lados { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #0c0f12; }
+.lados button, .dentro .sair { min-height: 46px; padding: 0 16px; border-radius: 9px; font-weight: 600; }
+.lados button[aria-pressed="true"] { background: #eef2f5; color: #1d2832; }
+.dentro .sair { background: #eef2f5; color: #1d2832; }
+.dentro :focus-visible { outline-color: #8bb9ff; }
+.no-tunel { background: #101418; }
+.tunel { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 600; }
+@keyframes entrar { from { background: #101418; } }
+@media (max-width: 760px) {
+  .vidro { border-width: 104px 12px 132px; } .vidro::after { bottom: -132px; }
+  .dentro header { height: 104px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; padding: 0 16px; }
+  .dentro h2 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .proxima { font-size: 15.5px; padding: 5px 11px; max-width: 100%; }
+  .dentro footer { height: 132px; flex-wrap: wrap; align-content: center; gap: 8px 10px; padding: 0 16px; }
+  .la-fora { flex: 0 0 100%; min-height: 22px; font-size: 15px; } .lados { flex: 1; } .lados button { flex: 1; padding: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .dentro { animation: none; } }

@@ -9,7 +9,7 @@ const estreito = matchMedia('(max-width: 760px)');
 const voos = JSON.parse(caixaMapa.dataset.voos);
 const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'gares', 'gares-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
-let bus, metros, comboios, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false;
+let bus, metros, comboios, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
 let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
@@ -179,6 +179,7 @@ function largar(historico = true) {
   if (historico && location.pathname !== '/') history.pushState({}, '', '/');
 }
 $('#voltar').onclick = () => { largar(); $('.abas [aria-selected=true]').focus({ preventScroll: true }); };
+addEventListener('popstate', () => viagemDentro?.sair());
 addEventListener('popstate', () => { const m = location.pathname.match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ir]');
@@ -365,7 +366,7 @@ function abrirMetro(id) {
     if (n !== pedido) return;
     if (!g) { dizer(`Este ${atual?.comboio ? 'comboio' : 'metro'} chegou ao fim da linha.`); return largar(); }
     const foco = document.activeElement?.id === 'seguir';
-    $('#ficha-corpo').replaceChildren(cartaoMetro(g, seguido === id, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }));
+    $('#ficha-corpo').replaceChildren(cartaoMetro(g, seguido === id, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }, () => entrarNo(id)));
     if (foco) $('#seguir').focus();
   };
   desenhar().then(() => {
@@ -414,7 +415,7 @@ async function abrirAutocarro(id) {
       if (n !== pedido) return;
       const { cartaoAutocarro } = await import('/js/fichas.js');
       const aSeguir = seguido === id;
-      $('#ficha-corpo').replaceChildren(cartaoAutocarro(f, aSeguir, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }));
+      $('#ficha-corpo').replaceChildren(cartaoAutocarro(f, aSeguir, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }, () => entrarNo(id)));
       return true;
     } catch (e) { if (n === pedido) dizer(e.message); }
   };
@@ -423,6 +424,25 @@ async function abrirAutocarro(id) {
   document.title = `Linha ${b.linha.nome} em direto | Vaivém`;
   $('#ficha-nome').focus({ preventScroll: true });
   relogioFicha = setInterval(() => { if (!document.hidden) desenhar(); }, 15_000);
+}
+async function entrarNo(id) {
+  const quem = quemLeva(id);
+  if (viagemDentro || !quem.olho(id)) return;
+  largarSeguido();
+  const [{ entrar }, { cartaoTitulo }] = await Promise.all([import('/js/dentro.js'), import('/js/fichas.js')]);
+  const b = quem === bus ? bus.frota.get(id) : quem.ficha(id);
+  if (!b) return;
+  document.body.classList.add('a-bordo');
+  const proxima = () => {
+    if (quem !== bus) { const f = quem.ficha(id); return f && `${f.agora[0].toUpperCase()}${f.agora.slice(1)}`; }
+    const a = bus.agora(id);
+    return a?.paragem ? (a.parado ? `Parado em ${a.paragem}` : `Próxima paragem: ${a.paragem}`) : 'Sem posição certa nesta parte da linha';
+  };
+  viagemDentro = entrar({ mapa, camada: monumentos, quem, id, titulo: cartaoTitulo(b.linha, b.destino), cor: b.linha.cor, altura: quem === bus ? 2.35 : 2.7, sitios: historia, agora: proxima, calmo: calmo.matches, aoSair(quis) {
+    viagemDentro = null; document.body.classList.remove('a-bordo'); aplicarFiltro();
+    if (!quis) dizer('Esta viagem acabou.');
+    $('#estou')?.focus();
+  } });
 }
 const quemLeva = (id) => [metros, comboios].find((c) => c?.tem(id)) ?? bus;
 function seguir(id) {

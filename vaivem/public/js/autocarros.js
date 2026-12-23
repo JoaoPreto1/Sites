@@ -15,7 +15,7 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
     return { p, s, ll, curvas, paradas, unico: rede.unicos[n] };
   });
   const MAX = 320, frota = new Map();
-  let visivel = true, filtro = null, escolhido = null, relogio, antes = performance.now();
+  let visivel = true, filtro = null, escolhido = null, dentroDe = null, relogio, antes = performance.now();
 
   /* ---------- modelo ---------- */
   const solido = (partes) => juntar(T, partes);
@@ -82,7 +82,7 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
         b.x = (f[0] + r[0]) / 2; b.z = (f[1] + r[1]) / 2;
         if (f[0] !== r[0] || f[1] !== r[1]) b.r = b.r === undefined ? a : b.r + ((((a - b.r) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) * Math.min(1, dt * 6);
       } else { b.x += (b.ax - b.x) * Math.min(1, dt); b.z += (b.az - b.z) * Math.min(1, dt); }
-      if (n >= MAX || !mostra(b) || Math.hypot(b.x - cx, b.z - cz) > alcance) continue;
+      if (b.id === dentroDe || n >= MAX || !mostra(b) || Math.hypot(b.x - cx, b.z - cz) > alcance) continue;
       const c = Math.cos(b.r ?? 0), s = -Math.sin(b.r ?? 0), dir = b.lado ?? 0, x = b.x - s * dir, z = b.z + c * dir, m = Math.min(e, 4) * 5;
       const y1 = chao(x + c * m, z + s * m, null, [c, s]), y2 = chao(x - c * m, z - s * m, null, [c, s]);
       b.y = (y1 + y2) / 2; b.k = n; b.px = x; b.pz = z; b.topo = b.y + 3.6 * e;
@@ -130,6 +130,13 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
       const b = frota.get(id); if (!b?.t) return null;
       const q = b.t.paradas[b.para]; if (!q || b.v === 0) return null;
       return { parado: b.espera > 0, paragem: rede.paragens[q[1]]?.[1], a: Math.max(0, q[0] - b.s) };
+    },
+    dentro(id) { dentroDe = id; mapa.triggerRepaint(); },
+    // Onde fica a cabeça de quem vai lá dentro
+    olho(id) {
+      const b = frota.get(id); if (b?.x === undefined) return null;
+      const r = b.r ?? 0, c = Math.cos(r), s = -Math.sin(r), x = b.x - s * (b.lado ?? 0), z = b.z + c * (b.lado ?? 0);
+      return { x, z, y: chao(x, z, null, [c, s]), r };
     },
     // Para onde vai virado, em graus a partir do norte
     rumo(id) { const b = frota.get(id); return b?.r === undefined ? null : 90 - (b.r * 180) / Math.PI; },

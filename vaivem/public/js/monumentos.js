@@ -238,6 +238,8 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       for (const [id, o] of obras) if (o.grupo.visible && !id.startsWith('ponte') && raio.intersectBox(o.caixa, v)) { const q = v.distanceTo(a); if (q < m) { m = q; melhor = id; } }
       return melhor;
     },
+    // Visto de dentro de um autocarro: sem placas no ar e com a névoa mais longe
+    dentro(sim) { cima.visible = !sim; fita.material.visible = !sim; bairro.longe(sim ? 9 : 1); mapa.triggerRepaint(); },
     casas: () => bairro?.quantos() ?? 0,
     onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); luz(estado.e, estado.p); },
     render(gl, a) {

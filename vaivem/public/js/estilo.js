@@ -42,7 +42,10 @@ const rio = { type: 'Polygon', coordinates: [[[-8.66, 41.1335], [-8.575, 41.1335
 const semPontes = ['any', ['!=', ['get', 'brunnel'], 'bridge'], ['all', ['<', ['zoom'], 14], ['!', ['within', rio]]]];
 const fora = (lng, lat, m) => ['>', ['distance', { type: 'Point', coordinates: [lng, lat] }], m];
 const classe = (...c) => ['in', ['get', 'class'], ['literal', c]];
-const larg = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 12, a, 15, b, 19, c];
+// De dentro do comboio veem-se os dois carris; de cima chega um traço
+const doisCarris = (c) => { c.paint['line-gap-width'] = ['interpolate', ['exponential', 2], ['zoom'], 19, 0, 19.2, 14, 22, 100]; return c; };
+// Acima de 19 só se está dentro de um autocarro: a estrada fica com a largura de verdade
+const larg = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 12, a, 15, b, 19, c, 20, c * 2.8, 22, c * 11];
 const RUAS = classe('minor', 'service', 'tertiary');
 const GRANDES = classe('secondary', 'primary', 'trunk', 'motorway');
 const NOME = ['coalesce', ['get', 'name:pt'], ['get', 'name']];
@@ -91,7 +94,7 @@ export function estilo(p) {
       vias('rapidas', classe('trunk', 'motorway'), p.viaRapida, larg(2, 8.5, 56)),
       vias('tracos', classe('tertiary', 'secondary', 'primary', 'trunk', 'motorway'), p.traco, larg(0, 0.5, 2.2), 15.2, [7, 6]),
       vias('travessas', classe('rail', 'transit'), p.travessas, larg(1, 3.4, 20), 14.5, [0.3, 0.5]),
-      vias('carris', classe('rail', 'transit'), p.carril, larg(0.7, 1.1, 5)),
+      doisCarris(vias('carris', classe('rail', 'transit'), p.carril, ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.7, 15, 1.1, 19, 5, 19.2, 2.4, 22, 12])),
       { id: 'metro-tunel', type: 'line', source: 'metro', filter: ['get', 'tunel'], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'cor'], 'line-width': larg(2, 3.4, 5), 'line-offset': ['interpolate', ['linear'], ['zoom'], 12, ['*', ['get', 'lado'], 2.2], 16, ['*', ['get', 'lado'], 4]], 'line-dasharray': [1.6, 1], 'line-opacity': 0.85 } },
       { id: 'metro', type: 'line', source: 'metro', filter: ['all', ['!', ['get', 'tunel']], ['any', ['!', ['get', 'ponte']], ['<', ['zoom'], 13]]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'cor'], 'line-width': larg(2, 3.4, 5), 'line-offset': ['interpolate', ['linear'], ['zoom'], 12, ['*', ['get', 'lado'], 2.2], 16, ['*', ['get', 'lado'], 4]] } },
       { id: 'transito', type: 'line', source: 'transito', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'nivel'] }, paint: { 'line-color': ['match', ['get', 'nivel'], 2, p.parado, p.lento], 'line-width': larg(2.5, 5, 16), 'line-offset': larg(1, 1.5, 9), 'line-opacity': ['case', ['>', ['get', 'autocarros'], 1], 1, 0.75] } },
