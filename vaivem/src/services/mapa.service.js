@@ -1,4 +1,4 @@
-import { ruas, lugares } from '../data/porto.js';
+import { ruas, lugares, portas } from '../data/porto.js';
 import { palavras, distancia, LIGACAO } from '../utils/texto.js';
 import { KX, KY, metros } from '../utils/geo.js';
 import { paragens, linhas } from '../data/stcp.js';
@@ -38,7 +38,7 @@ for (const r of ruas) for (const p of r.linhas.flat()) {
   nos.get(k).add(r);
 }
 
-const resumo = (o) => ({ id: o.id, classe: o.classe, nome: o.nome, tipo: o.tipo, freguesias: o.freguesias, centro: o.centro, ...(o.metros && { metros: o.metros }), ...(o.cor && { cor: o.cor }) });
+const resumo = (o) => ({ id: o.id, classe: o.classe, nome: o.nome, tipo: o.tipo, freguesias: o.freguesias, centro: o.centro, ...(o.metros && { metros: o.metros }), ...(o.cor && { cor: o.cor }), ...(o.horario && { horario: o.horario }), ...(o.morada && { morada: o.morada }) });
 
 // Paragens (uma por nome), linhas e pontes também aparecem na pesquisa
 const indice = (o, texto = o.nome) => { const p = palavras(texto); return { freguesias: [], ...o, todas: p, fortes: p.filter((x) => !LIGACAO.has(x)) }; };
@@ -84,29 +84,60 @@ function pontos(item, pedidas) {
   return total;
 }
 
+// As casas de banho e os bebedouros não têm nome: encontram-se nos botões, não na pesquisa
+const SEM_NOME = new Set(['Casa de banho', 'Bebedouro']);
+const pesquisaveis = [...ruas, ...lugares.filter((l) => l.tipo !== 'Estação de metro' && !SEM_NOME.has(l.tipo) && (l.tipo !== 'Estação de comboios' || historiaDoLugar.has(l.id))), ...extras];
+
+/** Onde fica um número: no sítio certo, ou calculado entre os dois vizinhos do mesmo lado da rua. */
+export function porta(rua, n) {
+  const l = portas[rua.id] ?? [], certa = l.find((p) => p[0] === n), feita = (centro, aprox) => ({ id: `${rua.id}--${n}`, classe: 'porta', nome: `${rua.nome}, ${n}`, tipo: aprox ? 'Morada, sítio aproximado' : 'Morada', freguesias: rua.freguesias.slice(0, 1), centro });
+  if (certa) return feita([certa[1], certa[2]], false);
+  const lado = l.filter((p) => p[0] % 2 === n % 2), i = lado.findIndex((p) => p[0] > n), a = lado[i - 1], b = lado[i];
+  if (i < 1 || b[0] - a[0] > 80 || metros([a[1], a[2]], [b[1], b[2]]) > 160) return null;
+  const k = (n - a[0]) / (b[0] - a[0]);
+  return feita([1, 2].map((q) => Math.round((a[q] + (b[q] - a[q]) * k) * 1e6) / 1e6), true);
+}
+/** Separa "Rua das Flores, nº 120, 2.º esq., 4050-262 Porto" no nome da rua e no número. */
+export function morada(texto) {
+  const p = palavras(texto.replace(/\b\d{4}-\d{3}\b.*$/, '').replace(/n\.?\s*[ºo°]\.?\s*(?=\d)/i, ' ')).filter((x, i, l) => !((x === 'n' || x === 'numero') && /^\d/.test(l[i + 1] ?? '')));
+  while (p.length > 2 && p.at(-1) === 'porto') p.pop();
+  const num = (x) => (/^\d{1,4}[a-z]?$/.test(x ?? '') ? parseInt(x, 10) : null);
+  // "120 Rua das Flores" também serve
+  if (num(p[0]) && /^(rua|avenida|praca|travessa|largo|calcada|alameda|beco|viela)$/.test(p[1] ?? '')) p.push(p.shift());
+  // O número é o primeiro depois do nome: o que vem a seguir é o andar
+  for (let i = 1; i < p.length; i++) if (num(p[i]) && p.slice(0, i).some((x) => x.length > 2 && !/^(rua|avenida|praca|travessa|largo|calcada|alameda)$/.test(x))) return { rua: p.slice(0, i), n: num(p[i]) };
+  return null;
+}
+
 export function pesquisar(texto, limite = 8) {
   const pedidas = palavras(texto);
   const fortes = pedidas.filter((p, i) => !LIGACAO.has(p) || (i === pedidas.length - 1 && pedidas.length === 1));
-  // Os números de porta não existem nestes dados: procura-se a rua
   const semPorta = fortes.length > 1 && /^\d+$/.test(fortes.at(-1)) ? fortes.slice(0, -1) : fortes;
   if (!semPorta.length) return { resultados: [], porta: false };
-  const correr = (qs) => [...ruas, ...lugares.filter((l) => l.tipo !== 'Estação de metro' && (l.tipo !== 'Estação de comboios' || historiaDoLugar.has(l.id))), ...extras].map((o) => [pontos(o, qs), o]).filter(([p]) => p > 0);
+  const correr = (qs, onde = pesquisaveis) => onde.map((o) => [pontos(o, qs), o]).filter(([p]) => p > 0);
   let achados = correr(fortes);
-  let porta = false;
-  if (!achados.length && semPorta !== fortes) { achados = correr(semPorta); porta = achados.length > 0; }
+  let falta = false;
+  const m = morada(texto), certas = [];
+  if (m) {
+    const daRua = correr(m.rua.filter((p) => !LIGACAO.has(p)), ruas).sort((a, b) => b[0] - a[0]), melhor = daRua[0]?.[0] ?? 0;
+    for (const [p, r] of daRua.slice(0, 12)) { const o = p > melhor - 1.5 && porta(r, m.n); if (o) certas.push([100 + p, o]); }
+    if (!certas.length && !achados.length) { achados = daRua; falta = achados.length > 0; } else achados.push(...daRua.slice(0, 2).filter(([, r]) => certas.length && !achados.some(([, o]) => o === r)));
+    achados.push(...certas.slice(0, 5));
+  }
+  if (!achados.length && semPorta !== fortes) { achados = correr(semPorta); falta = achados.length > 0; }
   achados.sort((a, b) => b[0] - a[0]);
   // No máximo três paragens, para não taparem as ruas
   let n = 0;
   if (!pedidas.includes('paragem')) achados = achados.filter(([, o]) => o.classe !== 'paragem' || n++ < 3);
-  return { resultados: achados.slice(0, limite).map(([, o]) => resumo(o)), porta };
+  return { resultados: achados.slice(0, limite).map(([, o]) => resumo(o)), porta: falta };
 }
 
 export const porId = (classe, id) => (classe === 'rua' ? ruas : lugares).find((o) => o.id === id);
 
-const ARTE = new Set(['Busto', 'Escultura', 'Fonte']);
+const ARTE = new Set(['Busto', 'Escultura', 'Fonte', 'Supermercado', 'Farmácia', 'Loja']);
 const pertoDe = (centro, medir, excluir, n = 5) =>
   lugares
-    .filter((l) => l.id !== excluir && l.tipo !== 'Zona' && metros(l.centro, centro) < 2500)
+    .filter((l) => l.id !== excluir && l.tipo !== 'Zona' && !SEM_NOME.has(l.tipo) && metros(l.centro, centro) < 2500)
     .map((l) => ({ ...resumo(l), a: Math.round(medir(l.centro)), k: l.conhecido ? 0.6 : ARTE.has(l.tipo) ? 1.5 : 1 }))
     .filter((l) => l.a < 450)
     .sort((x, y) => x.a * x.k - y.a * y.k)
@@ -114,12 +145,16 @@ const pertoDe = (centro, medir, excluir, n = 5) =>
     .map(({ k, ...l }) => l);
 
 export function ficha(classe, id) {
+  if (classe === 'porta') {
+    const [r, n] = id.split(/--(?=\d{1,4}$)/), rua = n && ruas.find((x) => x.id === r), p = rua && porta(rua, +n);
+    return p ? { ...p, rua: resumo(rua), perto: pertoDe(p.centro, (c) => metros(c, p.centro), null) } : null;
+  }
   const o = porId(classe, id);
   if (!o) return null;
   if (classe === 'lugar') {
     const rua = ruaMaisPerto(o.centro, 90);
     const h = historiaDoLugar.get(o.id);
-    return { ...resumo(o), ...(o.autor && { autor: o.autor }), ...(o.feito && { feito: o.feito }), ...(obras[o.id] && { obra: obras[o.id] }), ...(h && { historia: { id: h.id, nome: h.nome, quando: h.quando } }), rua: rua && resumo(rua), perto: pertoDe(o.centro, (c) => metros(c, o.centro), o.id) };
+    return { ...resumo(o), ...(o.autor && { autor: o.autor }), ...(o.feito && { feito: o.feito }), ...(o.paga !== undefined && { paga: o.paga }), ...(o.rodas !== undefined && { rodas: o.rodas }), ...(obras[o.id] && { obra: obras[o.id] }), ...(h && { historia: { id: h.id, nome: h.nome, quando: h.quando } }), rua: rua && resumo(rua), perto: pertoDe(o.centro, (c) => metros(c, o.centro), o.id) };
   }
   const cruza = new Set();
   for (const p of o.linhas.flat()) for (const r of nos.get(p.join())) if (r.nome !== o.nome) cruza.add(r);
@@ -157,6 +192,11 @@ export const GRUPOS = {
   teatros: ['Teatro', 'Cinema', 'Centro cultural'],
   bibliotecas: ['Biblioteca'],
   praias: ['Praia'],
+  supermercados: ['Supermercado'],
+  shoppings: ['Centro comercial'],
+  farmacias: ['Farmácia'],
+  wc: ['Casa de banho'],
+  agua: ['Bebedouro'],
 };
 
 const estacoesDoPorto = [...estacoes.map((e) => ({ id: e.id, classe: 'estacao', nome: e.nome, tipo: 'Estação de metro', freguesias: [], centro: e.centro })), ...gares.filter((g) => g.noMapa).map((g) => ({ id: g.id, classe: 'gare', nome: g.nome, tipo: 'Estação de comboios', freguesias: [], centro: g.centro }))];

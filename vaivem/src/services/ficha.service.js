@@ -7,7 +7,7 @@ import { historiaPorId } from '../data/historia.js';
 /** A ficha de qualquer coisa que se abre no painel. */
 export async function fichaDe(classe, id) {
   if (!/^[a-z0-9-]{1,120}$/.test(id)) return null;
-  if (classe === 'rua' || classe === 'lugar') return ficha(classe, id);
+  if (classe === 'rua' || classe === 'lugar' || classe === 'porta') return ficha(classe, id);
   if (classe === 'metro') return fichaMetro(id);
   if (classe === 'estacao') { const e = fichaEstacao(id); return e && { ...e, ...proximosMetro(id) }; }
   if (classe === 'comboio') return fichaComboios(id);

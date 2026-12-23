@@ -135,7 +135,7 @@ router.get('/percurso',
 
 router.get('/historia', (req, res) => { res.set('Cache-Control', 'public, max-age=3600').json(historia.map(({ id, nome, ano, ate, centro, camara }) => ({ id, nome: req.query.lingua === 'en' ? historiaEn[id].nome : nome, ano, ate, centro, camara }))); });
 
-router.get('/:classe/:id', param('classe').isIn(['rua', 'lugar']).withMessage('Pedido desconhecido.'), param('id').matches(/^[a-z0-9-]{1,120}$/).withMessage('Endereço inválido.'), validar, (req, res) => {
+router.get('/:classe/:id', param('classe').isIn(['rua', 'lugar', 'porta']).withMessage('Pedido desconhecido.'), param('id').matches(/^[a-z0-9-]{1,120}$/).withMessage('Endereço inválido.'), validar, (req, res) => {
   const f = ficha(req.dados.classe, req.dados.id);
   if (!f) return res.status(404).json({ erro: 'Não encontrámos esse sítio.' });
   res.set('Cache-Control', 'public, max-age=3600').json(f);

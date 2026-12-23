@@ -11,8 +11,8 @@ test('encontra ruas sem acentos e com abreviaturas', () => {
   assert.ok(nomes('clerigos').includes('Torre dos Clérigos'));
 });
 test('perdoa erros de escrita', () => assert.ok(nomes('boavsta').includes('Avenida da Boavista')));
-test('com número de porta mostra a rua e avisa', () => {
-  const r = pesquisar('rua das flores 120');
+test('com um número que não existe mostra a rua e avisa', () => {
+  const r = pesquisar('rua das flores 9999');
   assert.equal(r.resultados[0].nome, 'Rua das Flores');
   assert.equal(r.porta, true);
 });
