@@ -229,8 +229,10 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     if (mapa.getZoom() < 14) return;
     const c = mapa.getCenter(), rad = (mapa.getBearing() * Math.PI) / 180, frente = Math.sin((mapa.getPitch() * Math.PI) / 180) * 0.75;
     const cx = ((c.lng + 180) / 360) * N + Math.sin(rad) * frente, cy = ((1 - Math.asinh(Math.tan((c.lat * Math.PI) / 180)) / Math.PI) / 2) * N - Math.cos(rad) * frente;
-    const lista = [];
-    for (let x = Math.floor(cx) - 3; x <= cx + 3; x++) for (let y = Math.floor(cy) - 3; y <= cy + 3; y++) lista.push([Math.hypot(x + 0.5 - cx, y + 0.5 - cy), x, y]);
+    // Os que estão à vista na parte de baixo do ecrã vão primeiro: são os que se veem de perto
+    const lista = [], perto = new Set(), { clientWidth: L, clientHeight: A } = mapa.getContainer();
+    for (const v of [1, 0.8, 0.6, 0.45]) for (const u of [0, 0.5, 1]) { const p = mapa.unproject([u * L, v * A]); perto.add(`${Math.floor(((p.lng + 180) / 360) * N)}/${Math.floor(((1 - Math.asinh(Math.tan((p.lat * Math.PI) / 180)) / Math.PI) / 2) * N)}`); }
+    for (let x = Math.floor(cx) - 3; x <= cx + 3; x++) for (let y = Math.floor(cy) - 3; y <= cy + 3; y++) lista.push([Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - (perto.has(`${x}/${y}`) ? 9 : 0), x, y]);
     lista.sort((a, b) => a[0] - b[0]);
     const url = mapa.getSource('omt').tiles?.[0];
     if (!url) return;
