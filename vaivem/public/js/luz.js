@@ -8,13 +8,15 @@ const relogio = (t) => new Date(t).toLocaleTimeString('pt-PT', { hour: '2-digit'
 // Meia-noite de hoje no Porto
 const meiaNoite = () => { const a = Date.now(), [h, m, s] = new Date(a).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon' }).split(':').map(Number); return a - (h * 3600 + m * 60 + s) * 1000 - (a % 1000); };
 
+// Mês (1 a 12) e dia da semana (0 é domingo) no Porto
+const hojeNoPorto = () => { const [a, m, d] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }).split('-').map(Number); return { mes: m, dia: new Date(Date.UTC(a, m - 1, d)).getUTCDay() }; };
 /** Tudo o que o mapa precisa de saber sobre a luz, a partir da altura do sol e do tempo. */
 export function calcular({ alt, az, minuto, tempo }) {
   const k = 1 - suave(-9, 3, alt), quente = suave(-7, 0, alt) * (1 - suave(4, 14, alt)), nuvens = tempo ? Math.max(tempo.nuvens, tempo.chuva ? 0.9 : 0, tempo.nevoeiro === 2 ? 1 : 0) : 0;
   const claro = 1 - 0.88 * nuvens ** 1.4, h = minuto / 60;
   // Ao serão há mais janelas acesas do que de madrugada
   const janelas = suave(3, -5, alt) * (h >= 17 || h < 0.5 ? 0.46 : h < 2 ? 0.24 : h < 6 ? 0.08 : 0.32);
-  return { k, quente: quente * (0.35 + 0.65 * claro), nuvens, sol: suave(-1, 7, alt) * claro, janelas, alt: Math.max(alt, 7), az, escuro: alt < -4, nevoeiro: tempo?.nevoeiro ?? 0, chuva: tempo?.chuva ?? 0 };
+  return { k, quente: quente * (0.35 + 0.65 * claro), nuvens, sol: suave(-1, 7, alt) * claro, janelas, alt: Math.max(alt, 7), az, escuro: alt < -4, nevoeiro: tempo?.nevoeiro ?? 0, chuva: tempo?.chuva ?? 0, trovoada: !!tempo?.trovoada, vento: tempo?.vento ?? 0, minuto, ...hojeNoPorto() };
 }
 
 export function luzes({ mapa, aoMudar, dizer }) {

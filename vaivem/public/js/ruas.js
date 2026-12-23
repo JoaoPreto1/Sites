@@ -5,6 +5,10 @@ const ROUPA = ['#c8503f', '#2f6f9f', '#e9e2d2', '#3d4650', '#d9a441', '#5f8a5a',
 const PINTURA = ['#f2f2ef', '#d8dadc', '#9ea4a8', '#3f454b', '#1f2327', '#8f2f2b', '#2d4f77', '#b9b2a2', '#f2f2ef', '#6e767c'];
 const PANOS = ['#f3ead6', '#b7433a', '#2f6a57', '#f3ead6', '#d8903d'], CHUVA = ['#26313b', '#8f2f2b', '#2d4f77', '#26313b', '#d9a441', '#4b6b57'];
 
+import { gente as quantaGente } from '/js/movimento.js';
+// A zona dos bares, à volta das Galerias de Paris, em metros a partir da origem do mapa
+const NOITE = { lng: -8.6146, lat: 41.1476, raio: 230 };
+
 export function ruas(camada, mapa, { movel, calmo, luz }) {
   const { T, cena, xz } = camada, rgb = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
   const juntar = (partes) => {
@@ -37,8 +41,8 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
   function escolher(x, z, raio, e) {
     const l = [[], [], [], []], r2 = raio * raio;
     for (const a of camada.ruas()) for (let i = 0; i < a.length; i += LARGURA) { const d = (a[i + 1] - x) ** 2 + (a[i + 3] - z) ** 2; if (d < r2) l[a[i]].push([d, a, i]); }
-    const h = new Date().getHours(), pouca = e.escuro ? (h >= 1 && h < 7 ? 0.12 : 0.5) : 1, junto = (t, n) => (l[t].length > n ? l[t].sort((a, b) => a[0] - b[0]).slice(0, n) : l[t]);
-    quem = junto(PESSOA, MAX.g).filter(([, a, i]) => (a[i + 7] * 7.3) % 1 < pouca).map(([, a, i]) => a.subarray(i, i + LARGURA));
+    const pouca = quantaGente(e), bares = quantaGente({ ...e, noitada: true }), [nx, nz] = xz([NOITE.lng, NOITE.lat]), junto = (t, n) => (l[t].length > n ? l[t].sort((a, b) => a[0] - b[0]).slice(0, n) : l[t]);
+    quem = junto(PESSOA, MAX.g).filter(([, a, i]) => (a[i + 7] * 7.3) % 1 < (Math.hypot(a[i + 1] - nx, a[i + 3] - nz) < NOITE.raio ? bares : pouca)).map(([, a, i]) => a.subarray(i, i + LARGURA));
     quem.forEach((p, i) => cor(gente, i, ROUPA, p[7])); quem.forEach((p, i) => cor(chapeus, i, CHUVA, p[7]));
     for (const [t, o, n, cores] of [[CARRO, carros, MAX.c, PINTURA], [MESA, mesas, MAX.m, PANOS], [BANCO, bancos, MAX.b, null]]) {
       const s = junto(t, n); s.forEach(([, a, i], k) => { por(o, k, a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5]); if (cores) cor(o, k, cores, a[i + 7]); });
@@ -51,8 +55,8 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
     for (const o of todos) o.visible = ha;
     clearTimeout(relogio);
     if (!ha) { feito = null; return; }
-    const [cx, cz] = xz(mapa.getCenter().toArray()), rad = (mapa.getBearing() * Math.PI) / 180, raio = Math.min(movel ? 260 : 460, 90 + mpp * Math.max(innerWidth, innerHeight) * 0.8), avanca = raio * 0.35 * Math.sin((mapa.getPitch() * Math.PI) / 180), x = cx + Math.sin(rad) * avanca, z = cz - Math.cos(rad) * avanca, e = luz(), versao = camada.ruas().length;
-    if (!feito || Math.hypot(feito.x - x, feito.z - z) > raio * 0.15 || Math.abs(feito.raio / raio - 1) > 0.2 || feito.versao !== versao || feito.escuro !== e.escuro) { escolher(x, z, raio, e); feito = { x, z, raio, versao, escuro: e.escuro }; }
+    const [cx, cz] = xz(mapa.getCenter().toArray()), rad = (mapa.getBearing() * Math.PI) / 180, raio = Math.min(movel ? 260 : 460, 90 + mpp * Math.max(innerWidth, innerHeight) * 0.8), avanca = raio * 0.35 * Math.sin((mapa.getPitch() * Math.PI) / 180), x = cx + Math.sin(rad) * avanca, z = cz - Math.cos(rad) * avanca, e = luz(), versao = camada.ruas().length, cheio = Math.round(quantaGente(e) * 12);
+    if (!feito || Math.hypot(feito.x - x, feito.z - z) > raio * 0.15 || Math.abs(feito.raio / raio - 1) > 0.2 || feito.versao !== versao || feito.cheio !== cheio) { escolher(x, z, raio, e); feito = { x, z, raio, versao, cheio }; }
     // Cada pessoa anda para lá e para cá no seu bocado de passeio
     const t = calmo.matches ? 0 : performance.now() / 1000, chove = e.chuva > 0;
     quem.forEach((p, i) => {
@@ -63,5 +67,5 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
     gente.instanceMatrix.needsUpdate = cabecas.instanceMatrix.needsUpdate = chapeus.instanceMatrix.needsUpdate = true;
     if (quem.length && !calmo.matches && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), movel ? 66 : 33);
   });
-  return { ver(v) { visivel = v; mapa.triggerRepaint(); }, quantos: () => ({ gente: quem.length, carros: carros.count, mesas: mesas.count, bancos: bancos.count }) };
+  return { carro, ver(v) { visivel = v; mapa.triggerRepaint(); }, quantos: () => ({ gente: quem.length, carros: carros.count, mesas: mesas.count, bancos: bancos.count }) };
 }

@@ -3,6 +3,7 @@
 import { solido, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
 import { lugar } from '/js/metros.js';
 import { volta } from '/js/rio.js';
+import { barcos as quantosBarcos } from '/js/movimento.js';
 
 // O meio do Douro, da Arrábida até depois do Freixo
 const RIO = [[-8.6400, 41.1475], [-8.6360, 41.1467], [-8.6320, 41.1451], [-8.6280, 41.1438], [-8.6240, 41.1429], [-8.6200, 41.1402], [-8.6160, 41.1391], [-8.6120, 41.13955], [-8.6080, 41.1404], [-8.6040, 41.1409], [-8.6000, 41.1411], [-8.5960, 41.1390], [-8.5920, 41.1388], [-8.5880, 41.1402], [-8.5840, 41.1417]];
@@ -78,8 +79,8 @@ export function vida(camada, mapa, dados, { movel, calmo, luz }) {
     const mostra = visivel && zoom >= 13.6, balanco = calmo.matches ? 0 : 1, e = Math.max(1, Math.min(2.4, mpp * 1.1)), agua = 0.45;
     let nc = 0, nb = 0, nr = 0, ne = 0;
     if (mostra) for (const b of parados) if (dentro(b.x, b.z)) { por(cascos, nc, b.x, agua + balanco * 0.07 * Math.sin(agora * 0.9 + b.n * 2), b.z, rumoCais, balanco * 0.018 * Math.sin(agora * 0.7 + b.n), 1); velas.setMatrixAt(nc, mat); velas.setColorAt(nc++, eC.set(VELAS[b.n])); }
-    // À noite só ficam os do cais
-    if (mostra && !luz().escuro) for (const b of frota) {
+    // Fora das horas dos cruzeiros, ou com mau tempo, só ficam os do cais
+    if (mostra) for (const b of frota.slice(0, quantosBarcos(luz()))) {
       const s = (b.s + (Date.now() / 1000) * b.v) % total, a = em(caminho, s + 6), z = em(caminho, Math.max(0, s - 6)), x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
       if (!dentro(x, y)) continue;
       const r = Math.atan2(-(a[1] - z[1]), a[0] - z[0]), rola = balanco * 0.02 * Math.sin(agora * 0.8 + b.i * 2);
@@ -107,6 +108,7 @@ export function vida(camada, mapa, dados, { movel, calmo, luz }) {
     eletrico(v) { comEletrico = v; mapa.triggerRepaint(); },
     quantos: () => viagens().length,
     onde: () => viagens().map((b) => { const p = em(b.d.t, b.s); return camada.lnglat(p[0], p[1]); }),
+    aNavegar: () => Math.min(frota.length, quantosBarcos(luz())),
     barcos: () => frota.map((b) => { const p = em(caminho, (b.s + (Date.now() / 1000) * b.v) % total); return camada.lnglat(p[0], p[1]); }),
     tocar(p) { const id = tocado(T, mapa, camara, p, ativos), b = ativos.find((x) => x.id === id); return b ? { destino: b.d.destino, paragem: b.d.paragens[b.i][0], parado: b.parado } : null; },
   };
