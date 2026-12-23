@@ -10,6 +10,8 @@ import { fichaNaLingua, naLingua } from './views/pagina.js';
 import { fichaDe } from './services/ficha.service.js';
 import { pastaForte } from './utils/comprimir.js';
 
+// O telemóvel só vai lá quando não chega a este servidor
+const AUTOCARROS = 'https://broker.fiware.urbanplatform.portodigital.pt';
 const MAPAS = 'https://tiles.openfreemap.org';
 
 export const app = express();
@@ -28,7 +30,7 @@ app.use(
         scriptSrc: ["'self'"],
         manifestSrc: ["'self'"],
         workerSrc: ["'self'", 'blob:'],
-        connectSrc: ["'self'", MAPAS],
+        connectSrc: ["'self'", MAPAS, AUTOCARROS],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
         formAction: ["'self'"],

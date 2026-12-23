@@ -58,6 +58,8 @@ router.get('/rede', (req, res) => {
     // Onde ficam as paragens em cada traçado: metros desde o início e número da paragem
     paradas: tracosCrus.map((_, i) => { const p = padroes.find((q) => q.traco === i); return p ? p.dist.flatMap((d, k) => [d, n.get(p.paragens[k])]) : []; }),
     linhas: linhas.filter((l) => l.padroes.length).map((l) => [l.id, l.nome, l.cor, l.percurso]),
+    // Para o telemóvel situar os autocarros sozinho quando não chega ao servidor
+    padroes: padroes.map((p) => [p.codigos, p.linha.id, p.sentido, p.destino, p.traco]),
     paragens: servidas.map((p) => [p.id, p.nome, ...p.centro, [...new Set(p.passam.map(([q]) => q.linha.id))]]),
   });
   res.set('Cache-Control', 'no-cache');
@@ -101,9 +103,19 @@ const publico = new URL('../../public/', import.meta.url), versao = (f, onde) =>
 const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
-  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/api/rede?v=2', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
 });
 
+// O Porto inteiro, quadrado a quadrado: edifícios, relevo e mapa de base
+let quadrados;
+router.get('/instalar/mapa', (req, res) => {
+  quadrados ??= (() => {
+    const casas = fs.readdirSync(new URL('../../dados/edificios/', import.meta.url)).map((n) => n.match(/^(\d+)_(\d+)/)?.slice(1).map(Number)).filter(Boolean), base = [];
+    for (let z = 14; z >= 10; z--) base.push(...[...new Set(casas.map(([x, y]) => `${x >> (14 - z)}/${y >> (14 - z)}`))].map((k) => [z, ...k.split('/').map(Number)]));
+    return { nossos: ['/mapa/pormenor/chao?v=2', '/mapa/pormenor/pecas?v=1', ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
+  })();
+  res.set('Cache-Control', 'no-cache').json(quadrados);
+});
 router.get('/comboios', (req, res) => { res.set('Cache-Control', 'no-store').json(redeComboios()); });
 router.get('/gares/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,10}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
   const p = proximosComboios(req.dados.id, { linha: req.dados.linha });
