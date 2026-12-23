@@ -1,5 +1,6 @@
 // Transforma um quadrado do mapa em casas com telhado, fachada e janelas, e em árvores nos jardins.
 // Corre fora da página principal. As medidas são metros a partir da origem que a página envia.
+import clareiras from './clareiras.json';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import earcut from 'earcut';
@@ -213,6 +214,7 @@ function copa(m, x, y, z, raio, alt, aneis, c, qual, h) {
   for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; m.t(base, a[i], a[j]); m.t(a[i], a[j], b[i]); m.t(a[j], b[j], b[i]); m.t(b[i], b[j], cimo); }
 }
 function arvore(m, x, y, z, raio, c, qual = CADUCA) {
+  if (clareiras.some(([a, b]) => Math.hypot(x - a, z - b) < 7)) return;
   const h = sorte(x, z);
   if (qual === PALMEIRA) {
     const alto = 6 + h * 5, t = y + alto; tronco(m, x, y, z, 0.32, alto, TRONCO);
