@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-75_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-87_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -74,7 +74,9 @@
 - Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
 
 **Mapa**
-- Procurar entre 2269 ruas, 2004 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
+- A pesquisa sugere enquanto se escreve: 2269 ruas, mais de 12 mil lojas, restaurantes, escolas, igrejas e serviços do Porto, Gaia e Matosinhos, paragens e linhas. Aceita abreviaturas, siglas e erros ("av boavista", "fpceup").
+- As fichas têm morada, horário, telefone e site, quando o OpenStreetMap os tem.
+- "Onde estou" mostra a posição no mapa. Fica no aparelho, não é enviada.
 - Procurar uma morada com o número da porta ("rua das flores 121"). Se esse número não estiver no mapa, o sítio é calculado entre os vizinhos e a ficha avisa.
 - Passeio aéreo, vista 2D ou 3D.
 - A luz é a da hora: o sol muda de sítio, os edifícios fazem sombra e as janelas acendem-se ao anoitecer. Também se pode escolher outra hora.
@@ -83,7 +85,8 @@
 **No telemóvel**
 - O painel arrasta-se e tem três alturas: só a pesquisa, meio ecrã ou ecrã inteiro. Com o telemóvel deitado, encolhe para uma barra.
 - Ao seguir um autocarro fica só um cartão com a linha, a próxima paragem e os minutos. O botão do olho esconde tudo e deixa só a cidade.
-- Instala-se como app. Os horários das paragens favoritas ficam guardados para quando não há rede.
+- Instala-se como app e guarda o Porto inteiro no aparelho, em Wi-Fi. Se o servidor estiver desligado, o mapa abre na mesma e os autocarros vêm diretamente dos dados abertos do Porto. A pesquisa e os percursos precisam do servidor.
+- Os horários das paragens favoritas também ficam guardados.
 - Se o aparelho ficar lento, o mapa baixa a nitidez sozinho.
 
 **Inglês**
@@ -94,8 +97,9 @@
 - A posição dos autocarros chega com cerca de um minuto de atraso. O site calcula o que andaram entretanto, por isso é aproximada: as travagens e as paragens entre leituras são simuladas.
 - O trânsito é medido pelo andamento dos autocarros face ao horário, nos últimos 15 minutos. Só há informação nas ruas por onde passaram.
 - Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
-- Dos 85 440 edifícios, 13 565 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
+- Dos 85 498 edifícios, 13 579 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
+- No Marquês, o desenho do jardim, as passadeiras, os semáforos e as vias são do OpenStreetMap. As árvores, os candeeiros, os carros parados e o desenho exato das marcas no chão são aproximados, e as medidas da igreja foram tiradas de fotografias.
 - As estátuas são aproximadas: nem todas têm a pose e a direção certas.
 - Os shoppings, as torres e as lojas têm a planta verdadeira. As cores, os materiais e o sítio dos letreiros são aproximados, e só alguns foram feitos a partir de fotografias.
 - Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
@@ -116,6 +120,7 @@
 - Algumas casas têm varanda de ferro e azulejo, e os muros das encostas são de granito. Quais têm o quê é inventado.
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
+- A zona do Marquês está desenhada rua a rua: jardim com sebes, fonte e coreto, passeios com lancil, passadeiras, setas, semáforos, abrigos e a igreja com as duas torres e a escadaria. É a primeira zona assim.
 - Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Bolhão, o Carmo, o Coliseu, a Câmara de Gaia, o antigo Palácio de Cristal, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
 - Os shoppings e os edifícios grandes não são casas em ponto grande: o NorteShopping tem o estacionamento no telhado, o El Corte Inglés é de vidro verde, e o Mercado do Bom Sucesso tem a abóbada curva. O Silo Auto, o Planetário e o Terminal de Cruzeiros também têm forma própria.
 - Escritórios, supermercados, parques de estacionamento, armazéns e prédios altos têm cada um a sua fachada. As lojas grandes têm letreiro e entrada de vidro.
@@ -127,6 +132,10 @@
 | Seguir um autocarro | Ir de A a B |
 | --- | --- |
 | ![Autocarro da STCP em 3D com as próximas paragens](docs/autocarro.jpg) | ![Percurso do Dragão à Casa da Música, com o fio da viagem](docs/percurso.jpg) |
+
+| Praça do Marquês | Igreja do Marquês |
+| --- | --- |
+| ![Jardim e ruas da Praça do Marquês de Pombal](docs/marques.jpg) | ![A igreja com a torre dos sinos, a escadaria e o adro](docs/igreja-marques.jpg) |
 
 | Trânsito | Clérigos |
 | --- | --- |
@@ -210,7 +219,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -230,6 +239,8 @@ npm test
 | GET | `/api/tempo` | Chuva, nevoeiro, nuvens e temperatura no aeroporto |
 | GET | `/api/percurso?de=lng,lat&para=lng,lat&as=18:30` | Caminhos a pé e de autocarro |
 | GET | `/api/rede` | Linhas, paragens e traçados |
+| GET | `/api/instalar/mapa` | O que a app guarda para abrir sem o servidor |
+| GET | `/mapa/pormenor/chao` e `/mapa/pormenor/pecas` | As ruas e o jardim do Marquês |
 | GET | `/api/historia` | Os monumentos e as datas |
 | GET | `/api/perto?lng=-8.61&lat=41.14` | A rua mais próxima de um ponto |
 | GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus ou as estátuas |
