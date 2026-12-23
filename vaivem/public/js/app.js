@@ -20,7 +20,7 @@ let mapa, ml, estilos, monumentos, pino, atual = null, paleta, passeio = 0, pedi
 
 const dizer = (t = '') => { aviso.textContent = t; };
 async function buscar(url) {
-  const r = await fetch(url).catch(() => { avisarRede(true); throw new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'); });
+  const r = await fetch(url).catch(() => { avisarRede(true); throw Object.assign(new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'), { semServidor: true }); });
   const j = await r.json();
   if (r.headers.get('X-Guardado')) { j.guardado = new Date(r.headers.get('X-Guardado')); avisarRede(true); } else if (url.startsWith('/api/autocarros')) avisarRede(false);
   if (!r.ok) throw new Error(j.erro);
@@ -97,13 +97,28 @@ function agulha() {
   $('#vista').setAttribute('aria-label', plano ? '3D, ver inclinado' : '2D, ver mesmo de cima');
 }
 
+// Um dedo não acerta no meio de um ponto: vale o que estiver mais perto dele
+function maisPerto(o) {
+  const r = movel ? 22 : 9;
+  let melhor = null;
+  for (const f of mapa.queryRenderedFeatures([[o.x - r, o.y - r], [o.x + r, o.y + r]], { layers: TOCAVEIS })) {
+    if (f.geometry.type !== 'Point') continue;
+    // Tocar no nome também conta, mas menos do que tocar no próprio ponto
+    const q = mapa.project(f.geometry.coordinates), d = Math.min(Math.hypot(q.x - o.x, q.y - o.y), f.layer.type === 'symbol' ? r + 1 : Infinity);
+    if (!melhor || d < melhor.d) melhor = { d, p: f.properties };
+  }
+  return melhor;
+}
+
 async function tocar(e) {
+  const { tocado } = await import('/js/pecas.js');
   if (document.body.classList.contains('limpo')) return limpar(false);
-  const caixa = [[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]], p = mapa.queryRenderedFeatures(caixa, { layers: TOCAVEIS })[0]?.properties;
+  const perto = maisPerto(e.point), p = perto?.p;
   if (viagem.aEscolher) { folha.mostrar(); return viagem.tocou([e.lngLat.lng, e.lngLat.lat], p?.nome); }
-  const b = bus?.tocar(e.point);
+  // Um autocarro ao pé da paragem só ganha se estiver mais perto do dedo do que ela
+  const ganha = (id) => id && !(perto && perto.d < tocado.d) && id, b = ganha(bus?.tocar(e.point));
   if (b) return abrirAutocarro(b);
-  for (const c of [metros, comboios]) { const t = c?.tocar(e.point); if (t) return abrirMetro(t); }
+  for (const c of [metros, comboios]) { const t = ganha(c?.tocar(e.point)); if (t) return abrirMetro(t); }
   const el = vivo?.tocar(e.point);
   if (el) return dizer(`Elétrico 1 para ${el.destino}, ${el.parado ? `parado em ${el.paragem}` : `a caminho de ${el.paragem}`}. Horas aproximadas.`);
   if (p) return ir(p.sitio);
@@ -113,7 +128,7 @@ async function tocar(e) {
     const { id } = await buscar(`/api/perto?lng=${e.lngLat.lng.toFixed(6)}&lat=${e.lngLat.lat.toFixed(6)}`);
     if (id) ir(`rua/${id}`, { ficar: true });
     else dizer('Aí não há nenhuma rua com nome. Toca mais perto de uma.');
-  } catch { dizer('Só há ruas do concelho do Porto. Toca do lado de cá do rio.'); }
+  } catch (x) { folha.mostrar(); dizer(x.semServidor ? 'Sem ligação ao Vaivém, as ruas não abrem. Toca numa paragem, numa estação ou num autocarro.' : 'Só há ruas do concelho do Porto. Toca do lado de cá do rio.'); }
 }
 
 /* ---------- ir de A a B ---------- */
@@ -123,12 +138,25 @@ const viagem = percursos({
 });
 
 /* ---------- ficha de rua ou lugar ---------- */
+// Paragens, estações e linhas também se fazem no aparelho, quando o servidor não responde ou demora
+const DO_APARELHO = /^(paragem|estacao|gare|linha|metro|comboio)\//;
+async function doAparelho(sitio) {
+  const h = await (await import('/js/ficha-local.js')).horarioDoAparelho();
+  return h?.ficha(sitio, { vivos: sitio.startsWith('paragem/') ? direta?.aChegar(sitio.slice(8)) : [] }) ?? null;
+}
+async function fichaDe(sitio) {
+  const daqui = async (senao) => (await doAparelho(sitio).catch(() => null)) ?? senao(), rede = buscar(`${BASE}/ficha/${sitio}`);
+  if (!DO_APARELHO.test(sitio)) return rede;
+  const certa = rede.then((f) => (f.guardado ? daqui(() => f) : f), (e) => { if (!e.semServidor) throw e; return daqui(() => { throw e; }); });
+  certa.catch(() => {});
+  return Promise.race([certa, new Promise((ok) => setTimeout(ok, 2500)).then(() => daqui(() => certa))]);
+}
 async function ir(sitio, { ficar = false, historico = true } = {}) {
   const n = ++pedido;
   largarSeguido();
   fechar();
   try {
-    const f = await buscar(`${BASE}/ficha/${sitio}`);
+    const f = await fichaDe(sitio);
     if (n !== pedido) return;
     dizer();
     $('#ficha-corpo').innerHTML = f.html;
@@ -138,7 +166,7 @@ async function ir(sitio, { ficar = false, historico = true } = {}) {
     $('#ficha-nome').focus({ preventScroll: true });
     semRede(f);
     await marcar(f, ficar);
-  } catch (e) { if (n === pedido) dizer(e.message); }
+  } catch (e) { if (n === pedido) { folha.mostrar(); dizer(e.message); } }
 }
 async function marcar(f, ficar) {
   atual = f;
@@ -214,7 +242,7 @@ document.addEventListener('click', (e) => {
 
 /* ---------- sem rede e instalar ---------- */
 function avisarRede(falta, comAutocarros = false) {
-  const e = $('#sem-rede'), t = !falta ? '' : comAutocarros ? 'Sem ligação ao Vaivém. O mapa guardado e os autocarros em direto funcionam; a pesquisa e os percursos não.' : 'Sem rede. Não há posições em direto, mas os horários guardados continuam.';
+  const e = $('#sem-rede'), t = !falta ? '' : comAutocarros ? 'Sem ligação ao Vaivém. O mapa, as paragens e os autocarros em direto funcionam; a pesquisa e os percursos não.' : 'Sem rede. Não há posições em direto, mas os horários guardados continuam.';
   if (falta && !comAutocarros && direta && navigator.onLine) return;
   if (e.textContent === t) return;
   e.hidden = !falta;
@@ -241,6 +269,7 @@ $('#instalar').onclick = async () => {
 // No iPhone não há convite: explica-se como se faz
 if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) $('#instalar').hidden = false;
 pronto.then(() => { if (movel) setTimeout(async () => { try { await (await import('/js/leve.js')).guardarPorto(mapa); } catch { /* tenta na próxima vez */ } }, 15_000); }, () => {});
+pronto.then(() => setTimeout(async () => { try { await (await import('/js/ficha-local.js')).guardarHorarioTodo(); } catch { /* tenta na próxima vez */ } }, movel ? 6000 : 12_000), () => {});
 pronto.finally(() => navigator.serviceWorker?.register('/sw.js').then(guardarFavoritos).catch(() => {}));
 
 /* ---------- pesquisa ---------- */
@@ -685,7 +714,7 @@ function prepararFicha(f) {
   if (f.classe === 'linha') { naRua(f.id); atrasoDaLinha(f.id); }
   if (['paragem', 'estacao', 'gare'].includes(f.classe)) relogioFicha = setInterval(async () => {
     if (document.hidden) return;
-    try { const n = await buscar(`${BASE}/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) if (n.guardado) semRede(n); else e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
+    try { const n = await fichaDe(`${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) if (n.guardado) semRede(n); else e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
   }, 20_000);
 }
 const acertarGuardar = () => document.querySelectorAll('[data-guardar]').forEach((b) => { const t = favoritos.tem(b.dataset.guardar); b.setAttribute('aria-pressed', t); b.querySelector('span').textContent = t ? 'Guardado' : 'Guardar'; });

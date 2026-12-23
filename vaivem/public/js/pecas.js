@@ -62,5 +62,6 @@ export function tocado(T, mapa, camara, p, lista) {
     const d = Math.hypot(((v.x + 1) / 2) * w - p.x, ((1 - v.y) / 2) * h - sobe - p.y);
     if (d < m) { m = d; melhor = b.id; }
   }
+  tocado.d = m;
   return melhor;
 }

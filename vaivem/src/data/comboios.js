@@ -32,6 +32,8 @@ export function diaDoHorario(dia, mais = 0) {
   return { n, certo };
 }
 const anda = (qual, n) => (parseInt(cru.calendarios[qual][n >> 2], 16) >> (n & 3)) & 1;
+/** Os calendários em que há comboios nesse dia do horário. */
+export const calendariosDe = (n) => cru.calendarios.flatMap((_, i) => (anda(i, n) ? [i] : []));
 const feitos = new Map();
 /** Os comboios de cada percurso, em segundos desde a meia-noite, com os de ontem à noite e os de amanhã cedo. */
 export function comboiosDoDia(dia = relogio().dia) {

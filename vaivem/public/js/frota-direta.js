@@ -49,6 +49,12 @@ export function frotaDireta(rede, tracos) {
       for (const [id, b] of frota) if (agora - b.visto > ESQUECER) frota.delete(id);
       return { direta: true, veiculos: [...frota.values()].map((b) => [b.id, b.linha, b.p?.destino ?? '', b.p?.traco ?? -1, Math.round(onde(b, agora)), +b.v.toFixed(1), ...b.centro, b.rumo ?? 0]) };
     },
+    /** Os autocarros que ainda vão passar numa paragem, com o tempo pela distância. */
+    aChegar(paragem) {
+      const agora = Date.now(), l = [];
+      for (const b of frota.values()) if (b.estado === 'viagem') { const q = rede.paradas[b.p.traco], s = onde(b, agora); for (let i = 0; i < q.length; i += 2) if (rede.paragens[q[i + 1]]?.[0] === paragem && q[i] > s + 10) { l.push({ id: b.id, linha: b.linha, traco: b.p.traco, destino: b.p.destino, em: (q[i] - s) / RITMO }); break; } }
+      return l;
+    },
     /** A mesma ficha que /api/autocarros/:id, com tempos pela distância. */
     ficha(id) {
       const b = frota.get(id);

@@ -8,7 +8,7 @@ import { transitoAgora } from '../services/transito.service.js';
 import { proximos, fichaAutocarro } from '../services/paragens.service.js';
 import fs from 'node:fs';
 import { historiaEn } from '../data/historia-en.js';
-import { horarioDe } from '../services/horario.service.js';
+import { horarioDe, horarioTodo } from '../services/horario.service.js';
 import { enviarForte } from '../utils/comprimir.js';
 import { proximosMetro, redeMetro } from '../services/metro.service.js';
 import { proximosComboios, redeComboios } from '../services/comboios.service.js';
@@ -93,6 +93,7 @@ router.get('/estacoes/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).wi
   res.set('Cache-Control', 'no-store').json(p);
 });
 /* ---------- para usar sem rede ---------- */
+router.get('/horarios', (req, res) => { res.set('Cache-Control', 'no-cache').type('json').send(horarioTodo()); });
 router.get('/horario/:classe/:id', param('classe').isIn(['paragem', 'estacao', 'gare']).withMessage('Pedido desconhecido.'), param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Paragem desconhecida.'), validar, (req, res) => {
   const h = horarioDe(req.dados.classe, req.dados.id);
   if (!h) return res.status(404).json({ erro: 'Não encontrámos essa paragem.' });
@@ -112,7 +113,7 @@ router.get('/instalar/mapa', (req, res) => {
   quadrados ??= (() => {
     const casas = fs.readdirSync(new URL('../../dados/edificios/', import.meta.url)).map((n) => n.match(/^(\d+)_(\d+)/)?.slice(1).map(Number)).filter(Boolean), base = [];
     for (let z = 14; z >= 10; z--) base.push(...[...new Set(casas.map(([x, y]) => `${x >> (14 - z)}/${y >> (14 - z)}`))].map((k) => [z, ...k.split('/').map(Number)]));
-    return { nossos: ['/mapa/pormenor/chao?v=2', '/mapa/pormenor/pecas?v=1', ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
+    return { nossos: ['/mapa/pormenor/chao?v=3', '/mapa/pormenor/pecas?v=2', ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
   })();
   res.set('Cache-Control', 'no-cache').json(quadrados);
 });
