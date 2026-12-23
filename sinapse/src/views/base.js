@@ -35,8 +35,8 @@ ${jsonLd ? `<script type="application/ld+json">${jsonSeguro(jsonLd)}</script>` :
 ${cena ? '<canvas id="tela" aria-hidden="true"></canvas>' : ''}
 <header class="topo">
   <a class="marca tinta" href="/">${esc(pessoa.nome)}</a>
-  <nav class="menu tinta" aria-label="Principal"><a href="/projetos"${lugar === 'lista' ? ' aria-current="page"' : ''}><span>Todos os </span>projetos</a></nav>
-  <button class="trocar tinta" id="trocar" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" class="aro"/><path class="metade" d="M12 1.5a10.5 10.5 0 0 1 0 21z"/><path class="riscos" d="M3 9.5h9M1.8 13h10.2M4 16.5h8M5.5 6h6.5"/></svg><span>Ver em <span id="outro-modo">${outro}</span></span></button>
+  <nav class="menu tinta" aria-label="Principal"><a href="/projetos"${lugar === 'lista' ? ' aria-current="page"' : ''}><span>Todos os </span>projetos</a><a href="/sobre"${lugar === 'cerebelo' ? ' aria-current="page"' : ''}>Sobre<span> mim</span></a></nav>
+  <button class="trocar tinta" id="trocar" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" class="aro"/><path class="metade" d="M12 1.5a10.5 10.5 0 0 1 0 21z"/><path class="riscos" d="M3 9.5h9M1.8 13h10.2M4 16.5h8M5.5 6h6.5"/></svg><span><span class="ver-em">Ver em </span><span id="outro-modo">${outro}</span></span></button>
 </header>
 <main id="conteudo" tabindex="-1">
 ${conteudo}

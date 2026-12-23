@@ -3,25 +3,30 @@ import { pessoa } from '../config/pessoa.js';
 import { esc, imagem } from './html.js';
 import { pagina } from './base.js';
 
-const capa = (p) => (p.imagens ? p.imagens[0].ficheiro : `${p.slug}-capa`);
-const autor = { '@type': 'Person', name: pessoa.nome, url: env.siteUrl + '/', sameAs: [pessoa.github] };
+const capa = (p) => `${p.slug}-1`;
+const autor = { '@type': 'Person', name: pessoa.nome, url: env.siteUrl + '/', sameAs: pessoa.ligacoes.map((l) => l.url) };
+const tamanho = (n) => (n > 18 ? 'muito-longo' : n > 11 ? 'longo' : n > 6 ? 'medio' : 'curto');
+const conta = (n) => (n === 1 ? '1 projeto' : `${n} projetos`);
+const dados = (z) => `data-zona="${z.id}" data-ponto="${z.ponto.join(' ')}"`;
 
 function poster(modo) {
   const src = (l) => `/img/cerebro-${modo}-${l}.webp`;
   const srcset = [480, 900, 1400].map((l) => `${src(l)} ${l}w`).join(', ');
-  const sizes = '(max-width: 760px) 130vw, 104vh';
+  const sizes = '(max-width: 760px) 122vw, 108vh';
   return {
     preload: `<link rel="preload" as="image" href="${src(900)}" imagesrcset="${srcset}" imagesizes="${sizes}" fetchpriority="high">`,
-    img: `<img id="poster" src="${src(900)}" srcset="${srcset}" sizes="${sizes}" width="1400" height="1120" alt="Cérebro em 3D visto de lado, com uma zona para cada projeto" fetchpriority="high">`,
+    img: `<img id="poster" src="${src(900)}" srcset="${srcset}" sizes="${sizes}" width="1400" height="1120" alt="Cérebro em 3D visto de lado, com projetos em cada zona" fetchpriority="high">`,
   };
 }
 
-export function inicio({ projetos, modo }) {
+// `zonas` traz já os projetos de cada uma; o primeiro dá o nome à zona no cérebro
+export function inicio({ zonas, cerebelo, modo }) {
   const p = poster(modo);
   const [primeiro, ...resto] = pessoa.nome.split(' ');
+  const projetos = zonas.flatMap((z) => z.projetos);
   return pagina({
-    titulo: `${pessoa.nome}, sites para explorar por dentro`,
-    descricao: 'Portefólio dentro de um cérebro 3D. Cada zona leva a um projeto: carrega nela e entra por uma veia até ao site.',
+    titulo: `${pessoa.nome}, sites e apps para explorar por dentro`,
+    descricao: `${projetos.length} projetos web, mobile e 3D de ${pessoa.nome} dentro de um cérebro 3D. Carrega numa zona e entra por uma veia até ao trabalho.`,
     caminho: '/',
     modo,
     lugar: 'cerebro',
@@ -32,87 +37,105 @@ export function inicio({ projetos, modo }) {
       name: `Portefólio de ${pessoa.nome}`,
       url: env.siteUrl + '/',
       inLanguage: 'pt-PT',
-      mainEntity: autor,
-      hasPart: projetos.map((x) => ({ '@type': 'CreativeWork', name: x.nome, description: x.frase, url: x.aberta ? `${env.siteUrl}/projetos/${x.slug}` : x.codigo })),
+      mainEntity: { ...autor, description: pessoa.bio[0] },
+      hasPart: projetos.map((x) => ({ '@type': 'CreativeWork', name: x.nome, description: x.frase, url: `${env.siteUrl}/projetos/${x.slug}` })),
     },
     conteudo: `<section class="cerebro">
-  <h1 class="tinta">Um cérebro com um projeto em cada zona.</h1>
+  <h1 class="tinta">${projetos.length} projetos, cada um na sua zona do cérebro.</h1>
   <p class="nome" aria-hidden="true"><span>${esc(primeiro)}</span><span>${esc(resto.join(' '))}</span></p>
   <div class="palco" id="palco">${p.img}</div>
   <svg class="linhas" id="linhas" aria-hidden="true"></svg>
   <ul class="zonas" id="zonas">
-${projetos
+${zonas
   .map(
-    (x) => `    <li class="tinta z-${x.slug}"><a${x.aberta ? ' class="aberta"' : ''} href="${x.aberta ? `/projetos/${x.slug}` : `/projetos#${x.slug}`}" data-slug="${x.slug}" data-zona="${x.zona}" data-ponto="${x.ponto.join(' ')}"><strong>${esc(x.nome)}</strong><span>${esc(x.aberta ? x.frase : x.area)}</span></a></li>`,
+    (z, i) => `    <li class="tinta z-${z.chave}"><a${i ? '' : ' class="aberta"'} href="/projetos/${z.projetos[0].slug}" ${dados(z)}><strong>${esc(z.projetos[0].nome)}</strong><span>${esc(z.area)}, ${conta(z.projetos.length)}</span></a></li>`,
   )
   .join('\n')}
+    <li class="tinta z-${cerebelo.chave}"><a href="/sobre" ${dados(cerebelo)}><strong>Sobre mim</strong><span>Cerebelo</span></a></li>
   </ul>
   <ul class="legenda" aria-hidden="true"><li>De um lado ao outro</li><li>Da frente para trás</li><li>De cima para baixo</li></ul>
   <p class="dica tinta">Arrasta para rodar. Carrega numa zona para entrar.</p>
-${projetos
-  .filter((x) => !x.aberta)
-  .map(
-    (x) => `  <dialog class="ficha" id="ficha-${x.slug}" aria-labelledby="t-${x.slug}">
-    ${imagem(capa(x), `Página inicial do ${x.nome}`, { sizes: '(max-width: 760px) 90vw, 420px' })}
-    <div><h2 id="t-${x.slug}">${esc(x.nome)}</h2><p>${esc(x.descricao)}</p><p class="aviso">A veia desta zona ainda está por abrir.</p>
-    <div class="acoes"><a class="botao" href="${esc(x.codigo)}">Ver o código</a><form method="dialog"><button class="botao claro">Fechar</button></form></div></div>
-  </dialog>`,
-  )
-  .join('\n')}
 </section>`,
   });
 }
 
-export function projeto({ projeto: x, modo }) {
-  const [primeira] = x.imagens;
+export function projeto({ projeto: x, zona, vizinhos, seguinte, modo }) {
+  const primeira = capa(x), alt = (l) => `${x.nome}: ${l}`;
   return pagina({
     titulo: `${x.nome}: ${x.frase}`,
-    descricao: `${x.descricao.split('. ')[0]}. Projeto de ${pessoa.nome}, com o código aberto.`,
+    descricao: `${x.descricao.split('. ')[0].replace(/\.$/, '')}. Projeto de ${pessoa.nome}.`,
     caminho: `/projetos/${x.slug}`,
     modo,
-    lugar: x.slug,
-    preload: `<link rel="preload" as="image" href="/img/${primeira.ficheiro}-960.webp" imagesrcset="${[480, 960, 1300].map((l) => `/img/${primeira.ficheiro}-${l}.webp ${l}w`).join(', ')}" imagesizes="(max-width: 760px) 92vw, 46vw" fetchpriority="high">`,
+    lugar: zona.chave,
+    preload: `<link rel="preload" as="image" href="/img/${primeira}-960.webp" imagesrcset="${[480, 960, 1300].map((l) => `/img/${primeira}-${l}.webp ${l}w`).join(', ')}" imagesizes="(max-width: 760px) 92vw, 42vw" fetchpriority="high">`,
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'WebApplication', name: x.nome, description: x.descricao, url: `${env.siteUrl}/projetos/${x.slug}`, image: `${env.siteUrl}/img/${primeira.ficheiro}-1300.webp`, applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'pt-PT', author: autor },
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: x.nome, description: x.descricao, url: `${env.siteUrl}/projetos/${x.slug}`, image: `${env.siteUrl}/img/${primeira}-1300.webp`, inLanguage: 'pt-PT', keywords: x.tecnologias.join(', '), author: autor },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Projetos', item: `${env.siteUrl}/projetos` }, { '@type': 'ListItem', position: 2, name: x.nome }] },
     ],
-    conteudo: `<article class="projeto">
-  <figure class="ecra" id="ecra">${imagem(primeira.ficheiro, primeira.alt, { sizes: '(max-width: 760px) 92vw, 46vw', ansiosa: true })}</figure>
-  <div class="texto">
-    <h1 class="tinta">${esc(x.nome)}</h1>
-    <p class="tinta">${esc(x.descricao)} ${esc(x.porque)}</p>
-    <div class="acoes tinta"><a class="botao" href="${esc(x.codigo)}">Ver o código</a><a class="botao claro" href="/" data-voltar>Voltar ao cérebro</a></div>
+    conteudo: `<article class="projeto" ${dados(zona)}>
+  <figure class="ecra" id="ecra">${imagem(primeira, alt(x.legendas[0]), { sizes: '(max-width: 760px) 92vw, 42vw', ansiosa: true })}</figure>
+  <div class="texto tinta">
+    <h1 class="${tamanho(x.nome.length)}">${esc(x.nome)}</h1>
+    <p>${esc(x.descricao)}</p>
+${x.pontos.length ? `    <ul class="pontos">${x.pontos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>\n` : ''}    <div class="acoes">${x.ligacao ? `<a class="botao" href="${esc(x.ligacao.url)}">${esc(x.ligacao.texto)}</a>` : '<span class="privado">Código privado</span>'}<a class="botao claro" href="/" data-voltar>Voltar ao cérebro</a></div>
   </div>
+  <nav class="vizinhos tinta" aria-label="${esc(zona.area)}">
+    <h2>${esc(zona.area)}</h2><p>${esc(zona.tema)}</p>
+    <ul>${vizinhos.map((v) => `<li><a href="/projetos/${v.slug}"${v === x ? ' aria-current="page"' : ''}>${esc(v.nome)}</a></li>`).join('')}</ul>
+    <a class="seguinte" href="/projetos/${seguinte.projetos[0].slug}">Seguir para ${seguinte.area.startsWith('Área') ? 'a' : 'o'} ${esc(seguinte.area.replace(/^./, (c) => c.toLowerCase()))}</a>
+  </nav>
   <div class="lado tinta">
-    <div class="vistas" role="group" aria-label="Imagens do ${esc(x.nome)}">
-${x.imagens.map((i, n) => `      <button type="button" data-imagem="${i.ficheiro}" data-alt="${esc(i.alt)}" aria-pressed="${n === 0}">${esc(i.nome)}</button>`).join('\n')}
+    <div class="vistas" role="group" aria-label="Imagens de ${esc(x.nome)}">
+${x.legendas.map((l, n) => `      <button type="button" data-imagem="${x.slug}-${n + 1}" data-alt="${esc(alt(l))}" aria-pressed="${n === 0}">${esc(l)}</button>`).join('\n')}
     </div>
-    <dl><dt>Feito com</dt><dd>${x.tecnologias.map(esc).join(', ')}</dd><dt>Dados</dt><dd>${esc(x.dados)}</dd></dl>
+    <dl><dt>Feito com</dt><dd>${x.tecnologias.map(esc).join(', ')}</dd><dt>Contexto</dt><dd>${esc(x.contexto)}</dd></dl>
   </div>
 </article>`,
   });
 }
 
-export function lista({ projetos, modo }) {
+export function sobre({ cerebelo, modo }) {
+  const bloco = (b) => `<h3>${esc(b.titulo)}</h3>${b.sitio ? `<p class="onde">${esc(b.sitio)}</p>` : ''}<p>${esc(b.texto)}</p>`;
+  return pagina({
+    titulo: `Sobre ${pessoa.nome}, developer full-stack`,
+    descricao: `Quem é ${pessoa.nome}: developer web e mobile em Portugal, com estudos na ESMAD, estágio na NOS e projetos web, mobile e 3D.`,
+    caminho: '/sobre',
+    modo,
+    lugar: cerebelo.chave,
+    jsonLd: { '@context': 'https://schema.org', ...autor, description: pessoa.bio[0], alumniOf: 'ESMAD', knowsAbout: pessoa.competencias.map((c) => c.titulo) },
+    conteudo: `<article class="projeto sobre tinta" ${dados(cerebelo)}>
+  <div>
+    <h1>Sobre mim</h1>
+${pessoa.bio.map((t) => `    <p class="bio">${esc(t)}</p>`).join('\n')}
+    <h2>Fala comigo</h2>
+    <ul class="ligacoes">${pessoa.ligacoes.map((l) => `<li><a href="${esc(l.url)}">${esc(l.nome)}</a></li>`).join('')}</ul>
+    <div class="acoes"><a class="botao" href="/" data-voltar>Voltar ao cérebro</a></div>
+  </div>
+  <div><h2>Estudos</h2>${pessoa.estudos.map(bloco).join('')}<h2>Experiência</h2>${pessoa.experiencia.map(bloco).join('')}</div>
+  <div><h2>O que sei fazer</h2>${pessoa.competencias.map(bloco).join('')}</div>
+</article>`,
+  });
+}
+
+export function lista({ zonas, modo }) {
+  const projetos = zonas.flatMap((z) => z.projetos);
   return pagina({
     titulo: `Todos os projetos de ${pessoa.nome}`,
-    descricao: `Os projetos de ${pessoa.nome} em lista simples: ${projetos.map((p) => p.nome).join(', ')}.`,
+    descricao: `Os ${projetos.length} projetos de ${pessoa.nome} em lista simples, arrumados pelas zonas do cérebro: sites, apps e 3D no browser.`,
     caminho: '/projetos',
     modo,
     lugar: 'lista',
     cena: false,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: projetos.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nome, url: p.aberta ? `${env.siteUrl}/projetos/${p.slug}` : p.codigo })) },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: projetos.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nome, url: `${env.siteUrl}/projetos/${p.slug}` })) },
     conteudo: `<div class="lista">
   <h1>Todos os projetos</h1>
-  <ul>
-${projetos
+${zonas
   .map(
-    (p, i) => `    <li id="${p.slug}">${imagem(capa(p), `Página inicial do ${p.nome}`, { sizes: '(max-width: 760px) 92vw, 44vw', ansiosa: i === 0 })}
-      <div><h2>${esc(p.nome)}</h2><p>${esc(p.descricao)}</p><p class="onde">No cérebro: ${esc(p.area.toLowerCase())}</p>
-      <div class="acoes">${p.aberta ? `<a class="botao" href="/projetos/${p.slug}">Entrar no ${esc(p.nome)}</a>` : ''}<a class="botao${p.aberta ? ' claro' : ''}" href="${esc(p.codigo)}">Ver o código<span class="so-leitor"> do ${esc(p.nome)}</span></a></div></div></li>`,
+    (z, i) => `  <section><header><h2>${esc(z.area)}</h2><p>${esc(z.tema)}</p></header><ul>
+${z.projetos.map((p, n) => `    <li><a href="/projetos/${p.slug}">${imagem(capa(p), '', { sizes: '(max-width: 760px) 92vw, 30vw', ansiosa: i + n === 0 })}<h3>${esc(p.nome)}</h3></a><p>${esc(p.frase)}</p></li>`).join('\n')}
+  </ul></section>`,
   )
   .join('\n')}
-  </ul>
 </div>`,
   });
 }
