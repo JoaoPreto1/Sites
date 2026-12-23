@@ -4,56 +4,113 @@
 
 # Vaivém
 
-**O Porto em 3D visto de cima: procura uma rua, voa até lá e vê o que há à volta.**
+**O Porto em 3D visto de cima, com os autocarros da STCP em direto e o metro pelo horário.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-9_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-40_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
 ![O Porto visto de cima, com telhados de telha, o Douro e a Ponte Luiz I](docs/capa.jpg)
 
-> As ruas, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A cor das fachadas, os telhados, as janelas e a posição das árvores são gerados pelo site, não são os reais.
+> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. O metro anda pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
 
 ## Funcionalidades
 
-- Procurar entre 2269 ruas e 1530 lugares do concelho, mesmo com abreviaturas ou erros ("av boavista").
-- Abrir a ficha de uma rua: comprimento aproximado, ruas que cruza e o que há perto. Também dá para tocar numa rua no mapa.
-- Mostrar miradouros, estações, museus, jardins, igrejas e mercados.
-- Voar até sete sítios da cidade, ou fazer o passeio por todos.
-- Ver de cima ou inclinado, de dia ou de noite, e encontrar onde estou.
+**Autocarros**
+- Vê-los no mapa em 3D, com o número da linha. Tocar num mostra o destino e as próximas paragens, e dá para ir atrás dele.
+- Andam pela via certa, travam e param nas paragens. A ficha separa o que as leituras confirmam ("parou", "sem parar") do que é estimado.
+- Ver as ruas com trânsito, a amarelo ou vermelho.
+- Abrir uma linha: percurso, paragens e próximas partidas.
 
-Ainda não mostra autocarros, metro nem comboios. É o passo seguinte.
+**Metro**
+- As linhas e os metros em 3D, por cima da Ponte Luiz I e por baixo da cidade. Tocar num mostra as próximas estações, e dá para ir atrás dele.
+- Abrir uma estação mostra os próximos metros de cada linha.
+
+**Avisos de chegada**
+- Ao lado de "Guardar" há o botão "Avisar": o próximo, ou a partir de uma hora marcada, uma vez, nos dias úteis ou todos os dias.
+- O aviso diz se a hora vem da posição do autocarro ou do horário.
+
+**Linhas mais atrasadas**
+- Por dia da semana e por hora, com o que o site for guardando enquanto está ligado.
+
+**Paragens**
+- Tocar numa paragem mostra os próximos autocarros. "Em direto" é calculado pela posição do autocarro; os outros são do horário.
+
+**Ir de A a B**
+- A pé e de autocarro, com vários caminhos à escolha, hora de saída e opção de evitar escadas.
+- Cada caminho é um fio que sobe e desce com as ruas. Arrasta-se o ponto e o mapa acompanha.
+
+**História**
+- Vinte monumentos com datas e fonte. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas e a Ponte Pênsil.
+
+**Favoritos**
+- Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
+
+**Mapa**
+- Procurar entre 2269 ruas, 1530 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
+- Miradouros, museus, jardins, igrejas e mercados, passeio aéreo, vista 2D ou 3D.
+- A luz é a da hora: o sol muda de sítio, os edifícios fazem sombra e as janelas acendem-se ao anoitecer. Também se pode escolher outra hora.
+- Chuva e nevoeiro no mapa quando os há no aeroporto do Porto.
+
+### O que convém saber
+
+- A posição dos autocarros chega com cerca de um minuto de atraso. O site calcula o que andaram entretanto, por isso é aproximada: as travagens e as paragens entre leituras são simuladas.
+- O trânsito é medido pelo andamento dos autocarros face ao horário, nos últimos 15 minutos. Só há informação nas ruas por onde passaram.
+- Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
+- Dos 85 538 edifícios, 13 626 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
+- O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
+- Os monumentos são versões simplificadas, e o sítio exato da Ponte das Barcas é aproximado.
+- O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai de 7 de setembro a 31 de dezembro de 2026.
+- Os avisos só tocam com o Vaivém aberto num separador.
+- O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
+- O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
+- Ainda não há comboios.
 
 ## O design
 
 - As cores são as da cidade: telha, granito, calçada, jardins e o azul do Douro.
-- Cada casa é feita a partir da planta verdadeira, com telhado de águas, fachada, janelas e portas. À noite, algumas janelas acendem.
+- Cada casa é feita a partir da planta verdadeira, com o telhado calculado para essa forma, fachada, janelas e portas. Ao anoitecer, algumas janelas acendem.
+- Numa encosta, cada fachada conta os andares a partir da rua que tem à frente, como nas casas do Porto.
+- As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
-- Cinco pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte, em versão simplificada.
+- Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
+- Cada linha tem a cor oficial da STCP, no número, no autocarro e no percurso.
 - O azul forte só marca o que está escolhido.
 
 ## Capturas
 
-| Computador | Telemóvel |
+| Seguir um autocarro | Ir de A a B |
 | --- | --- |
-| ![Torre dos Clérigos e os telhados da Baixa](docs/clerigos.jpg) | ![Página inicial no telemóvel](docs/inicio-tel.jpg) |
-| ![Rua das Flores marcada a azul, com a ficha ao lado](docs/rua.jpg) | ![Rua de Cedofeita no telemóvel](docs/rua-tel.jpg) |
+| ![Autocarro da STCP em 3D com as próximas paragens](docs/autocarro.jpg) | ![Percurso do Dragão à Casa da Música, com o fio da viagem](docs/percurso.jpg) |
 
-| De noite | Jardins do Palácio de Cristal |
+| Trânsito | Clérigos |
 | --- | --- |
-| ![A Baixa à noite com janelas acesas](docs/noite.jpg) | ![Árvores à volta do Pavilhão Rosa Mota](docs/jardins.jpg) |
+| ![Ruas lentas a amarelo junto à Rotunda da Boavista](docs/transito.jpg) | ![Igreja e Torre dos Clérigos com a história ao lado](docs/clerigos.jpg) |
+
+| 1825, com a Ponte das Barcas |
+| --- |
+| ![O Douro com a Ponte das Barcas](docs/barcas.jpg) |
+
+| Metro na Ponte Luiz I | Pôr do sol |
+| --- | --- |
+| ![Metro da linha D a atravessar a Ponte Luiz I](docs/metro.jpg) | ![O Douro com a luz do fim da tarde](docs/poente.jpg) |
+
+| Paragem | Aviso | De noite | História |
+| --- | --- | --- | --- |
+| ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) |
 
 ## Tecnologias
 
 - Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor.
 - MapLibre GL para o mapa e o relevo, three.js para as casas, as árvores e os monumentos.
 - As casas são construídas num processo à parte (Web Worker), só para a zona que se está a ver.
+- O percurso a pé e de autocarro é calculado no servidor, com os horários da STCP e as ruas do OpenStreetMap, e conta com as subidas.
 - helmet com CSP sem scripts inline, express-validator, express-rate-limit e compression.
-- Mapa do OpenFreeMap e relevo dos Terrain Tiles. É preciso internet para os carregar.
+- Edifícios, pontes e relevo corrigido são servidos pelo próprio site. As ruas vêm do OpenFreeMap e o relevo de base dos Terrain Tiles, por isso é preciso internet.
 
 ## Lighthouse
 
@@ -62,7 +119,10 @@ Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 22 dez
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
 | Início | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
-| Rua das Flores | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Metro D | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Paragem | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Linha 500 | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Clérigos | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 
 ## Como pôr a correr
 
@@ -73,15 +133,27 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
 | Método | Caminho | O que devolve |
 | --- | --- | --- |
-| GET | `/api/pesquisa?q=flores` | Ruas e lugares que combinam com o texto |
+| GET | `/api/pesquisa?q=flores` | Ruas, lugares, paragens e linhas que combinam com o texto |
+| GET | `/api/autocarros` | Os autocarros que estão na rua |
+| GET | `/api/autocarros/:id` | Um autocarro e as próximas paragens |
+| GET | `/api/transito` | As ruas mais lentas do que é normal a esta hora |
+| GET | `/api/paragens/:id/proximos` | Os próximos autocarros numa paragem |
+| GET | `/api/metro` | Estações, linhas, traçados e partidas do metro |
+| GET | `/api/estacoes/:id/proximos` | Os próximos metros numa estação |
+| GET | `/api/atrasos?dia=hoje&hora=18` | As linhas mais atrasadas; `dia` de 0 (domingo) a 6 |
+| GET | `/api/tempo` | Chuva, nevoeiro, nuvens e temperatura no aeroporto |
+| GET | `/api/percurso?de=lng,lat&para=lng,lat&as=18:30` | Caminhos a pé e de autocarro |
+| GET | `/api/rede` | Linhas, paragens e traçados |
+| GET | `/api/historia` | Os monumentos e as datas |
 | GET | `/api/perto?lng=-8.61&lat=41.14` | A rua mais próxima de um ponto |
 | GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus |
+| GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id` e `/api/lugar/:id` | A ficha e o desenho no mapa |
 
-Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
+Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
