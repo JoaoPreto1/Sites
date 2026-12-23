@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-64_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-74_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -39,7 +39,8 @@
 
 **Rio e ruas**
 - O Douro e o mar têm ondas e refletem as pontes e as margens. Rabelos no cais de Gaia e a navegar no Douro, o elétrico 1 na marginal e candeeiros acesos à noite. Há um botão para esconder tudo.
-- Ao aproximar aparecem pessoas, carros estacionados, esplanadas e bancos.
+- Ao aproximar aparecem pessoas, carros, esplanadas e bancos. Há mais gente e mais carros às horas de ponta, menos à noite e com chuva, e fazem-se filas onde os autocarros vão lentos.
+- Os barcos só navegam às horas dos cruzeiros, menos no inverno, e param com mau tempo.
 - As árvores mudam com a estação do ano: plátanos, pinheiros e palmeiras na Foz. No Natal, os Aliados têm luzes.
 
 **Avisos de chegada**
@@ -59,6 +60,11 @@
 **História**
 - Vinte e sete monumentos com datas, fonte e fotografia, com o autor indicado. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas, a Ponte Pênsil e o Palácio de Cristal.
 
+**Dia a dia**
+- Supermercados, shoppings, farmácias, casas de banho e bebedouros, desligados ao início. Os dois últimos são pontos pequenos.
+- "Só o que está aberto agora" esconde o que está fechado ou não tem horário conhecido. Sem isso, os fechados ficam mais apagados. As casas de banho sem horário ficam sempre.
+- A ficha diz se está aberto, a que horas fecha e o horário da semana.
+
 **Estátuas, universidades, mercados e outros sítios**
 - Doze grupos que se ligam e desligam, cada um com a sua cor: miradouros, metro e comboio, museus, jardins, igrejas, mercados, estátuas, fontes, universidades, teatros e cinemas, bibliotecas e praias. Começam desligados e o browser lembra-se dos que ficam ligados.
 - As estátuas e as fontes aparecem em 3D. D. Pedro IV, Vímara Peres, o Infante, a Rotunda da Boavista, a Fonte dos Leões, a She Changes e mais uma dúzia têm forma própria. As outras são figuras simples no sítio certo.
@@ -68,7 +74,8 @@
 - Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
 
 **Mapa**
-- Procurar entre 2269 ruas, 1813 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
+- Procurar entre 2269 ruas, 2004 lugares, paragens e linhas, mesmo com abreviaturas ou erros ("av boavista").
+- Procurar uma morada com o número da porta ("rua das flores 121"). Se esse número não estiver no mapa, o sítio é calculado entre os vizinhos e a ficha avisa.
 - Passeio aéreo, vista 2D ou 3D.
 - A luz é a da hora: o sol muda de sítio, os edifícios fazem sombra e as janelas acendem-se ao anoitecer. Também se pode escolher outra hora.
 - Chuva e nevoeiro no mapa quando os há no aeroporto do Porto.
@@ -96,7 +103,9 @@
 - O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
 - O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
 - A CP também não tem posições em dados abertos. Os comboios andam pelo horário, sem atrasos, e o lado da via é o esquerdo.
-- O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os barcos, os candeeiros, as pessoas, os carros parados e as luzes de Natal são ilustrativos.
+- O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os candeeiros, os carros parados e as luzes de Natal são ilustrativos.
+- Não há contagens públicas em direto de carros nem de pessoas: os contadores da Câmara nos dados abertos pararam. As filas vêm do atraso dos autocarros; o resto é uma estimativa pela hora, pelo dia e pela chuva. Os barcos também são estimados.
+- Os horários das lojas e os números de porta são escritos por voluntários no OpenStreetMap: há 8520 números, em 827 das 2269 ruas.
 
 ## O design
 
@@ -119,6 +128,10 @@
 | Trânsito | Clérigos |
 | --- | --- |
 | ![Ruas lentas a amarelo junto à Rotunda da Boavista](docs/transito.jpg) | ![Igreja e Torre dos Clérigos com a história ao lado](docs/clerigos.jpg) |
+
+| Dia a dia | Carros na rua |
+| --- | --- |
+| ![Supermercados, farmácias, casas de banho e bebedouros no mapa](docs/diaadia.jpg) | ![Carros a andar junto à Rotunda da Boavista](docs/carros.jpg) |
 
 | Estátuas ligadas | Fonte dos Leões |
 | --- | --- |
@@ -144,9 +157,9 @@
 | --- |
 | ![Elétrico na marginal, junto à Ponte da Arrábida](docs/eletrico.jpg) |
 
-| Painel em baixo | A seguir um autocarro | Em inglês |
-| --- | --- | --- |
-| ![Só a pesquisa, com o mapa à vista](docs/painel-tel.jpg) | ![Cartão da viagem no telemóvel](docs/viagem-tel.jpg) | ![História em inglês no telemóvel](docs/ingles-tel.jpg) |
+| Painel em baixo | A seguir um autocarro | Em inglês | Número da porta |
+| --- | --- | --- | --- |
+| ![Só a pesquisa, com o mapa à vista](docs/painel-tel.jpg) | ![Cartão da viagem no telemóvel](docs/viagem-tel.jpg) | ![História em inglês no telemóvel](docs/ingles-tel.jpg) | ![Rua de Santa Catarina, 312, no telemóvel](docs/porta-tel.jpg) |
 
 | Paragem | Aviso | De noite | História |
 | --- | --- | --- | --- |
@@ -174,6 +187,7 @@ Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 23 dez
 | Clérigos | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Comboios de Braga | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Estátua de D. Pedro IV | 99 · 100 · 100 · 100 | não medido |
+| Supermercado | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 
 ## Como pôr a correr
 
@@ -184,7 +198,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -208,6 +222,6 @@ npm test
 | GET | `/api/perto?lng=-8.61&lat=41.14` | A rua mais próxima de um ponto |
 | GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus ou as estátuas |
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
-| GET | `/api/rua/:id` e `/api/lugar/:id` | A ficha e o desenho no mapa |
+| GET | `/api/rua/:id`, `/api/lugar/:id` e `/api/porta/:id` | A ficha e o desenho no mapa |
 
 Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
