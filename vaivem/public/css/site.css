@@ -43,7 +43,16 @@ strong { font-weight: 600; }
 
 .corpo { overflow-y: auto; padding: 4px 20px 20px; flex: 1; min-height: 0; }
 .corpo h2 { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-.grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 24px; }
+.grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 16px; }
+.sub { margin: 10px 0 0; font-size: 14.5px; font-weight: 600; }
+.so-abertos { margin-top: -6px; }
+#abertos-nota { margin: 4px 0 20px; }
+.aberto { margin: 14px 0 4px; font-weight: 600; }
+.aberto.sim { color: #0a7a3c; } .noite .aberto.sim { color: #6fdc9c; }
+.aberto.nao { color: #b3261e; } .noite .aberto.nao { color: #ff9a90; }
+.semana { margin: 10px 0; }
+.semana div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.semana dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .grupos button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border-radius: 9px; background: var(--papel-2); font-size: 14.5px; font-weight: 500; text-align: left; line-height: 1.15; }
 .grupos svg { flex: none; color: var(--azul); }
 .grupos button:hover { background: var(--azul-claro); }
@@ -61,6 +70,11 @@ strong { font-weight: 600; }
 .grupos [data-grupo="teatros"] svg { color: #a8175e; } .noite .grupos [data-grupo="teatros"] svg { color: #ff93c4; }
 .grupos [data-grupo="bibliotecas"] svg { color: #7a4a2b; } .noite .grupos [data-grupo="bibliotecas"] svg { color: #dcae8c; }
 .grupos [data-grupo="praias"] svg { color: #a34a00; } .noite .grupos [data-grupo="praias"] svg { color: #ffb37a; }
+.grupos [data-grupo="supermercados"] svg { color: #b5460f; } .noite .grupos [data-grupo="supermercados"] svg { color: #ffa06b; }
+.grupos [data-grupo="shoppings"] svg { color: #8a1f6b; } .noite .grupos [data-grupo="shoppings"] svg { color: #f39ad6; }
+.grupos [data-grupo="farmacias"] svg { color: #0a7a3c; } .noite .grupos [data-grupo="farmacias"] svg { color: #6fdc9c; }
+.grupos [data-grupo="wc"] svg { color: #34506b; } .noite .grupos [data-grupo="wc"] svg { color: #a9c4dd; }
+.grupos [data-grupo="agua"] svg { color: #0076a8; } .noite .grupos [data-grupo="agua"] svg { color: #74cdf5; }
 .grupos [data-grupo][aria-pressed="true"] svg { box-sizing: content-box; margin: 0 -2px 0 -4px; padding: 3px; border-radius: 50%; background: var(--papel); }
 .tit { display: flex; justify-content: space-between; align-items: center; }
 .passeio { min-height: 40px; padding: 0 2px; font-size: 14.5px; font-weight: 600; color: var(--azul); text-decoration: underline; text-underline-offset: 3px; }

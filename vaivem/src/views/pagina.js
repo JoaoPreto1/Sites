@@ -1,3 +1,4 @@
+import { estado, frase, semana } from '../../public/js/aberto.js';
 import { cabeca, esc } from '../seo/cabeca.js';
 import { voos } from '../data/voos.js';
 import { tinta } from '../../public/js/cor.js';
@@ -26,7 +27,14 @@ export const GRUPO_ICONES = [
   ['teatros', 'Teatros e cinemas', '<path d="M5 5c4.5 1.5 9.5 1.5 14 0v7c0 4-3 7-7 8-4-1-7-4-7-8zM9 10h.01M15 10h.01M9 14c2 1.5 4 1.5 6 0"/>'],
   ['bibliotecas', 'Bibliotecas', '<path d="M12 6.5C9.5 5 6.5 4.5 3.5 5v13.5c3-.5 6 0 8.5 1.5 2.5-1.5 5.5-2 8.5-1.5V5c-3-.5-6 0-8.5 1.5zM12 6.5V20"/>'],
   ['praias', 'Praias', '<path d="M12 11v9M4 12a8 8 0 0 1 16 0zM3 20.5h18M12 4V2.5"/>'],
+  // Daqui para baixo é o dia a dia
+  ['supermercados', 'Supermercados', '<path d="M3 4.5h2.5L8 15h9.5l2.5-7.5H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>'],
+  ['shoppings', 'Shoppings', '<path d="M5 8.5h14l1 12H4zM8.5 11V7a3.5 3.5 0 0 1 7 0v4"/>'],
+  ['farmacias', 'Farmácias', '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>'],
+  ['wc', 'Casas de banho', '<circle cx="7" cy="4.8" r="1.7"/><circle cx="17" cy="4.8" r="1.7"/><path d="M5 9h4v5.5H8V20H6v-5.5H5zM17 9l-2.7 6.5H16V20h2v-4.5h1.7z"/>'],
+  ['agua', 'Bebedouros', '<path d="M12 3.5c3.5 4.5 5.5 7.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-3.2 2-6 5.5-10.5z"/>'],
 ];
+export const DIA_A_DIA = ['supermercados', 'shoppings', 'farmacias', 'wc', 'agua'];
 
 const ABAS = [
   ['explorar', 'Explorar', '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
@@ -87,6 +95,15 @@ ${fotografia(f)}<p class="conto">${esc(f.texto)}</p>
 <ol class="passos">${f.passos.map(([q, t]) => `<li><strong>${esc(q)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>
 <p class="nota"><a href="${f.fonte}" rel="noopener">${/wikipedia/.test(f.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>`;
 
+// Supermercados, shoppings e farmácias dizem se estão abertos; das casas de banho mostra-se o que se sabe
+const COM_HORAS = ['Supermercado', 'Farmácia', 'Centro comercial', 'Casa de banho'];
+function abertoHtml(f) {
+  if (!COM_HORAS.includes(f.tipo)) return '';
+  const e = estado(f.horario), dias = e ? semana(f.horario) : [], sabe = [f.paga === true ? 'Paga-se para entrar.' : f.paga === false ? 'É grátis.' : '', f.rodas === true ? 'Dá para cadeira de rodas.' : f.rodas === false ? 'Não dá para cadeira de rodas.' : ''].filter(Boolean);
+  return `<p class="aberto${e ? (e.aberto ? ' sim' : ' nao') : ''}">${frase(e)}</p>${sabe.map((t) => `<p class="onde">${t}</p>`).join('')}
+${dias.length ? `<dl class="semana">${dias.map(([d, h]) => `<div><dt>${d}</dt><dd>${h}</dd></div>`).join('')}</dl>` : ''}
+${e ? `<p class="nota">${e.duvida ? 'Hoje é feriado: este horário pode não valer. ' : ''}Horário do OpenStreetMap, escrito por voluntários. Pode estar desatualizado.</p>` : ''}`;
+}
 export function fichaHtml(f) {
   if (['paragem', 'linha', 'estacao', 'metro', 'gare', 'comboio'].includes(f.classe)) return fichaTransporte(f);
   if (f.classe === 'historia') return fichaHistoria(f);
@@ -96,7 +113,7 @@ export function fichaHtml(f) {
 <p class="tipo">${esc(f.tipo)}${f.metros ? `, cerca de ${metrosTexto(Math.round(f.metros / 10) * 10)}` : ''}</p>
 <p class="onde">${esc(onde)}</p>${f.autor ? `<p class="onde">Autor: ${esc(f.autor)}</p>` : ''}${f.feito ? `<p class="onde">Ano: ${f.feito}</p>` : ''}
 ${acoes(f)}
-${f.obra ? `<p class="conto">${esc(f.obra.texto)}</p>` : ''}${f.obra ? `<p class="nota"><a href="${esc(encodeURI(f.obra.fonte))}" rel="noopener">${/wikipedia/.test(f.obra.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>` : ''}
+${abertoHtml(f)}${f.obra ? `<p class="conto">${esc(f.obra.texto)}</p>` : ''}${f.obra ? `<p class="nota"><a href="${esc(encodeURI(f.obra.fonte))}" rel="noopener">${/wikipedia/.test(f.obra.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>` : ''}
 ${f.historia ? `<h3>História</h3><ul class="linhas"><li><a href="/historia/${f.historia.id}" data-ir="historia/${f.historia.id}"><span>${esc(f.historia.nome)}</span><small>${esc(f.historia.quando)}</small></a></li></ul>` : ''}
 ${f.rua ? `<h3>Na rua</h3><ul class="linhas">${ligar(f.rua)}</ul>` : ''}
 ${f.cruza?.length ? `<h3>Cruza com</h3><ul class="linhas">${f.cruza.map(ligar).join('')}</ul>` : ''}
@@ -163,7 +180,10 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
       <div class="folha" role="tabpanel" id="folha-explorar" aria-labelledby="aba-explorar">
         <button type="button" id="instalar" class="instalar" hidden>${i('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'.replace(/500/g, '5'))}<span><strong>Instalar no ecrã principal</strong><small>Abre em ecrã inteiro e guarda os horários dos favoritos.</small></span></button>
         <div class="tit"><h2>Mostrar no mapa</h2><button type="button" id="tirar-grupos" class="passeio" hidden>Tirar todos</button></div>
-        <div class="grupos">${GRUPO_ICONES.map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>
+        ${[['Visitar', (id) => !DIA_A_DIA.includes(id)], ['Dia a dia', (id) => DIA_A_DIA.includes(id)]].map(([t, sim]) => `<h3 class="sub">${t}</h3>
+        <div class="grupos">${GRUPO_ICONES.filter(([id]) => sim(id)).map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>`).join('\n        ')}
+        <label class="troca so-abertos"><input type="checkbox" id="so-abertos"><span>Só o que está aberto agora</span></label>
+        <p class="nota" id="abertos-nota" hidden></p>
         <div class="tit"><h2>Voar até</h2><button type="button" id="passeio" class="passeio">Passeio por todos</button></div>
         <ol class="voos">${voos.map((v, n) => `<li><button type="button" data-voo="${n}"><strong>${esc(v.nome)}</strong><span>${esc(v.nota)}</span></button></li>`).join('')}</ol>
         <p class="fontes">Ruas e lugares: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, recolhidos a ${recolhido.split('-').reverse().join('/')}. Toca em qualquer rua do mapa para saberes o nome.</p>

@@ -194,7 +194,7 @@ function largar(historico = true) {
 }
 $('#voltar').onclick = () => { largar(); $('.abas [aria-selected=true]').focus({ preventScroll: true }); };
 addEventListener('popstate', () => viagemDentro?.sair());
-addEventListener('popstate', () => { const m = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
+addEventListener('popstate', () => { const m = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|porta|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ir]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -240,7 +240,7 @@ function desenhar() {
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', i === ativo);
     if (r.cor) li.style.setProperty('--cor', r.cor), li.classList.add('de-linha');
-    li.append(Object.assign(document.createElement('strong'), { textContent: r.nome }), Object.assign(document.createElement('span'), { textContent: [r.tipo, r.freguesias[0]].filter(Boolean).join(', ') }));
+    li.append(Object.assign(document.createElement('strong'), { textContent: r.nome }), Object.assign(document.createElement('span'), { textContent: [r.tipo, r.morada ?? r.freguesias[0]].filter(Boolean).join(', ') }));
     li.onmousedown = (e) => e.preventDefault();
     li.onclick = () => escolher(i);
     return li;
@@ -261,7 +261,7 @@ async function procurar() {
     const { resultados, porta } = await buscar(`/api/pesquisa?q=${encodeURIComponent(t)}`);
     if (n !== ultima) return;
     achados = resultados; ativo = -1; desenhar();
-    dizer(!achados.length ? 'Nada com esse nome no concelho do Porto. Experimenta só uma parte do nome.' : porta ? 'O mapa ainda não tem números de porta: mostro a rua toda.' : '');
+    dizer(!achados.length ? 'Nada com esse nome no concelho do Porto. Experimenta só uma parte do nome.' : porta ? 'Não encontrei esse número: mostro a rua toda.' : '');
   } catch (e) { if (n === ultima) dizer(e.message); }
 }
 q.oninput = () => { clearTimeout(espera); espera = setTimeout(procurar, 110); };
@@ -283,7 +283,8 @@ addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test
 // Cada grupo liga-se e desliga-se sozinho; os que ficam ligados voltam na próxima visita
 const GRUPOS_CHAVE = 'vaivem:grupos', botoesGrupo = [...document.querySelectorAll('[data-grupo]')], ligados = new Map();
 const pedidos = new Map(), lerGrupo = (g) => { if (!pedidos.has(g)) pedidos.set(g, buscar(`/api/grupos/${g}`).catch((e) => { pedidos.delete(g); throw e; })); return pedidos.get(g); };
-let figuras, aberta = null;
+let figuras, aberta = null, horas = null;
+const abertos = $('#so-abertos'), COM_HORAS = ['supermercados', 'shoppings', 'farmacias', 'wc'], EN = BASE ? { 'Casa de banho': 'Toilet', Bebedouro: 'Drinking water' } : {};
 const arteDe = (f) => (['Estátua', 'Busto', 'Escultura'].includes(f?.tipo) ? 'estatuas' : f?.tipo === 'Fonte' ? 'fontes' : null);
 // A ficha de uma estátua mostra-a em 3D mesmo com o grupo desligado
 const abrirArte = (f) => { const g = arteDe(f); if (g !== aberta) { aberta = g; mostrarGrupos().catch(() => {}); } };
@@ -292,7 +293,18 @@ async function mostrarGrupos() {
   $('#tirar-grupos').hidden = !ligados.size;
   try { localStorage.setItem(GRUPOS_CHAVE, JSON.stringify([...ligados.keys()])); } catch { /* vale até fechar a página */ }
   await pronto;
-  mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: [...ligados].flatMap(([g, l]) => (l ?? []).map((o) => ({ type: 'Feature', properties: { sitio: `${o.classe}/${o.id}`, nome: o.nome, grupo: g }, geometry: { type: 'Point', coordinates: o.centro } }))) });
+  if (COM_HORAS.some((g) => ligados.has(g))) horas ??= await import('/js/aberto.js');
+  let semHora = 0, fechados = 0;
+  const ponto = (o, g) => {
+    const e = COM_HORAS.includes(g) ? horas?.estado(o.horario) : null;
+    // As casas de banho quase nunca têm horário: essas ficam, a não ser que se saiba que estão fechadas
+    if (abertos.checked && COM_HORAS.includes(g)) { if (e && !e.aberto) { fechados++; return []; } if (!e && g !== 'wc') { semHora++; return []; } }
+    return { type: 'Feature', properties: { sitio: `${o.classe}/${o.id}`, nome: EN[o.nome] ?? o.nome, grupo: g, ...(e && !e.aberto && { fechado: 1 }) }, geometry: { type: 'Point', coordinates: o.centro } };
+  };
+  mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: [...ligados].flatMap(([g, l]) => (l ?? []).flatMap((o) => ponto(o, g))) });
+  const nota = $('#abertos-nota'), usa = COM_HORAS.some((g) => ligados.get(g));
+  nota.hidden = !usa;
+  nota.textContent = !usa ? '' : abertos.checked ? `Escondi ${fechados} fechados e ${semHora} sem horário conhecido.` : 'Os que estão fechados aparecem mais apagados.';
   // As estátuas e as fontes em 3D só se descarregam quando alguém as liga
   const arte = ['estatuas', 'fontes'].filter((g) => ligados.get(g) || g === aberta);
   if (arte.length || figuras) { figuras ??= import('/js/estatuas.js').then((m) => m.estatuas(monumentos)); const f = await figuras; for (const g of ['estatuas', 'fontes']) f.ver(g, ligados.get(g) ?? (g === aberta ? await lerGrupo(g) : null)); mapa.triggerRepaint(); }
@@ -320,6 +332,9 @@ botoesGrupo.forEach((b) => {
     } catch (e) { dizer(e.message); }
   };
 });
+try { abertos.checked = localStorage.getItem('vaivem:abertos') === '1'; } catch { /* sem memória */ }
+abertos.onchange = () => { try { localStorage.setItem('vaivem:abertos', abertos.checked ? '1' : '0'); } catch { /* vale até fechar a página */ } if (abertos.checked && !COM_HORAS.some((g) => ligados.has(g))) dizer('Liga primeiro os supermercados, os shoppings ou as farmácias.'); mostrarGrupos(); };
+setInterval(() => { if (!document.hidden && COM_HORAS.some((g) => ligados.has(g))) mostrarGrupos(); }, 60_000);
 $('#tirar-grupos').onclick = () => { ligados.clear(); dizer(''); mostrarGrupos(); botoesGrupo[0].focus(); };
 try { for (const g of JSON.parse(localStorage.getItem(GRUPOS_CHAVE)) ?? []) if (botoesGrupo.some((b) => b.dataset.grupo === g)) ligarGrupo(g).catch(() => {}); } catch { /* sem memória */ }
 const voar = (n, d = 4200) => { const v = voos[n]; if (folha.nivel() === 'alto') folha.mostrar(); mover({ center: v.centro, zoom: v.camara[0] - (estreito.matches ? 0.5 : 0), pitch: v.camara[1], bearing: v.camara[2], duration: d, curve: 1.5 }); };
@@ -428,6 +443,7 @@ async function ligarMetro() {
     if (atual?.classe === 'metro') marcar(atual, false);
   } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; }
 }
+let rodas, zonasLentas = null;
 async function ligarVida() {
   const estado = $('#vida-estado');
   try {
@@ -437,11 +453,14 @@ async function ligarVida() {
     const e = await import('/js/estacoes.js'), festa = e.natal(monumentos, mapa, { luz: () => luz.estado(), calmo }), qual = $('#estacao-ano');
     povo = (await import('/js/ruas.js')).ruas(monumentos, mapa, { movel, calmo, luz: () => luz.estado() });
     window.__ruas = povo;
+    rodas = (await import('/js/trafego.js')).trafego(monumentos, mapa, { geometria: povo.carro, movel, calmo, luz: () => luz.estado(), autocarros: () => bus?.posicoes() ?? [] });
+    window.__rodas = rodas;
+    if (zonasLentas) rodas.zonas(zonasLentas);
     // Sem escolha, é a estação de hoje, e as luzes de Natal só na altura delas
     const vestir = () => { const v = qual.value; monumentos.estacao(v === '' ? e.estacaoDe(new Date()) : v === '4' ? e.INVERNO : +v); festa.ver(v === '4' || (v === '' && e.eNatal(new Date()))); };
     qual.onchange = vestir; vestir();
     verTransportes(); aplicarFiltro();
-    const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos. As pessoas, os carros e as esplanadas também.`; };
+    const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. ${vivo.aNavegar() ? 'Os barcos andam às horas a que costuma haver cruzeiros.' : 'A esta hora, ou com este tempo, não costuma haver cruzeiros no Douro.'} As filas de carros aparecem onde os autocarros vão mais lentos do que é normal. O resto do movimento é uma estimativa pela hora, pelo dia e pela chuva.`; };
     contar();
     setInterval(contar, 30_000);
   } catch (e) { console.error(e); estado.textContent = `Os barcos e o elétrico não apareceram. ${e.message}`; }
@@ -495,6 +514,7 @@ function abrirMetro(id) {
 async function lerTransito() {
   try {
     const t = await buscar('/api/transito'), e = $('#transito-estado'), n = t.zonas.length * 50;
+    zonasLentas = t.zonas; rodas?.zonas(t.zonas);
     mapa.getSource('transito')?.setData({ type: 'FeatureCollection', features: t.zonas.map((z) => ({ type: 'Feature', properties: { nivel: z.nivel, autocarros: z.autocarros, kmh: z.kmh }, geometry: { type: 'LineString', coordinates: z.pontos } })) });
     e.textContent = !t.pronto ? 'A medir o trânsito pelo andamento dos autocarros. Demora um ou dois minutos.' : `${n ? `${n < 1000 ? `${n} m` : `${(n / 1000).toFixed(1).replace('.', ',')} km`} de ruas mais lentas do que é normal a esta hora.` : 'Nenhuma rua mais lenta do que é normal a esta hora.'} Medido em ${String(t.km).replace('.', ',')} km por onde passaram autocarros nos últimos 15 minutos.`;
   } catch { /* fica a última leitura */ }
@@ -610,7 +630,7 @@ function verTransportes() {
   bus?.ver(v('#ver-autocarros'));
   metros?.ver(v('#ver-metro'));
   comboios?.ver(v('#ver-comboios'));
-  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
+  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida')); rodas?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
   camadas(['gares', 'gares-nomes'], v('#ver-comboios'));
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));
@@ -760,7 +780,7 @@ abas.forEach((t, i) => {
   t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abrirAba(abas[(i + d + abas.length) % abas.length].id.slice(4), true); } };
 });
 
-const doEndereco = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/)?.[1];
+const doEndereco = location.pathname.slice(BASE.length).match(/^\/((rua|lugar|porta|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/)?.[1];
 if (caixaMapa.dataset.ficha) buscar(`${BASE}/ficha/${caixaMapa.dataset.ficha}`).then((f) => { semRede(f); return marcar(f, false); }).catch((e) => dizer(e.message));
 // Sem rede, uma página que não se tinha aberto chega como a inicial
 else if (doEndereco) ir(doEndereco, { historico: false });
