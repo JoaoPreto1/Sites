@@ -4,19 +4,19 @@
 
 # Vaivém
 
-**O Porto em 3D visto de cima, com os autocarros da STCP em direto e o metro pelo horário.**
+**O Porto em 3D visto de cima, com os autocarros da STCP em direto, e o metro e os comboios pelo horário.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-40_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-50_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
 ![O Porto visto de cima, com telhados de telha, o Douro e a Ponte Luiz I](docs/capa.jpg)
 
-> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. O metro anda pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
+> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. O metro e os comboios andam pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
 
 ## Funcionalidades
 
@@ -29,6 +29,16 @@
 **Metro**
 - As linhas e os metros em 3D, por cima da Ponte Luiz I e por baixo da cidade. Tocar num mostra as próximas estações, e dá para ir atrás dele.
 - Abrir uma estação mostra os próximos metros de cada linha.
+
+**Comboios**
+- São Bento, Campanhã e as linhas de Aveiro, Braga, Guimarães, Marco e Leixões, com os regionais, Intercidades e Alfa.
+- Abrir uma estação mostra as próximas partidas. A posição é estimada.
+
+**Estou neste**
+- Num autocarro, metro ou comboio, o botão "Estou neste" passa a vista para a janela: esquerda, frente ou direita, com a próxima paragem.
+
+**Rio e ruas**
+- Rabelos no cais de Gaia e a navegar no Douro, o elétrico 1 na marginal e candeeiros acesos à noite. Há um botão para esconder tudo.
 
 **Avisos de chegada**
 - Ao lado de "Guardar" há o botão "Avisar": o próximo, ou a partir de uma hora marcada, uma vez, nos dias úteis ou todos os dias.
@@ -45,7 +55,7 @@
 - Cada caminho é um fio que sobe e desce com as ruas. Arrasta-se o ponto e o mapa acompanha.
 
 **História**
-- Vinte monumentos com datas e fonte. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas e a Ponte Pênsil.
+- Vinte e dois monumentos com datas e fonte. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas e a Ponte Pênsil.
 
 **Favoritos**
 - Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
@@ -68,16 +78,18 @@
 - Os avisos só tocam com o Vaivém aberto num separador.
 - O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
 - O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
-- Ainda não há comboios.
+- A CP também não tem posições em dados abertos. Os comboios andam pelo horário, sem atrasos, e o lado da via é o esquerdo.
+- O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os barcos e os candeeiros são ilustrativos.
 
 ## O design
 
 - As cores são as da cidade: telha, granito, calçada, jardins e o azul do Douro.
 - Cada casa é feita a partir da planta verdadeira, com o telhado calculado para essa forma, fachada, janelas e portas. Ao anoitecer, algumas janelas acendem.
 - Numa encosta, cada fachada conta os andares a partir da rua que tem à frente, como nas casas do Porto.
+- Algumas casas têm varanda de ferro e azulejo, e os muros das encostas são de granito. Quais têm o quê é inventado.
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
-- Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
+- Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
 - Cada linha tem a cor oficial da STCP, no número, no autocarro e no percurso.
 - O azul forte só marca o que está escolhido.
 
@@ -99,6 +111,14 @@
 | --- | --- |
 | ![Metro da linha D a atravessar a Ponte Luiz I](docs/metro.jpg) | ![O Douro com a luz do fim da tarde](docs/poente.jpg) |
 
+| Comboios em Campanhã | Estou neste |
+| --- | --- |
+| ![Estação de Campanhã com as próximas partidas](docs/comboios.jpg) | ![A cidade vista de dentro do metro](docs/janela.jpg) |
+
+| Elétrico 1 |
+| --- |
+| ![Elétrico na marginal, junto à Ponte da Arrábida](docs/eletrico.jpg) |
+
 | Paragem | Aviso | De noite | História |
 | --- | --- | --- | --- |
 | ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) |
@@ -114,7 +134,7 @@
 
 ## Lighthouse
 
-Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 22 dez 2026 com o servidor local. Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
+Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 23 dez 2026 com o servidor local. Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -123,6 +143,7 @@ Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 22 dez
 | Paragem | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Linha 500 | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Clérigos | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Comboios de Braga | 100 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 
 ## Como pôr a correr
 
@@ -133,7 +154,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -146,6 +167,9 @@ npm test
 | GET | `/api/paragens/:id/proximos` | Os próximos autocarros numa paragem |
 | GET | `/api/metro` | Estações, linhas, traçados e partidas do metro |
 | GET | `/api/estacoes/:id/proximos` | Os próximos metros numa estação |
+| GET | `/api/comboios` | Estações, linhas, traçados e partidas dos comboios |
+| GET | `/api/gares/:id/proximos` | Os próximos comboios numa estação |
+| GET | `/api/eletrico` | O percurso do elétrico 1 e as horas aproximadas |
 | GET | `/api/atrasos?dia=hoje&hora=18` | As linhas mais atrasadas; `dia` de 0 (domingo) a 6 |
 | GET | `/api/tempo` | Chuva, nevoeiro, nuvens e temperatura no aeroporto |
 | GET | `/api/percurso?de=lng,lat&para=lng,lat&as=18:30` | Caminhos a pé e de autocarro |
@@ -156,4 +180,4 @@ npm test
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id` e `/api/lugar/:id` | A ficha e o desenho no mapa |
 
-Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
+Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
