@@ -3,6 +3,7 @@
 // Uso: node scripts/edificios.mjs [pasta com edif.json e outros.json já descarregados]
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import { GRANDES, moderno } from './grandes.mjs';
 
 
 const N = 2 ** 14, X0 = 7795, X1 = 7802, Y0 = 6131, Y1 = 6135, G = 16384;
@@ -88,12 +89,29 @@ const vizinhos = (c, raio) => { const l = [], n = Math.ceil(raio / CEL), i = Mat
 let contornos = 0;
 for (const b of casas) {
   if (b.parte || b.s < 60) continue;
+  // Os que têm desenho próprio ficam inteiros; lá de dentro só interessam as claraboias e as torres
+  if (GRANDES[b.id]) {
+    b.grande = GRANDES[b.id];
+    const raio = Math.max(...b.r.map((p) => Math.hypot(p[0] - b.c[0], p[1] - b.c[1])));
+    for (const o of vizinhos(b.c, raio)) {
+      if (o === b || GRANDES[o.id]?.alto && !o.parte || !dentro(o.c, b.r)) continue;
+      const alto = b.grande.altos?.includes(o.id), vidro = alto || b.grande.vidro?.includes(o.id) || /glass/.test(`${o.t['roof:material']} ${o.t.material}`), torre = b.grande.obra !== 'bomsucesso' && (num(o.t.height) > b.grande.alto || num(o.t['building:levels']) * 3.1 > b.grande.alto + 4);
+      if (vidro) { o.claraboia = b.grande.alto; o.chapa = alto; o.mae = null; o.fica = true; } else if (torre) { o.mae = null; o.fica = true; } else if (!o.fica) o.fora = true;
+    }
+    continue;
+  }
   const raio = Math.max(...b.r.map((p) => Math.hypot(p[0] - b.c[0], p[1] - b.c[1]))), la = vizinhos(b.c, raio).filter((o) => o !== b && o.s < b.s * 0.985 && dentro(o.c, b.r) && !b.furos.some((f) => dentro(o.c, f)) && o.r.filter((p) => dentro(p, b.r)).length > o.r.length * 0.5);
   const partes = la.filter((o) => o.parte && !num(o.t.min_height) && !num(o.t['building:min_level'])), coberto = Math.max(partes.reduce((q, o) => q + o.s, 0), la.filter((o) => !o.parte).reduce((q, o) => q + o.s, 0));
   if (coberto > b.s * 0.42) { b.fora = true; contornos++; for (const o of la) if (o.parte) o.mae = b; }
   else for (const o of la) if (o.parte) o.mae ??= b;
 }
-casas = casas.filter((b) => !b.fora);
+casas = casas.filter((b) => !b.fora || b.fica || b.grande);
+// Supermercados marcados só com um ponto: valem para o edifício onde estão
+const lojas = JSON.parse(fs.readFileSync('dados/diaadia.json')).lista.filter((l) => l.t === 'Supermercado').map((l) => ({ n: l.n, p: ponto({ lon: l.c[0], lat: l.c[1] }) }));
+for (const l of lojas) { const b = vizinhos(l.p, 120).filter((o) => dentro(l.p, o.r)).sort((x, y) => x.s - y.s)[0]; if (b) b.loja = l.n; }
+// Caves do vinho do Porto: armazéns antigos com telha, não de chapa
+const CAVES = [ponto({ lon: -8.6275, lat: 41.1392 }), ponto({ lon: -8.6065, lat: 41.1325 })];
+const sorteDe = (id) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
 
 /* ---------- o que é cada um ---------- */
 const [CASA, PREDIO, NAVE, IGREJA, PUBLICO, ANEXO, COBERTO, RUINA, NOBRE] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -152,20 +170,28 @@ function esqueleto(b) {
 
 const quadrados = new Map();
 for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) quadrados.set(`${x}_${y}`, { e: [], a: [] });
+const tipos = {}; let letreiros = 0;
 const conta = { total: 0, medidos: 0 };
 for (const b of casas) {
   const qx = Math.floor(b.c[0] / LADO), qy = Math.floor(b.c[1] / LADO), q = quadrados.get(`${X0 + qx}_${Y0 + qy}`);
   if (!q) continue;
   const t = b.t, herda = b.parte ? b.mae?.t ?? {} : {};
   const H = num(t.height), L = num(t['building:levels']) ?? (b.parte && H === null ? num(herda['building:levels']) : null), andares = L > 0 ? L : estimar(b);
-  const base = num(t.min_height) ?? (num(t['building:min_level']) ?? 0) * 3.1;
+  let base = num(t.min_height) ?? (num(t['building:min_level']) ?? 0) * 3.1;
+  const g = GRANDES[b.id], caves = b.c[0] > CAVES[0][0] && b.c[0] < CAVES[1][0] && b.c[1] > CAVES[0][1] && b.c[1] < CAVES[1][1];
+  const m = g ?? (b.claraboia ? (b.chapa ? { k: 13, cor: '#d8d5cc' } : { k: 10, cor: '#a9c6d0' }) : moderno({ ...herda, ...t }, { k: b.k, s: b.s, andares: L, sorte: sorteDe(b.id), dentro: b.loja, caves, centro: Math.hypot(b.c[0] - centro[0], b.c[1] - centro[1]) < 1900, telha: /tile/.test(t['roof:material'] ?? '') || /gabled|hipped/.test(t['roof:shape'] ?? '') }));
+  if (m) b.k = m.k;
   const material = t['roof:material'] ?? herda['roof:material'], telha = /tile/.test(material ?? '');
-  let forma = FORMAS[t['roof:shape'] ?? (b.parte ? undefined : herda['roof:shape'])];
+  let forma = (m?.k > 8 || g) && !t['roof:shape'] ? 0 : FORMAS[t['roof:shape'] ?? (b.parte ? undefined : herda['roof:shape'])];
   if (forma === undefined) forma = b.parte ? 0 : material && !telha ? 0 : b.k === COBERTO || b.k === RUINA ? 0 : telha ? 1 : b.k === ANEXO ? (b.s < 14 ? 0 : 3) : b.k === PREDIO || b.k === PUBLICO ? (andares >= 5 || b.s > 1500 ? 0 : 1) : b.k === NAVE ? (b.s > 1800 ? 0 : 2) : andares >= 7 || b.s > 2400 ? 0 : 1;
   const largo = Math.sqrt(b.s), rh = num(t['roof:height']);
   let alto = H ?? andares * 3.1 + (b.k === IGREJA && !L ? 1.5 : b.k === NAVE && !L ? 1.5 : 0.5);
+  if (m?.k === 9 && !L && !g && t.shop !== 'mall') alto = 7.5; else if (m?.k === 13 && !L) alto = 8.5;
+  if (g?.alto) alto = g.alto;
+  if (b.claraboia) { base = b.claraboia - 1; alto = base + (b.chapa ? 4 : 2.2); }
   if (H === null && base) alto = Math.max(alto, base + 2);
   // A altura marcada no mapa inclui o telhado
+  if (m?.k > 8 && (forma === 1 || forma === 2)) forma = 0;
   if (H !== null && forma && (forma > 3 || rh)) alto = Math.max(base + 0.1, H - (rh ?? Math.min(largo * 0.3, H * 0.4)));
   else if (H !== null && forma) alto = Math.max(base + 1, H - Math.min(largo * 0.18, 3));
   const linhas = [b.r, ...b.furos].map((r) => r.flatMap((p) => [Math.round((p[0] - qx * LADO) / M), Math.round((p[1] - qy * LADO) / M)]));
@@ -175,6 +201,8 @@ for (const b of casas) {
     const f = esqueleto(b);
     if (f) reg.push(f.vertices.flatMap((v) => [Math.round((v[0] - qx * LADO) / M), Math.round((v[1] - qy * LADO) / M), Math.round(v[2] * 10)]), f.polygons);
   }
+  // O que é só destes edifícios: cor da marca, letreiro, desenho próprio e o que tem em cima
+  if (m) { while (reg.length < 12) reg.push(0); if (m.cor && !reg[5]) reg[5] = cor(m.cor); if (m.teto) reg[6] = cor(m.teto); const x = {}; if (m.marca) x.m = m.marca; if (m.letreiro) x.l = m.letreiro; if (g?.obra) x.o = g.obra; if (g?.relva) x.r = 1; if ((b.claraboia && !b.chapa) || m.estufa) x.v = 1; if (g?.lugares) x.p = 1; if (Object.keys(x).length) reg.push(x); tipos[m.k] = (tipos[m.k] ?? 0) + 1; if (x.l) letreiros++; }
   q.e.push(reg);
   conta.total++; if (L !== null || H !== null) conta.medidos++;
 }
@@ -187,4 +215,5 @@ for (const e of outros) {
 fs.mkdirSync('dados/edificios', { recursive: true });
 let bytes = 0;
 for (const [k, q] of quadrados) { const z = zlib.gzipSync(JSON.stringify(q), { level: 9 }); bytes += z.length; fs.writeFileSync(`dados/edificios/${k}.json.gz`, z); }
+console.log('modernos', JSON.stringify(tipos), letreiros, 'letreiros');
 console.log(`${conta.total} edifícios (${conta.medidos} com altura ou andares no mapa), ${contornos} contornos postos de lado, ${esqueletos} telhados calculados, ${falhas} sem solução, ${nArvores} árvores, ${(bytes / 1048576).toFixed(1)} MB`);
