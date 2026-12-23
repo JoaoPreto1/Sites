@@ -7,7 +7,13 @@ float tapado(vec3 p, float folga) {
   vec3 q = (mSol * vec4(p, 1.)).xyz * .5 + .5;
   if (q.x < .01 || q.x > .99 || q.y < .01 || q.y > .99 || q.z > 1.) return 0.;
   float s = 0.;
+#ifdef LEVE
+  // No telemóvel chegam quatro leituras
+  for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) { vec2 t = textureLod(retrato, q.xy + (vec2(float(i), float(j)) - .5) * 1.5 * passoS, 0.).rg; s += step(t.r + t.g / 255., q.z - folga); }
+  s *= 2.25;
+#else
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 t = textureLod(retrato, q.xy + vec2(float(i), float(j)) * passoS, 0.).rg; s += step(t.r + t.g / 255., q.z - folga); }
+#endif
   vec2 b = smoothstep(.5, .4, abs(q.xy - .5));
   return s / 9. * b.x * b.y;
 }`;
@@ -22,7 +28,7 @@ export function sombras(T, mapa, camada, cena, { movel }) {
   for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++) { const a = i * N + j; ind.push(a, a + 1, a + N, a + 1, a + N + 1, a + N); }
   g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(ind);
   const chao = new T.Mesh(g, new T.ShaderMaterial({
-    transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { ...uniformes, tinta: { value: new T.Vector3(0.07, 0.11, 0.24) } },
+    transparent: true, depthWrite: false, side: T.DoubleSide, defines: movel ? { LEVE: 1 } : {}, uniforms: { ...uniformes, tinta: { value: new T.Vector3(0.07, 0.11, 0.24) } },
     vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * vec4(position, 1.); vec4 c = projectionMatrix * vec4(position + vec3(0., 6., 0.), 1.); gl_Position.z = c.z / c.w * gl_Position.w; }',
     fragmentShader: `varying vec3 vP; uniform vec3 tinta; ${LER_SOMBRA} void main() { float s = tapado(vP, .004); if (s < .02) discard; gl_FragColor = vec4(tinta, s * forca * .5); }`,
   }));

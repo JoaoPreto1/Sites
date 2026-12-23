@@ -235,7 +235,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     fio(l) { linhas = l ?? []; if (!mapa) return; tracar(); if (linhas.length) mapa.once('idle', tracar); },
     viajar(p, cor) { viajante.visible = nucleo.visible = !!p; if (p) { const [x, z] = xz(p); viajante.position.set(x, chao(x, z, p[2] ?? null) + 2, z); nucleo.position.copy(viajante.position); if (cor) nucleo.material.color.set(cor); } mapa.triggerRepaint(); },
     // Mostra só o que existia nesse ano
-    ano(y, lista) { for (const h of lista) { const o = obras.get(h.id); if (o) o.grupo.visible = y >= h.ano && !(h.ate && y >= h.ate); } mapa?.triggerRepaint(); },
+    ano(y, lista) { for (const h of lista) { const o = obras.get(h.id); if (o) o.grupo.visible = !(o.fora = y < h.ano || (h.ate && y >= h.ate)); } mapa?.triggerRepaint(); },
     // Que edifício está debaixo do dedo
     tocar(p) {
       const { clientWidth: w, clientHeight: h } = mapa.getCanvas(), inv = camara.projectionMatrix.clone().invert(), nx = (p.x / w) * 2 - 1, ny = 1 - (p.y / h) * 2;
@@ -255,6 +255,9 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     render(gl, a) {
       if (mapa.getZoom() < 10) return;
       bairro.antes(a.defaultProjectionData.mainMatrix);
+      // O que já está dentro da névoa não se desenha: ficava a flutuar e gastava bateria
+      const M = a.defaultProjectionData.mainMatrix, fundo = Math.max(1700, bairro.alcance() * 6);
+      for (const [id, q] of obras) if (!id.startsWith('ponte')) { const p = (q.meio ??= q.caixa.getCenter(new T.Vector3()).applyMatrix4(base)); q.grupo.visible = !q.fora && M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15] < fundo; }
       camara.projectionMatrix.fromArray(a.defaultProjectionData.mainMatrix).multiply(base);
       const e = mpp();
       fita.material.uniforms.meia.value = Math.max(1.3, e * 2.6); fita.material.uniforms.passo.value = Math.max(9, e * 13);
