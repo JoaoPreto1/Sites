@@ -1,6 +1,6 @@
 // Só as partes do three.js que os monumentos usam
 export {
-  WebGLRenderer, Scene, Camera, Matrix4, Vector3, Group, Mesh, Shape, Path, CatmullRomCurve3, Color,
-  BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, ExtrudeGeometry, TubeGeometry, ConeGeometry, BufferGeometry, Float32BufferAttribute, Vector2,
-  MeshStandardMaterial, MeshLambertMaterial, DirectionalLight, HemisphereLight, DoubleSide, ShaderMaterial, MeshBasicMaterial, BufferAttribute,
+  WebGLRenderer, WebGLRenderTarget, NearestFilter, LineSegments, Scene, Camera, Matrix4, Vector3, Group, Mesh, Shape, Path, CatmullRomCurve3, Color,
+  BoxGeometry, RingGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, ExtrudeGeometry, TubeGeometry, ConeGeometry, BufferGeometry, Float32BufferAttribute, Vector2,
+  MeshStandardMaterial, MeshLambertMaterial, DirectionalLight, HemisphereLight, DoubleSide, ShaderMaterial, MeshBasicMaterial, BufferAttribute, Box3, Ray, InstancedMesh, InstancedBufferGeometry, InstancedBufferAttribute, DynamicDrawUsage, CanvasTexture, Quaternion, Euler,
 } from 'three';
