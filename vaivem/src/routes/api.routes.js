@@ -15,7 +15,7 @@ import { proximosComboios, redeComboios } from '../services/comboios.service.js'
 import { tempoAgora } from '../services/tempo.service.js';
 import { atrasos } from '../services/atrasos.service.js';
 import { percurso } from '../services/percurso.service.js';
-import { pesquisar, ficha, ruaMaisPerto, doGrupo, GRUPOS } from '../services/mapa.service.js';
+import { pesquisar, ficha, ruaMaisPerto, doGrupoComChao, GRUPOS } from '../services/mapa.service.js';
 
 const eletrico = JSON.parse(fs.readFileSync(new URL('../../dados/eletrico.json', import.meta.url), 'utf8'));
 const router = Router();
@@ -43,8 +43,8 @@ router.get(
   },
 );
 
-router.get('/grupos/:grupo', param('grupo').isIn(Object.keys(GRUPOS)).withMessage('Esse grupo não existe.'), validar, (req, res) => {
-  res.set('Cache-Control', 'public, max-age=3600').json(doGrupo(req.dados.grupo));
+router.get('/grupos/:grupo', param('grupo').isIn(Object.keys(GRUPOS)).withMessage('Esse grupo não existe.'), validar, async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600').json(await doGrupoComChao(req.dados.grupo));
 });
 
 /* ---------- autocarros ---------- */

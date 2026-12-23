@@ -15,7 +15,7 @@ const voos = JSON.parse(caixaMapa.dataset.voos);
 const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'gares', 'gares-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
 let bus, metros, comboios, vivo, povo, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
-let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null, passeio = 0, pedido = 0;
+let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
 async function buscar(url) {
@@ -141,18 +141,19 @@ async function marcar(f, ficar) {
   const tracos = f.tracos?.map((t) => (f.classe === 'metro' ? metros?.tracoDe(t) : f.classe === 'comboio' ? comboios?.tracoDe(t) : bus?.tracos[t])?.ll).filter(Boolean);
   mostrarFio(f.linhas ? f.linhas.map((pontos) => ({ pontos, cor: cores().selecao })) : tracos?.map((pontos) => ({ pontos, cor: f.cor })));
   aplicarFiltro();
+  abrirArte(f);
   if (tracos?.length) {
     const t = tracos.flat().filter(([lng, lat]) => f.classe !== 'comboio' || (lng > -8.7 && lng < -8.53 && lat > 41.09 && lat < 41.23)), x = t.map((p) => p[0]), y = t.map((p) => p[1]);
     return ficar || enquadrar([Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]);
   }
-  if (!f.linhas && f.classe !== 'historia') {
+  if (!f.linhas && f.classe !== 'historia' && !arteDe(f)) {
     const el = Object.assign(document.createElement('div'), { className: 'pino' });
     pino = new ml.Marker({ element: el, anchor: 'bottom' }).setLngLat(f.centro).addTo(mapa);
   }
   if (ficar) return;
   if (f.camara) return mover({ center: f.centro, zoom: f.camara[0] - (estreito.matches ? 0.7 : 0), pitch: f.camara[1], bearing: f.camara[2] });
   const pitch = mapa.getPitch() < 8 ? 0 : 55;
-  if (!f.linhas) return mover({ center: f.centro, zoom: f.tipo === 'Zona' ? 15.4 : ['paragem', 'estacao', 'gare'].includes(f.classe) ? 17.1 : 17, pitch });
+  if (!f.linhas) return mover({ center: f.centro, zoom: f.tipo === 'Zona' ? 15.4 : f.id === 'she-changes' || /guerra-peninsular/.test(f.id) ? 17.8 : arteDe(f) ? 19 : ['paragem', 'estacao', 'gare'].includes(f.classe) ? 17.1 : 17, pitch });
   const bearing = pitch ? aoLongo(f.linhas) : 0;
   const c = mapa.cameraForBounds(f.caixa, { padding: 40, maxZoom: 17.2, bearing, pitch });
   mover({ center: [(f.caixa[0] + f.caixa[2]) / 2, (f.caixa[1] + f.caixa[3]) / 2], zoom: Math.max(13, Math.min(17.2, (c?.zoom ?? 16) - (estreito.matches ? 0 : -0.35))), pitch, bearing });
@@ -179,6 +180,7 @@ function largar(historico = true) {
   largarSeguido();
   clearInterval(relogioFicha);
   atual = null;
+  abrirArte(null);
   mostrar(false);
   document.title = 'Vaivém: o Porto em 3D, visto de cima';
   pino?.remove();
@@ -278,21 +280,48 @@ $('#limpar').onclick = () => { q.value = ''; procurar(); q.focus(); };
 addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
 
 /* ---------- grupos e voos ---------- */
-document.querySelectorAll('[data-grupo]').forEach((b) => {
+// Cada grupo liga-se e desliga-se sozinho; os que ficam ligados voltam na próxima visita
+const GRUPOS_CHAVE = 'vaivem:grupos', botoesGrupo = [...document.querySelectorAll('[data-grupo]')], ligados = new Map();
+const pedidos = new Map(), lerGrupo = (g) => { if (!pedidos.has(g)) pedidos.set(g, buscar(`/api/grupos/${g}`).catch((e) => { pedidos.delete(g); throw e; })); return pedidos.get(g); };
+let figuras, aberta = null;
+const arteDe = (f) => (['Estátua', 'Busto', 'Escultura'].includes(f?.tipo) ? 'estatuas' : f?.tipo === 'Fonte' ? 'fontes' : null);
+// A ficha de uma estátua mostra-a em 3D mesmo com o grupo desligado
+const abrirArte = (f) => { const g = arteDe(f); if (g !== aberta) { aberta = g; mostrarGrupos().catch(() => {}); } };
+async function mostrarGrupos() {
+  botoesGrupo.forEach((b) => b.setAttribute('aria-pressed', ligados.has(b.dataset.grupo)));
+  $('#tirar-grupos').hidden = !ligados.size;
+  try { localStorage.setItem(GRUPOS_CHAVE, JSON.stringify([...ligados.keys()])); } catch { /* vale até fechar a página */ }
+  await pronto;
+  mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: [...ligados].flatMap(([g, l]) => (l ?? []).map((o) => ({ type: 'Feature', properties: { sitio: `${o.classe}/${o.id}`, nome: o.nome, grupo: g }, geometry: { type: 'Point', coordinates: o.centro } }))) });
+  // As estátuas e as fontes em 3D só se descarregam quando alguém as liga
+  const arte = ['estatuas', 'fontes'].filter((g) => ligados.get(g) || g === aberta);
+  if (arte.length || figuras) { figuras ??= import('/js/estatuas.js').then((m) => m.estatuas(monumentos)); const f = await figuras; for (const g of ['estatuas', 'fontes']) f.ver(g, ligados.get(g) ?? (g === aberta ? await lerGrupo(g) : null)); mapa.triggerRepaint(); }
+}
+async function ligarGrupo(g) {
+  ligados.set(g, null);
+  await mostrarGrupos();
+  const l = await lerGrupo(g).catch((e) => { ligados.delete(g); mostrarGrupos(); throw e; });
+  if (!ligados.has(g)) return null;
+  ligados.set(g, l);
+  await mostrarGrupos();
+  return l;
+}
+botoesGrupo.forEach((b) => {
   b.onclick = async () => {
-    const g = grupo === b.dataset.grupo ? null : b.dataset.grupo;
-    grupo = g;
-    document.querySelectorAll('[data-grupo]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.grupo === g));
+    const g = b.dataset.grupo;
+    if (ligados.delete(g)) { dizer(''); return mostrarGrupos(); }
     try {
-      await pronto;
-      const l = g ? await buscar(`/api/grupos/${g}`) : [];
-      if (grupo !== g) return;
-      mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: l.map((o) => ({ type: 'Feature', properties: { sitio: `${o.classe}/${o.id}`, nome: o.nome }, geometry: { type: 'Point', coordinates: o.centro } })) });
-      dizer(g ? `${l.length} no mapa. Toca num ponto para saber mais.` : '');
-      if (g && mapa.getZoom() > 14.2) mover({ center: [-8.6165, 41.1515], zoom: estreito.matches ? 12.8 : 13.9, pitch: 50 });
+      const l = await ligarGrupo(g);
+      if (!l) return;
+      dizer(`${l.length} no mapa. Toca num ponto para saber mais.`);
+      // Só recua se aqui à volta não houver nenhum
+      const vista = mapa.getBounds();
+      if (mapa.getZoom() > 14.2 && !l.some((o) => vista.contains(o.centro))) mover({ center: [-8.6165, 41.1515], zoom: estreito.matches ? 12.8 : 13.9, pitch: 50 });
     } catch (e) { dizer(e.message); }
   };
 });
+$('#tirar-grupos').onclick = () => { ligados.clear(); dizer(''); mostrarGrupos(); botoesGrupo[0].focus(); };
+try { for (const g of JSON.parse(localStorage.getItem(GRUPOS_CHAVE)) ?? []) if (botoesGrupo.some((b) => b.dataset.grupo === g)) ligarGrupo(g).catch(() => {}); } catch { /* sem memória */ }
 const voar = (n, d = 4200) => { const v = voos[n]; if (folha.nivel() === 'alto') folha.mostrar(); mover({ center: v.centro, zoom: v.camara[0] - (estreito.matches ? 0.5 : 0), pitch: v.camara[1], bearing: v.camara[2], duration: d, curve: 1.5 }); };
 document.querySelectorAll('[data-voo]').forEach((b) => { b.onclick = async () => { await pronto; parar(); voar(+b.dataset.voo); }; });
 const parar = () => { passeio = 0; $('#passeio').textContent = 'Passeio por todos'; dizer(); };

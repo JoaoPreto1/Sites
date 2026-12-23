@@ -5,6 +5,8 @@ import { paragens, linhas } from '../data/stcp.js';
 import { estacoes, linhas as linhasMetro } from '../data/metro.js';
 import { gares, linhas as linhasComboio } from '../data/comboios.js';
 import { historia, historiaDoLugar } from '../data/historia.js';
+import { obras } from '../data/obras.js';
+import { altitude } from './relevo.service.js';
 
 function ateSegmento(p, a, b) {
   const ax = (a[0] - p[0]) * KX, ay = (a[1] - p[1]) * KY, bx = (b[0] - p[0]) * KX, by = (b[1] - p[1]) * KY;
@@ -101,10 +103,11 @@ export function pesquisar(texto, limite = 8) {
 
 export const porId = (classe, id) => (classe === 'rua' ? ruas : lugares).find((o) => o.id === id);
 
+const ARTE = new Set(['Busto', 'Escultura', 'Fonte']);
 const pertoDe = (centro, medir, excluir, n = 5) =>
   lugares
     .filter((l) => l.id !== excluir && l.tipo !== 'Zona' && metros(l.centro, centro) < 2500)
-    .map((l) => ({ ...resumo(l), a: Math.round(medir(l.centro)), k: l.conhecido ? 0.6 : 1 }))
+    .map((l) => ({ ...resumo(l), a: Math.round(medir(l.centro)), k: l.conhecido ? 0.6 : ARTE.has(l.tipo) ? 1.5 : 1 }))
     .filter((l) => l.a < 450)
     .sort((x, y) => x.a * x.k - y.a * y.k)
     .slice(0, n)
@@ -116,7 +119,7 @@ export function ficha(classe, id) {
   if (classe === 'lugar') {
     const rua = ruaMaisPerto(o.centro, 90);
     const h = historiaDoLugar.get(o.id);
-    return { ...resumo(o), ...(h && { historia: { id: h.id, nome: h.nome, quando: h.quando } }), rua: rua && resumo(rua), perto: pertoDe(o.centro, (c) => metros(c, o.centro), o.id) };
+    return { ...resumo(o), ...(o.autor && { autor: o.autor }), ...(o.feito && { feito: o.feito }), ...(obras[o.id] && { obra: obras[o.id] }), ...(h && { historia: { id: h.id, nome: h.nome, quando: h.quando } }), rua: rua && resumo(rua), perto: pertoDe(o.centro, (c) => metros(c, o.centro), o.id) };
   }
   const cruza = new Set();
   for (const p of o.linhas.flat()) for (const r of nos.get(p.join())) if (r.nome !== o.nome) cruza.add(r);
@@ -148,7 +151,15 @@ export const GRUPOS = {
   jardins: ['Jardim ou parque'],
   igrejas: ['Igreja'],
   mercados: ['Mercado'],
+  estatuas: ['Estátua', 'Busto', 'Escultura'],
+  fontes: ['Fonte'],
+  universidades: ['Universidade'],
+  teatros: ['Teatro', 'Cinema', 'Centro cultural'],
+  bibliotecas: ['Biblioteca'],
+  praias: ['Praia'],
 };
 
 const estacoesDoPorto = [...estacoes.map((e) => ({ id: e.id, classe: 'estacao', nome: e.nome, tipo: 'Estação de metro', freguesias: [], centro: e.centro })), ...gares.filter((g) => g.noMapa).map((g) => ({ id: g.id, classe: 'gare', nome: g.nome, tipo: 'Estação de comboios', freguesias: [], centro: g.centro }))];
 export const doGrupo = (g) => [...(g === 'metro' ? estacoesDoPorto : []), ...lugares.filter((l) => g !== 'metro')].filter((l) => GRUPOS[g].includes(l.tipo)).map(resumo);
+// As estátuas e as fontes também levam a altura do chão, para assentarem no terreno
+export const doGrupoComChao = async (g) => (['estatuas', 'fontes'].includes(g) ? Promise.all(doGrupo(g).map(async (o) => ({ ...o, chao: Math.max(0, Math.round((await altitude(...o.centro)) * 10) / 10) }))) : doGrupo(g));

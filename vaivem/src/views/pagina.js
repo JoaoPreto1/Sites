@@ -20,13 +20,19 @@ export const GRUPO_ICONES = [
   ['jardins', 'Jardins', '<path d="M12 21v-7M12 14c-4.5 0-6.5-2.5-6.5-5S8 3 12 3s6.5 3.5 6.5 6-2 5-6.5 5z"/>'],
   ['igrejas', 'Igrejas', '<path d="M12 2.5v5M10 4.5h4M12 7.5 6 12v8.5h12V12zM12 20.5V16"/>'],
   ['mercados', 'Mercados', '<path d="M4 9h16l-1.5 11h-13zM8.5 9 12 3.5 15.5 9"/>'],
+  ['estatuas', 'Estátuas', '<circle cx="12" cy="5" r="2"/><path d="M9.5 15.5V10a2.5 2.5 0 0 1 5 0v5.5M7 20.5h10M8.5 20.5v-5h7v5"/>'],
+  ['fontes', 'Fontes', '<path d="M4 14h16a8 5 0 0 1-16 0zM12 14V6M12 6c-1-2.5-4-2.5-4.5 1M12 6c1-2.5 4-2.5 4.5 1M9 21h6"/>'],
+  ['universidades', 'Universidades', '<path d="m2.5 9.5 9.5-4.5 9.5 4.5-9.5 4.5zM6.5 11.5V16c3 2.5 8 2.5 11 0v-4.5M21.5 9.5V15"/>'],
+  ['teatros', 'Teatros e cinemas', '<path d="M5 5c4.5 1.5 9.5 1.5 14 0v7c0 4-3 7-7 8-4-1-7-4-7-8zM9 10h.01M15 10h.01M9 14c2 1.5 4 1.5 6 0"/>'],
+  ['bibliotecas', 'Bibliotecas', '<path d="M12 6.5C9.5 5 6.5 4.5 3.5 5v13.5c3-.5 6 0 8.5 1.5 2.5-1.5 5.5-2 8.5-1.5V5c-3-.5-6 0-8.5 1.5zM12 6.5V20"/>'],
+  ['praias', 'Praias', '<path d="M12 11v9M4 12a8 8 0 0 1 16 0zM3 20.5h18M12 4V2.5"/>'],
 ];
 
 const ABAS = [
   ['explorar', 'Explorar', '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
-  ['autocarros', 'Transportes', '<rect x="5" y="4" width="14" height="13.5" rx="2.5"/><path d="M5 11.500h14M8 20v-2.500M16 20v-2.500M8.3 14.500h.01M15.7 14.500h.01"/>'],
+  ['autocarros', 'Transportes', '<rect x="5" y="4" width="14" height="13.5" rx="2.5"/><path d="M5 11.5h14M8 20v-2.5M16 20v-2.5M8.3 14.5h.01M15.7 14.5h.01"/>'],
   ['ir', 'Ir', '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'],
-  ['historia', 'História', '<path d="M6 21V9l3-5 3 5v12M12 21V12h6v9M4 21h16M9 12.500v2"/>'],
+  ['historia', 'História', '<path d="M6 21V9l3-5 3 5v12M12 21V12h6v9M4 21h16M9 12.5v2"/>'],
   ['favoritos', 'Favoritos', '<path d="m12 3.5 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6-4.4-4.2 6-.8z"/>'],
 ];
 
@@ -88,8 +94,9 @@ export function fichaHtml(f) {
   const onde = f.freguesias.length > 1 ? `Passa por ${f.freguesias.length} freguesias: ${f.freguesias.join('; ')}` : f.freguesias[0] || 'Porto';
   return `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
 <p class="tipo">${esc(f.tipo)}${f.metros ? `, cerca de ${metrosTexto(Math.round(f.metros / 10) * 10)}` : ''}</p>
-<p class="onde">${esc(onde)}</p>
+<p class="onde">${esc(onde)}</p>${f.autor ? `<p class="onde">Autor: ${esc(f.autor)}</p>` : ''}${f.feito ? `<p class="onde">Ano: ${f.feito}</p>` : ''}
 ${acoes(f)}
+${f.obra ? `<p class="conto">${esc(f.obra.texto)}</p>` : ''}${f.obra ? `<p class="nota"><a href="${esc(encodeURI(f.obra.fonte))}" rel="noopener">${/wikipedia/.test(f.obra.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>` : ''}
 ${f.historia ? `<h3>História</h3><ul class="linhas"><li><a href="/historia/${f.historia.id}" data-ir="historia/${f.historia.id}"><span>${esc(f.historia.nome)}</span><small>${esc(f.historia.quando)}</small></a></li></ul>` : ''}
 ${f.rua ? `<h3>Na rua</h3><ul class="linhas">${ligar(f.rua)}</ul>` : ''}
 ${f.cruza?.length ? `<h3>Cruza com</h3><ul class="linhas">${f.cruza.map(ligar).join('')}</ul>` : ''}
@@ -154,7 +161,8 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
         ${ABAS.map(([id, nome, d], n) => `<button type="button" role="tab" id="aba-${id}" aria-controls="folha-${id}" aria-selected="${n === 0}"${n ? ' tabindex="-1"' : ''}>${i(d)}<span>${nome}</span></button>`).join('')}
       </div>
       <div class="folha" role="tabpanel" id="folha-explorar" aria-labelledby="aba-explorar">
-        <button type="button" id="instalar" class="instalar" hidden>${i('<path d="M12 4v11M7.5 10.500 12 15l4.500-4.500M5 19.500h14"/>'.replace(/500/g, '5'))}<span><strong>Instalar no ecrã principal</strong><small>Abre em ecrã inteiro e guarda os horários dos favoritos.</small></span></button>
+        <button type="button" id="instalar" class="instalar" hidden>${i('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'.replace(/500/g, '5'))}<span><strong>Instalar no ecrã principal</strong><small>Abre em ecrã inteiro e guarda os horários dos favoritos.</small></span></button>
+        <div class="tit"><h2>Mostrar no mapa</h2><button type="button" id="tirar-grupos" class="passeio" hidden>Tirar todos</button></div>
         <div class="grupos">${GRUPO_ICONES.map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>
         <div class="tit"><h2>Voar até</h2><button type="button" id="passeio" class="passeio">Passeio por todos</button></div>
         <ol class="voos">${voos.map((v, n) => `<li><button type="button" data-voo="${n}"><strong>${esc(v.nome)}</strong><span>${esc(v.nota)}</span></button></li>`).join('')}</ol>
@@ -187,7 +195,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
         <div class="pontos">
           <label for="de">De</label><input id="de" type="text" maxlength="80" placeholder="Rua, sítio ou paragem" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
           <label for="para">Para</label><input id="para" type="text" maxlength="80" placeholder="Para onde vais" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
-          <button type="button" id="inverter" aria-label="Trocar a partida com a chegada">${i('<path d="M8 4v15M4.500 15.500 8 19l3.500-3.500M16 20V5M12.500 8.500 16 5l3.500 3.500"/>'.replace(/500/g, '5'))}</button>
+          <button type="button" id="inverter" aria-label="Trocar a partida com a chegada">${i('<path d="M8 4v15M4.5 15.5 8 19l3.5-3.5M16 20V5M12.5 8.5 16 5l3.5 3.5"/>'.replace(/500/g, '5'))}</button>
         </div>
         <ul id="sugestoes" role="listbox" aria-label="Sugestões" hidden></ul>
         <div class="atalhos"><button type="button" id="de-aqui">Sair de onde estou</button><button type="button" id="no-mapa" aria-pressed="false">Escolher no mapa</button></div>
@@ -225,7 +233,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
   <button type="button" id="menos" aria-label="Afastar">${i('<path d="M5 12h14"/>')}</button>
   <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="2D, ver mesmo de cima">2D</button>
   <button type="button" id="luz" aria-label="Luz e tempo" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
-  <button type="button" id="limpo" aria-label="Ver só a cidade">${i('<path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>')}</button>
+  <button type="button" id="limpo" aria-label="Ver só a cidade">${i('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')}</button>
   <button type="button" id="aqui" aria-label="Onde estou">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
 </div>
 <section class="painel-luz" id="painel-luz" aria-label="Luz e tempo" hidden>

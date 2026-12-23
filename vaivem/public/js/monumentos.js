@@ -227,7 +227,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   luz(inicial, paleta);
   const camada = {
     id: 'monumentos', type: 'custom', renderingMode: '3d', luz,
-    T, cena, cima, camara,
+    T, cena, cima, camara, mat, peca, barra, juntar: fundir,
     placas: { id: 'placas', type: 'custom', renderingMode: '2d', render() { if (mapa.getZoom() < 10 || !cima.children.length) return; r3.resetState(); r3.render(cima, camara); } },
     xz, chao, mpp, cada, lnglat,
     pontesProntas(f) { if (pontes) f(); else esperam.push(f); },
