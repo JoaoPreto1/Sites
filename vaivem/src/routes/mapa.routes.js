@@ -26,6 +26,10 @@ router.get('/casas/:x/:y', (req, res) => {
   fs.readFile(f, (erro, b) => (erro ? res.status(404).json({ erro: 'Não temos edifícios para aí.' }) : guardar(res).set('Content-Encoding', 'gzip').type('json').send(b)));
 });
 const pontes = fs.readFileSync(new URL('pontes.json', pasta));
+// O chão e as peças das zonas desenhadas ao pormenor
+const { chao, objetos } = JSON.parse(fs.readFileSync(new URL('pormenor.json', pasta))), CHAO = Buffer.from(JSON.stringify(chao)), OBJETOS = Buffer.from(JSON.stringify(objetos));
+router.get('/pormenor/chao', (req, res) => { res.set('Cache-Control', 'public, max-age=31536000, immutable'); enviarForte(req, res, 'pormenor-chao', CHAO); });
+router.get('/pormenor/pecas', (req, res) => { res.set('Cache-Control', 'public, max-age=31536000, immutable'); enviarForte(req, res, 'pormenor-pecas', OBJETOS); });
 router.get('/pontes', (req, res) => { res.set('Cache-Control', 'no-cache'); enviarForte(req, res, 'pontes', pontes); });
 
 export default router;

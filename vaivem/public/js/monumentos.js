@@ -23,7 +23,19 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   // Cada monumento é uma obra com nome, para poder aparecer e desaparecer com o ano
   const obras = new Map();
   let onde = cena;
-  const obra = (id, f) => { onde = new T.Group(); onde.userData.sombra = true; f(); fundir(onde); cena.add(onde); obras.set(id, { grupo: onde, caixa: new T.Box3().setFromObject(onde) }); onde = cena; };
+  // Construir todas de uma vez prendia o telemóvel mais de dois segundos: ficam em fila e fazem-se nos intervalos
+  const fila = [];
+  const obra = (id, f) => { const grupo = new T.Group(); grupo.userData.sombra = true; cena.add(grupo); const o = { grupo, caixa: new T.Box3(), feita: false }; obras.set(id, o); fila.push([o, f]); };
+  const erguer = ([o, f]) => { onde = new T.Group(); f(); fundir(onde); o.caixa.setFromObject(onde); if (onde.children.length) o.grupo.add(...onde.children); o.feita = true; onde = cena; };
+  let adiado = 0;
+  const trabalhar = () => {
+    if (mapa?.isMoving() && adiado++ < 40) return setTimeout(trabalhar, 100);
+    adiado = 0;
+    const t = performance.now();
+    do erguer(fila.shift()); while (fila.length && performance.now() - t < 7);
+    sombra?.velho(); mapa?.triggerRepaint();
+    if (fila.length) setTimeout(trabalhar, movel ? 40 : 8);
+  };
   // Junta todas as peças do mesmo material numa só: menos trabalho para a placa gráfica
   const fundir = (g) => {
     const por = new Map(), fora = [];
@@ -153,6 +165,8 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     peca(new T.CylinderGeometry(5, 6, 4, 24), M.branco, g).position.y = 35;
   });
 
+  // As peças do Jardim do Marquês chegam à parte e entram na fila das obras
+  Promise.all([fetch('/mapa/pormenor/pecas?v=1').then((r) => r.json()), import('/js/marques.js')]).then(([d, { marques }]) => { const parada = !fila.length && mapa; marques({ T, mat, peca, barra, obra, sitio, xz }, d); if (parada) trabalhar(); }).catch(() => {});
   antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, obra, sitio, xz });
 
   let r3, mapa, bairro, pontes, linhas = [];
@@ -204,12 +218,13 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   const viajante = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true })), nucleo = new T.Mesh(viajante.geometry, new T.MeshBasicMaterial({ color: '#d6336c', depthTest: false, transparent: true }));
   viajante.renderOrder = 11; nucleo.renderOrder = 12; viajante.visible = nucleo.visible = false; cena.add(viajante, nucleo);
   const cada = [];
+  let volta = 0;
 
   // Os números dos autocarros vão numa camada à parte, por cima dos nomes do mapa
   const cima = new T.Scene();
   const o = ml.MercatorCoordinate.fromLngLat(ORIGEM, 0), s = o.meterInMercatorCoordinateUnits();
   base.makeTranslation(o.x, o.y, 0).scale(new T.Vector3(s, -s, s)).multiply(new T.Matrix4().makeRotationX(Math.PI / 2));
-  let sombra, rio, estado = { e: inicial, p: paleta };
+  let compilado = false, sombra, rio, estado = { e: inicial, p: paleta };
   // Direção para o sol, com o norte para trás (z negativo)
   const dirDe = ({ alt, az }) => { const a = az * RAD, h = alt * RAD; return new T.Vector3(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)); };
   const luz = (e, p) => {
@@ -241,7 +256,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       const { clientWidth: w, clientHeight: h } = mapa.getCanvas(), inv = camara.projectionMatrix.clone().invert(), nx = (p.x / w) * 2 - 1, ny = 1 - (p.y / h) * 2;
       const a = new T.Vector3(nx, ny, -1).applyMatrix4(inv), d = new T.Vector3(nx, ny, 0.9).applyMatrix4(inv).sub(a).normalize(), raio = new T.Ray(a, d), v = new T.Vector3();
       let melhor = null, m = Infinity;
-      for (const [id, o] of obras) if (o.grupo.visible && !id.startsWith('ponte') && raio.intersectBox(o.caixa, v)) { const q = v.distanceTo(a); if (q < m) { m = q; melhor = id; } }
+      for (const [id, o] of obras) if (o.feita && o.grupo.visible && !id.startsWith('ponte') && raio.intersectBox(o.caixa, v)) { const q = v.distanceTo(a); if (q < m) { m = q; melhor = id; } }
       return melhor;
     },
     // Visto de dentro de um autocarro: sem placas no ar e com a névoa mais longe
@@ -251,18 +266,27 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
     ruas: () => bairro?.ruas() ?? [], vias: () => bairro?.vias() ?? [],
     casas: () => bairro?.quantos() ?? 0,
-    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p); },
+    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
+      // Os programas da placa gráfica preparam-se à parte, sem prender a página
+      setTimeout(trabalhar, 60);
+      const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(new T.BufferGeometry(), x); a.visible = false; cena.add(a); return a; });
+      amostras.push(...[amostras[0], amostras[3]].map((a) => { const i = new T.InstancedMesh(new T.BufferGeometry(), a.material, 1); i.setColorAt(0, new T.Color()); i.visible = false; cena.add(i); return i; }));
+      const pronto = () => { if (compilado) return; compilado = true; m.triggerRepaint(); };
+      r3.resetState(); r3.compileAsync(cena, camara).then(pronto, pronto); r3.resetState(); setTimeout(pronto, 4000);
+    },
     render(gl, a) {
-      if (mapa.getZoom() < 10) return;
+      if (!compilado || mapa.getZoom() < 10) return;
       bairro.antes(a.defaultProjectionData.mainMatrix);
       // O que já está dentro da névoa não se desenha: ficava a flutuar e gastava bateria
       const M = a.defaultProjectionData.mainMatrix, fundo = Math.max(1700, bairro.alcance() * 6);
-      for (const [id, q] of obras) if (!id.startsWith('ponte')) { const p = (q.meio ??= q.caixa.getCenter(new T.Vector3()).applyMatrix4(base)); q.grupo.visible = !q.fora && M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15] < fundo; }
+      for (const [id, q] of obras) if (q.feita && !id.startsWith('ponte')) { const p = (q.meio ??= q.caixa.getCenter(new T.Vector3()).applyMatrix4(base)); q.grupo.visible = !q.fora && M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15] < fundo; }
       camara.projectionMatrix.fromArray(a.defaultProjectionData.mainMatrix).multiply(base);
       const e = mpp();
       fita.material.uniforms.meia.value = Math.max(1.3, e * 2.6); fita.material.uniforms.passo.value = Math.max(9, e * 13);
       viajante.scale.setScalar(Math.max(4, e * 10)); nucleo.scale.setScalar(Math.max(2.8, e * 7));
-      for (const f of cada) f(e);
+      // Enquanto o mapa se mexe no telemóvel, a vida da cidade reparte-se pelas imagens para não o travar
+      volta++;
+      if (movel && mapa.isMoving() && !mapa.isZooming()) cada.forEach((f, i) => { if ((volta + i) % 3 === 0) f(e); }); else for (const f of cada) f(e);
       rio.antes(camara, aVista());
       // De longe só se veem as placas dos números
       if (mapa.getZoom() < 12.5) return;
@@ -273,7 +297,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     },
     // O retrato para as sombras faz-se antes de o mapa começar a desenhar
     prerender(gl, a) {
-      if (mapa.getZoom() < 14) return;
+      if (!compilado || mapa.getZoom() < 14) return;
       r3.resetState(); sombra.retratar(r3);
       rio.refletir(r3, camara, new T.Matrix4().fromArray(a.defaultProjectionData.mainMatrix).multiply(base), aVista());
       r3.resetState();

@@ -1,6 +1,7 @@
 // Transforma um quadrado do mapa em casas com telhado, fachada e janelas, e em árvores nos jardins.
 // Corre fora da página principal. As medidas são metros a partir da origem que a página envia.
 import clareiras from './clareiras.json';
+import pormenor from './pormenor.json';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import earcut from 'earcut';
@@ -272,7 +273,7 @@ function faceLivre(m, v, c, tipo) {
 
 // Quatro árvores: folha caduca (plátano, tília), folha que não cai, pinheiro-manso e palmeira.
 // O uv diz ao desenho qual é e dá-lhe um número à sorte, para as cores de cada estação.
-const [CADUCA, PERENE, PINHEIRO, PALMEIRA] = [0, 1, 2, 3], TRONCO = cor('#7b6653'), TRONCO_PINHO = cor('#8a5f47'), RAMO = cor('#5f8a45'), PINHO = cor('#4a7a45');
+const [CADUCA, PERENE, PINHEIRO, PALMEIRA] = [0, 1, 2, 3], TRONCO = cor('#7b6653'), TRONCO_PINHO = cor('#8a5f47'), RAMO = cor('#5f8a45'), PINHO = cor('#4a7a45'), TRONCO_PLATANO = cor('#b8ad97');
 function tronco(m, x, y, z, r, h, c) {
   const v = []; for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2, q = Math.cos(a), s = Math.sin(a); v.push([m.v(x + q * r, y, z + s * r, q, 0, s, c, LISO), m.v(x + q * r * 0.7, y + h, z + s * r * 0.7, q, 0, s, c, LISO)]); }
   for (let i = 0; i < 4; i++) { const a = v[i], b = v[(i + 1) % 4]; m.t(a[0], b[0], b[1]); m.t(a[0], b[1], a[1]); }
@@ -282,6 +283,9 @@ function copa(m, x, y, z, raio, alt, aneis, c, qual, h) {
   const cimo = m.v(x, y + alt, z, 0, 1, 0, c, COPA, qual, h), [a, b] = linhas;
   for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; m.t(base, a[i], a[j]); m.t(a[i], a[j], b[i]); m.t(a[j], b[j], b[i]); m.t(b[i], b[j], cimo); }
 }
+// Nas zonas desenhadas ao pormenor não se põe nada ao acaso
+let zona = [0, 0, 0];
+const naZona = (x, z) => Math.hypot(x - zona[0], z - zona[1]) < zona[2];
 function arvore(m, x, y, z, raio, c, qual = CADUCA) {
   if (clareiras.some(([a, b]) => Math.hypot(x - a, z - b) < 7)) return;
   const h = sorte(x, z);
@@ -295,6 +299,7 @@ function arvore(m, x, y, z, raio, c, qual = CADUCA) {
     return;
   }
   if (qual === PINHEIRO) { const alto = raio * 2.2; tronco(m, x, y, z, 0.28, alto, TRONCO_PINHO); return copa(m, x, y + alto * 0.86, z, raio * 1.25, raio * 1.05, [[0.28, 1], [0.7, 0.72]], PINHO, qual, h); }
+  if (qual === 'platano') { const pe = 6 + h * 1.6; tronco(m, x, y, z, 0.42, pe + raio * 1.4, TRONCO_PLATANO); return copa(m, x, y + pe, z, raio, raio * 2.9, [[0.22, 0.72], [0.62, 1]], c, CADUCA, h); }
   const pe = raio * (qual === CADUCA ? 0.8 : 0.45); tronco(m, x, y, z, 0.2 + raio * 0.04, pe + raio * 0.5, TRONCO);
   copa(m, x, y + pe, z, raio, raio * 1.9, [[0.3, 0.92], [0.7, 0.8]], c, qual, h);
 }
@@ -325,6 +330,7 @@ function arvores(m, t, paraMetros, chao, porMetro, limite) {
   const salto = Math.max(1, sitios.length / limite);
   for (let i = 0; i < sitios.length; i += salto) {
     const [px, py, e, onde] = sitios[Math.floor(i)], [x, z] = paraMetros(px, py), h = sorte(px, py * 3);
+    if (onde === 'jardim' && naZona(x, z) || onde === 'quintal' && Math.hypot(x - zona[0], z - zona[1]) < 115) continue;
     arvore(m, x, chao([x, z]) - 0.3, z, (2 + h * 2.3) * e, COPAS[Math.floor(sorte(py, px * 7) * COPAS.length)], onde === 'mato' ? PERENE : especie(x, z, sorte(px * 5, py), onde));
   }
 }
@@ -358,7 +364,7 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
             if (x < 0 || y < 0 || x >= 4096 || y >= 4096 || ocupado(x, y) || ha.has(chave)) continue;
             ha.add(chave);
             const [X, Z] = paraMetros(x, y), Y = chao([X, Z]);
-            if (Y < 1.2) break;
+            if (Y < 1.2 || naZona(X, Z)) break;
             prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X - nx * s * 0.5, Y + 4.8, Z - ny * s * 0.5, 0.26, 0.32, LUZ);
             sai.push(X - nx * s * 0.5, Y, Z - ny * s * 0.5);
             break;
@@ -368,6 +374,7 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
       }
     }
   }
+  for (const p of pormenor.postes) { const [X, Z] = zona.de(p); if (!zona.ca(X, Z)) continue; const Y = chao([X, Z]); prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X, Y + 4.8, Z, 0.26, 0.32, LUZ); sai.push(X, Y, Z); }
   return new Float32Array(sai);
 }
 
@@ -426,6 +433,7 @@ function vida(t, paraMetros, chao, porMetro, centro, muito) {
       if (caminho && comprido > 30) ao(24, (x, y, dx, dy, h) => { const s = h < 0.25 ? 1 : -1, o = (1.7 * s) / porMetro, X = x - dy * o, Y = y + dx * o; if (h < 0.42 && livre(X, Y) && !fora(X, Y) && b[em(X, Y)] < 20) parado(BANCO, X, Y, Math.atan2(-dy, dx) + (s > 0 ? Math.PI : 0), 0, h); });
     }
   }
+  for (const [X, Z, r, h] of pormenor.carros.map(([a, b, ...q]) => [...zona.de([a, b]), ...q])) if (zona.ca(X, Z)) sai.push(CARRO, X, chao([X, Z]), Z, r, 0, 0, h);
   return new Float32Array(sai);
 }
 // Por onde andam os carros: número de pontos, tipo (0 rua, 1 média, 2 grande, 3 via rápida), sentido, e os pontos em metros
@@ -462,7 +470,7 @@ function partir(o, x0, z0, lado) {
 }
 self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite, detalhe } }) => {
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=6`), altitudes(x, y)]);
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=7`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);
@@ -480,14 +488,15 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
       if (!apoio) b[1] = 0;
     }
     const letreiros = [], ORIGEM = { marques: [-8.6058, 41.1614] };
-    igrejas = []; altos = [];
+    igrejas = []; altos = []; zona = [...pontoDe(pormenor.centro), pormenor.raio]; zona.de = pontoDe; zona.ca = (x, z) => x >= x0 && z >= z0 && x < x0 + lado && z < z0 + lado;
     passarDe = (_, o) => { const [bx, bz] = pontoDe(ORIGEM[o] ?? [-8.62915, 41.15586]); return ([a, b]) => [bx + a, bz + b]; };
     for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe, letreiros);
     const placas = porLetreiros(m, letreiros, t, paraMetros);
     // Primeiro as árvores que estão no mapa, uma a uma; depois as das matas e jardins
     const salto = Math.max(1, a.length / 2 / limite);
-    for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
+    for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); if (!naZona(mx, mz)) arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
+    for (const [a1, b1, r, palma] of pormenor.arvores) { const [X, Z] = pontoDe([a1, b1]); if (zona.ca(X, Z)) arvore(m, X, chao([X, Z]) - 0.3, Z, r, COPAS[Math.floor(sorte(X, Z) * COPAS.length)], palma ? PALMEIRA : 'platano'); }
     const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = partir(m.fim(), x0, z0, lado);
     self.postMessage({ chave, ...o, placas, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }

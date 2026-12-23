@@ -2,13 +2,13 @@
 export const PALETAS = {
   dia: {
     terra: '#ebe5d6', relva: '#b5d694', jardim: '#c3dda4', mata: '#8fbf78', campo: '#a4cf7f', cemiterio: '#cfdcc0', areia: '#f3dea6', agua: '#4f9fc9', cais: '#d3c9b4', sombra: '#5d5546', luz: '#ffffff',
-    passeio: '#d8cfbd', via: '#a3a9ae', viaGrande: '#8f969d', viaRapida: '#7c848c', traco: '#ffffff', calcada: '#e6d5b3', caminho: '#d9c08c', carril: '#6d6259', travessas: '#a89880',
+    passeio: '#d8cfbd', via: '#a3a9ae', viaGrande: '#8f969d', viaRapida: '#7c848c', traco: '#ffffff', calcada: '#e6d5b3', cubo: '#a49e94', lancil: '#eeeae0', asfalto: '#868d94', lugares: '#a0a6ab', saibro: '#e2cfa3', relvado: '#9cc878', branca: '#f1ece0', preta: '#4a4d50', caminho: '#d9c08c', carril: '#6d6259', travessas: '#a89880',
     telhado: '#d98e68', casa: '#d98e68', casaAlta: '#d9d2c4',
     texto: '#2b3036', halo: '#fffdf6', textoAgua: '#0f4766', ceu: '#8fc7ea', horizonte: '#e6f1f4', nevoa: '#dfe9ea', lento: '#ffb000', parado: '#d4152f', selecao: '#1648c8', paragem: '#0b5c8a', historia: '#7a3414',
   },
   noite: {
     terra: '#1d232c', relva: '#1f3530', jardim: '#22392f', mata: '#1a322b', campo: '#28483a', cemiterio: '#243530', areia: '#3b372d', agua: '#0c2338', cais: '#2c3036', sombra: '#04060a', luz: '#33404e',
-    passeio: '#2b323b', via: '#4b525b', viaGrande: '#6d5a3c', viaRapida: '#86683b', traco: '#d9c08c', calcada: '#3a3a38', caminho: '#4a4538', carril: '#6d7078', travessas: '#3b4048',
+    passeio: '#2b323b', via: '#4b525b', viaGrande: '#6d5a3c', viaRapida: '#86683b', traco: '#d9c08c', calcada: '#3a3a38', cubo: '#34373b', lancil: '#4a5058', asfalto: '#5a5142', lugares: '#454b52', saibro: '#4a4434', relvado: '#25422f', branca: '#5a574e', preta: '#23282e', caminho: '#4a4538', carril: '#6d7078', travessas: '#3b4048',
     telhado: '#4a3936', casa: '#4a3936', casaAlta: '#4b5561',
     texto: '#e3e9ee', halo: '#141a21', textoAgua: '#8fbbd8', ceu: '#0a1220', horizonte: '#24303f', nevoa: '#18202a', lento: '#ffc23d', parado: '#ff5468', selecao: '#7fb0ff', paragem: '#8fd0f5', historia: '#f0b48a',
   },
@@ -58,6 +58,20 @@ const NOME = ['coalesce', ['get', 'name:pt'], ['get', 'name']];
 const altura = ['coalesce', ['get', 'render_height'], 6];
 export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25, p.casa, 70, p.casaAlta];
 
+// Largura em metros, seja qual for a aproximação
+const metros = ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.278], 22, ['*', ['get', 'w'], 71.2]];
+const pormenor = (p) => {
+  const tipo = (...t) => ['in', ['get', 't'], ['literal', t]], z = 15.2;
+  const cheio = (id, t, cor) => ({ id: `pormenor-${id}`, type: 'fill', source: 'pormenor', minzoom: z, filter: ['all', ['==', ['geometry-type'], 'Polygon'], tipo(t)], paint: { 'fill-color': cor } });
+  const risco = (id, t, cor, traco, min = z, cap = 'butt') => ({ id: `pormenor-${id}`, type: 'line', source: 'pormenor', minzoom: min, filter: ['all', ['==', ['geometry-type'], 'LineString'], tipo(t)], layout: { 'line-cap': cap, 'line-join': 'round' }, paint: { 'line-color': cor, 'line-width': metros, ...(traco && { 'line-dasharray': traco }) } });
+  return [
+    cheio('praca', 'passeio', p.passeio), risco('passeio', 'passeio', p.passeio, null, z, 'round'), risco('cubo', 'cubo', p.cubo, null, z, 'round'),
+    risco('lancil', 'lancil', p.lancil, null, z, 'round'), cheio('beira', 'beira', p.lancil), risco('lugares', 'lugares', p.lugares), risco('estrada', 'estrada', p.asfalto, null, z, 'round'), cheio('alcatrao', 'alcatrao', p.asfalto),
+    risco('remendo', 'remendo', p.asfalto), risco('faixa', 'faixa', p.traco, [21, 28], 16), risco('eixo', 'eixo', p.traco, null, 16), cheio('sinal', 'sinal', p.traco), risco('zebra', 'zebra', p.traco, [0.147, 0.147], 15.8), risco('paragem', 'paragem', p.traco, null, 16),
+    cheio('jardim', 'jardim', p.passeio), cheio('saibro', 'saibro', p.saibro), cheio('relvado', 'relvado', p.relvado), cheio('branca', 'branca', p.branca), risco('preta', 'preta', p.preta), cheio('tinta', 'tinta', p.preta),
+  ];
+};
+
 export function estilo(p) {
   const mancha = (id, camada, filtro, cor, min = 10) => ({ id, type: 'fill', source: 'omt', 'source-layer': camada, minzoom: min, filter: filtro, paint: { 'fill-color': cor } });
   const vias = (id, filtro, cor, l, min = 11, traco) => ({ id, type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: min, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'brunnel'], 'tunnel'], semPontes, filtro], layout: { 'line-cap': traco ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': cor, 'line-width': l, ...(traco && { 'line-dasharray': traco }) } });
@@ -68,6 +82,7 @@ export function estilo(p) {
     version: 8, transition: { duration: 0, delay: 0 },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
+      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=2`, tolerance: 0.05, maxzoom: 17 },
       omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       relevo: { ...relevo, attribution: 'Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>' },
       encostas: relevo,
@@ -100,6 +115,8 @@ export function estilo(p) {
       vias('grandes', classe('secondary', 'primary'), p.viaGrande, larg(1.6, 7, 48)),
       vias('rapidas', classe('trunk', 'motorway'), p.viaRapida, larg(2, 8.5, 56)),
       vias('tracos', classe('tertiary', 'secondary', 'primary', 'trunk', 'motorway'), p.traco, larg(0, 0.5, 2.2), 15.2, [7, 6]),
+      // Zonas desenhadas ao pormenor, com as medidas verdadeiras em metros
+      ...pormenor(p),
       vias('travessas', classe('rail', 'transit'), p.travessas, larg(1, 3.4, 20), 14.5, [0.3, 0.5]),
       doisCarris(vias('carris', classe('rail', 'transit'), p.carril, ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.7, 15, 1.1, 19, 5, 19.2, 2.4, 22, 12])),
       { id: 'metro-tunel', type: 'line', source: 'metro', filter: ['get', 'tunel'], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'cor'], 'line-width': larg(2, 3.4, 5), 'line-offset': ['interpolate', ['linear'], ['zoom'], 12, ['*', ['get', 'lado'], 2.2], 16, ['*', ['get', 'lado'], 4]], 'line-dasharray': [1.6, 1], 'line-opacity': 0.85 } },
