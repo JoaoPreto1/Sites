@@ -285,6 +285,15 @@ function copa(m, x, y, z, raio, alt, aneis, c, qual, h) {
 }
 // Nas zonas desenhadas ao pormenor não se põe nada ao acaso
 let zona = [0, 0, 0];
+// Neste quadrado as ruas têm as medidas verdadeiras: os carros parados e os candeeiros vêm já com sítio
+let naRua = () => false;
+const KX = Math.cos(pormenor.centro[1] * Math.PI / 180) * 111320, KY = 111195;
+/** Os sítios de uma lista do pormenor que caem neste quadrado do mapa: x, z e o resto. */
+function daqui(lista, n) {
+  const l = [];
+  for (let i = 0; i < lista.length; i += n) { const [x, z] = zona.de([pormenor.centro[0] + lista[i] / 10 / KX, pormenor.centro[1] - lista[i + 1] / 10 / KY]); if (zona.ca(x, z)) l.push([x, z, ...lista.slice(i + 2, i + n).map((v) => v / 1000)]); }
+  return l;
+}
 const naZona = (x, z) => Math.hypot(x - zona[0], z - zona[1]) < zona[2];
 function arvore(m, x, y, z, raio, c, qual = CADUCA) {
   if (clareiras.some(([a, b]) => Math.hypot(x - a, z - b) < 7)) return;
@@ -337,7 +346,7 @@ function arvores(m, t, paraMetros, chao, porMetro, limite) {
 
 // Candeeiros ao longo das ruas: um poste fino em cada sítio e, para a noite, onde está a luz
 const RUA = { primary: [4.6, 30], secondary: [4.6, 30], tertiary: [3.6, 32], minor: [3.3, 34], pedestrian: [2.6, 28] };
-const POSTE = cor('#3f4a4c'), LUZ = cor('#f4ecd2');
+const POSTE = cor('#3f4a4c'), LUZ = cor('#f4ecd2'), ESCURO_SEMAFORO = cor('#2d3338'), VERMELHO = cor('#b8322b'), VERDE_SEMAFORO = cor('#2f8a4c'), VIDRO_ABRIGO = cor('#8ea6ae'), BANCO_ABRIGO = cor('#8a6440');
 function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
   const c = t.layers.transportation, g = new OffscreenCanvas(GRELHA, GRELHA).getContext('2d', { willReadFrequently: true }), k = GRELHA / 4096, casas = t.layers.building, sai = [], ha = new Set();
   g.scale(k, k);
@@ -364,7 +373,7 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
             if (x < 0 || y < 0 || x >= 4096 || y >= 4096 || ocupado(x, y) || ha.has(chave)) continue;
             ha.add(chave);
             const [X, Z] = paraMetros(x, y), Y = chao([X, Z]);
-            if (Y < 1.2 || naZona(X, Z)) break;
+            if (Y < 1.2 || naRua(X, Z)) break;
             prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X - nx * s * 0.5, Y + 4.8, Z - ny * s * 0.5, 0.26, 0.32, LUZ);
             sai.push(X - nx * s * 0.5, Y, Z - ny * s * 0.5);
             break;
@@ -374,7 +383,17 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
       }
     }
   }
-  for (const p of pormenor.postes) { const [X, Z] = zona.de(p); if (!zona.ca(X, Z)) continue; const Y = chao([X, Z]); prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X, Y + 4.8, Z, 0.26, 0.32, LUZ); sai.push(X, Y, Z); }
+  for (const [X, Z] of daqui(pormenor.postes, 2)) { const Y = chao([X, Z]); prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X, Y + 4.8, Z, 0.26, 0.32, LUZ); sai.push(X, Y, Z); }
+  // Semáforos: poste, caixa e as duas luzes viradas para quem vem
+  for (const [X, Z, r] of daqui(pormenor.semaforos, 3)) {
+    const Y = chao([X, Z]), dx = -Math.cos(r) * 0.12, dz = Math.sin(r) * 0.12;
+    prisma(m, X, Y - 0.3, Z, 0.06, 3.3, POSTE); prisma(m, X, Y + 2.3, Z, 0.2, 0.95, ESCURO_SEMAFORO); prisma(m, X + dx, Y + 2.9, Z + dz, 0.12, 0.2, VERMELHO); prisma(m, X + dx, Y + 2.42, Z + dz, 0.12, 0.2, VERDE_SEMAFORO);
+  }
+  // Abrigos das paragens: cobertura, vidro atrás, banco e o painel do lado
+  for (const [X, Z, r] of daqui(pormenor.abrigos, 3)) {
+    const Y = chao([X, Z]), c = Math.cos(r), s = Math.sin(r), caixa = (x1, x2, z1, z2, a, b, k) => { const q = [[x1, z1], [x2, z1], [x2, z2], [x1, z2]].map(([x, z]) => [X + x * c + z * s, Z - x * s + z * c]); if (area(q) < 0) q.reverse(); bloco(m, q, Y + a, Y + b, k, k); };
+    caixa(-2.05, 2.05, -0.8, 0.8, 2.4, 2.54, POSTE); caixa(-1.85, 1.85, -0.7, -0.64, 0.25, 2.3, VIDRO_ABRIGO); caixa(-1.2, 1.2, -0.5, -0.15, 0.4, 0.48, BANCO_ABRIGO); caixa(1.9, 2.02, -0.6, 0.6, 0, 2.1, VERMELHO); for (const x of [-1.9, 1.85]) caixa(x, x + 0.08, -0.7, -0.62, -0.3, 2.4, POSTE);
+  }
   return new Float32Array(sai);
 }
 
@@ -398,7 +417,7 @@ function vida(t, paraMetros, chao, porMetro, centro, muito) {
   const fora = (x, y) => x < 0 || y < 0 || x >= 4096 || y >= 4096, livre = (x, y) => !fora(x, y) && a[em(x, y) + 3] < 60, semCruzar = (x, y) => !fora(x, y) && b[em(x, y)] < 100;
   const ponto = (x, y) => { const [X, Z] = paraMetros(x, y); return [X, chao([X, Z]), Z]; };
   const pessoa = (x, y, dx, dy, m, h) => { const x2 = x + (dx * m) / porMetro, y2 = y + (dy * m) / porMetro; if (!livre(x, y) || !livre(x2, y2) || !livre((x + x2) / 2, (y + y2) / 2)) return; const p = ponto(x, y), q = ponto(x2, y2); if (p[1] > 1.2 && q[1] > 1.2) sai.push(GENTE, ...p, ...q, h); };
-  const parado = (tipo, x, y, rumo, inclina, h) => { const p = ponto(x, y); if (p[1] > 1.2) sai.push(tipo, ...p, rumo, inclina, 0, h); };
+  const parado = (tipo, x, y, rumo, inclina, h) => { const p = ponto(x, y); if (tipo === CARRO && naRua(p[0], p[2])) return; if (p[1] > 1.2) sai.push(tipo, ...p, rumo, inclina, 0, h); };
   for (let i = 0; i < c.length; i++) {
     const f = c.feature(i), { class: q, subclass: s, brunnel } = f.properties, peao = s === 'pedestrian', caminho = q === 'path' && !peao;
     if (brunnel || s === 'steps') continue;
@@ -433,7 +452,7 @@ function vida(t, paraMetros, chao, porMetro, centro, muito) {
       if (caminho && comprido > 30) ao(24, (x, y, dx, dy, h) => { const s = h < 0.25 ? 1 : -1, o = (1.7 * s) / porMetro, X = x - dy * o, Y = y + dx * o; if (h < 0.42 && livre(X, Y) && !fora(X, Y) && b[em(X, Y)] < 20) parado(BANCO, X, Y, Math.atan2(-dy, dx) + (s > 0 ? Math.PI : 0), 0, h); });
     }
   }
-  for (const [X, Z, r, h] of pormenor.carros.map(([a, b, ...q]) => [...zona.de([a, b]), ...q])) if (zona.ca(X, Z)) sai.push(CARRO, X, chao([X, Z]), Z, r, 0, 0, h);
+  for (const [X, Z, r, h] of daqui(pormenor.carros, 4)) { const dx = Math.cos(r) * 2.6, dz = -Math.sin(r) * 2.6; sai.push(CARRO, X, chao([X, Z]), Z, r, Math.atan2(chao([X + dx, Z + dz]) - chao([X - dx, Z - dz]), 5.2), 0, h); }
   return new Float32Array(sai);
 }
 // Por onde andam os carros: número de pontos, tipo (0 rua, 1 média, 2 grande, 3 via rápida), sentido, e os pontos em metros
@@ -488,7 +507,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
       if (!apoio) b[1] = 0;
     }
     const letreiros = [], ORIGEM = { marques: [-8.6058, 41.1614] };
-    igrejas = []; altos = []; zona = [...pontoDe(pormenor.centro), pormenor.raio]; zona.de = pontoDe; zona.ca = (x, z) => x >= x0 && z >= z0 && x < x0 + lado && z < z0 + lado;
+    igrejas = []; altos = []; zona = [...pontoDe(pormenor.centro), pormenor.raio]; { const [a, b, c, d] = pormenor.quadro, [x1, z1] = pontoDe([pormenor.centro[0] + a / KX, pormenor.centro[1] - b / KY]), [x2, z2] = pontoDe([pormenor.centro[0] + c / KX, pormenor.centro[1] - d / KY]); naRua = (x, z) => x > x1 && z > z1 && x < x2 && z < z2; } zona.de = pontoDe; zona.ca = (x, z) => x >= x0 && z >= z0 && x < x0 + lado && z < z0 + lado;
     passarDe = (_, o) => { const [bx, bz] = pontoDe(ORIGEM[o] ?? [-8.62915, 41.15586]); return ([a, b]) => [bx + a, bz + b]; };
     for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe, letreiros);
     const placas = porLetreiros(m, letreiros, t, paraMetros);
@@ -496,7 +515,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     const salto = Math.max(1, a.length / 2 / limite);
     for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); if (!naZona(mx, mz)) arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
-    for (const [a1, b1, r, palma] of pormenor.arvores) { const [X, Z] = pontoDe([a1, b1]); if (zona.ca(X, Z)) arvore(m, X, chao([X, Z]) - 0.3, Z, r, COPAS[Math.floor(sorte(X, Z) * COPAS.length)], palma ? PALMEIRA : 'platano'); }
+    for (const [X, Z, r, palma] of daqui(pormenor.arvores, 4)) arvore(m, X, chao([X, Z]) - 0.3, Z, r, COPAS[Math.floor(sorte(X, Z) * COPAS.length)], palma ? PALMEIRA : 'platano');
     const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = partir(m.fim(), x0, z0, lado);
     self.postMessage({ chave, ...o, placas, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }

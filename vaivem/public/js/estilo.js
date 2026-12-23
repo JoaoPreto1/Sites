@@ -2,13 +2,13 @@
 export const PALETAS = {
   dia: {
     terra: '#ebe5d6', relva: '#b5d694', jardim: '#c3dda4', mata: '#8fbf78', campo: '#a4cf7f', cemiterio: '#cfdcc0', areia: '#f3dea6', agua: '#4f9fc9', cais: '#d3c9b4', sombra: '#5d5546', luz: '#ffffff',
-    passeio: '#d8cfbd', via: '#a3a9ae', viaGrande: '#8f969d', viaRapida: '#7c848c', traco: '#ffffff', calcada: '#e6d5b3', cubo: '#a49e94', lancil: '#eeeae0', asfalto: '#868d94', lugares: '#a0a6ab', saibro: '#e2cfa3', relvado: '#9cc878', branca: '#f1ece0', preta: '#4a4d50', caminho: '#d9c08c', carril: '#6d6259', travessas: '#a89880',
+    passeio: '#d8cfbd', via: '#a3a9ae', viaGrande: '#8f969d', viaRapida: '#7c848c', traco: '#ffffff', calcada: '#e6d5b3', cubo: '#a49e94', lancil: '#eeeae0', asfalto: '#868d94', pedra: '#99938a', praca: '#c9c0af', lugares: '#a0a6ab', saibro: '#e2cfa3', relvado: '#9cc878', branca: '#f1ece0', preta: '#4a4d50', caminho: '#d9c08c', carril: '#6d6259', travessas: '#a89880',
     telhado: '#d98e68', casa: '#d98e68', casaAlta: '#d9d2c4',
     texto: '#2b3036', halo: '#fffdf6', textoAgua: '#0f4766', ceu: '#8fc7ea', horizonte: '#e6f1f4', nevoa: '#dfe9ea', lento: '#ffb000', parado: '#d4152f', selecao: '#1648c8', paragem: '#0b5c8a', historia: '#7a3414',
   },
   noite: {
     terra: '#1d232c', relva: '#1f3530', jardim: '#22392f', mata: '#1a322b', campo: '#28483a', cemiterio: '#243530', areia: '#3b372d', agua: '#0c2338', cais: '#2c3036', sombra: '#04060a', luz: '#33404e',
-    passeio: '#2b323b', via: '#4b525b', viaGrande: '#6d5a3c', viaRapida: '#86683b', traco: '#d9c08c', calcada: '#3a3a38', cubo: '#34373b', lancil: '#4a5058', asfalto: '#5a5142', lugares: '#454b52', saibro: '#4a4434', relvado: '#25422f', branca: '#5a574e', preta: '#23282e', caminho: '#4a4538', carril: '#6d7078', travessas: '#3b4048',
+    passeio: '#2b323b', via: '#4b525b', viaGrande: '#6d5a3c', viaRapida: '#86683b', traco: '#d9c08c', calcada: '#3a3a38', cubo: '#34373b', lancil: '#4a5058', asfalto: '#5a5142', pedra: '#574c3d', praca: '#3b3a39', lugares: '#454b52', saibro: '#4a4434', relvado: '#25422f', branca: '#5a574e', preta: '#23282e', caminho: '#4a4538', carril: '#6d7078', travessas: '#3b4048',
     telhado: '#4a3936', casa: '#4a3936', casaAlta: '#4b5561',
     texto: '#e3e9ee', halo: '#141a21', textoAgua: '#8fbbd8', ceu: '#0a1220', horizonte: '#24303f', nevoa: '#18202a', lento: '#ffc23d', parado: '#ff5468', selecao: '#7fb0ff', paragem: '#8fd0f5', historia: '#f0b48a',
   },
@@ -61,14 +61,17 @@ export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25
 // Largura em metros, seja qual for a aproximação
 const metros = ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.278], 22, ['*', ['get', 'w'], 71.2]];
 const pormenor = (p) => {
-  const tipo = (...t) => ['in', ['get', 't'], ['literal', t]], z = 15.2;
-  const cheio = (id, t, cor) => ({ id: `pormenor-${id}`, type: 'fill', source: 'pormenor', minzoom: z, filter: ['all', ['==', ['geometry-type'], 'Polygon'], tipo(t)], paint: { 'fill-color': cor } });
-  const risco = (id, t, cor, traco, min = z, cap = 'butt') => ({ id: `pormenor-${id}`, type: 'line', source: 'pormenor', minzoom: min, filter: ['all', ['==', ['geometry-type'], 'LineString'], tipo(t)], layout: { 'line-cap': cap, 'line-join': 'round' }, paint: { 'line-color': cor, 'line-width': metros, ...(traco && { 'line-dasharray': traco }) } });
+  const z = 15.2, tons = Object.fromEntries(Object.entries({ passeio: 'passeio', praca: 'praca', cubo: 'cubo', lancil: 'lancil', beira: 'lancil', lugares: 'lugares', 'lugares-pedra': 'pedra', estrada: 'asfalto', alcatrao: 'asfalto', pedra: 'pedra', empedrado: 'pedra', remendo: 'asfalto', 'remendo-pedra': 'pedra', jardim: 'passeio', saibro: 'saibro', relvado: 'relvado', branca: 'branca' }).map(([t, c]) => [t, p[c]]));
+  // Peças seguidas da mesma forma vão na mesma camada, cada uma com a sua cor: menos camadas, menos trabalho para o telemóvel
+  const cor = (t) => (t.length > 1 ? ['match', ['get', 't'], ...t.slice(1).flatMap((x) => [x, tons[x]]), tons[t[0]]] : tons[t[0]] ?? p.traco);
+  const camada = (forma, tipo, t, min, paint, layout = {}) => ({ id: `pormenor-${tipo}-${t[0]}`, type: tipo, source: 'pormenor', minzoom: min, filter: ['all', ['==', ['geometry-type'], forma], ['in', ['get', 't'], ['literal', t]]], layout, paint });
+  const cheio = (...t) => camada('Polygon', 'fill', t, z, { 'fill-color': cor(t) });
+  const risco = (t, { min = z, cap = 'butt', traco, c = cor(t) } = {}) => camada('LineString', 'line', t, min, { 'line-color': c, 'line-width': metros, ...(traco && { 'line-dasharray': traco }) }, { 'line-cap': cap, 'line-join': 'round', ...(t.length > 1 && { 'line-sort-key': ['match', ['get', 't'], ...t.slice(1).flatMap((x, i) => [x, i + 1]), 0] }) });
   return [
-    cheio('praca', 'passeio', p.passeio), risco('passeio', 'passeio', p.passeio, null, z, 'round'), risco('cubo', 'cubo', p.cubo, null, z, 'round'),
-    risco('lancil', 'lancil', p.lancil, null, z, 'round'), cheio('beira', 'beira', p.lancil), risco('lugares', 'lugares', p.lugares), risco('estrada', 'estrada', p.asfalto, null, z, 'round'), cheio('alcatrao', 'alcatrao', p.asfalto),
-    risco('remendo', 'remendo', p.asfalto), risco('faixa', 'faixa', p.traco, [21, 28], 16), risco('eixo', 'eixo', p.traco, null, 16), cheio('sinal', 'sinal', p.traco), risco('zebra', 'zebra', p.traco, [0.147, 0.147], 15.8), risco('paragem', 'paragem', p.traco, null, 16),
-    cheio('jardim', 'jardim', p.passeio), cheio('saibro', 'saibro', p.saibro), cheio('relvado', 'relvado', p.relvado), cheio('branca', 'branca', p.branca), risco('preta', 'preta', p.preta), cheio('tinta', 'tinta', p.preta),
+    cheio('passeio', 'praca'), risco(['passeio', 'cubo', 'lancil'], { cap: 'round' }), cheio('beira'), risco(['lugares', 'lugares-pedra']),
+    risco(['pedra', 'estrada'], { cap: 'round' }), cheio('alcatrao', 'empedrado'), risco(['remendo', 'remendo-pedra']),
+    risco(['faixa'], { min: 16, traco: [21, 28] }), risco(['eixo', 'paragem'], { min: 16, c: p.traco }), cheio('sinal'), risco(['zebra'], { min: 15.8, traco: [0.147, 0.147] }),
+    cheio('jardim', 'saibro', 'relvado', 'branca'), risco(['preta'], { c: p.preta }), { ...cheio('tinta'), paint: { 'fill-color': p.preta } },
   ];
 };
 
@@ -82,7 +85,7 @@ export function estilo(p) {
     version: 8, transition: { duration: 0, delay: 0 },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
-      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=2`, tolerance: 0.05, maxzoom: 17 },
+      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=3`, tolerance: 0.05, maxzoom: 17 },
       omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       relevo: { ...relevo, attribution: 'Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>' },
       encostas: relevo,

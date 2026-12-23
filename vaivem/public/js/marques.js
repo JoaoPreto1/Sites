@@ -34,10 +34,8 @@ export function marques({ T, mat, peca, barra, obra, sitio, xz }, d) {
     // Sebes aparadas à volta dos relvados
     for (const [a, b, y1, e, f, y2] of d.sebes) { const [x1, z1] = xz([a, b]), [x2, z2] = xz([e, f]); barra([x1, y1 + 0.3, z1], [x2, y2 + 0.3, z2], 0.65, 0.85, sebe); }
 
-    // Candeeiros de ferro com globo, bancos de ripas, semáforos e abrigos
+    // Candeeiros de ferro com globo e bancos de ripas
     for (const c of d.candeeiros) { const g = em(c); rolo(g, 0, -0.3, 0, 0.17, 0.12, 0.9, ferro, 6); rolo(g, 0, 0.5, 0, 0.07, 0.05, 3.2, ferro, 6); peca(new T.SphereGeometry(0.24, 8, 6), luz, g).position.y = 3.95; rolo(g, 0, 4.12, 0, 0.16, 0.05, 0.16, ferro, 6); }
     for (const [a, b, y, r] of d.bancos) { const g = em([a, b, y], r * G); caixa(g, 0, 0.4, 0, 1.8, 0.07, 0.46, madeira); caixa(g, 0, 0.6, -0.24, 1.8, 0.32, 0.05, madeira); for (const s of [-0.75, 0.75]) caixa(g, s, -0.1, 0, 0.07, 0.5, 0.44, ferro); }
-    for (const [a, b, y, r] of d.semaforos) { const g = em([a, b, y], r * G); rolo(g, 0, -0.2, 0, 0.06, 0.06, 3, escuro, 5); caixa(g, -0.05, 2.3, 0, 0.24, 0.85, 0.28, escuro); caixa(g, -0.19, 2.86, 0, 0.04, 0.17, 0.17, vermelho); caixa(g, -0.19, 2.4, 0, 0.04, 0.17, 0.17, mat('#2f8a4c')); }
-    for (const [a, b, y, r] of d.abrigos) { const g = em([a, b, y], r * G); for (const s of [-1.8, 1.8]) caixa(g, s, -0.2, -0.6, 0.08, 2.7, 0.08, escuro); caixa(g, 0, 2.45, 0, 4.1, 0.12, 1.6, escuro); caixa(g, 0, 0.3, -0.65, 3.6, 2, 0.05, vidro); caixa(g, 0, 0.42, -0.35, 2.4, 0.07, 0.36, madeira); caixa(g, 1.95, 0.2, 0, 0.12, 1.9, 1.2, vermelho); }
   });
 }

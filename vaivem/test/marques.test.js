@@ -35,10 +35,19 @@ test('numa rua de ida e volta o rumo escolhe o lado', () => {
 });
 
 test('o Marquês tem jardim, ruas, passadeiras e tudo à altura do chão', () => {
-  const quantos = (t) => chao.features.filter((f) => f.properties.t === t).length;
-  assert.ok(quantos('estrada') > 30 && quantos('zebra') > 15 && quantos('relvado') > 5);
+  // As ruas da mesma largura vão juntas numa só peça: contam-se os traços lá dentro
+  const quantos = (t) => chao.features.filter((f) => f.properties.t === t).reduce((n, f) => n + (f.geometry.type === 'MultiLineString' ? f.geometry.coordinates.length : 1), 0);
+  assert.ok(quantos('estrada') > 250 && quantos('pedra') > 100 && quantos('zebra') > 300 && quantos('relvado') > 5);
   for (const f of chao.features) if (f.geometry.type === 'Polygon') for (const r of f.geometry.coordinates) assert.deepEqual(r[0], r.at(-1));
-  for (const p of [objetos.fonte, objetos.coreto, ...objetos.candeeiros, ...objetos.semaforos]) assert.ok(p[2] > 140 && p[2] < 165, `altura ${p[2]}`);
+  for (const p of [objetos.fonte, objetos.coreto, ...objetos.candeeiros]) assert.ok(p[2] > 140 && p[2] < 165, `altura ${p[2]}`);
+});
+
+test('os carros parados, os candeeiros e os semáforos ficam dentro da zona e fora uns dos outros', () => {
+  const p = JSON.parse(fs.readFileSync(new URL('../scripts/pormenor.json', import.meta.url))), [x0, z0, x1, z1] = p.quadro.map((v) => v * 10);
+  const sitios = (l, n) => Array.from({ length: l.length / n }, (_, i) => [l[i * n], l[i * n + 1]]);
+  for (const [l, n] of [[p.carros, 4], [p.postes, 2], [p.semaforos, 3], [p.abrigos, 3]]) for (const [x, z] of sitios(l, n)) assert.ok(x >= x0 - 100 && x <= x1 + 100 && z >= z0 - 100 && z <= z1 + 100);
+  const c = sitios(p.carros, 4), juntos = c.filter(([x, z], i) => c.some(([a, b], k) => k > i && Math.hypot(a - x, b - z) < 18));
+  assert.equal(juntos.length, 0, `${juntos.length} carros em cima de outros`);
 });
 
 test('o Porto inteiro que o telemóvel guarda existe mesmo', async () => {

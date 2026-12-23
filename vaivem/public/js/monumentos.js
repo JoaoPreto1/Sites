@@ -166,7 +166,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   });
 
   // As peças do Jardim do Marquês chegam à parte e entram na fila das obras
-  Promise.all([fetch('/mapa/pormenor/pecas?v=1').then((r) => r.json()), import('/js/marques.js')]).then(([d, { marques }]) => { const parada = !fila.length && mapa; marques({ T, mat, peca, barra, obra, sitio, xz }, d); if (parada) trabalhar(); }).catch(() => {});
+  Promise.all([fetch('/mapa/pormenor/pecas?v=2').then((r) => r.json()), import('/js/marques.js')]).then(([d, { marques }]) => { const parada = !fila.length && mapa; marques({ T, mat, peca, barra, obra, sitio, xz }, d); if (parada) trabalhar(); }).catch(() => {});
   antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, obra, sitio, xz });
 
   let r3, mapa, bairro, pontes, linhas = [];
