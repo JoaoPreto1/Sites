@@ -48,11 +48,27 @@ void main() {
     // Laje das varandas
     if (est > 0.5 && est < 1.5) perto *= 1.0 - 0.16 * (1.0 - smoothstep(0.05, 0.05 + s.y, fract(vUv.y)));
     if (est < 4.5) perto = mix(perto, vec3(0.70, 0.67, 0.61), 1.0 - smoothstep(0.09, 0.09 + s.y, vUv.y));
+    // Casas do Porto: varanda de ferro em algumas colunas e azulejo em algumas fachadas
+    if (est < 0.5 && cel.y > 0.5) {
+      float col = sorte(vec2(cel.x, 3.0)), casaN = floor(vUv.x / 3.0);
+      if (col > 0.55) {
+        float grade = step(abs(q.x), 0.36) * step(q.y, -0.13) * step(-0.44, q.y), barra = 1.0 - smoothstep(0.02, 0.02 + w.x * 9.0, abs(fract(q.x * 9.0) - 0.5) - 0.12), corrimao = 1.0 - smoothstep(0.018, 0.018 + s.y, abs(q.y + 0.15));
+        perto = mix(perto, vec3(0.70, 0.67, 0.61), step(abs(q.x), 0.38) * (1.0 - smoothstep(0.03, 0.03 + s.y, abs(q.y + 0.45))));
+        perto = mix(perto, vec3(0.13, 0.17, 0.16), grade * max(corrimao, barra * 0.75) * (1.0 - smoothstep(0.06, 0.16, w.x)));
+      }
+      if (sorte(vec2(casaN, 11.0)) > 0.6) { vec2 a = fract(vec2(vUv.x * 7.0, vUv.y * 7.0)) - 0.5; float des = smoothstep(0.05, 0.12, abs(abs(a.x) + abs(a.y) - 0.34)); perto = mix(perto, mix(c * 0.72 + vec3(0.02, 0.05, 0.10), c * 1.06, des), (1.0 - cant) * (1.0 - vid) * step(0.5, 1.0 - step(0.36, abs(q.x)) * step(q.y, -0.13)) * (1.0 - smoothstep(0.012, 0.05, w.x))); }
+    }
     float cheia = meia.x * meia.y * 4.0;
     c = mix(mix(c, vec3(0.42, 0.48, 0.53), cheia * 0.75), perto, ve);
     float tom = sorte(cel + 7.0);
     brilho = mix(vec3(1.0, 0.66, 0.30), vec3(1.0, 0.86, 0.62), tom) * acesa * (0.55 + 0.45 * tom) * mix(cheia * 0.85, vid, ve);
     c *= 0.86 + 0.14 * smoothstep(-0.5, 2.0, vUv.y);
+    // Do chão para baixo, muro de granito: fiadas de pedra desencontradas
+    if (vUv.y < 0.0 && est < 4.5 || vUv.y < 0.0 && est > 7.5) {
+      float lado = dot(vP.xz, vec2(-n.z, n.x)), fy = vP.y / 0.62, fila = floor(fy); vec2 b = vec2(lado / 1.25 + fract(fila * 0.5), fy), fb = abs(fract(b) - 0.5), wb = fwidth(vec2(lado / 1.25, fy));
+      float junta = max(smoothstep(0.47 - wb.x, 0.49, fb.x), smoothstep(0.44 - wb.y, 0.48, fb.y)) * (1.0 - smoothstep(0.15, 0.5, max(wb.x, wb.y)));
+      c = mix(vec3(0.66, 0.62, 0.54), vec3(0.74, 0.70, 0.62), sorte(floor(b))) * (1.0 - 0.28 * junta);
+    }
   } else if (tipo < 1.5) {
     float f = fwidth(vUv.x);
     c *= 1.0 - 0.13 * (1.0 - smoothstep(0.12, 0.4, f)) * smoothstep(0.1, 0.9, abs(fract(vUv.x * 1.6) - 0.5) * 2.0);
@@ -64,7 +80,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=10');
+  const processo = new Worker('/vendor/casas.worker.js?v=11');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },

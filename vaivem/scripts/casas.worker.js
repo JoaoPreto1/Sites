@@ -26,6 +26,9 @@ const TIRAR = [[-8.63078, 41.15888, 30], [-8.58375, 41.1618, 60], [-8.62589, 41.
   [-8.659345, 41.159085, 8], [-8.656319, 41.159566, 8], [-8.614790, 41.146889, 4], [-8.615642, 41.140955, 6], [-8.616074, 41.141072, 3], [-8.615808, 41.141412, 12], [-8.615735, 41.141350, 6], [-8.610675, 41.150055, 8],
   [-8.609581, 41.145570, 50]];
 
+// Coberturas com jardim em cima: a Praça de Lisboa
+const JARDIM = [[-8.614779, 41.146179, 12]], RELVA = cor('#7fb35c');
+
 const sorte = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 async function altitudes(x, y) {
@@ -117,6 +120,7 @@ function tampa(m, aneis, y, c, tipo, alto = () => 0) {
   for (let i = 0; i < t.length; i += 3) m.t(base[t[i]], base[t[i + 1]], base[t[i + 2]]);
 }
 
+const VIDRO = cor('#8fb0bf'), AR = cor('#dcdcd6');
 const hex = (n) => [((n - 1) >> 16) & 255, ((n - 1) >> 8) & 255, (n - 1) & 255];
 const LARGURA = [2.7, 3.3, 6, 7, 3.2, 9, 9, 4, 5];
 function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, linhas, pontos, aguas], passar, chao, perto, longeDoCentro, detalhe) {
@@ -125,6 +129,7 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
   if (!r) return;
   const centro = [fora.reduce((t, p) => t + p[0], 0) / fora.length, fora.reduce((t, p) => t + p[1], 0) / fora.length];
   if (perto(TIRAR, centro)) return;
+  const jardim = !base && perto(JARDIM, centro);
   base /= 10; alto /= 10; rh /= 10;
   const atravessado = forma > 15; forma %= 16;
   const h0 = sorte(centro[0], centro[1]), h1 = sorte(centro[1], centro[0]), W = Math.min(r.x2 - r.x1, r.y2 - r.y1);
@@ -137,7 +142,7 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
   const paleta = k === PREDIO || alto > 19 || k === NAVE || k === PUBLICO || s > 420 || marcas & 4 ? ALTOS : longeDoCentro(centro) ? FORA : CENTRO;
   const fachada = corParede ? hex(corParede) : k === RUINA ? cor('#a59c8c') : granito ? GRANITO : k === IGREJA ? cor('#f1ede3') : paleta[Math.floor(h0 * paleta.length)];
   const cega = parede(k === COBERTO ? ANEXO : k), pe = k === COBERTO ? topo - 0.5 : base ? piso : min - 1.5, vPe = ((pe - (topo - altura)) / altura) * andares;
-  const telha = corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
+  const telha = jardim ? RELVA : corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
   // Telhado de uma água: uma das paredes fica mais alta
   const sobe1 = forma === 3 ? rh || Math.min(W * 0.16, 1.6) : 0, d = r.x2 - r.x1 < r.y2 - r.y1 ? [r.u, r.x1, r.x2] : [[-r.u[1], r.u[0]], r.y1, r.y2];
   const alem = sobe1 ? (x, z) => sobe1 * Math.max(0, Math.min(1, (x * d[0][0] + z * d[0][1] - d[1]) / (d[2] - d[1]))) : () => 0;
@@ -169,8 +174,14 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
     for (const f of aguas) { const v = f.map((i) => { const [x, z] = passar(pontos[i * 3], pontos[i * 3 + 1]); return [x, topo + pontos[i * 3 + 2] * e, z]; }); if (v.length === 3 || convexo(v)) face(m, v, telha, TELHA); else faceLivre(m, v, telha, TELHA); }
   } else {
     tampa(m, aneis, topo - murete, telha, forma === 0 && !(k === CASA && !corTelhado && s < 90) ? LISO : TELHA, alem);
+    // Coberturas grandes: claraboias em fila e caixas de ar condicionado, para não serem um plano liso
+    if (detalhe && murete && !jardim && s > 380 && W > 14) {
+      const { u, x1, x2, y1, y2 } = r, em = (x, y) => [x * u[0] - y * u[1], x * u[1] + y * u[0]], caixa = (x, y, a, b, h, c, t) => { const q = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, j]) => em(x + i, y + j)); if (q.every((p) => dentroDe(p, fora) && !aneis.slice(1).some((f) => dentroDe(p, f)))) bloco(m, q, topo - 0.7, topo - murete + h, c, t); };
+      const passo = Math.max(9, Math.sqrt(s) / 4);
+      for (let x = x1 + passo / 2; x < x2; x += passo) for (let y = y1 + passo / 2; y < y2; y += passo) { const h = sorte(x, y); if (h < 0.45) caixa(x, y, 2.4, 0.9, 0.55, VIDRO, VIDRO); else if (h < 0.68) caixa(x, y, 1.1, 0.8, 1.2, AR, AR); }
+    }
     // Casa das máquinas do elevador
-    if (murete && andares > 4 && W > 9 && k < NAVE + 3) { const x = 2 + h0 * 1.5, z = 2 + h1 * 2, u = r.u, q = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([a, b]) => [centro[0] + a * u[0] - b * u[1], centro[1] + a * u[1] + b * u[0]]); if (dentroDe(centro, fora)) bloco(m, q, topo - 0.6, topo + 2.3, fachada, telha); }
+    if (murete && andares > 4 && W > 9 && k < NAVE + 3 && !jardim) { const x = 2 + h0 * 1.5, z = 2 + h1 * 2, u = r.u, q = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([a, b]) => [centro[0] + a * u[0] - b * u[1], centro[1] + a * u[1] + b * u[0]]); if (dentroDe(centro, fora)) bloco(m, q, topo - 0.6, topo + 2.3, fachada, telha); }
   }
   // Chaminés, uma em cada três casas
   if (detalhe && (k === CASA) && forma === 1 && h1 > 0.62 && W > 5) { const x = centro[0] + r.u[0] * W * 0.2, z = centro[1] + r.u[1] * W * 0.2; if (dentroDe([x, z], fora)) bloco(m, [[-0.45, -0.35], [0.45, -0.35], [0.45, 0.35], [-0.45, 0.35]].map(([a, b]) => [x + a * r.u[0] - b * r.u[1], z + a * r.u[1] + b * r.u[0]]), topo, topo + Math.min(W * 0.27, 3.4) + 0.9, fachada, telha); }
@@ -280,6 +291,13 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     const cache = new Map();
     const perto = (lista, c) => lista.some((p) => { if (!cache.has(p)) cache.set(p, pontoDe(p)); const q = cache.get(p); return Math.hypot(q[0] - c[0], q[1] - c[1]) < p[2]; });
     const m = malha(), longeDoCentro = (c) => Math.hypot(c[0], c[1] - 100) > 1900;
+    // Partes altas que não têm nada por baixo assentam no chão; as passagens sobre a rua ficam
+    for (const b of e) if (b[1] > 60 && b[0] !== COBERTO) {
+      const l = b[9][0], pts = []; for (let i = 0; i < l.length; i += 2) pts.push([l[i], l[i + 1]]);
+      const c = [0, 1].map((q) => pts.reduce((t, p) => t + p[q], 0) / pts.length), prova = [c, ...pts.map((p) => p.map((v, q) => v * 0.8 + c[q] * 0.2))];
+      const apoio = e.some((q) => { if (q === b || q[1] >= b[1] || q[2] < b[1] - 15) return false; const r = []; for (let i = 0; i < q[9][0].length; i += 2) r.push([q[9][0][i], q[9][0][i + 1]]); return prova.some((p) => dentroDe(p, r)); });
+      if (!apoio) b[1] = 0;
+    }
     for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe);
     // Primeiro as árvores que estão no mapa, uma a uma; depois as das matas e jardins
     const salto = Math.max(1, a.length / 2 / limite);
