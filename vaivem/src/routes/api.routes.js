@@ -7,6 +7,7 @@ import { frotaAgora } from '../services/frota.service.js';
 import { transitoAgora } from '../services/transito.service.js';
 import { proximos, fichaAutocarro } from '../services/paragens.service.js';
 import { proximosMetro, redeMetro } from '../services/metro.service.js';
+import { proximosComboios, redeComboios } from '../services/comboios.service.js';
 import { tempoAgora } from '../services/tempo.service.js';
 import { atrasos } from '../services/atrasos.service.js';
 import { percurso } from '../services/percurso.service.js';
@@ -79,6 +80,12 @@ router.get('/paragens/:id/proximos', param('id').matches(/^[a-z0-9]{1,8}$/).with
 router.get('/metro', (req, res) => { res.set('Cache-Control', 'no-store').json(redeMetro()); });
 router.get('/estacoes/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,5}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
   const p = proximosMetro(req.dados.id, { linha: req.dados.linha });
+  if (!p) return res.status(404).json({ erro: 'Não encontrámos essa estação.' });
+  res.set('Cache-Control', 'no-store').json(p);
+});
+router.get('/comboios', (req, res) => { res.set('Cache-Control', 'no-store').json(redeComboios()); });
+router.get('/gares/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,10}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
+  const p = proximosComboios(req.dados.id, { linha: req.dados.linha });
   if (!p) return res.status(404).json({ erro: 'Não encontrámos essa estação.' });
   res.set('Cache-Control', 'no-store').json(p);
 });

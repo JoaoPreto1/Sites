@@ -3,6 +3,7 @@ import { palavras, distancia, LIGACAO } from '../utils/texto.js';
 import { KX, KY, metros } from '../utils/geo.js';
 import { paragens, linhas } from '../data/stcp.js';
 import { estacoes, linhas as linhasMetro } from '../data/metro.js';
+import { gares, linhas as linhasComboio } from '../data/comboios.js';
 import { historia, historiaDoLugar } from '../data/historia.js';
 
 function ateSegmento(p, a, b) {
@@ -47,6 +48,8 @@ const extras = [
   ...linhas.filter((l) => l.padroes.length).map((l) => indice({ id: l.id, classe: 'linha', nome: `Linha ${l.nome}`, tipo: l.percurso, cor: l.cor, centro: paragens[l.padroes[0].paragens[0]].centro })),
   ...estacoes.map((e) => indice({ id: e.id, classe: 'estacao', nome: e.nome, tipo: 'Estação de metro', centro: e.centro, conhecido: true })),
   ...linhasMetro.map((l) => indice({ id: l.id, classe: 'metro', nome: l.expresso ? 'Linha B expresso' : `Linha ${l.nome}`, tipo: `Metro, ${l.percurso}`, cor: l.cor, centro: estacoes[l.padroes[0].paragens[0]].centro }, l.expresso ? 'Linha B expresso metro' : `Linha ${l.nome} metro`)),
+  ...gares.filter((g) => g.noMapa).map((g) => indice({ id: g.id, classe: 'gare', nome: g.nome, tipo: 'Estação de comboios', centro: g.centro, conhecido: true })),
+  ...linhasComboio.map((l) => indice({ id: l.id, classe: 'comboio', nome: l.extenso, tipo: l.percurso, cor: l.cor, centro: l.centro }, `${l.extenso} comboio`)),
   ...historia.filter((h) => !h.lugar).map((h) => indice({ id: h.id, classe: 'historia', nome: h.nome, tipo: h.tipo, centro: h.centro, conhecido: true })),
 ];
 
@@ -74,7 +77,7 @@ function pontos(item, pedidas) {
   total -= Math.min(3, Math.max(0, item.fortes.length - pedidas.length) * 0.7);
   if (item.classe === 'rua') total += Math.min(1.2, item.metros / 1500);
   else if (item.classe === 'paragem') total -= 0.4;
-  else total += item.conhecido || item.classe === 'linha' || item.classe === 'metro' ? 1 : 0;
+  else total += item.conhecido || item.classe === 'linha' || item.classe === 'metro' || item.classe === 'comboio' ? 1 : 0;
   if (item.tipo === 'Zona') total += 0.6;
   return total;
 }
@@ -85,7 +88,7 @@ export function pesquisar(texto, limite = 8) {
   // Os números de porta não existem nestes dados: procura-se a rua
   const semPorta = fortes.length > 1 && /^\d+$/.test(fortes.at(-1)) ? fortes.slice(0, -1) : fortes;
   if (!semPorta.length) return { resultados: [], porta: false };
-  const correr = (qs) => [...ruas, ...lugares.filter((l) => l.tipo !== 'Estação de metro'), ...extras].map((o) => [pontos(o, qs), o]).filter(([p]) => p > 0);
+  const correr = (qs) => [...ruas, ...lugares.filter((l) => l.tipo !== 'Estação de metro' && (l.tipo !== 'Estação de comboios' || historiaDoLugar.has(l.id))), ...extras].map((o) => [pontos(o, qs), o]).filter(([p]) => p > 0);
   let achados = correr(fortes);
   let porta = false;
   if (!achados.length && semPorta !== fortes) { achados = correr(semPorta); porta = achados.length > 0; }
@@ -147,5 +150,5 @@ export const GRUPOS = {
   mercados: ['Mercado'],
 };
 
-const estacoesDoPorto = estacoes.map((e) => ({ id: e.id, classe: 'estacao', nome: e.nome, tipo: 'Estação de metro', freguesias: [], centro: e.centro }));
-export const doGrupo = (g) => [...(g === 'metro' ? estacoesDoPorto : []), ...lugares.filter((l) => g !== 'metro' || l.tipo !== 'Estação de metro')].filter((l) => GRUPOS[g].includes(l.tipo)).map(resumo);
+const estacoesDoPorto = [...estacoes.map((e) => ({ id: e.id, classe: 'estacao', nome: e.nome, tipo: 'Estação de metro', freguesias: [], centro: e.centro })), ...gares.filter((g) => g.noMapa).map((g) => ({ id: g.id, classe: 'gare', nome: g.nome, tipo: 'Estação de comboios', freguesias: [], centro: g.centro }))];
+export const doGrupo = (g) => [...(g === 'metro' ? estacoesDoPorto : []), ...lugares.filter((l) => g !== 'metro')].filter((l) => GRUPOS[g].includes(l.tipo)).map(resumo);
