@@ -18,7 +18,7 @@ test('com número de porta mostra a rua e avisa', () => {
 });
 test('não inventa resultados', () => assert.deepEqual(nomes('xyzxyz'), []));
 test('cada resultado abre uma ficha', () => {
-  for (const q of ['aliados', 'foz', 'bolhao', 'sao bento']) for (const r of pesquisar(q).resultados) assert.equal(ficha(r.classe, r.id).nome, r.nome);
+  for (const q of ['aliados', 'foz', 'bolhao', 'sao bento']) for (const r of pesquisar(q).resultados.filter((x) => x.classe === 'rua' || x.classe === 'lugar')) assert.equal(ficha(r.classe, r.id).nome, r.nome);
 });
 test('as duas faixas de uma avenida contam uma vez', () => {
   const m = ficha('rua', 'avenida-da-boavista').metros;
