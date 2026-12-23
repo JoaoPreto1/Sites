@@ -92,18 +92,30 @@ function disco() {
   q.vara([1.36, 0.86, -0.02], [1.22, 0.5, 0.55], 0.022).vara([1.22, 0.5, 0.55], [0.5, 0.36, 0.55], 0.022).caixa([0.44, 0.34, 0.56], [0.17, 0.05, 0.09]);
   return q.fim();
 }
-function lotus() {
-  const q = new Peca();
-  for (const [n, abre, alto, larg, fase] of [[10, 1.12, 0.3, 0.3, 0], [9, 0.86, 0.52, 0.3, 0.3], [7, 0.55, 0.7, 0.27, 0.1], [5, 0.26, 0.76, 0.2, 0.5]])
-    for (let k = 0; k < n; k++) {
-      const A = ((k + fase) / n) * TAU;
-      q.sup((u, v) => { const w = Math.sin(Math.min(1, u * 1.02) ** 0.8 * Math.PI) ** 0.8 * larg * (v * 2 - 1), r = abre * Math.sin(u * 1.35) + 0.04, h = 0.02 + alto * (u ** 1.9) + 0.35 * w * w, a = Math.cos(A), b = Math.sin(A); return [a * r - b * w, h, b * r + a * w]; }, 16, 8);
-    }
-  for (const r of [1.12, 1.32, 1.5]) q.anel([0, -0.04, 0], r, r * 0.7, 0.011);
+// cinco rodas que encaixam: o raio é proporcional ao número de dentes e as pequenas ficam meio dente à frente
+function rodas() {
+  const q = new Peca(), MOD = 0.05, incl = 0.3, ci = Math.cos(incl), si = Math.sin(incl);
+  let x = -1.7;
+  for (const n of [16, 10, 16, 10, 16]) {
+    const R = (n * MOD) / 2, fase = n === 10 ? Math.PI / n : 0, esp = 0.1;
+    x += R;
+    const cx = x, no = ([a, b, z]) => [cx + a, 0.37 + b * ci - z * si, b * si + z * ci];
+    const raio = (v) => { const d = (((v * n) % 1) + 1) % 1, k = Math.abs(d - 0.5) * 2; return R + MOD * (k > 0.62 ? 0.95 : k < 0.36 ? -1.05 : ((k - 0.36) / 0.26) * 2 - 1.05); };
+    const p = (r, v, z) => { const a = v * TAU + fase; return no([Math.cos(a) * r, Math.sin(a) * r, z]); };
+    const passos = n * 16;
+    q.sup((u, v) => p(raio(v), v, esp * (1 - 2 * u)), 1, passos); // dentes
+    q.sup((u, v) => p(R * 0.74 + (raio(v) - R * 0.74) * u, v, esp), 1, passos); // aro
+    q.sup((u, v) => p(R * (0.68 + 0.06 * u), v, esp * (0.35 + 0.65 * u)), 1, 60);
+    q.sup((u, v) => p(R * (0.34 + 0.34 * u), v, esp * 0.35), 1, 60);
+    q.sup((u, v) => p(R * (0.3 + 0.04 * u), v, esp * (1.5 - 1.15 * u)), 1, 40);
+    q.sup((u, v) => p(R * (0.13 + 0.17 * u), v, esp * 1.5), 1, 40);
+    q.sup((u, v) => p(R * 0.13, v, esp * (-0.4 + 1.9 * u)), 1, 30);
+    x += R;
+  }
   return q.fim();
 }
 
-const fabrica = { 6: ponte, 0: xadrez, 5: lanternas, 1: barra, 3: planetas, 4: disco, 8: lotus };
+const fabrica = { 6: ponte, 0: xadrez, 5: lanternas, 1: barra, 3: planetas, 4: disco, 8: rodas };
 // cor nos fios e cor no vidro
 export const cores = { 6: [[1, 0.7, 0.28], [0.42, 0.14, 0.82]], 0: [[0.9, 0.93, 1], [0.27, 0.05, 0.16]], 5: [[1, 0.33, 0.16], [0.82, 0.05, 0.16]], 1: [[0.62, 0.95, 0.2], [0.42, 0.14, 0.82]], 3: [[0.62, 0.78, 1], [0.1, 0.22, 0.74]], 4: [[1, 0.5, 0.14], [0.27, 0.05, 0.16]], 8: [[0.78, 0.56, 1], [0.86, 0.1, 0.42]] };
 const feitos = new Map();
