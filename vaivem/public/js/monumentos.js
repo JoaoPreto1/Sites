@@ -249,7 +249,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     limpo(sim) { cima.visible = !sim; fita.material.visible = !sim; mapa.triggerRepaint(); },
     candeeiros(v) { bairro?.candeeiros(v); mapa?.triggerRepaint(); },
     estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
-    ruas: () => bairro?.ruas() ?? [],
+    ruas: () => bairro?.ruas() ?? [], vias: () => bairro?.vias() ?? [],
     casas: () => bairro?.quantos() ?? 0,
     onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p); },
     render(gl, a) {

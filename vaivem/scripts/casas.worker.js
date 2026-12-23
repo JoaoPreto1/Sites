@@ -359,6 +359,17 @@ function vida(t, paraMetros, chao, porMetro, centro, muito) {
   }
   return new Float32Array(sai);
 }
+// Por onde andam os carros: número de pontos, tipo (0 rua, 1 média, 2 grande, 3 via rápida), sentido, e os pontos em metros
+const VIAS = { minor: 0, tertiary: 1, secondary: 2, primary: 2, trunk: 3, motorway: 3 };
+function vias(t, paraMetros) {
+  const c = t.layers.transportation, sai = [];
+  for (let i = 0; i < (c?.length ?? 0); i++) {
+    const f = c.feature(i), { class: q, brunnel, oneway, ramp } = f.properties;
+    if (f.type !== 2 || !(q in VIAS) || brunnel === 'tunnel' || ramp) continue;
+    for (const l of f.loadGeometry()) if (l.length > 1) { sai.push(l.length, VIAS[q], oneway ?? 0); for (const p of l) sai.push(...paraMetros(p.x, p.y)); }
+  }
+  return new Float32Array(sai);
+}
 function prisma(m, x, y, z, r, h, c) {
   for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, b = ((i + 1) / 3) * Math.PI * 2, n = (a + b) / 2, v = [[a, 0], [b, 0], [b, h], [a, h]].map(([q, s]) => m.v(x + Math.cos(q) * r, y + s, z + Math.sin(q) * r, Math.cos(n), 0, Math.sin(n), c, LISO)); m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
 }
@@ -387,7 +398,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     const salto = Math.max(1, a.length / 2 / limite);
     for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
-    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), o = m.fim();
-    self.postMessage({ chave, ...o, lampadas, rua }, [lampadas.buffer, rua.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
+    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = m.fim();
+    self.postMessage({ chave, ...o, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }
 };

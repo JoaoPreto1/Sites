@@ -140,6 +140,8 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
     },
     // Para onde vai virado, em graus a partir do norte
     rumo(id) { const b = frota.get(id); return b?.r === undefined ? null : 90 - (b.r * 180) / Math.PI; },
+    // Onde vai o meio de cada um, para os carros não lhes passarem por cima
+    posicoes: () => (visivel ? [...frota.values()].filter((b) => b.x !== undefined).map((b) => { const r = b.r ?? 0, l = b.lado ?? 0; return [b.x + Math.sin(r) * l, b.z + Math.cos(r) * l]; }) : []),
     onde(id) { const b = frota.get(id); return b ? camada.lnglat(b.x, b.z) : null; },
   };
 }

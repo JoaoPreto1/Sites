@@ -91,7 +91,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=18');
+  const processo = new Worker('/vendor/casas.worker.js?v=19');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
@@ -128,7 +128,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     g.computeBoundingSphere();
     q.malha = new T.Mesh(g, material);
     grupo.add(q.malha);
-    q.rua = d.rua;
+    q.rua = d.rua; q.vias = d.estradas;
     if (d.lampadas.length) q.luzes = acender(d.lampadas);
     sombra.velho();
     mapa.triggerRepaint();
@@ -159,7 +159,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
   let vezes = 1;
-  return { pintar, ruas: () => [...quadrados.values()].filter((q) => q.rua?.length).map((q) => q.rua), estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
+  return { pintar, ruas: () => [...quadrados.values()].filter((q) => q.rua?.length).map((q) => q.rua), vias: () => [...quadrados.values()].filter((q) => q.vias?.length).map((q) => q.vias), estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
     grupo.visible = mapa.getZoom() >= 14;
     acesos.visible = grupo.visible && verLuzes && luzes.uniforms.noite.value > 0; luzes.uniforms.ecra.value = mapa.getCanvas().clientHeight / mapa.getCanvas().clientWidth;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso
