@@ -1,4 +1,5 @@
 // Chuva a cair à volta de quem olha. A quantidade vem da observação do aeroporto.
+import { acordar } from './acordar.js';
 export function chuva(T, camada, mapa, { movel, calmo }) {
   const N = movel ? 1600 : 5200, p = new Float32Array(N * 2 * 4);
   for (let i = 0; i < N; i++) { const a = [Math.random(), Math.random(), Math.random()]; p.set([...a, 0, ...a, 1], i * 8); }
@@ -12,7 +13,6 @@ export function chuva(T, camada, mapa, { movel, calmo }) {
     fragmentShader: 'uniform vec3 cor; uniform float tom; varying float vF; void main() { gl_FragColor = vec4(cor, tom * vF); }',
   }));
   m.frustumCulled = false; m.visible = false; m.renderOrder = 5; camada.cima.add(m);
-  let relogio;
   const u = m.material.uniforms;
   camada.cada.push((mpp) => {
     if (!m.visible) return;
@@ -21,8 +21,7 @@ export function chuva(T, camada, mapa, { movel, calmo }) {
     u.meio.value.set(x, (mapa.queryTerrainElevation(c) ?? 0) - 5, z);
     if (calmo.matches) return;
     u.tempo.value = (performance.now() / 1000 * 1.1) % 1000;
-    clearTimeout(relogio);
-    if (!document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), movel ? 45 : 30);
+    if (!document.hidden) acordar(mapa, movel ? 45 : 30);
   });
   return (nivel, escuro, vento, de) => {
     m.visible = nivel > 0;

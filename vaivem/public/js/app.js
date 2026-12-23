@@ -34,6 +34,8 @@ const mover = (o) => { const v = { ...o, padding: margem(), essential: true }; c
 /* ---------- mapa ---------- */
 // A imagem de capa mostra a cidade logo; o 3D começa ao primeiro gesto ou pouco depois de a página abrir
 const arranque = new Promise((ok) => {
+  // Aberto pelo ícone do telemóvel não há nada a esperar
+  if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return ok();
   for (const e of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown']) addEventListener(e, ok, { once: true, passive: true });
   const depois = () => setTimeout(ok, 3500);
   document.readyState === 'complete' ? depois() : addEventListener('load', depois, { once: true });
@@ -47,7 +49,7 @@ const pronto = (async () => {
   const v = voos[0];
   mapa = new ml.Map({
     container: caixaMapa, style: estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
-    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: true },
+    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: true }, ...(movel && { clickTolerance: 7, fadeDuration: 600 }),
     locale: { 'Map.Title': 'Mapa 3D do Porto' },
   });
   // O relevo vinha com quatro vezes mais triângulos do que os nossos dados têm de pormenor
@@ -55,14 +57,18 @@ const pronto = (async () => {
   mapa.on('terrain', chaoLeve); chaoLeve();
   mapa.setPadding(margem());
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
+  if (movel) (await import('/js/acordar.js')).poupar(100);
   window.__mapa = mapa;
   window.__nitidez = (await import('/js/nitidez.js')).nitidez(mapa, movel);
   mapa.on('rotate', agulha);
   mapa.on('pitch', agulha);
   mapa.on('click', tocar);
+  // Quem arrasta o mapa quer ver o mapa: o painel desce sozinho
+  mapa.on('dragstart', (e) => { if (e.originalEvent && folha.pe.matches && folha.nivel() !== 'baixo') folha.por('baixo'); });
   mapa.on('dragstart', () => { largarSeguido(); passeio = 0; $('#passeio').textContent = 'Passeio por todos'; });
   for (const c of TOCAVEIS) { mapa.on('mouseenter', c, () => { mapa.getCanvas().style.cursor = 'pointer'; }); mapa.on('mouseleave', c, () => { mapa.getCanvas().style.cursor = ''; }); }
   await new Promise((ok) => mapa.once('load', ok));
+  if (movel) (await import('/js/leve.js')).aliviar(mapa);
   const { luzes } = await import('/js/luz.js');
   luz = luzes({ mapa, aoMudar(p) { paleta = p; if (atual?.linhas) mostrarFio(atual.linhas.map((pontos) => ({ pontos, cor: p.selecao }))); else if (!atual && aba === 'ir') viagem.repintar(); } });
   window.__luz = luz;
@@ -207,11 +213,12 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- sem rede e instalar ---------- */
-function avisarRede(falta) {
-  const e = $('#sem-rede');
-  if (e.hidden === !falta) return;
+function avisarRede(falta, comAutocarros = false) {
+  const e = $('#sem-rede'), t = !falta ? '' : comAutocarros ? 'Sem ligação ao Vaivém. O mapa guardado e os autocarros em direto funcionam; a pesquisa e os percursos não.' : 'Sem rede. Não há posições em direto, mas os horários guardados continuam.';
+  if (falta && !comAutocarros && direta && navigator.onLine) return;
+  if (e.textContent === t) return;
   e.hidden = !falta;
-  e.textContent = falta ? 'Sem rede. Não há posições em direto, mas os horários guardados continuam.' : '';
+  e.textContent = t;
 }
 addEventListener('offline', () => avisarRede(true));
 addEventListener('online', () => { avisarRede(false); if (bus) lerAutocarros(); });
@@ -233,6 +240,7 @@ $('#instalar').onclick = async () => {
 };
 // No iPhone não há convite: explica-se como se faz
 if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) $('#instalar').hidden = false;
+pronto.then(() => { if (movel) setTimeout(async () => { try { await (await import('/js/leve.js')).guardarPorto(mapa); } catch { /* tenta na próxima vez */ } }, 15_000); }, () => {});
 pronto.finally(() => navigator.serviceWorker?.register('/sw.js').then(guardarFavoritos).catch(() => {}));
 
 /* ---------- pesquisa ---------- */
@@ -428,7 +436,7 @@ function enquadrar([a, b, c, d]) {
 async function ligarAutocarros() {
   try {
     const m = await import('/js/autocarros.js');
-    rede = await buscar('/api/rede?v=2');
+    rede = await buscar('/api/rede?v=3');
     bus = m.autocarros(monumentos, mapa, rede, { movel, calmo });
     window.__bus = bus;
     verTransportes();
@@ -542,12 +550,20 @@ async function lerTransito() {
     e.textContent = !t.pronto ? 'A medir o trânsito pelo andamento dos autocarros. Demora um ou dois minutos.' : `${n ? `${n < 1000 ? `${n} m` : `${(n / 1000).toFixed(1).replace('.', ',')} km`} de ruas mais lentas do que é normal a esta hora.` : 'Nenhuma rua mais lenta do que é normal a esta hora.'} Medido em ${String(t.km).replace('.', ',')} km por onde passaram autocarros nos últimos 15 minutos.`;
   } catch { /* fica a última leitura */ }
 }
+let direta = null;
 async function lerAutocarros() {
   const estado = $('#frota-estado');
   try {
-    const r = await buscar('/api/autocarros');
+    // Longe do servidor, o telemóvel pergunta ele próprio à fonte
+    const r = await buscar('/api/autocarros').catch(async (e) => {
+      if (!rede?.padroes || !navigator.onLine) throw e;
+      direta ??= (await import('/js/frota-direta.js')).frotaDireta(rede, bus.tracos);
+      const d = await direta.lista().catch(() => { throw e; });
+      avisarRede(true, true);
+      return d;
+    });
     bus.atualizar(r.veiculos);
-    lerTransito();
+    if (!r.direta) lerTransito();
     const conta = new Map();
     for (const v of r.veiculos) conta.set(v[1], (conta.get(v[1]) ?? 0) + 1);
     document.querySelectorAll('#linhas [data-linha]').forEach((a) => a.classList.toggle('parada', !conta.has(a.dataset.linha)));
@@ -570,7 +586,7 @@ async function abrirAutocarro(id) {
   let dados;
   const desenhar = async () => {
     try {
-      const f = await buscar(`/api/autocarros/${id}`);
+      const f = await buscar(`/api/autocarros/${id}`).catch((e) => { const d = direta?.ficha(id); if (!d) throw e; return d; });
       if (n !== pedido) return;
       const { cartaoAutocarro } = await import('/js/fichas.js');
       const aSeguir = seguido === id;

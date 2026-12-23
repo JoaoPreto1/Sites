@@ -5,6 +5,7 @@ const ROUPA = ['#c8503f', '#2f6f9f', '#e9e2d2', '#3d4650', '#d9a441', '#5f8a5a',
 const PINTURA = ['#f2f2ef', '#d8dadc', '#9ea4a8', '#3f454b', '#1f2327', '#8f2f2b', '#2d4f77', '#b9b2a2', '#f2f2ef', '#6e767c'];
 const PANOS = ['#f3ead6', '#b7433a', '#2f6a57', '#f3ead6', '#d8903d'], CHUVA = ['#26313b', '#8f2f2b', '#2d4f77', '#26313b', '#d9a441', '#4b6b57'];
 
+import { acordar } from './acordar.js';
 import { gente as quantaGente } from '/js/movimento.js';
 // A zona dos bares, à volta das Galerias de Paris, em metros a partir da origem do mapa
 const NOITE = { lng: -8.6146, lat: 41.1476, raio: 230 };
@@ -36,7 +37,7 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
   const gente = monte(pessoa, MAX.g), cabecas = monte(cabeca, MAX.g), chapeus = monte(guarda, MAX.g), carros = monte(carro, MAX.c), mesas = monte(mesa, MAX.m), bancos = monte(banco, MAX.b), todos = [gente, cabecas, chapeus, carros, mesas, bancos];
   const mat = new T.Matrix4(), pos = new T.Vector3(), quat = new T.Quaternion(), esc = new T.Vector3(1, 1, 1), eul = new T.Euler(0, 0, 0, 'YZX'), tinta = new T.Color();
   const por = (o, n, x, y, z, r, inclina = 0) => { mat.compose(pos.set(x, y, z), quat.setFromEuler(eul.set(0, r, inclina)), esc); o.setMatrixAt(n, mat); }, cor = (o, n, lista, h) => o.setColorAt(n, tinta.set(lista[Math.floor(h * 997) % lista.length]));
-  let visivel = true, feito = null, quem = [], relogio;
+  let visivel = true, feito = null, quem = [];
 
   function escolher(x, z, raio, e) {
     const l = [[], [], [], []], r2 = raio * raio;
@@ -53,7 +54,6 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
   camada.cada.push((mpp) => {
     const ha = visivel && mapa.getZoom() >= 16.2;
     for (const o of todos) o.visible = ha;
-    clearTimeout(relogio);
     if (!ha) { feito = null; return; }
     const [cx, cz] = xz(mapa.getCenter().toArray()), rad = (mapa.getBearing() * Math.PI) / 180, raio = Math.min(movel ? 260 : 460, 90 + mpp * Math.max(innerWidth, innerHeight) * 0.8), avanca = raio * 0.35 * Math.sin((mapa.getPitch() * Math.PI) / 180), x = cx + Math.sin(rad) * avanca, z = cz - Math.cos(rad) * avanca, e = luz(), versao = camada.ruas().length, cheio = Math.round(quantaGente(e) * 12);
     if (!feito || Math.hypot(feito.x - x, feito.z - z) > raio * 0.15 || Math.abs(feito.raio / raio - 1) > 0.2 || feito.versao !== versao || feito.cheio !== cheio) { escolher(x, z, raio, e); feito = { x, z, raio, versao, cheio }; }
@@ -65,7 +65,7 @@ export function ruas(camada, mapa, { movel, calmo, luz }) {
     });
     gente.count = cabecas.count = quem.length; chapeus.count = chove ? quem.length : 0;
     gente.instanceMatrix.needsUpdate = cabecas.instanceMatrix.needsUpdate = chapeus.instanceMatrix.needsUpdate = true;
-    if (quem.length && !calmo.matches && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), movel ? 66 : 33);
+    if (quem.length && !calmo.matches && !document.hidden) acordar(mapa, movel ? 66 : 33);
   });
   return { carro, ver(v) { visivel = v; mapa.triggerRepaint(); }, quantos: () => ({ gente: quem.length, carros: carros.count, mesas: mesas.count, bancos: bancos.count }) };
 }

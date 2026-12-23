@@ -6,10 +6,12 @@ const $ = (s) => document.querySelector(s), CHAVE = 'vaivem:luz';
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const relogio = (t) => new Date(t).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' });
 // Meia-noite de hoje no Porto
-const meiaNoite = () => { const a = Date.now(), [h, m, s] = new Date(a).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon' }).split(':').map(Number); return a - (h * 3600 + m * 60 + s) * 1000 - (a % 1000); };
+// Perguntar as horas de outro fuso é lento, e o mapa precisa delas em cada imagem: guarda-se durante uns segundos
+const guardar = (f, ms) => { let v, ate = 0; return () => { const t = Date.now(); if (t >= ate || t < ate - ms) { v = f(); ate = t + ms; } return v; }; };
+const meiaNoite = guardar(() => { const a = Date.now(), [h, m, s] = new Date(a).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon' }).split(':').map(Number); return a - (h * 3600 + m * 60 + s) * 1000 - (a % 1000); }, 20_000);
 
 // Mês (1 a 12) e dia da semana (0 é domingo) no Porto
-const hojeNoPorto = () => { const [a, m, d] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }).split('-').map(Number); return { mes: m, dia: new Date(Date.UTC(a, m - 1, d)).getUTCDay() }; };
+const hojeNoPorto = guardar(() => { const [a, m, d] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' }).split('-').map(Number); return { mes: m, dia: new Date(Date.UTC(a, m - 1, d)).getUTCDay() }; }, 20_000);
 /** Tudo o que o mapa precisa de saber sobre a luz, a partir da altura do sol e do tempo. */
 export function calcular({ alt, az, minuto, tempo }) {
   const k = 1 - suave(-9, 3, alt), quente = suave(-7, 0, alt) * (1 - suave(4, 14, alt)), nuvens = tempo ? Math.max(tempo.nuvens, tempo.chuva ? 0.9 : 0, tempo.nevoeiro === 2 ? 1 : 0) : 0;
@@ -25,6 +27,9 @@ export function luzes({ mapa, aoMudar, dizer }) {
   const nevoa = Object.assign(document.createElement('div'), { className: 'nevoeiro' });
   mapa.getCanvasContainer().after(nevoa);
 
+  let lida = null, lidaEm = 0;
+  /** A luz de agora, guardada meio segundo: várias camadas perguntam por ela em cada imagem. */
+  const agora = () => { const t = performance.now(); if (!lida || t - lidaEm > 500) { lida = estado(); lidaEm = t; } return lida; };
   function estado() {
     const m0 = meiaNoite(), m = minuto ?? (Date.now() - m0) / 60000, real = verTempo ? simulado ?? tempo : null;
     // As nuvens de agora não valem para outra hora
@@ -37,7 +42,7 @@ export function luzes({ mapa, aoMudar, dizer }) {
     const e = estado(), u = ultima;
     const mudou = obrigar || !u || Math.abs(e.k - u.k) > 0.03 || Math.abs(e.quente - u.quente) > 0.05 || Math.abs(e.nuvens - u.nuvens) > 0.05 || e.escuro !== u.escuro || e.nevoeiro !== u.nevoeiro || e.chuva !== u.chuva || Math.abs(e.az - u.az) > 1.5 || Math.abs(e.alt - u.alt) > 0.7 || Math.abs(e.janelas - u.janelas) > 0.02;
     if (!mudou) return;
-    ultima = e;
+    ultima = lida = e; lidaEm = performance.now();
     const p = misturar(e), novo = estilo(p);
     document.documentElement.classList.toggle('noite', e.escuro);
     document.querySelector('meta[name="theme-color"]').content = e.escuro ? '#1e262e' : '#e4e8ea';
@@ -83,6 +88,6 @@ export function luzes({ mapa, aoMudar, dizer }) {
   setInterval(() => { if (!document.hidden) lerTempo(); }, 10 * 60_000);
   pintar(true);
   lerTempo();
-  return { pintar, ligar(c, chuva) { camada = c; cair = chuva; pintar(true); }, simular(t) { simulado = t; pintar(true); }, hora(m) { modo = 'agora'; minuto = m; mostrar(); pintar(true); }, estado };
+  return { pintar, ligar(c, chuva) { camada = c; cair = chuva; pintar(true); }, simular(t) { simulado = t; pintar(true); }, hora(m) { modo = 'agora'; minuto = m; mostrar(); pintar(true); }, estado: agora };
 }
 export { PALETAS };

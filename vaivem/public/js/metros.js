@@ -1,4 +1,5 @@
 // Os metros e os comboios no mapa. Ninguém publica onde eles andam: a posição é calculada só pelo horário.
+import { acordar } from './acordar.js';
 import { solido, placas as fazerPlacas, em, tocado } from './pecas.js';
 
 const PARADO = 18, CARRO = 11.8;
@@ -36,7 +37,7 @@ export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
     return { p, s, ll, tipo, pontes };
   });
   const padroes = rede.padroes.map((p, i) => ({ ...p, i, linha: linhas.get(p.linha), t: tracos[p.traco ?? i], carros: comboio ? COMPOSICAO[p.tipo] ?? COMPOSICAO.R : [3, CARRO] }));
-  let visivel = true, filtro = null, escolhido = null, dentroDe = null, relogio, listados = -1e9, ativos = new Map();
+  let visivel = true, filtro = null, escolhido = null, dentroDe = null, listados = -1e9, ativos = new Map();
   const segundo = () => rede.seg + (performance.now() - chegou) / 1000;
 
   /* ---------- modelo: três carros articulados ---------- */
@@ -107,8 +108,7 @@ export function metros(camada, mapa, rede, { movel, calmo, comboio = false }) {
     }
     for (const [l, q] of [[fora, nf], [dentro, nd]]) { for (const o of l) { o.count = q; o.instanceMatrix.needsUpdate = true; } if (l[0].instanceColor) l[0].instanceColor.needsUpdate = true; }
     placas.fim(n, mpp);
-    clearTimeout(relogio);
-    if (n && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), calmo.matches ? 1000 : movel ? 45 : 30);
+    if (n && !document.hidden) acordar(mapa, calmo.matches ? 1000 : movel ? 45 : 30);
   });
 
   // Uma linha por cor no mapa, lado a lado onde partilham os carris

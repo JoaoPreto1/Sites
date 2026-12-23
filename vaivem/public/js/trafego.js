@@ -1,4 +1,5 @@
 // Os carros que andam nas ruas. Quantos são depende da hora e do dia; onde os autocarros vão lentos, formam fila.
+import { acordar } from './acordar.js';
 import { em } from '/js/pecas.js';
 import { carros as quantos } from '/js/movimento.js';
 
@@ -16,7 +17,7 @@ export function trafego(camada, mapa, { geometria, movel, calmo, luz, autocarros
   const corpo = monte(geometria, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
   const frente = monte(caixa([[2.1, 0.66, -0.6], [2.1, 0.66, 0.6]]), new T.MeshBasicMaterial({ color: '#fff0c4' })), tras = monte(caixa([[-2.1, 0.72, -0.6], [-2.1, 0.72, 0.6]]), new T.MeshBasicMaterial({ color: '#ff3a28' }));
   const mat = new T.Matrix4(), pos = new T.Vector3(), quat = new T.Quaternion(), esc = new T.Vector3(), eul = new T.Euler(0, 0, 0, 'YZX'), tinta = new T.Color(), sorte = (a) => { const s = Math.sin(a * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-  let visivel = true, feito = null, vagas = [], filas = [], lento = new Set(), relogio, n = 0, emFila = 0;
+  let visivel = true, feito = null, vagas = [], filas = [], lento = new Set(), n = 0, emFila = 0;
   const cela = (x, z) => `${Math.floor(x / CELA)},${Math.floor(z / CELA)}`;
 
   function escolher(x, z, raio, cheio) {
@@ -41,7 +42,7 @@ export function trafego(camada, mapa, { geometria, movel, calmo, luz, autocarros
   }
   camada.cada.push((mpp) => {
     const ha = visivel && mapa.getZoom() >= 15.4;
-    corpo.visible = ha; clearTimeout(relogio);
+    corpo.visible = ha;
     if (!ha) { feito = null; n = emFila = 0; frente.visible = tras.visible = false; return; }
     const [cx, cz] = xz(mapa.getCenter().toArray()), rad = (mapa.getBearing() * Math.PI) / 180, raio = Math.min(movel ? 380 : 700, 110 + mpp * Math.max(innerWidth, innerHeight) * 0.85), avanca = raio * 0.35 * Math.sin((mapa.getPitch() * Math.PI) / 180), x = cx + Math.sin(rad) * avanca, z = cz - Math.cos(rad) * avanca;
     const e = luz(), cheio = quantos(e), versao = camada.vias().length;
@@ -65,7 +66,7 @@ export function trafego(camada, mapa, { geometria, movel, calmo, luz, autocarros
     emFila = n;
     for (const q of vagas) { if (n >= MAX) break; const s = (q.s0 + t * q.v) % q.total; por(q.c, q.sentido > 0 ? s : q.total - s, q.sentido, q.lado, q.h, true); }
     for (const o of [corpo, frente, tras]) { o.count = n; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
-    if (n && !calmo.matches && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), movel ? 66 : 33);
+    if (n && !calmo.matches && !document.hidden) acordar(mapa, movel ? 66 : 33);
   });
   return {
     ver(v) { visivel = v; mapa.triggerRepaint(); },

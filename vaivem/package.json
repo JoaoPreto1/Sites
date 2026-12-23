@@ -29,6 +29,7 @@
     "esbuild": "^0.28.2",
     "maplibre-gl": "^6.23.1",
     "pbf": "^5.2.1",
+    "polygon-clipping": "^0.15.7",
     "straight-skeleton": "^3.0.0",
     "three": "^0.188.0"
   }

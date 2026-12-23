@@ -1,5 +1,6 @@
 // O Douro e o mar com ondas pequenas, o céu e as margens refletidos.
 // É um plano ao nível da água: onde há terra, o relevo fica mais alto e tapa-o.
+import { acordar } from './acordar.js';
 import { LER_SOMBRA } from '/js/sombras.js';
 const NIVEL = 0.4;
 
@@ -39,7 +40,7 @@ void main() {
   }));
   o.renderOrder = -2; o.frustumCulled = false; cena.add(o);
   const rgb = (v, h) => v.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
-  let relogio, inv = new T.Matrix4(), olho4 = new T.Vector3();
+  let inv = new T.Matrix4(), olho4 = new T.Vector3();
   // O que se vê na água: casas, monumentos, pontes e barcos
   const reflete = (x) => x.visible && (x.userData.sombra || x.userData.reflete);
   return {
@@ -53,8 +54,7 @@ void main() {
       u.olho.value.copy(olho4.set(m[8] / w, m[9] / w, m[10] / w));
       u.hora.value = calmo.matches ? 0 : (performance.now() / 1000) % 3600;
       const c = mapa.getCanvas(); u.ecra.value.set(c.width, c.height);
-      clearTimeout(relogio);
-      if (perto && !calmo.matches && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), movel ? 66 : 33);
+      if (perto && !calmo.matches && !document.hidden) acordar(mapa, movel ? 66 : 33);
     },
     /** Antes de o mapa se desenhar: a cidade de pernas para o ar, para a água a refletir. */
     refletir(r3, camara, vp, perto) {

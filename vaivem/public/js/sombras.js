@@ -55,6 +55,8 @@ export function sombras(T, mapa, camada, cena, { movel }) {
       const [x, z] = camada.xz(mapa.getCenter().toArray()), raio = Math.max(320, Math.min(movel ? 900 : 1500, mpp() * 620));
       const mexeu = !feito || Math.hypot(feito.x - x, feito.z - z) > feito.raio * 0.12 || Math.abs(feito.raio / raio - 1) > 0.15;
       if (!mexeu && !velho) return;
+      // No telemóvel, com o mapa a mexer, a sombra que já há serve até se sair dela
+      if (movel && feito && mapa.isMoving() && Math.hypot(feito.x - x, feito.z - z) < feito.raio * 0.6 && feito.raio / raio < 1.8 && raio / feito.raio < 1.8) { velho ||= mexeu; return; }
       if (!mexeu && feito && performance.now() - feito.quando < 400) return;
       velho = false; feito = { x, z, raio, quando: performance.now() };
       const h = mapa.queryTerrainElevation([...lnglat(x, z)]) ?? 0;

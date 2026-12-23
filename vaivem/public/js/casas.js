@@ -178,7 +178,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, defines: movel ? { LEVE: 1 } : {}, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=24');
+  const processo = new Worker('/vendor/casas.worker.js?v=25');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
@@ -196,6 +196,8 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('canto', new T.BufferAttribute(canto, 2)); g.setAttribute('qual', new T.BufferAttribute(qual, 1)); g.setIndex(new T.BufferAttribute(ind, 1)); g.computeBoundingSphere();
     const o = new T.Mesh(g, luzes); o.renderOrder = 5; acesos.add(o); return o;
   };
+  // Uma amostra escondida, para o desenho das casas ficar pronto antes de chegarem as primeiras
+  const amostra = new T.Mesh(new T.BufferGeometry(), material); amostra.visible = false; cena.add(amostra);
   const nomes = letreiros(T);
   const quadrados = new Map(), maximo = movel ? 6 : 14, grupo = new T.Group();
   grupo.userData.sombra = true;

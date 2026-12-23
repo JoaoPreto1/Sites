@@ -1,5 +1,6 @@
 // O que dá vida ao rio e à marginal: rabelos, barcos de passeio e o elétrico da linha 1.
 // Os barcos são ilustrativos. O elétrico segue os carris verdadeiros, com horas aproximadas.
+import { acordar } from './acordar.js';
 import { solido, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
 import { lugar } from '/js/metros.js';
 import { volta } from '/js/rio.js';
@@ -14,7 +15,7 @@ const VELAS = ['#f4efe2', '#c9a45c', '#f4efe2', '#a8443a', '#f4efe2', '#2f3b46',
 export function vida(camada, mapa, dados, { movel, calmo, luz }) {
   const { T, cena, camara, xz, chao } = camada, chegou = performance.now();
   const lambert = (extra = {}) => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, ...extra });
-  let visivel = true, comEletrico = true, relogio;
+  let visivel = true, comEletrico = true;
 
   /* ---------- barcos ---------- */
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => v ** 2.2);
@@ -100,8 +101,7 @@ export function vida(camada, mapa, dados, { movel, calmo, luz }) {
     }
     for (const [o, n] of [[cascos, nc], [velas, nc], [brancos, nb], [rasto, nr], [eletricos[0], ne], [eletricos[1], ne]]) { o.count = n; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     placas.fim(ne, mpp);
-    clearTimeout(relogio);
-    if ((nc + nb + ne) && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), calmo.matches ? 1000 : movel ? 60 : 40);
+    if ((nc + nb + ne) && !document.hidden) acordar(mapa, calmo.matches ? 1000 : movel ? 60 : 40);
   });
   return {
     ver(v) { visivel = v; mapa.triggerRepaint(); },

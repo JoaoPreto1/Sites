@@ -1,4 +1,5 @@
 // Os autocarros da STCP no mapa: deslizam pelo traçado da linha entre uma leitura e a seguinte.
+import { acordar } from './acordar.js';
 import { solido as juntar, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
 
 export function autocarros(camada, mapa, rede, { movel, calmo }) {
@@ -15,7 +16,7 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
     return { p, s, ll, curvas, paradas, unico: rede.unicos[n] };
   });
   const MAX = 320, frota = new Map();
-  let visivel = true, filtro = null, escolhido = null, dentroDe = null, relogio, antes = performance.now();
+  let visivel = true, filtro = null, escolhido = null, dentroDe = null, antes = performance.now();
 
   /* ---------- modelo ---------- */
   const solido = (partes) => juntar(T, partes);
@@ -98,8 +99,7 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
     for (const o of malhas) { o.count = n; o.instanceMatrix.needsUpdate = true; }
     if (malhas[0].instanceColor) malhas[0].instanceColor.needsUpdate = true;
     placas.fim(n, mpp);
-    clearTimeout(relogio);
-    if (aVista && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), calmo.matches ? 1000 : movel ? 45 : 30);
+    if (aVista && !document.hidden) acordar(mapa, calmo.matches ? 1000 : movel ? 45 : 30);
   });
   document.addEventListener('visibilitychange', () => { antes = performance.now(); mapa.triggerRepaint(); });
 

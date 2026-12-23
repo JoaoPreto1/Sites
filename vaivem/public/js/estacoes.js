@@ -1,5 +1,6 @@
 // A estação do ano: que folhas têm as árvores e, em dezembro, as luzes de Natal nos Aliados.
 export const PRIMAVERA = 0, VERAO = 1, OUTONO = 2, INVERNO = 3;
+import { acordar } from './acordar.js';
 export function estacaoDe(data) { const n = (data.getMonth() + 1) * 100 + data.getDate(); return n >= 1221 || n < 320 ? INVERNO : n < 621 ? PRIMAVERA : n < 922 ? VERAO : OUTONO; }
 /** As luzes acendem de 1 de dezembro ao Dia de Reis. */
 export const eNatal = (data) => data.getMonth() === 11 || (data.getMonth() === 0 && data.getDate() <= 6);
@@ -32,13 +33,13 @@ export function natal(camada, mapa, { luz, calmo }) {
     vertexShader: 'attribute vec3 sitio; attribute vec4 tinta; uniform float lado, hora, noite; varying vec2 vC; varying vec3 vT; void main() { vC = position.xy; float f = sitio.x * 1.7 + sitio.z * 2.3; vT = tinta.rgb * (.72 + .28 * sin(hora * 2.2 + f)); vec4 p = projectionMatrix * vec4(sitio, 1.); vec4 r = projectionMatrix * vec4(sitio + vec3(0., 1., 0.), 1.); float m = max(length(r.xy / r.w - p.xy / p.w), .0024); p.xy += position.xy * vec2(lado, 1.) * m * tinta.a * mix(.6, 3., noite) * p.w; gl_Position = p; }',
     fragmentShader: 'uniform float noite; varying vec2 vC; varying vec3 vT; void main() { float d = 1. - min(1., length(vC)); gl_FragColor = vec4(vT * mix(d * .7, d * d * 1.1 + smoothstep(.62, .85, d), noite), 1.); }' }));
   luzes.frustumCulled = false; luzes.renderOrder = 6; grupo.add(luzes); grupo.visible = false; cena.add(grupo);
-  let ligado = false, relogio;
+  let ligado = false;
   camada.cada.push(() => {
     const [cx, cz] = xz(mapa.getCenter().toArray());
     grupo.visible = ligado && mapa.getZoom() > 14.2 && Math.hypot(cx - px, cz - pz) < 2200;
     if (!grupo.visible) return;
     const c = mapa.getCanvas(); u.lado.value = c.clientHeight / c.clientWidth; u.noite.value = luz().k; u.hora.value = calmo.matches ? 0 : (performance.now() / 1000) % 1000;
-    clearTimeout(relogio); if (!calmo.matches && !document.hidden) relogio = setTimeout(() => mapa.triggerRepaint(), 80);
+    if (!calmo.matches && !document.hidden) acordar(mapa, 80);
   });
   return { ver(v) { ligado = v; mapa.triggerRepaint(); } };
 }

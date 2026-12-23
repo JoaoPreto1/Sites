@@ -1,6 +1,6 @@
 // Num ecrã muito nítido, desenhar todos os pontos gasta bateria sem se notar. Começa no razoável e baixa se o aparelho não acompanhar.
 export function nitidez(mapa, movel) {
-  const maximo = Math.min(devicePixelRatio, movel ? 2 : 2.5), degraus = [maximo, maximo * 0.8, maximo * 0.64].filter((v, i) => !i || v >= 0.9);
+  const maximo = Math.min(devicePixelRatio, movel ? 2 : 2.5), degraus = [maximo * (movel ? 0.8 : 1), maximo * (movel ? 0.66 : 0.8), maximo * (movel ? 0.55 : 0.64)].filter((v, i) => !i || v >= 0.9);
   let n = 0;
   try { n = Math.min(degraus.length - 1, +sessionStorage.getItem('vaivem:nitidez') || 0); } catch { /* começa no máximo */ }
   const por = () => { if (Math.abs(mapa.getPixelRatio() - degraus[n]) > 0.01) mapa.setPixelRatio(degraus[n]); };
