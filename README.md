@@ -66,7 +66,7 @@ O mais recente primeiro.
     <td>
       <p>📅 <strong>Terça, 22 dez 2026</strong></p>
       <h3><a href="vaivem/">Vaivém</a></h3>
-      <p>O Porto em 3D visto de cima, com as ruas e os edifícios verdadeiros do OpenStreetMap. Os autocarros da STCP andam em direto, o metro e os comboios pelo horário, há rabelos no Douro, e dá para recuar no tempo e ver as pontes que já desapareceram.</p>
+      <p>O Porto em 3D visto de cima, com as ruas e os edifícios verdadeiros do OpenStreetMap. Os autocarros da STCP andam em direto, o metro e os comboios pelo horário, há rabelos no Douro, instala-se no telemóvel, está também em inglês, e dá para recuar no tempo e ver as pontes que já desapareceram.</p>
     </td>
   </tr>
 </table>

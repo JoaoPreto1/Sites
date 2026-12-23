@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-50_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-60_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -38,7 +38,9 @@
 - Num autocarro, metro ou comboio, o botão "Estou neste" passa a vista para a janela: esquerda, frente ou direita, com a próxima paragem.
 
 **Rio e ruas**
-- Rabelos no cais de Gaia e a navegar no Douro, o elétrico 1 na marginal e candeeiros acesos à noite. Há um botão para esconder tudo.
+- O Douro e o mar têm ondas e refletem as pontes e as margens. Rabelos no cais de Gaia e a navegar no Douro, o elétrico 1 na marginal e candeeiros acesos à noite. Há um botão para esconder tudo.
+- Ao aproximar aparecem pessoas, carros estacionados, esplanadas e bancos.
+- As árvores mudam com a estação do ano: plátanos, pinheiros e palmeiras na Foz. No Natal, os Aliados têm luzes.
 
 **Avisos de chegada**
 - Ao lado de "Guardar" há o botão "Avisar": o próximo, ou a partir de uma hora marcada, uma vez, nos dias úteis ou todos os dias.
@@ -55,7 +57,7 @@
 - Cada caminho é um fio que sobe e desce com as ruas. Arrasta-se o ponto e o mapa acompanha.
 
 **História**
-- Vinte e dois monumentos com datas e fonte. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas e a Ponte Pênsil.
+- Vinte e sete monumentos com datas, fonte e fotografia, com o autor indicado. Puxando o ano para trás, desaparecem as pontes e os edifícios que ainda não existiam, e voltam a Ponte das Barcas, a Ponte Pênsil e o Palácio de Cristal.
 
 **Favoritos**
 - Guardar sítios, paragens e linhas, e mostrar só esses no mapa. Ficam guardados no browser, sem conta.
@@ -66,6 +68,15 @@
 - A luz é a da hora: o sol muda de sítio, os edifícios fazem sombra e as janelas acendem-se ao anoitecer. Também se pode escolher outra hora.
 - Chuva e nevoeiro no mapa quando os há no aeroporto do Porto.
 
+**No telemóvel**
+- O painel arrasta-se e tem três alturas: só a pesquisa, meio ecrã ou ecrã inteiro. Com o telemóvel deitado, encolhe para uma barra.
+- Ao seguir um autocarro fica só um cartão com a linha, a próxima paragem e os minutos. O botão do olho esconde tudo e deixa só a cidade.
+- Instala-se como app. Os horários das paragens favoritas ficam guardados para quando não há rede.
+- Se o aparelho ficar lento, o mapa baixa a nitidez sozinho.
+
+**Inglês**
+- O site todo em inglês, incluindo a história, em `/en`.
+
 ### O que convém saber
 
 - A posição dos autocarros chega com cerca de um minuto de atraso. O site calcula o que andaram entretanto, por isso é aproximada: as travagens e as paragens entre leituras são simuladas.
@@ -73,13 +84,13 @@
 - Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
 - Dos 85 538 edifícios, 13 626 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
-- Os monumentos são versões simplificadas, e o sítio exato da Ponte das Barcas é aproximado.
+- Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
 - O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai de 7 de setembro a 31 de dezembro de 2026.
 - Os avisos só tocam com o Vaivém aberto num separador.
 - O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
 - O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
 - A CP também não tem posições em dados abertos. Os comboios andam pelo horário, sem atrasos, e o lado da via é o esquerdo.
-- O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os barcos e os candeeiros são ilustrativos.
+- O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os barcos, os candeeiros, as pessoas, os carros parados e as luzes de Natal são ilustrativos.
 
 ## O design
 
@@ -89,7 +100,7 @@
 - Algumas casas têm varanda de ferro e azulejo, e os muros das encostas são de granito. Quais têm o quê é inventado.
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
-- Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
+- Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Bolhão, o Carmo, o Coliseu, a Câmara de Gaia, o antigo Palácio de Cristal, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
 - Cada linha tem a cor oficial da STCP, no número, no autocarro e no percurso.
 - O azul forte só marca o que está escolhido.
 
@@ -103,9 +114,13 @@
 | --- | --- |
 | ![Ruas lentas a amarelo junto à Rotunda da Boavista](docs/transito.jpg) | ![Igreja e Torre dos Clérigos com a história ao lado](docs/clerigos.jpg) |
 
-| 1825, com a Ponte das Barcas |
-| --- |
-| ![O Douro com a Ponte das Barcas](docs/barcas.jpg) |
+| 1825, com a Ponte das Barcas | Ribeira de perto |
+| --- | --- |
+| ![O Douro com a Ponte das Barcas](docs/barcas.jpg) | ![Pessoas e esplanadas junto ao rio](docs/ribeira.jpg) |
+
+| Aliados no Natal | Mercado do Bolhão |
+| --- | --- |
+| ![Luzes de Natal na Avenida dos Aliados](docs/natal.jpg) | ![O mercado em 3D com a fotografia e a história](docs/bolhao.jpg) |
 
 | Metro na Ponte Luiz I | Pôr do sol |
 | --- | --- |
@@ -118,6 +133,10 @@
 | Elétrico 1 |
 | --- |
 | ![Elétrico na marginal, junto à Ponte da Arrábida](docs/eletrico.jpg) |
+
+| Painel em baixo | A seguir um autocarro | Em inglês |
+| --- | --- | --- |
+| ![Só a pesquisa, com o mapa à vista](docs/painel-tel.jpg) | ![Cartão da viagem no telemóvel](docs/viagem-tel.jpg) | ![História em inglês no telemóvel](docs/ingles-tel.jpg) |
 
 | Paragem | Aviso | De noite | História |
 | --- | --- | --- | --- |
@@ -180,4 +199,4 @@ npm test
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id` e `/api/lugar/:id` | A ficha e o desenho no mapa |
 
-Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
+Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
