@@ -1,6 +1,15 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { query, param, validationResult, matchedData } from 'express-validator';
+import { tracosCrus, tracosUnicos, padroes, linhas, paragens, origem } from '../data/stcp.js';
+import { historia } from '../data/historia.js';
+import { frotaAgora } from '../services/frota.service.js';
+import { transitoAgora } from '../services/transito.service.js';
+import { proximos, fichaAutocarro } from '../services/paragens.service.js';
+import { proximosMetro, redeMetro } from '../services/metro.service.js';
+import { tempoAgora } from '../services/tempo.service.js';
+import { atrasos } from '../services/atrasos.service.js';
+import { percurso } from '../services/percurso.service.js';
 import { pesquisar, ficha, ruaMaisPerto, doGrupo, GRUPOS } from '../services/mapa.service.js';
 
 const router = Router();
@@ -31,6 +40,72 @@ router.get(
 router.get('/grupos/:grupo', param('grupo').isIn(Object.keys(GRUPOS)).withMessage('Esse grupo não existe.'), validar, (req, res) => {
   res.set('Cache-Control', 'public, max-age=3600').json(doGrupo(req.dados.grupo));
 });
+
+/* ---------- autocarros ---------- */
+// O que não muda: linhas, traçados e paragens. Pede-se uma vez.
+let rede;
+router.get('/rede', (req, res) => {
+  const servidas = paragens.filter((p) => p.passam.length), n = new Map(servidas.map((p, i) => [p.i, i]));
+  rede ??= JSON.stringify({
+    origem, tracos: tracosCrus, unicos: tracosUnicos,
+    // Onde ficam as paragens em cada traçado: metros desde o início e número da paragem
+    paradas: tracosCrus.map((_, i) => { const p = padroes.find((q) => q.traco === i); return p ? p.dist.flatMap((d, k) => [d, n.get(p.paragens[k])]) : []; }),
+    linhas: linhas.filter((l) => l.padroes.length).map((l) => [l.id, l.nome, l.cor, l.percurso]),
+    paragens: servidas.map((p) => [p.id, p.nome, ...p.centro, [...new Set(p.passam.map(([q]) => q.linha.id))]]),
+  });
+  res.set('Cache-Control', 'no-cache').type('json').send(rede);
+});
+router.get('/autocarros', async (req, res) => {
+  const f = await frotaAgora();
+  if (f.falhou) return res.status(503).json({ erro: 'A STCP não está a dizer onde andam os autocarros. Tenta daqui a pouco.' });
+  res.set('Cache-Control', 'no-store').json({
+    atrasada: f.atrasada, outroHorario: f.outroHorario,
+    veiculos: f.veiculos.map((b) => [b.id, b.linha.id, b.padrao?.destino ?? '', b.padrao?.traco ?? -1, b.sAgora === null ? -1 : Math.round(b.sAgora), +b.v.toFixed(1), +b.centro[0].toFixed(5), +b.centro[1].toFixed(5), b.rumo ?? 0]),
+  });
+});
+router.get('/transito', async (req, res) => { await frotaAgora(); res.set('Cache-Control', 'no-store').json(transitoAgora()); });
+router.get('/autocarros/:id', param('id').matches(/^\w{1,12}$/).withMessage('Autocarro desconhecido.'), validar, async (req, res) => {
+  const f = await fichaAutocarro(req.dados.id);
+  if (!f) return res.status(404).json({ erro: 'Este autocarro já não está na rua.' });
+  res.set('Cache-Control', 'no-store').json(f);
+});
+router.get('/paragens/:id/proximos', param('id').matches(/^[a-z0-9]{1,8}$/).withMessage('Paragem desconhecida.'), query('linha').optional().matches(/^\w{1,5}$/).withMessage('Linha desconhecida.'), validar, async (req, res) => {
+  const p = await proximos(req.dados.id, { linha: req.dados.linha });
+  if (!p) return res.status(404).json({ erro: 'Não encontrámos essa paragem.' });
+  res.set('Cache-Control', 'no-store').json(p);
+});
+
+/* ---------- metro, tempo e atrasos ---------- */
+router.get('/metro', (req, res) => { res.set('Cache-Control', 'no-store').json(redeMetro()); });
+router.get('/estacoes/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,5}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
+  const p = proximosMetro(req.dados.id, { linha: req.dados.linha });
+  if (!p) return res.status(404).json({ erro: 'Não encontrámos essa estação.' });
+  res.set('Cache-Control', 'no-store').json(p);
+});
+router.get('/tempo', async (req, res) => { res.set('Cache-Control', 'public, max-age=300').json({ tempo: await tempoAgora() }); });
+router.get('/atrasos',
+  query('dia').optional({ values: 'falsy' }).matches(/^([0-6]|hoje)$/).withMessage('Dia desconhecido.'),
+  query('hora').optional({ values: 'falsy' }).isInt({ min: 0, max: 23 }).withMessage('Hora desconhecida.').toInt(),
+  query('linha').optional({ values: 'falsy' }).matches(/^\w{1,5}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
+    const { dia, hora, linha } = req.dados;
+    res.set('Cache-Control', 'no-store').json(atrasos({ dia: dia === undefined ? null : dia === 'hoje' ? dia : +dia, hora: hora ?? null, linha: linha ?? null }));
+  });
+
+/* ---------- ir de A a B ---------- */
+const ponto = (campo, nome) => query(campo).matches(/^-?\d{1,2}\.\d{1,7},\d{2}\.\d{1,7}$/).withMessage(`Falta escolher ${nome}.`).bail().customSanitizer((v) => v.split(',').map(Number)).custom(([x, y]) => x > -8.7 && x < -8.545 && y > 41.12 && y < 41.19).withMessage('Os percursos só funcionam no Porto e nas margens de Gaia e Matosinhos.');
+router.get('/percurso',
+  rateLimit({ windowMs: 60_000, limit: 40, standardHeaders: 'draft-8', legacyHeaders: false, message: { erro: 'Muitos percursos seguidos. Espera um minuto.' } }),
+  ponto('de', 'de onde sais'), ponto('para', 'para onde vais'),
+  query('as').optional({ values: 'falsy' }).matches(/^([01]\d|2[0-3]):[0-5]\d$/).withMessage('A hora não está certa.'),
+  query('escadas').optional().isIn(['0', '1']), validar, async (req, res) => {
+    const { de, para, as, escadas } = req.dados;
+    const r = await percurso(de, para, { partida: as ? +as.slice(0, 2) * 3600 + +as.slice(3) * 60 : null, evitar: escadas === '0' });
+    if (r.erro) return res.status(422).json(r);
+    if (!r.opcoes.length) return res.status(422).json({ erro: 'Não há percurso a essa hora. Experimenta outra hora ou outro ponto.' });
+    res.set('Cache-Control', 'no-store').json(r);
+  });
+
+router.get('/historia', (req, res) => { res.set('Cache-Control', 'public, max-age=3600').json(historia.map(({ id, nome, ano, ate, centro, camara }) => ({ id, nome, ano, ate, centro, camara }))); });
 
 router.get('/:classe/:id', param('classe').isIn(['rua', 'lugar']).withMessage('Pedido desconhecido.'), param('id').matches(/^[a-z0-9-]{1,120}$/).withMessage('Endereço inválido.'), validar, (req, res) => {
   const f = ficha(req.dados.classe, req.dados.id);

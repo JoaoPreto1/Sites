@@ -1,10 +1,16 @@
+import { favoritos } from '/js/favoritos.js';
+import { percursos } from '/js/percurso.js';
+import { avisos as criarAvisos, descrever } from '/js/avisos.js';
+
 const $ = (s) => document.querySelector(s);
 const caixaMapa = $('#mapa'), q = $('#q'), lista = $('#resultados'), aviso = $('#aviso'), ficha = $('#ficha'), inicio = $('#inicio');
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const estreito = matchMedia('(max-width: 760px)');
 const voos = JSON.parse(caixaMapa.dataset.voos);
+const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
-let mapa, ml, estilos, monumentos, pino, atual = null, noite = false, grupo = null, passeio = 0, pedido = 0;
+let bus, metros, luz, rede, redeDoMetro, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false;
+let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
 async function buscar(url) {
@@ -30,10 +36,11 @@ const pronto = (async () => {
   const folha = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vendor/maplibre-gl.css' });
   document.head.prepend(folha);
   [ml, estilos] = await Promise.all([import('/vendor/maplibre-gl.mjs'), import('/js/estilo.js')]);
+  paleta = estilos.PALETAS[document.documentElement.classList.contains('noite') ? 'noite' : 'dia'];
   const v = voos[0];
   mapa = new ml.Map({
-    container: caixaMapa, style: estilos.estilo(estilos.PALETAS.dia), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
-    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.78, 41.09], [-8.48, 41.23]], attributionControl: false, canvasContextAttributes: { antialias: true },
+    container: caixaMapa, style: estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
+    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: true },
     locale: { 'Map.Title': 'Mapa 3D do Porto' },
   });
   mapa.setPadding(margem());
@@ -42,18 +49,26 @@ const pronto = (async () => {
   mapa.on('rotate', agulha);
   mapa.on('pitch', agulha);
   mapa.on('click', tocar);
-  mapa.on('dragstart', () => { passeio = 0; $('#passeio').textContent = 'Passeio por todos'; });
-  for (const c of ['grupo', 'grupo-nomes']) { mapa.on('mouseenter', c, () => { mapa.getCanvas().style.cursor = 'pointer'; }); mapa.on('mouseleave', c, () => { mapa.getCanvas().style.cursor = ''; }); }
+  mapa.on('dragstart', () => { largarSeguido(); passeio = 0; $('#passeio').textContent = 'Passeio por todos'; });
+  for (const c of TOCAVEIS) { mapa.on('mouseenter', c, () => { mapa.getCanvas().style.cursor = 'pointer'; }); mapa.on('mouseleave', c, () => { mapa.getCanvas().style.cursor = ''; }); }
   await new Promise((ok) => mapa.once('load', ok));
+  const { luzes } = await import('/js/luz.js');
+  luz = luzes({ mapa, aoMudar(p) { paleta = p; if (atual?.linhas) mostrarFio(atual.linhas.map((pontos) => ({ pontos, cor: p.selecao }))); else if (!atual && aba === 'ir') viagem.repintar(); } });
+  window.__luz = luz;
   caixaMapa.classList.add('pronto');
   if (estreito.matches) $('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show');
   $('#espera').textContent = '';
   setTimeout(() => $('.capa')?.remove(), 1200);
   agulha();
-  const [T, mon] = await Promise.all([import('/vendor/three.min.js'), import('/js/monumentos.js')]);
-  monumentos = mon.camadaMonumentos(T, ml, { noite, nevoa: estilos.PALETAS[noite ? 'noite' : 'dia'].nevoa, movel: estreito.matches });
-  mapa.addLayer(monumentos, 'selecao-halo');
+  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=3'), import('/js/monumentos.js')]);
+  monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel: estreito.matches });
+  mapa.addLayer(monumentos, 'paragens');
+  // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
+  for (const l of mapa.getStyle().layers) if (l['source-layer'] === 'transportation_name') mapa.moveLayer(l.id, 'monumentos');
+  mapa.addLayer(monumentos.placas);
   window.__monumentos = monumentos;
+  luz.ligar(monumentos, (await import('/js/chuva.js')).chuva(T, monumentos, mapa, { movel: estreito.matches, calmo }));
+  await Promise.all([ligarAutocarros(), ligarMetro(), ligarHistoria()]);
 })();
 pronto.catch((e) => { console.error(e); $('#espera').textContent = 'O mapa não abriu. O teu browser precisa de WebGL ligado; a pesquisa continua a funcionar.'; });
 
@@ -62,12 +77,19 @@ function agulha() {
   const plano = mapa.getPitch() < 8;
   $('#vista').textContent = plano ? '3D' : '2D';
   $('#vista').setAttribute('aria-pressed', plano);
-  $('#vista').setAttribute('aria-label', plano ? 'Ver inclinado, em 3D' : 'Ver mesmo de cima');
+  $('#vista').setAttribute('aria-label', plano ? '3D, ver inclinado' : '2D, ver mesmo de cima');
 }
 
 async function tocar(e) {
-  const p = mapa.queryRenderedFeatures(e.point, { layers: ['grupo', 'grupo-nomes'] })[0];
-  if (p) return ir(`lugar/${p.properties.id}`);
+  const caixa = [[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]], p = mapa.queryRenderedFeatures(caixa, { layers: TOCAVEIS })[0]?.properties;
+  if (viagem.aEscolher) return viagem.tocou([e.lngLat.lng, e.lngLat.lat], p?.nome);
+  const b = bus?.tocar(e.point);
+  if (b) return abrirAutocarro(b);
+  const t = metros?.tocar(e.point);
+  if (t) return abrirMetro(t);
+  if (p) return ir(p.sitio);
+  const m = monumentos?.tocar(e.point);
+  if (m && historia.some((h) => h.id === m)) return ir(`historia/${m}`, { ficar: true });
   try {
     const { id } = await buscar(`/api/perto?lng=${e.lngLat.lng.toFixed(6)}&lat=${e.lngLat.lat.toFixed(6)}`);
     if (id) ir(`rua/${id}`, { ficar: true });
@@ -75,9 +97,16 @@ async function tocar(e) {
   } catch { dizer('Só há ruas do concelho do Porto. Toca do lado de cá do rio.'); }
 }
 
+/* ---------- ir de A a B ---------- */
+const viagem = percursos({
+  buscar, dizer, calmo, aqui, mostrarFio, enquadrar, camada: () => monumentos, mapa: async () => { await pronto; return { mapa, ml }; },
+  aMudar(p, comeca) { if (comeca) return mover({ center: [p[0], p[1]], zoom: Math.max(16, mapa.getZoom()), pitch: 58, duration: 1500 }); if (!mapa.isMoving()) mapa.jumpTo({ center: [p[0], p[1]] }); },
+});
+
 /* ---------- ficha de rua ou lugar ---------- */
 async function ir(sitio, { ficar = false, historico = true } = {}) {
   const n = ++pedido;
+  largarSeguido();
   fechar();
   try {
     const f = await buscar(`/ficha/${sitio}`);
@@ -85,25 +114,35 @@ async function ir(sitio, { ficar = false, historico = true } = {}) {
     dizer();
     $('#ficha-corpo').innerHTML = f.html;
     mostrar(true);
-    document.title = `${f.nome}, Porto | Vaivém`;
+    document.title = `${f.nome}${f.classe === 'linha' || f.classe === 'paragem' ? ' da STCP' : f.classe === 'metro' || f.classe === 'estacao' ? '' : ', Porto'} | Vaivém`;
     if (historico) history.pushState({ sitio }, '', `/${sitio}`);
     $('#ficha-nome').focus({ preventScroll: true });
     await marcar(f, ficar);
   } catch (e) { if (n === pedido) dizer(e.message); }
 }
 async function marcar(f, ficar) {
-  await pronto;
   atual = f;
+  prepararFicha(f);
+  await pronto;
+  if (atual !== f) return;
   pino?.remove();
-  monumentos?.rua(f.linhas);
-  mapa.getSource('selecao').setData(f.linhas ? { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: f.linhas } } : VAZIO);
-  if (!f.linhas) {
+  viagem.ativo(false);
+  if (f.classe === 'historia') { verAno(f.ate ? Math.round((f.ano + f.ate) / 2) : +$('#ano').value < f.ano ? 2026 : +$('#ano').value, !!f.ate); }
+  const tracos = f.tracos?.map((t) => (f.classe === 'metro' ? metros : bus)?.tracos[t]?.ll).filter(Boolean);
+  mostrarFio(f.linhas ? f.linhas.map((pontos) => ({ pontos, cor: cores().selecao })) : tracos?.map((pontos) => ({ pontos, cor: f.cor })));
+  aplicarFiltro();
+  if (tracos?.length) {
+    const t = tracos.flat(), x = t.map((p) => p[0]), y = t.map((p) => p[1]);
+    return ficar || enquadrar([Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]);
+  }
+  if (!f.linhas && f.classe !== 'historia') {
     const el = Object.assign(document.createElement('div'), { className: 'pino' });
     pino = new ml.Marker({ element: el, anchor: 'bottom' }).setLngLat(f.centro).addTo(mapa);
   }
   if (ficar) return;
+  if (f.camara) return mover({ center: f.centro, zoom: f.camara[0] - (estreito.matches ? 0.7 : 0), pitch: f.camara[1], bearing: f.camara[2] });
   const pitch = mapa.getPitch() < 8 ? 0 : 55;
-  if (!f.linhas) return mover({ center: f.centro, zoom: f.tipo === 'Zona' ? 15.4 : 17, pitch });
+  if (!f.linhas) return mover({ center: f.centro, zoom: f.tipo === 'Zona' ? 15.4 : f.classe === 'paragem' || f.classe === 'estacao' ? 17.1 : 17, pitch });
   const bearing = pitch ? aoLongo(f.linhas) : 0;
   const c = mapa.cameraForBounds(f.caixa, { padding: 40, maxZoom: 17.2, bearing, pitch });
   mover({ center: [(f.caixa[0] + f.caixa[2]) / 2, (f.caixa[1] + f.caixa[3]) / 2], zoom: Math.max(13, Math.min(17.2, (c?.zoom ?? 16) - (estreito.matches ? 0 : -0.35))), pitch, bearing });
@@ -126,18 +165,22 @@ function mostrar(f) {
 }
 function largar(historico = true) {
   pedido++;
+  largarSeguido();
+  clearInterval(relogioFicha);
   atual = null;
   mostrar(false);
   document.title = 'Vaivém: o Porto em 3D, visto de cima';
   pino?.remove();
-  monumentos?.rua(null);
+  mostrarFio(null);
+  if (anoAntes !== null) verAno(anoAntes);
+  aplicarFiltro();
+  if (aba === 'ir') viagem.ativo(true);
   q.value = '';
   $('#limpar').hidden = true;
-  mapa?.getSource('selecao')?.setData(VAZIO);
   if (historico && location.pathname !== '/') history.pushState({}, '', '/');
 }
-$('#voltar').onclick = () => { largar(); q.focus({ preventScroll: true }); };
-addEventListener('popstate', () => { const m = location.pathname.match(/^\/((rua|lugar)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
+$('#voltar').onclick = () => { largar(); $('.abas [aria-selected=true]').focus({ preventScroll: true }); };
+addEventListener('popstate', () => { const m = location.pathname.match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro)\/[a-z0-9-]+)$/); m ? ir(m[1], { historico: false }) : largar(false); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ir]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -153,6 +196,7 @@ function desenhar() {
     const li = Object.assign(document.createElement('li'), { id: `r${i}` });
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', i === ativo);
+    if (r.cor) li.style.setProperty('--cor', r.cor), li.classList.add('de-linha');
     li.append(Object.assign(document.createElement('strong'), { textContent: r.nome }), Object.assign(document.createElement('span'), { textContent: [r.tipo, r.freguesias[0]].filter(Boolean).join(', ') }));
     li.onmousedown = (e) => e.preventDefault();
     li.onclick = () => escolher(i);
@@ -201,7 +245,7 @@ document.querySelectorAll('[data-grupo]').forEach((b) => {
       await pronto;
       const l = g ? await buscar(`/api/grupos/${g}`) : [];
       if (grupo !== g) return;
-      mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: l.map((o) => ({ type: 'Feature', properties: { id: o.id, nome: o.nome }, geometry: { type: 'Point', coordinates: o.centro } })) });
+      mapa.getSource('grupo').setData({ type: 'FeatureCollection', features: l.map((o) => ({ type: 'Feature', properties: { sitio: `${o.classe}/${o.id}`, nome: o.nome }, geometry: { type: 'Point', coordinates: o.centro } })) });
       dizer(g ? `${l.length} no mapa. Toca num ponto para saber mais.` : '');
       if (g && mapa.getZoom() > 14.2) mover({ center: [-8.6165, 41.1515], zoom: estreito.matches ? 12.8 : 13.9, pitch: 50 });
     } catch (e) { dizer(e.message); }
@@ -226,34 +270,310 @@ comando('#norte', () => suave({ bearing: 0 }));
 comando('#mais', () => suave({ zoom: mapa.getZoom() + 1 }));
 comando('#menos', () => suave({ zoom: mapa.getZoom() - 1 }));
 comando('#vista', () => suave({ pitch: mapa.getPitch() < 8 ? 60 : 0 }));
-comando('#noite', () => {
-  noite = !noite;
-  document.documentElement.classList.toggle('noite', noite);
-  $('#noite').setAttribute('aria-pressed', noite);
-  const novo = estilos.estilo(estilos.PALETAS[noite ? 'noite' : 'dia']);
-  // Sem relevo por um instante: obriga o terreno já pintado a refazer-se com as cores novas
-  mapa.setTerrain(null);
-  for (const l of novo.layers) for (const [k, v] of Object.entries(l.paint)) mapa.setPaintProperty(l.id, k, v);
-  mapa.setSky(novo.sky);
-  mapa.setTerrain(novo.terrain);
-  mapa.setLight({ ...novo.light, intensity: noite ? 0.2 : 0.26 });
-  monumentos?.luz(noite, estilos.PALETAS[noite ? 'noite' : 'dia'].nevoa);
-  mapa.triggerRepaint();
+comando('#aqui', async () => {
+  try { mover({ center: await aqui(), zoom: 17, pitch: 50 }); } catch (e) { dizer(e.message); }
 });
-comando('#aqui', () => {
-  if (!navigator.geolocation) return dizer('Este browser não sabe dizer onde estás.');
+function aqui() { return new Promise((ok, mal) => {
+  if (!navigator.geolocation) return mal(new Error('Este browser não sabe dizer onde estás.'));
   dizer('À procura da tua posição…');
   navigator.geolocation.getCurrentPosition(
     ({ coords: c }) => {
-      if (c.longitude < -8.78 || c.longitude > -8.48 || c.latitude < 41.09 || c.latitude > 41.23) return dizer('Estás fora da zona do mapa, que só mostra o Porto.');
+      if (c.longitude < -8.78 || c.longitude > -8.44 || c.latitude < 41.07 || c.latitude > 41.27) return mal(new Error('Estás fora da zona do mapa, que só mostra o Porto.'));
       dizer();
-      const el = Object.assign(document.createElement('div'), { className: 'eu' });
-      new ml.Marker({ element: el }).setLngLat([c.longitude, c.latitude]).addTo(mapa);
-      mover({ center: [c.longitude, c.latitude], zoom: 17, pitch: 50 });
+      eu?.remove();
+      eu = new ml.Marker({ element: Object.assign(document.createElement('div'), { className: 'eu' }) }).setLngLat([c.longitude, c.latitude]).addTo(mapa);
+      ok([c.longitude, c.latitude]);
     },
-    (e) => dizer(e.code === 1 ? 'Não deste autorização para ver a tua posição. Podes mudá-lo no cadeado, ao lado do endereço.' : 'Não consegui saber onde estás. Tenta outra vez ao ar livre.'),
+    (e) => mal(new Error(e.code === 1 ? 'Não deste autorização para ver a tua posição. Podes mudá-lo no cadeado, ao lado do endereço.' : 'Não consegui saber onde estás. Tenta outra vez ao ar livre.')),
     { enableHighAccuracy: true, timeout: 12000 },
   );
+}); }
+
+/* ---------- desenhar por cima do mapa ---------- */
+const cores = () => paleta;
+function mostrarFio(l) {
+  monumentos?.fio(l);
+  mapa?.getSource('selecao')?.setData(l?.length ? { type: 'FeatureCollection', features: l.map(({ pontos, cor }) => ({ type: 'Feature', properties: { cor }, geometry: { type: 'LineString', coordinates: pontos.map((p) => p.slice(0, 2)) } })) } : VAZIO);
+}
+function enquadrar([a, b, c, d]) {
+  const pitch = mapa.getPitch() < 8 ? 0 : 45, bearing = mapa.getBearing(), v = mapa.cameraForBounds([a, b, c, d], { padding: 30, maxZoom: 16.6, bearing, pitch });
+  mover({ center: [(a + c) / 2, (b + d) / 2], zoom: Math.max(11.8, Math.min(16.6, (v?.zoom ?? 14) - 0.15)), pitch, bearing, duration: 1600 });
+}
+
+/* ---------- autocarros ---------- */
+async function ligarAutocarros() {
+  try {
+    const m = await import('/js/autocarros.js');
+    rede = await buscar('/api/rede?v=2');
+    bus = m.autocarros(monumentos, mapa, rede, { movel: estreito.matches, calmo });
+    window.__bus = bus;
+    verTransportes();
+    mapa.getSource('paragens').setData({ type: 'FeatureCollection', features: rede.paragens.map(([id, nome, lng, lat]) => ({ type: 'Feature', properties: { sitio: `paragem/${id}`, nome }, geometry: { type: 'Point', coordinates: [lng, lat] } })) });
+    aplicarFiltro();
+    await lerAutocarros();
+    setInterval(() => { const e = $('#neste-momento'), a = e && atual?.classe === 'autocarro' && bus.agora(atual.id); if (e) e.textContent = !a ? '' : a.parado ? `Agora, por estimativa: parado em ${a.paragem}` : a.a < 15 ? `Agora, por estimativa: a chegar a ${a.paragem}` : `Agora, por estimativa: a ${a.a < 1000 ? `${Math.round(a.a / 10) * 10} m` : `${(a.a / 1000).toFixed(1).replace('.', ',')} km`} de ${a.paragem}`; }, 500);
+    clearInterval(relogioBus);
+    relogioBus = setInterval(() => { if (!document.hidden) lerAutocarros(); }, 15_000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) lerAutocarros(); });
+  } catch (e) { $('#frota-estado').textContent = e.message; }
+}
+async function ligarMetro() {
+  const estado = $('#metro-estado');
+  try {
+    const m = await import('/js/metros.js');
+    redeDoMetro = await buscar('/api/metro');
+    metros = m.metros(monumentos, mapa, redeDoMetro, { movel: estreito.matches, calmo });
+    window.__metros = metros;
+    verTransportes();
+    mapa.getSource('metro').setData(metros.desenho);
+    mapa.getSource('estacoes').setData({ type: 'FeatureCollection', features: redeDoMetro.estacoes.map(([id, nome, lng, lat]) => ({ type: 'Feature', properties: { sitio: `estacao/${id}`, nome }, geometry: { type: 'Point', coordinates: [lng, lat] } })) });
+    aplicarFiltro();
+    const contar = () => { const n = metros.quantos(); estado.textContent = `${n ? `${n} metros em viagem a esta hora` : 'A esta hora não há metros em viagem'}, segundo o horário. As posições são estimadas: o Metro do Porto não as publica.${redeDoMetro.certo ? '' : ' O horário publicado já acabou, por isso uso o último.'}`; };
+    contar();
+    setInterval(contar, 30_000);
+    if (atual?.classe === 'metro') marcar(atual, false);
+  } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; }
+}
+function abrirMetro(id) {
+  const n = ++pedido;
+  largarSeguido(); clearInterval(relogioFicha); fechar(); dizer();
+  const f = metros.ficha(id);
+  if (!f) return;
+  atual = { classe: 'comboio', id, linha: f.linha.id };
+  viagem.ativo(false); pino?.remove();
+  metros.escolher(id);
+  mostrarFio([{ pontos: metros.traco(id), cor: f.linha.cor }]);
+  aplicarFiltro();
+  const desenhar = async () => {
+    const g = metros.ficha(id), { cartaoMetro } = await import('/js/fichas.js');
+    if (n !== pedido) return;
+    if (!g) { dizer('Este metro chegou ao fim da linha.'); return largar(); }
+    const foco = document.activeElement?.id === 'seguir';
+    $('#ficha-corpo').replaceChildren(cartaoMetro(g, seguido === id, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }));
+    if (foco) $('#seguir').focus();
+  };
+  desenhar().then(() => {
+    if (n !== pedido) return;
+    mostrar(true);
+    document.title = `Metro ${f.linha.nome} para ${f.destino} | Vaivém`;
+    $('#ficha-nome').focus({ preventScroll: true });
+    relogioFicha = setInterval(() => { if (!document.hidden) desenhar(); }, 10_000);
+  });
+}
+async function lerTransito() {
+  try {
+    const t = await buscar('/api/transito'), e = $('#transito-estado'), n = t.zonas.length * 50;
+    mapa.getSource('transito')?.setData({ type: 'FeatureCollection', features: t.zonas.map((z) => ({ type: 'Feature', properties: { nivel: z.nivel, autocarros: z.autocarros, kmh: z.kmh }, geometry: { type: 'LineString', coordinates: z.pontos } })) });
+    e.textContent = !t.pronto ? 'A medir o trânsito pelo andamento dos autocarros. Demora um ou dois minutos.' : `${n ? `${n < 1000 ? `${n} m` : `${(n / 1000).toFixed(1).replace('.', ',')} km`} de ruas mais lentas do que é normal a esta hora.` : 'Nenhuma rua mais lenta do que é normal a esta hora.'} Medido em ${String(t.km).replace('.', ',')} km por onde passaram autocarros nos últimos 15 minutos.`;
+  } catch { /* fica a última leitura */ }
+}
+async function lerAutocarros() {
+  const estado = $('#frota-estado');
+  try {
+    const r = await buscar('/api/autocarros');
+    bus.atualizar(r.veiculos);
+    lerTransito();
+    const conta = new Map();
+    for (const v of r.veiculos) conta.set(v[1], (conta.get(v[1]) ?? 0) + 1);
+    document.querySelectorAll('#linhas [data-linha]').forEach((a) => a.classList.toggle('parada', !conta.has(a.dataset.linha)));
+    const n = r.veiculos.length;
+    estado.textContent = (n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} na rua agora, em ${conta.size} linhas.` : 'Agora não há autocarros na rua.') + (r.atrasada ? ' A fonte está a falhar: estas posições podem ter alguns minutos.' : '');
+    if (atual?.classe === 'linha') naRua(atual.id);
+    if (seguido && !bus.frota.has(seguido) && !metros?.tem(seguido)) { dizer('Este autocarro deixou de enviar a posição.'); largar(); }
+  } catch (e) { estado.textContent = e.message; }
+}
+const naRua = (id) => { const e = $('#na-rua'); if (!e || !bus) return; const n = [...bus.frota.values()].filter((b) => b.linha.id === id).length; e.textContent = n ? `, ${n} na rua agora` : ', nenhum na rua agora'; };
+async function abrirAutocarro(id) {
+  const n = ++pedido;
+  largarSeguido(); clearInterval(relogioFicha); fechar(); dizer();
+  const b = bus.frota.get(id);
+  atual = { classe: 'autocarro', id };
+  viagem.ativo(false); pino?.remove();
+  bus.escolher(id);
+  mostrarFio(b.t ? [{ pontos: b.t.ll, cor: b.linha.cor }] : null);
+  aplicarFiltro();
+  const desenhar = async () => {
+    try {
+      const f = await buscar(`/api/autocarros/${id}`);
+      if (n !== pedido) return;
+      const { cartaoAutocarro } = await import('/js/fichas.js');
+      const aSeguir = seguido === id;
+      $('#ficha-corpo').replaceChildren(cartaoAutocarro(f, aSeguir, () => { seguido === id ? largarSeguido() : seguir(id); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }));
+      return true;
+    } catch (e) { if (n === pedido) dizer(e.message); }
+  };
+  if (!await desenhar()) return;
+  mostrar(true);
+  document.title = `Linha ${b.linha.nome} em direto | Vaivém`;
+  $('#ficha-nome').focus({ preventScroll: true });
+  relogioFicha = setInterval(() => { if (!document.hidden) desenhar(); }, 15_000);
+}
+function seguir(id) {
+  const quem = metros?.tem(id) ? metros : bus, p = quem.onde(id);
+  if (!p) return;
+  seguido = id;
+  // A câmara vai atrás do autocarro, virada para onde ele vai, para as casas não o taparem
+  let vira = true;
+  mover({ center: p, zoom: Math.max(18.5, mapa.getZoom()), pitch: 60, bearing: quem.rumo(id) ?? mapa.getBearing(), duration: 1400 });
+  mapa.once('rotatestart', (e) => { if (e.originalEvent) vira = false; });
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const passo = () => {
+    if (seguido !== id) return;
+    const q = quem.onde(id), r = quem.rumo(id);
+    if (q && !mapa.isMoving()) {
+      const agora = mapa.getBearing(), falta = r === null ? 0 : ((((r - agora) % 360) + 540) % 360) - 180;
+      mapa.jumpTo(vira && !calmo && Math.abs(falta) > 0.3 ? { center: q, bearing: agora + falta * 0.025 } : { center: q });
+    }
+    requestAnimationFrame(passo);
+  };
+  setTimeout(passo, 1500);
+}
+function largarSeguido() { if (seguido) { seguido = null; const b = $('#seguir'); if (b) b.textContent = 'Seguir no mapa'; } if (atual?.classe !== 'autocarro') bus?.escolher(null); if (atual?.classe !== 'comboio') metros?.escolher(null); }
+// Ao recuar no tempo, os transportes de hoje saem do mapa
+function verTransportes() {
+  const hoje = +$('#ano').value >= 2026, v = (id) => hoje && $(id).checked, camadas = (l, sim) => { for (const c of l) if (mapa?.getLayer(c)) mapa.setLayoutProperty(c, 'visibility', sim ? 'visible' : 'none'); };
+  bus?.ver(v('#ver-autocarros'));
+  metros?.ver(v('#ver-metro'));
+  camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
+  camadas(['transito'], v('#ver-transito'));
+  camadas(['paragens', 'paragens-nomes'], hoje);
+}
+for (const id of ['#ver-transito', '#ver-metro', '#ver-autocarros']) $(id).onchange = verTransportes;
+
+/* ---------- fichas ---------- */
+function prepararFicha(f) {
+  clearInterval(relogioFicha);
+  bus?.escolher(null); metros?.escolher(null);
+  acertarGuardar(); acertarAvisar();
+  if (f.classe === 'linha') { naRua(f.id); atrasoDaLinha(f.id); }
+  if (f.classe === 'paragem' || f.classe === 'estacao') relogioFicha = setInterval(async () => {
+    if (document.hidden) return;
+    try { const n = await buscar(`/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
+  }, 20_000);
+}
+const acertarGuardar = () => document.querySelectorAll('[data-guardar]').forEach((b) => { const t = favoritos.tem(b.dataset.guardar); b.setAttribute('aria-pressed', t); b.querySelector('span').textContent = t ? 'Guardado' : 'Guardar'; });
+$('#ficha').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-guardar]'), l = e.target.closest('[data-levar]');
+  if (g && atual) dizer(favoritos.trocar({ sitio: g.dataset.guardar, nome: atual.nome, tipo: atual.tipo, centro: atual.centro, cor: atual.cor }) ? 'Guardado nos favoritos, neste browser.' : 'Saiu dos favoritos.');
+  const v = e.target.closest('[data-avisar]');
+  if (v && atual) abrirAvisar(v);
+  if (l) { const p = { nome: l.dataset.nome, centro: l.dataset.levar.split(',').map(Number) }; largar(); abrirAba('ir'); viagem.por('para', p); $('#de').focus(); }
+});
+
+/* ---------- avisos de chegada ---------- */
+const avisar = criarAvisos({ buscar, dizer, abrir: (sitio) => ir(sitio) });
+window.__avisos = avisar;
+function abrirAvisar(b) {
+  const aberto = $('.avisar');
+  if (aberto) { aberto.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const daLinha = atual.classe === 'linha' || atual.classe === 'metro', linhas = [...document.querySelectorAll('#ficha-corpo .placas a')].map((a) => ({ id: a.dataset.ir.split('/')[1], nome: a.textContent.trim(), percurso: a.getAttribute('aria-label').split(', ').slice(1).join(', ') }));
+  // Numa linha é preciso dizer em que paragem; a última de cada sentido não conta
+  const sitios = daLinha ? [...document.querySelectorAll('#ficha-corpo .percurso-linha')].flatMap((ol) => { const para = [...ol.querySelectorAll('a')], fim = para.at(-1)?.textContent; return para.slice(0, -1).map((a) => ({ sitio: a.dataset.ir, nome: a.textContent, rotulo: `${a.textContent} (para ${fim})` })); }) : [{ sitio: `${atual.classe}/${atual.id}`, nome: atual.nome }];
+  const f = avisar.formulario({ sitios, linhas, linha: daLinha ? { id: atual.id, nome: $('#ficha-nome .placa').textContent } : null }, () => { f.remove(); b.setAttribute('aria-expanded', 'false'); b.focus(); });
+  b.closest('.acoes').after(f);
+  b.setAttribute('aria-expanded', 'true');
+  f.querySelector('select, input').focus();
+}
+function acertarAvisar() {
+  const b = $('[data-avisar]');
+  if (!b || !atual) return;
+  const n = (atual.classe === 'linha' || atual.classe === 'metro' ? avisar.daLinha(atual.id) : avisar.em(`${atual.classe}/${atual.id}`)).length;
+  b.classList.toggle('com', n > 0);
+  b.querySelector('span').textContent = n ? `Avisar (${n})` : 'Avisar';
+}
+
+/* ---------- linhas mais atrasadas ---------- */
+let lerAtrasos;
+async function abrirAtrasos() {
+  lerAtrasos ??= (await import('/js/atrasos.js')).painelAtrasos($('#atrasos'), $('#atrasos-dia'), buscar);
+  lerAtrasos();
+}
+async function atrasoDaLinha(id) {
+  const s = $('#atraso-linha');
+  try {
+    const { horas } = await buscar(`/api/atrasos?linha=${id}`);
+    if (!s?.isConnected || horas.every((v) => v === null)) return;
+    s.lastElementChild.replaceChildren((await import('/js/atrasos.js')).barras(horas));
+    s.hidden = false;
+  } catch { /* a ficha vale sem o gráfico */ }
+}
+
+/* ---------- favoritos e filtro ---------- */
+function aplicarFiltro() {
+  if (!mapa?.getLayer('paragens')) return;
+  const l = favoritos.todos(), so = soFav, linhas = new Set(l.filter((f) => f.sitio.startsWith('linha/')).map((f) => f.sitio.slice(6))), guardados = l.map((f) => f.sitio);
+  const linha = atual?.classe === 'linha' ? atual.id : null;
+  const doMetro = new Set(l.filter((f) => f.sitio.startsWith('metro/')).map((f) => f.sitio.slice(6))), umaLinha = atual?.classe === 'metro' ? atual.id : atual?.classe === 'comboio' ? atual.linha : null;
+  metros?.filtrar(umaLinha ? new Set([umaLinha]) : linha || atual?.classe === 'autocarro' ? new Set() : so ? doMetro : null);
+  const verLinhas = umaLinha ? [umaLinha === 'bexp' ? 'b' : umaLinha] : so ? [...doMetro].map((x) => (x === 'bexp' ? 'b' : x)) : null, daCor = verLinhas ? ['in', ['get', 'linha'], ['literal', verLinhas]] : true;
+  mapa.setFilter('metro', ['all', ['!', ['get', 'tunel']], ['any', ['!', ['get', 'ponte']], ['<', ['zoom'], 13]], daCor]);
+  mapa.setFilter('metro-tunel', ['all', ['get', 'tunel'], daCor]);
+  const estacoesDe = verLinhas && redeDoMetro ? redeDoMetro.estacoes.filter((x) => x[4].some((y) => verLinhas.includes(y))).map((x) => `estacao/${x[0]}`) : null;
+  for (const c of ['estacoes', 'estacoes-nomes']) mapa.setFilter(c, estacoesDe ? ['in', ['get', 'sitio'], ['literal', estacoesDe]] : null);
+  bus?.filtrar(umaLinha ? new Set() : linha ? new Set([linha]) : atual?.classe === 'autocarro' ? new Set([bus.frota.get(atual.id)?.linha.id]) : so ? linhas : null);
+  const daLinha = linha && rede ? rede.paragens.filter((p) => p[4].includes(linha)).map((p) => `paragem/${p[0]}`) : null;
+  mapa.setFilter('paragens', ['in', ['get', 'sitio'], ['literal', daLinha ?? guardados]]);
+  if (!daLinha && !so) mapa.setFilter('paragens', null);
+  mapa.setLayerZoomRange('paragens', daLinha ? 12.5 : so ? 10 : 15, 24);
+  mapa.setLayerZoomRange('paragens-nomes', daLinha ? 15 : 16.4, 24);
+  mapa.setFilter('paragens-nomes', daLinha ? ['in', ['get', 'sitio'], ['literal', daLinha]] : so ? ['literal', false] : null);
+  mapa.setFilter('historia', so ? ['literal', false] : ['get', 'existe']);
+  for (const c of ['grupo', 'grupo-nomes']) mapa.setLayoutProperty(c, 'visibility', so ? 'none' : 'visible');
+  mapa.getSource('favoritos').setData({ type: 'FeatureCollection', features: l.filter((f) => f.centro && !/^(linha|metro)\//.test(f.sitio)).map((f) => ({ type: 'Feature', properties: { sitio: f.sitio, nome: f.nome }, geometry: { type: 'Point', coordinates: f.centro } })) });
+}
+async function listarFavoritos() {
+  const { listaFavoritos, listaAvisos } = await import('/js/fichas.js');
+  const a = avisar.todos();
+  $('#lista-avisos').replaceChildren(...(a.length ? [Object.assign(document.createElement('h2'), { textContent: 'Avisos de chegada' }), listaAvisos(a, descrever, (x) => { avisar.tirar(x.id); dizer('Aviso tirado.'); })] : []));
+  $('#lista-favoritos').replaceChildren(listaFavoritos(favoritos.todos(), (f) => { favoritos.trocar(f); dizer(`${f.nome} saiu dos favoritos.`); }));
+}
+avisar.mudou(() => { acertarAvisar(); listarFavoritos(); });
+favoritos.mudou(() => { acertarGuardar(); listarFavoritos(); aplicarFiltro(); });
+$('#so-favoritos').onchange = async (e) => {
+  soFav = e.target.checked;
+  await pronto;
+  aplicarFiltro();
+  document.documentElement.classList.toggle('so-fav', soFav);
+  const l = favoritos.todos();
+  dizer(!soFav ? '' : !l.length ? 'Ainda não tens favoritos, por isso o mapa fica limpo.' : l.some((f) => /^(linha|metro)\//.test(f.sitio)) ? 'Só os teus sítios e as tuas linhas.' : 'Só os teus sítios. Guarda uma linha para a veres a andar.');
+};
+
+/* ---------- história ---------- */
+async function ligarHistoria() { historia = await buscar('/api/historia'); verAno(+$('#ano').value); }
+function verAno(y, emprestado = false) {
+  if (emprestado) anoAntes ??= +$('#ano').value; else anoAntes = null;
+  $('#ano').value = y;
+  $('#ano-valor').textContent = y >= 2026 ? 'Hoje' : y;
+  const existe = (h) => y >= h.ano && !(h.ate && y >= h.ate);
+  document.querySelectorAll('.eras li').forEach((li) => li.classList.toggle('falta', !existe({ ano: +li.dataset.ano, ate: +li.dataset.ate || 0 })));
+  const e = $('#epoca');
+  e.hidden = y >= 2026;
+  $('#epoca-ano').textContent = y;
+  verTransportes();
+  if (!historia.length || !monumentos) return;
+  monumentos.ano(y, historia);
+  const h = historia.filter(existe).at(-1);
+  $('#ano-nota').textContent = y >= 2026 ? 'Puxa para trás e vê o que ainda não existia.' : h ? `O mais recente nesta altura: ${h.nome}.` : 'Ainda não existia nenhum destes monumentos.';
+  mapa.getSource('historia').setData({ type: 'FeatureCollection', features: historia.map((o) => ({ type: 'Feature', properties: { sitio: `historia/${o.id}`, nome: o.nome, existe: existe(o) }, geometry: { type: 'Point', coordinates: o.centro } })) });
+}
+$('#ano').oninput = (e) => verAno(+e.target.value);
+$('#epoca button').onclick = () => { anoAntes = null; verAno(2026); };
+
+/* ---------- separadores ---------- */
+const abas = [...document.querySelectorAll('[role="tab"]')];
+function abrirAba(id, foco) {
+  if (aba === 'ir' && id !== 'ir') viagem.ativo(false);
+  aba = id;
+  for (const t of abas) { const eu = t.id === `aba-${id}`; t.setAttribute('aria-selected', eu); t.tabIndex = eu ? 0 : -1; $(`#folha-${t.id.slice(4)}`).hidden = !eu; if (eu && foco) t.focus(); }
+  $('#corpo').scrollTop = 0;
+  if (id === 'ir' && !atual) viagem.ativo(true);
+  if (id === 'favoritos') listarFavoritos();
+  if (id === 'autocarros') abrirAtrasos();
+  dizer();
+}
+abas.forEach((t, i) => {
+  t.onclick = () => abrirAba(t.id.slice(4));
+  t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abrirAba(abas[(i + d + abas.length) % abas.length].id.slice(4), true); } };
 });
 
 if (caixaMapa.dataset.ficha) buscar(`/ficha/${caixaMapa.dataset.ficha}`).then((f) => marcar(f, false)).catch((e) => dizer(e.message));

@@ -1,7 +1,7 @@
 {
   "name": "vaivem",
   "version": "0.1.0",
-  "description": "Vaivém: o Porto em 3D visto de cima, com pesquisa de ruas e lugares",
+  "description": "Vaivém: o Porto em 3D visto de cima, com os autocarros da STCP em direto",
   "private": true,
   "type": "module",
   "main": "src/server.js",
@@ -29,6 +29,7 @@
     "esbuild": "^0.28.2",
     "maplibre-gl": "^6.23.1",
     "pbf": "^5.2.1",
+    "straight-skeleton": "^3.0.0",
     "three": "^0.188.0"
   }
 }

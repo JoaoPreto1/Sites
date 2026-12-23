@@ -1,6 +1,11 @@
 import { cabeca, esc } from '../seo/cabeca.js';
 import { voos } from '../data/voos.js';
+import { tinta } from '../../public/js/cor.js';
 import { recolhido } from '../data/porto.js';
+import { historia } from '../data/historia.js';
+import { linhas, origem } from '../data/stcp.js';
+import { linhas as linhasMetro, origem as origemMetro } from '../data/metro.js';
+import { altura as alturaDoSol, PORTO } from '../../public/js/sol.js';
 
 const i = (d, extra = '') => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 
@@ -13,33 +18,83 @@ export const GRUPO_ICONES = [
   ['mercados', 'Mercados', '<path d="M4 9h16l-1.5 11h-13zM8.5 9 12 3.5 15.5 9"/>'],
 ];
 
+const ABAS = [
+  ['explorar', 'Explorar', '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
+  ['autocarros', 'Transportes', '<rect x="5" y="4" width="14" height="13.5" rx="2.5"/><path d="M5 11.500h14M8 20v-2.500M16 20v-2.500M8.3 14.500h.01M15.7 14.500h.01"/>'],
+  ['ir', 'Ir', '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'],
+  ['historia', 'História', '<path d="M6 21V9l3-5 3 5v12M12 21V12h6v9M4 21h16M9 12.500v2"/>'],
+  ['favoritos', 'Favoritos', '<path d="m12 3.5 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6-4.4-4.2 6-.8z"/>'],
+];
+
 const metrosTexto = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`);
 
+const placa = (l) => `<b class="placa" style="--cor:${l.cor};--letra:${tinta(l.cor)}">${esc(l.nome)}</b>`;
+const acoes = (f, ir = true, avisar = false) => `<div class="acoes"><button type="button" data-guardar="${f.classe}/${esc(f.id)}" aria-pressed="false">${i('<path d="m12 3.5 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.8l6-.8z"/>')}<span>Guardar</span></button>${avisar ? `<button type="button" data-avisar aria-expanded="false">${i('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M12 5V3"/>')}<span>Avisar</span></button>` : ''}${ir ? `<button type="button" data-levar="${f.centro.join()}" data-nome="${esc(f.nome)}">${i('<path d="M5 20c0-7 4-9 13-9M14 6.5l4.5 4.5L14 15.5"/>')}<span>Ir até aqui</span></button>` : ''}</div>`;
+
+export const passagensHtml = (p, que = 'autocarro') => p.passagens?.length
+  ? `<ul class="passagens">${p.passagens.map((x) => `<li${x.direto ? ' class="direto"' : ''}>${placa(x)}<span>${esc(x.destino)}${x.direto ? '<small>Em direto</small>' : `<small>Horário, ${x.hora}</small>`}</span><strong>${x.min < 1 ? 'a chegar' : `${x.min} min`}</strong></li>`).join('')}</ul>`
+  : `<p class="vazio">Não passa nenhum ${que} na próxima hora e meia.</p>`;
+
+function fichaTransporte(f) {
+  if (f.classe === 'paragem') return `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
+<p class="tipo">Paragem ${esc(f.codigo)}</p>
+<p class="onde">${f.destinos.length ? `Para ${esc(f.destinos.join(', '))}` : 'Fim de linha'}</p>
+${acoes(f, true, true)}
+<h3>A seguir</h3><div id="passagens" data-paragem="${f.id}">${passagensHtml(f)}</div>
+<p class="nota">${f.outroHorario ? 'Hoje a STCP anda com um horário diferente do que publicou. Confia no que diz "Em direto". ' : ''}As horas em direto são calculadas pelo Vaivém, a partir da posição de cada autocarro.</p>
+<h3>Linhas que param aqui</h3><div class="placas">${f.linhas.map((l) => `<a href="/linha/${l.id}" data-ir="linha/${l.id}" aria-label="Linha ${esc(l.nome)}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>
+${f.iguais.length ? `<h3>Com o mesmo nome</h3><ul class="linhas">${f.iguais.map((o) => `<li><a href="/paragem/${o.id}" data-ir="paragem/${o.id}"><span>${o.para.length ? `Para ${esc(o.para.join(', '))}` : 'Fim de linha'}</span><small>a ${metrosTexto(o.a)}</small></a></li>`).join('')}</ul>` : ''}`;
+  if (f.classe === 'estacao') return `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
+<p class="tipo">Estação de metro</p>
+${acoes(f, true, true)}
+<h3>A seguir</h3><div id="passagens">${passagensHtml(f, 'metro')}</div>
+<p class="nota">${f.certo ? '' : 'O horário publicado já acabou: estas horas são as do último. '}Horas do horário oficial. O Metro do Porto não publica atrasos.</p>
+<h3>Linhas que param aqui</h3><div class="placas">${f.linhas.map((l) => `<a href="/metro/${l.id}" data-ir="metro/${l.id}" aria-label="${l.expresso ? 'Linha B expresso' : `Linha ${esc(l.nome)}`}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>`;
+  const metro = f.classe === 'metro', paragem = metro ? 'estacao' : 'paragem';
+  return `<h2 id="ficha-nome" tabindex="-1">${placa({ cor: f.cor, nome: f.curto })} ${esc(f.percurso)}</h2>
+<p class="tipo">${esc(f.tipo)}<span id="na-rua"></span></p>
+${acoes(f, false, true)}
+${metro ? '' : `<section id="atraso-linha" data-linha="${f.id}" hidden><h3>Tempo a mais, por hora</h3><div></div></section>`}
+${f.sentidos.map((s) => `<h3>Para ${esc(s.destino)}</h3><p class="onde">${s.partidas.length ? `Próximas partidas: ${s.partidas.join(', ')}` : 'Hoje já não há mais partidas.'}</p><details><summary>${s.paragens.length} ${metro ? 'estações' : 'paragens'}</summary><ol class="percurso-linha" style="--cor:${f.cor}">${s.paragens.map((p) => `<li><a href="/${paragem}/${p.id}" data-ir="${paragem}/${p.id}">${esc(p.nome)}</a></li>`).join('')}</ol></details>`).join('')}`;
+}
+const fichaHistoria = (f) => `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
+<p class="tipo">${esc(f.tipo)}, ${esc(f.quando[0].toLowerCase() + f.quando.slice(1))}</p>
+${acoes(f, !f.ate)}
+<p class="conto">${esc(f.texto)}</p>
+<ol class="passos">${f.passos.map(([q, t]) => `<li><strong>${esc(q)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>
+<p class="nota"><a href="${f.fonte}" rel="noopener">${/wikipedia/.test(f.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>`;
+
 export function fichaHtml(f) {
+  if (['paragem', 'linha', 'estacao', 'metro'].includes(f.classe)) return fichaTransporte(f);
+  if (f.classe === 'historia') return fichaHistoria(f);
   const ligar = (o) => `<li><a href="/${o.classe}/${o.id}" data-ir="${o.classe}/${o.id}"><span>${esc(o.nome)}</span>${o.a != null ? `<small>${o.a < 15 ? 'mesmo aqui' : `a ${metrosTexto(o.a)}`}</small>` : ''}</a></li>`;
   const onde = f.freguesias.length > 1 ? `Passa por ${f.freguesias.length} freguesias: ${f.freguesias.join('; ')}` : f.freguesias[0] || 'Porto';
   return `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
 <p class="tipo">${esc(f.tipo)}${f.metros ? `, cerca de ${metrosTexto(Math.round(f.metros / 10) * 10)}` : ''}</p>
 <p class="onde">${esc(onde)}</p>
+${acoes(f)}
+${f.historia ? `<h3>História</h3><ul class="linhas"><li><a href="/historia/${f.historia.id}" data-ir="historia/${f.historia.id}"><span>${esc(f.historia.nome)}</span><small>${esc(f.historia.quando)}</small></a></li></ul>` : ''}
 ${f.rua ? `<h3>Na rua</h3><ul class="linhas">${ligar(f.rua)}</ul>` : ''}
 ${f.cruza?.length ? `<h3>Cruza com</h3><ul class="linhas">${f.cruza.map(ligar).join('')}</ul>` : ''}
 ${f.perto.length ? `<h3>Ali perto</h3><ul class="linhas">${f.perto.map(ligar).join('')}</ul>` : ''}`;
 }
 
 export function pagina({ ficha, caminho }) {
-  const titulo = ficha ? `${ficha.nome}, Porto: vê no mapa 3D | Vaivém` : 'Vaivém: o Porto em 3D, visto de cima';
+  const titulo = ficha ? { metro: `${ficha.nome}: horário e mapa 3D | Vaivém`, estacao: `Metro ${ficha.nome}: próximos metros | Vaivém`, linha: `${ficha.nome} da STCP em direto | Vaivém`, paragem: `Paragem ${ficha.nome} (${ficha.codigo}): próximos autocarros | Vaivém`, historia: `${ficha.nome}: história e modelo 3D | Vaivém` }[ficha.classe] ?? `${ficha.nome}, Porto: vê no mapa 3D | Vaivém` : 'Vaivém: o Porto em 3D, visto de cima';
   const descricao = ficha
-    ? `${ficha.nome} (${ficha.tipo.toLowerCase()}) no mapa 3D do Porto, com relevo, edifícios em altura, ruas que cruza e o que há por perto.`
-    : 'Mapa interativo do Porto em 3D: relevo, edifícios em altura, pontes sobre o Douro e pesquisa de todas as ruas, estações, jardins e monumentos.';
+    ? { metro: `${ficha.nome} do Porto, ${ficha.percurso}: estações, próximas partidas e posição estimada pelo horário, num mapa 3D.`, estacao: `Próximos metros na estação ${ficha.nome} do Metro do Porto, pelo horário oficial, num mapa 3D da cidade.`, linha: `${ficha.nome} da STCP, ${ficha.percurso}: onde andam os autocarros agora, paragens e próximas partidas, num mapa 3D do Porto.`, paragem: `Próximos autocarros na paragem ${ficha.nome} (${ficha.codigo}), em direto e pelo horário da STCP.`, historia: `${ficha.nome}: a história e o modelo 3D, no mapa do Porto. ${(ficha.texto ?? '').split('. ')[0]}.` }[ficha.classe] ?? `${ficha.nome} (${ficha.tipo.toLowerCase()}) no mapa 3D do Porto, com relevo, edifícios em altura, ruas que cruza e o que há por perto.`
+    : 'O Porto em 3D com os autocarros da STCP em direto, o metro pelo horário, avisos de chegada, percursos a pé e a história dos monumentos.';
   const dados = ficha
-    ? { '@context': 'https://schema.org', '@type': 'Place', name: ficha.nome, address: { '@type': 'PostalAddress', addressLocality: 'Porto', addressCountry: 'PT' }, geo: { '@type': 'GeoCoordinates', latitude: ficha.centro[1], longitude: ficha.centro[0] } }
+    ? { '@context': 'https://schema.org', '@type': 'Place', name: ficha.classe === 'linha' ? `${ficha.nome} da STCP` : ficha.nome, address: { '@type': 'PostalAddress', addressLocality: 'Porto', addressCountry: 'PT' }, geo: { '@type': 'GeoCoordinates', latitude: ficha.centro[1], longitude: ficha.centro[0] } }
     : { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Vaivém', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'pt-PT', description: descricao, areaServed: { '@type': 'City', name: 'Porto' } };
+  // De noite no Porto, a página já chega escura
+  const escuro = alturaDoSol(Date.now(), ...PORTO) < -4, capa = escuro ? 'porto-noite' : 'porto';
   return `<!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT"${escuro ? ' class="noite"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e4e8ea">
+<meta name="theme-color" content="${escuro ? '#1e262e' : '#e4e8ea'}">
 ${cabeca({ titulo, descricao, caminho, dados })}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -50,13 +105,13 @@ ${cabeca({ titulo, descricao, caminho, dados })}
 <a class="saltar" href="#q">Saltar para a pesquisa</a>
 <main>
 <h1 class="so-leitor">${esc(ficha ? `${ficha.nome}, no mapa 3D do Porto` : 'Vaivém, o Porto em 3D visto de cima')}</h1>
-<div id="mapa" role="region" aria-label="Mapa 3D do Porto" data-voos="${esc(JSON.stringify(voos))}"${ficha ? ` data-ficha="${esc(`${ficha.classe}/${ficha.id}`)}"` : ''}>${ficha ? '' : '<picture><source media="(max-width: 760px)" srcset="/img/porto-824.webp" width="824" height="1720"><img class="capa" src="/img/porto-1440.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>'}<p class="espera" id="espera" role="status">${ficha ? 'A levantar a cidade…' : ''}</p></div>
+<div id="mapa" role="region" aria-label="Mapa 3D do Porto" data-voos="${esc(JSON.stringify(voos))}"${ficha ? ` data-ficha="${esc(`${ficha.classe}/${ficha.id}`)}"` : ''}>${ficha ? '' : `<picture><source media="(max-width: 760px)" srcset="/img/${capa}-824.webp" width="824" height="1720"><img class="capa" src="/img/${capa}-1440.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>`}<p class="espera" id="espera" role="status">${ficha ? 'A levantar a cidade…' : ''}</p></div>
 
 <section class="painel" aria-label="Pesquisa e lugares">
   <form class="procura" role="search" action="/" autocomplete="off">
-    <label class="so-leitor" for="q">Procurar rua ou lugar no Porto</label>
+    <label class="so-leitor" for="q">Procurar rua, lugar, paragem ou linha no Porto</label>
     ${i('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')}
-    <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Rua, praça, estação…" role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
+    <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Rua, sítio, paragem ou linha" role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list">
     <button type="button" id="limpar" aria-label="Limpar pesquisa" hidden>${i('<path d="m6 6 12 12M18 6 6 18"/>')}</button>
   </form>
   <ul id="resultados" role="listbox" aria-label="Resultados" hidden></ul>
@@ -67,23 +122,76 @@ ${cabeca({ titulo, descricao, caminho, dados })}
       <div id="ficha-corpo">${ficha ? fichaHtml(ficha) : ''}</div>
     </div>
     <div id="inicio"${ficha ? ' hidden' : ''}>
-      <h2>Mostrar no mapa</h2>
-      <div class="grupos">${GRUPO_ICONES.map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>
-      <div class="tit"><h2>Voar até</h2><button type="button" id="passeio" class="passeio">Passeio por todos</button></div>
-      <ol class="voos">${voos.map((v, n) => `<li><button type="button" data-voo="${n}"><strong>${esc(v.nome)}</strong><span>${esc(v.nota)}</span></button></li>`).join('')}</ol>
-      <p class="fontes">Ruas e lugares: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, recolhidos a ${recolhido.split('-').reverse().join('/')}. Toca em qualquer rua do mapa para saberes o nome.</p>
+      <div class="abas" role="tablist" aria-label="O que queres ver">
+        ${ABAS.map(([id, nome, d], n) => `<button type="button" role="tab" id="aba-${id}" aria-controls="folha-${id}" aria-selected="${n === 0}"${n ? ' tabindex="-1"' : ''}>${i(d)}<span>${nome}</span></button>`).join('')}
+      </div>
+      <div class="folha" role="tabpanel" id="folha-explorar" aria-labelledby="aba-explorar">
+        <div class="grupos">${GRUPO_ICONES.map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>
+        <div class="tit"><h2>Voar até</h2><button type="button" id="passeio" class="passeio">Passeio por todos</button></div>
+        <ol class="voos">${voos.map((v, n) => `<li><button type="button" data-voo="${n}"><strong>${esc(v.nome)}</strong><span>${esc(v.nota)}</span></button></li>`).join('')}</ol>
+        <p class="fontes">Ruas e lugares: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, recolhidos a ${recolhido.split('-').reverse().join('/')}. Toca em qualquer rua do mapa para saberes o nome.</p>
+      </div>
+      <div class="folha" role="tabpanel" id="folha-autocarros" aria-labelledby="aba-autocarros" hidden>
+        <p class="estado" id="frota-estado" role="status">A ligar aos autocarros…</p>
+        <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros no mapa</span></label>
+        <label class="troca"><input type="checkbox" id="ver-metro" checked><span>Mostrar metro no mapa</span></label>
+        <label class="troca"><input type="checkbox" id="ver-transito" checked><span>Mostrar trânsito</span></label>
+        <p class="legenda"><i class="lento"></i>Lento <i class="parado"></i>Quase parado</p>
+        <p class="nota" id="transito-estado">A medir o trânsito pelo andamento dos autocarros…</p>
+        <h2>Metro</h2>
+        <p class="nota" id="metro-estado">Posições estimadas pelo horário.</p>
+        <div class="placas" id="linhas-metro">${linhasMetro.map((l) => `<a href="/metro/${l.id}" data-ir="metro/${l.id}" aria-label="${l.expresso ? 'Linha B expresso' : `Linha ${esc(l.nome)} do metro`}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>
+        <h2>Autocarros</h2>
+        <div class="placas" id="linhas">${linhas.filter((l) => l.padroes.length).toSorted((a, b) => a.noturna - b.noturna || a.nome.localeCompare(b.nome, 'pt', { numeric: true })).map((l) => `<a href="/linha/${l.id}" data-ir="linha/${l.id}" data-linha="${l.id}" aria-label="Linha ${esc(l.nome)}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>
+        <div class="tit atrasos-tit"><h2 id="atrasos-nome">Linhas mais atrasadas</h2><label class="so-leitor" for="atrasos-dia">Dia</label><select id="atrasos-dia"><option value="hoje">Hoje</option><option value="">Todos os dias</option>${['Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados', 'Domingos'].map((d, n) => `<option value="${(n + 1) % 7}">${d}</option>`).join('')}</select></div>
+        <div id="atrasos"></div>
+        <p class="fontes">Toca num autocarro, num metro ou numa paragem do mapa. Posições: <a href="https://dadosabertos.cm-porto.pt">dados abertos do Porto</a>, com cerca de um minuto de atraso; o Vaivém calcula o que andaram entretanto. Horas: ${esc(origem)}, e ${esc(origemMetro)}.</p>
+      </div>
+      <form class="folha" role="tabpanel" id="folha-ir" aria-labelledby="aba-ir" hidden autocomplete="off">
+        <div class="pontos">
+          <label for="de">De</label><input id="de" type="text" maxlength="80" placeholder="Rua, sítio ou paragem" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
+          <label for="para">Para</label><input id="para" type="text" maxlength="80" placeholder="Para onde vais" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
+          <button type="button" id="inverter" aria-label="Trocar a partida com a chegada">${i('<path d="M8 4v15M4.500 15.500 8 19l3.500-3.500M16 20V5M12.500 8.500 16 5l3.500 3.500"/>'.replace(/500/g, '5'))}</button>
+        </div>
+        <ul id="sugestoes" role="listbox" aria-label="Sugestões" hidden></ul>
+        <div class="atalhos"><button type="button" id="de-aqui">Sair de onde estou</button><button type="button" id="no-mapa" aria-pressed="false">Escolher no mapa</button></div>
+        <div class="quando"><label for="as">Sair às</label><input id="as" type="time"><button type="button" id="ja">Agora</button><label class="troca"><input type="checkbox" id="sem-escadas"><span>Evitar escadas</span></label></div>
+        <button type="submit" class="forte">Ver caminhos</button>
+        <div id="opcoes" aria-live="polite"></div>
+      </form>
+      <div class="folha" role="tabpanel" id="folha-historia" aria-labelledby="aba-historia" hidden>
+        <div class="tempo"><label for="ano">Ano</label><output id="ano-valor" for="ano">Hoje</output>
+          <input id="ano" type="range" min="1150" max="2026" value="2026" step="1"><p id="ano-nota">Puxa para trás e vê o que ainda não existia.</p></div>
+        <ol class="eras">${historia.map((h) => `<li data-ano="${h.ano}" data-ate="${h.ate ?? ''}"><a href="/historia/${h.id}" data-ir="historia/${h.id}"><time>${h.ano === 1200 ? 'Séc. XII' : h.ano}</time><span><strong>${esc(h.nome)}</strong><small>${esc(h.tipo)}</small></span></a></li>`).join('')}</ol>
+        <p class="fontes">Só os monumentos e as pontes mudam com o ano. As casas e as ruas são sempre as de hoje.</p>
+      </div>
+      <div class="folha" role="tabpanel" id="folha-favoritos" aria-labelledby="aba-favoritos" hidden>
+        <label class="troca grande"><input type="checkbox" id="so-favoritos"><span>Mostrar só os favoritos no mapa</span></label>
+        <div id="lista-avisos"></div>
+        <div id="lista-favoritos"></div>
+      </div>
     </div>
   </div>
 </section>
+
+<div id="alarme"></div>
+<div class="epoca" id="epoca" hidden><strong id="epoca-ano"></strong><button type="button">Voltar a hoje</button></div>
 
 <div class="comandos" role="group" aria-label="Comandos do mapa">
   <button type="button" id="norte" aria-label="Virar para norte">${i('<path d="m12 3 4.5 9h-9z" fill="currentColor"/><path d="m12 21 4.5-9h-9z"/>', ' id="agulha"')}</button>
   <button type="button" id="mais" aria-label="Aproximar">${i('<path d="M12 5v14M5 12h14"/>')}</button>
   <button type="button" id="menos" aria-label="Afastar">${i('<path d="M5 12h14"/>')}</button>
-  <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="Ver mesmo de cima">2D</button>
-  <button type="button" id="noite" aria-label="Modo noite" aria-pressed="false">${i('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>')}</button>
+  <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="2D, ver mesmo de cima">2D</button>
+  <button type="button" id="luz" aria-label="Luz e tempo" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
   <button type="button" id="aqui" aria-label="Onde estou">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
 </div>
+<section class="painel-luz" id="painel-luz" aria-label="Luz e tempo" hidden>
+  <p class="tempo-agora" id="tempo-agora">A ver o tempo que faz…</p>
+  <div class="tres" role="group" aria-label="Luz do mapa"><button type="button" data-luz="agora" aria-pressed="true">Agora</button><button type="button" data-luz="dia" aria-pressed="false">Dia</button><button type="button" data-luz="noite" aria-pressed="false">Noite</button></div>
+  <div class="tempo hora-sol"><label for="hora-sol">Ver a cidade às</label><output id="hora-sol-valor" for="hora-sol"></output><input id="hora-sol" type="range" min="0" max="1435" step="5"></div>
+  <p class="nota" id="sol-hoje"></p>
+  <label class="troca"><input type="checkbox" id="ver-tempo" checked><span>Mostrar chuva e nevoeiro</span></label>
+</section>
 </main>
 <noscript><p class="sem-js">O mapa 3D precisa de JavaScript para funcionar.</p></noscript>
 </body>

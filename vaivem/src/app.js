@@ -4,12 +4,12 @@ import compression from 'compression';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import api from './routes/api.routes.js';
+import mapa from './routes/mapa.routes.js';
 import paginas, { naoEncontrada } from './routes/paginas.routes.js';
 import { fichaHtml } from './views/pagina.js';
-import { ficha } from './services/mapa.service.js';
+import { fichaDe } from './services/ficha.service.js';
 
 const MAPAS = 'https://tiles.openfreemap.org';
-const RELEVO = 'https://s3.amazonaws.com';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -20,13 +20,13 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'blob:', MAPAS, RELEVO],
+        imgSrc: ["'self'", 'data:', 'blob:', MAPAS],
         styleSrc: ["'self'"],
         styleSrcAttr: ["'unsafe-inline'"],
         fontSrc: ["'self'"],
         scriptSrc: ["'self'"],
         workerSrc: ["'self'", 'blob:'],
-        connectSrc: ["'self'", MAPAS, RELEVO],
+        connectSrc: ["'self'", MAPAS],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
         formAction: ["'self'"],
@@ -45,16 +45,17 @@ app.use((req, res, next) => {
 app.use(compression());
 
 // O mesmo HTML da ficha serve a página e o painel
-app.get('/ficha/:classe/:id', (req, res) => {
-  const f = ficha(req.params.classe, req.params.id);
+app.get('/ficha/:classe/:id', async (req, res) => {
+  const f = await fichaDe(req.params.classe, req.params.id);
   if (!f) return res.status(404).json({ erro: 'Não encontrámos esse sítio.' });
-  res.json({ html: fichaHtml(f), nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, linhas: f.linhas });
+  res.set('Cache-Control', 'no-cache').json({ html: fichaHtml(f), id: f.id, nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, cor: f.cor, camara: f.camara, ano: f.ano, ate: f.ate, tracos: f.sentidos?.map((s) => s.traco), linhas: f.classe === 'rua' ? f.linhas : undefined });
 });
+app.use('/mapa', mapa);
 app.use('/api', api);
 app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), {
   index: false,
   setHeaders(res, caminho) {
-    if (/[\\/](fonts|img|vendor)[\\/]/.test(caminho)) res.set('Cache-Control', 'public, max-age=604800');
+    if (/[\\/](fonts|img)[\\/]/.test(caminho)) res.set('Cache-Control', 'public, max-age=604800');
     else res.set('Cache-Control', 'no-cache');
   },
 }));
