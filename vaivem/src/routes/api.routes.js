@@ -100,7 +100,7 @@ const publico = new URL('../../public/', import.meta.url), versao = (f, onde) =>
 const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
-  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=3', '/api/rede?v=2', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/api/rede?v=2', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
 });
 
 router.get('/comboios', (req, res) => { res.set('Cache-Control', 'no-store').json(redeComboios()); });

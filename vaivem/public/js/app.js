@@ -65,7 +65,7 @@ const pronto = (async () => {
   caixaMapa.classList.add('pronto');
   if (movel) $('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show');
   $('#espera').textContent = '';
-  setTimeout(() => $('.capa')?.remove(), 1200);
+  setTimeout(() => $('.capa')?.closest('picture').remove(), 1200);
   agulha();
   const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=5'), import('/js/monumentos.js')]);
   monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel });
