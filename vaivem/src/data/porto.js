@@ -55,6 +55,23 @@ for (const l of lugares) if (l.tipo === 'Centro comercial') {
 }
 for (const { n, t, c, h, r, f, paga, rodas } of dia) if (t !== 'Centro comercial') lugares.push(indice({ id: slugUnico(n), classe: 'lugar', nome: n, tipo: t, freguesias: f ? [f] : [], centro: c, conhecido: false, ...(h && { horario: h }), ...(r && { morada: r }), ...(paga !== undefined && { paga }), ...(rodas !== undefined && { rodas }) }));
 
+// Tudo o resto que tem nome no mapa: lojas, restaurantes, igrejas, faculdades, serviços. O que já cá estava ganha os dados que faltavam
+const VAGOS = new Set(['Monumento', 'Atração', 'Loja', 'Empresa', 'Zona', 'Bairro']), CONHECIDOS = new Set(['Universidade', 'Hospital', 'Igreja', 'Museu', 'Centro comercial', 'Teatro', 'Estádio', 'Mercado', 'Jardim ou parque', 'Praia']);
+const sitios = JSON.parse(fs.readFileSync(new URL('../../dados/sitios.json', import.meta.url), 'utf8')), porNome = Map.groupBy(lugares, (l) => slug(l.nome)), nomesDeRua = new Set(ruas.map((r) => slug(r.nome)));
+const longe = (a, b) => Math.hypot((a[0] - b[0]) * 83830, (a[1] - b[1]) * 111195);
+// O ISEP está desenhado no mapa mas sem nome próprio: só os edifícios e o museu falam dele
+const A_MAO = [{ n: 'Instituto Superior de Engenharia do Porto', t: 'Universidade', c: [-8.60772, 41.17903], f: 'Paranhos', o: ['ISEP'], m: 'Rua Doutor António Bernardino de Almeida, 431', s: 1 }];
+for (const s of [...sitios.lista, ...A_MAO]) {
+  if (s.t === 'Praça' && nomesDeRua.has(slug(s.n))) continue;
+  const mais = { sitio: true, concelho: s.k ?? 'Porto', outros: s.o, numero: s.m, postal: s.cp, telefone: s.tel, site: s.w, horario: s.h, missas: s.mi, cadeira: s.r, cozinha: s.coz, tem: s.x, dentro: s.em, loja: s.l };
+  const zona = s.t === 'Zona' || s.t === 'Bairro', ja = [s.n, ...(s.o ?? [])].flatMap((n) => porNome.get(slug(n)) ?? []).find((l) => (l.tipo === 'Zona' || !zona) && longe(l.centro, s.c) < (zona ? 900 : 150));
+  if (ja) {
+    if (VAGOS.has(ja.tipo) && !VAGOS.has(s.t)) ja.tipo = s.t;
+    if (slug(ja.nome) !== slug(s.n)) mais.outros = [s.n, ...(s.o ?? []).filter((n) => slug(n) !== slug(ja.nome))];
+    for (const k in mais) if (ja[k] === undefined) ja[k] = mais[k];
+  } else lugares.push(indice({ id: slugUnico(s.n, s.f), classe: 'lugar', nome: s.n, tipo: s.t, freguesias: s.f ? [s.f] : [], centro: s.c, conhecido: !!s.s && CONHECIDOS.has(s.t), ...mais }));
+}
+
 // Números de porta de cada rua, por ordem
 export const portas = JSON.parse(fs.readFileSync(new URL('../../dados/portas.json', import.meta.url), 'utf8')).portas;
 
