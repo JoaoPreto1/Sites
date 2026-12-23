@@ -21,6 +21,7 @@ export const GRANDES = {
   w972835112: { k: VIDRACA, alto: 30, cor: '#5e7078', obra: 'cruzeiros' },
   // Rampas brancas do terminal
   w972835118: { k: 5, cor: '#f1efe8', teto: '#e4e1d8' }, w972835113: { k: 5, cor: '#f1efe8', teto: '#e4e1d8' }, w972835114: { k: 5, cor: '#f1efe8', teto: '#e4e1d8' },
+  w227716463: { k: 3, alto: 18, cor: '#d2c7ae', obra: 'marques' },
   w332930928: { k: FITAS, alto: 6, cor: '#ece8de', obra: 'planetario' },
   r19377849: { k: PARQUE, alto: 8.5, cor: '#d5d2ca', relva: true },
   r18347138: { k: FITAS, alto: 62, cor: '#8f8b84' },

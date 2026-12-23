@@ -78,6 +78,9 @@ export const historia = [
   { id: 'coliseu-do-porto', lugar: 'coliseu-do-porto', nome: 'Coliseu do Porto', tipo: 'Sala de espetáculos', ano: 1941, quando: '1937 a 1941', centro: [-8.60545, 41.14705], camara: [18, 60, -10], fonte: `${W}Coliseu_do_Porto`,
     texto: 'É uma sala Arte Deco, com uma torre ao lado da entrada que se vê de toda a rua. Passaram pelo projeto vários arquitetos, e foi Cassiano Branco quem lhe deu a forma final.',
     passos: [['1937', 'Surgem os primeiros desenhos, de José Porto.'], ['1939', 'Cassiano Branco toma conta do projeto.'], ['1941', 'Abre a 19 de dezembro, com um concerto da Sinfónica Nacional.'], ['2012', 'É classificado como Monumento de Interesse Público.']] },
+  { id: 'igreja-do-marques', lugar: 'igreja-de-nossa-senhora-da-conceicao', nome: 'Igreja do Marquês', tipo: 'Igreja', ano: 1947, quando: '1938 a 1947', centro: [-8.60585, 41.16141], camara: [18.1, 64, -62], fonte: `${W}Igreja_da_Senhora_da_Concei%C3%A7%C3%A3o`,
+    texto: 'O nome oficial é Igreja da Senhora da Conceição, mas toda a gente a conhece pelo nome da praça. O projeto é do padre Paul Bellot, um monge arquiteto, com Rogério de Azevedo.',
+    passos: [['1938', 'É lançada a primeira pedra, a 18 de dezembro.'], ['1947', 'A igreja é dedicada a 8 de dezembro, com esculturas de Henrique Moreira.']] },
 ].sort((a, b) => a.ano - b.ano);
 export const historiaPorId = new Map(historia.map((h) => [h.id, h]));
 export const historiaDoLugar = new Map(historia.filter((h) => h.lugar).map((h) => [h.lugar, h]));

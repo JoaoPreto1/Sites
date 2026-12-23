@@ -65,11 +65,13 @@ const A_MAO = new Set(['w98835889', 'w1431136435', 'w1431136436', 'w1431136437',
   // Contorno do hotel ao lado da Ponte Luiz I, que repete os edifícios de dentro
   'w1354913354']);
 // Alturas do mapa contadas a partir do rio, em edifícios que assentam lá em cima
+// Quem desenha põe às vezes a camada -1 em prédios que estão à vista, só por terem uma ponte ou um passadiço por cima
+const A_VISTA = /^(house|apartments|residential|church|chapel|temple|school|hospital|university|public|civic|commercial|warehouse|garages?|greenhouse)$/;
 const ACERTOS = { w349661220: { height: '9' } };
 let casas = [];
 for (const e of brutos) {
   const t = Object.assign(e.tags, ACERTOS[e.type[0] + e.id]);
-  if (A_MAO.has(e.type[0] + e.id) || num(t.layer) < 0 && !t.height || t.location === 'underground' || /^(no|construction|demolished)$/.test(t.building ?? '') || t['building:part'] === 'no') continue;
+  if (A_MAO.has(e.type[0] + e.id) || num(t.layer) < 0 && !t.height && t.location !== 'surface' && !A_VISTA.test(t.building ?? '') || t.location === 'underground' || /^(no|construction|demolished)$/.test(t.building ?? '') || t['building:part'] === 'no') continue;
   const fora = e.type === 'way' ? [e.geometry] : juntar(e.members.filter((m) => m.type === 'way' && m.role !== 'inner')), dentroR = e.type === 'way' ? [] : juntar(e.members.filter((m) => m.type === 'way' && m.role === 'inner')).map(limpar);
   for (const g of fora) {
     if (!g || g.length < 4) continue;
@@ -118,7 +120,7 @@ const [CASA, PREDIO, NAVE, IGREJA, PUBLICO, ANEXO, COBERTO, RUINA, NOBRE] = [0, 
 function tipo(b) {
   const t = { ...b.mae?.t, ...b.t }, e = t['building:part'] && !/^(yes|public)$/.test(t['building:part']) ? t['building:part'] : t.building ?? '';
   if (t.ruins === 'yes' || /ruins|collapsed/.test(e) || t.historic === 'ruins') return RUINA;
-  if (/church|chapel|cathedral|monastery|convent|basilica/.test(e) || (t.amenity === 'place_of_worship' && b.s > 90)) return IGREJA;
+  if (/church|chapel|cathedral|monastery|convent|basilica|temple/.test(e) || (t.amenity === 'place_of_worship' && b.s > 90)) return IGREJA;
   if (/^(roof|canopy|carport)$/.test(e)) return COBERTO;
   if (/castle|tower|fort|palace/.test(e) || /castle|fort|monument|city_gate|tower/.test(t.historic ?? '')) return NOBRE;
   if (/industrial|warehouse|hangar|supermarket|manufacture|sports|stadium|train_station|greenhouse|grandstand/.test(e)) return NAVE;
