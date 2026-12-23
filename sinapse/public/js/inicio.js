@@ -32,7 +32,7 @@ let apontada = null;
 function focar(a) {
   apontada = a;
   for (const l of ligacoes()) l.classList.toggle('acesa', l === a);
-  const alvo = a ?? ligacoes().find((l) => l.classList.contains('aberta'));
+  const alvo = a ?? ligacoes()[0];
   if (alvo) cena?.focar(Number(alvo.dataset.zona), ponto(alvo));
 }
 let caminhos = [];
@@ -46,10 +46,10 @@ function prepararLinhas() {
 function desenharLinhas() {
   for (const { a, p, linha, bola } of caminhos) {
     const s = cena.noEcra(p), l = a.getBoundingClientRect(), f = a.querySelector('strong').getBoundingClientRect(), q = { left: l.left, right: l.right, top: f.top, height: f.height }, esq = q.left < innerWidth / 2;
-    const cor = getComputedStyle(a).getPropertyValue(a === apontada || a.classList.contains('aberta') ? '--acento' : '--tinta');
-    const x = esq ? q.right + 14 : q.left - 14, y = q.top + q.height * 0.55, forca = s.frente ? (a === apontada || a.classList.contains('aberta') ? 1 : 0.5) : 0.14;
-    linha.setAttribute('d', `M${x} ${y}L${s.x} ${s.y}`); linha.setAttribute('stroke', cor); linha.setAttribute('opacity', forca); linha.setAttribute('stroke-width', a.classList.contains('aberta') ? 2 : 1);
-    bola.setAttribute('cx', s.x); bola.setAttribute('cy', s.y); bola.setAttribute('r', a.classList.contains('aberta') ? 7 : 4.5); bola.setAttribute('fill', cor); bola.setAttribute('opacity', s.frente ? 1 : 0.2);
+    const cor = getComputedStyle(a).getPropertyValue(a === apontada ? '--acento' : '--tinta');
+    const x = esq ? q.right + 14 : q.left - 14, y = q.top + q.height * 0.55, forca = s.frente ? (a === apontada ? 1 : 0.5) : 0.14;
+    linha.setAttribute('d', `M${x} ${y}L${s.x} ${s.y}`); linha.setAttribute('stroke', cor); linha.setAttribute('opacity', forca); linha.setAttribute('stroke-width', a === apontada ? 2 : 1);
+    bola.setAttribute('cx', s.x); bola.setAttribute('cy', s.y); bola.setAttribute('r', a === apontada ? 7 : 4.5); bola.setAttribute('fill', cor); bola.setAttribute('opacity', s.frente ? 1 : 0.2);
   }
 }
 const zonaDe = (doc) => { const p = doc.querySelector('.projeto'); return p ? { id: Number(p.dataset.zona), ponto: ponto(p) } : null; };

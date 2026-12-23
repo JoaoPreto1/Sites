@@ -19,7 +19,7 @@ function poster(modo) {
   };
 }
 
-// `zonas` traz já os projetos de cada uma; o primeiro dá o nome à zona no cérebro
+// `zonas` traz já os projetos de cada uma; ao carregar na zona entra-se no primeiro
 export function inicio({ zonas, cerebelo, modo }) {
   const p = poster(modo);
   const [primeiro, ...resto] = pessoa.nome.split(' ');
@@ -41,17 +41,17 @@ export function inicio({ zonas, cerebelo, modo }) {
       hasPart: projetos.map((x) => ({ '@type': 'CreativeWork', name: x.nome, description: x.frase, url: `${env.siteUrl}/projetos/${x.slug}` })),
     },
     conteudo: `<section class="cerebro">
-  <h1 class="tinta">${projetos.length} projetos, cada um na sua zona do cérebro.</h1>
+  <h1 class="tinta">${projetos.length} projetos, arrumados por temas.</h1>
   <p class="nome" aria-hidden="true"><span>${esc(primeiro)}</span><span>${esc(resto.join(' '))}</span></p>
   <div class="palco" id="palco">${p.img}</div>
   <svg class="linhas" id="linhas" aria-hidden="true"></svg>
   <ul class="zonas" id="zonas">
 ${zonas
   .map(
-    (z, i) => `    <li class="tinta z-${z.chave}"><a${i ? '' : ' class="aberta"'} href="/projetos/${z.projetos[0].slug}" ${dados(z)}><strong>${esc(z.projetos[0].nome)}</strong><span>${esc(z.area)}, ${conta(z.projetos.length)}</span></a></li>`,
+    (z) => `    <li class="tinta z-${z.chave}"><a href="/projetos/${z.projetos[0].slug}" ${dados(z)}><strong>${esc(z.titulo)}</strong><span><span class="area">${esc(z.area)}, </span>${conta(z.projetos.length)}</span></a></li>`,
   )
   .join('\n')}
-    <li class="tinta z-${cerebelo.chave}"><a href="/sobre" ${dados(cerebelo)}><strong>Sobre mim</strong><span>Cerebelo</span></a></li>
+    <li class="tinta z-${cerebelo.chave}"><a href="/sobre" ${dados(cerebelo)}><strong>${esc(cerebelo.titulo)}</strong><span>${esc(cerebelo.area)}</span></a></li>
   </ul>
   <ul class="legenda" aria-hidden="true"><li>De um lado ao outro</li><li>Da frente para trás</li><li>De cima para baixo</li></ul>
   <p class="dica tinta">Arrasta para rodar. Carrega numa zona para entrar.</p>
@@ -79,10 +79,10 @@ export function projeto({ projeto: x, zona, vizinhos, seguinte, modo }) {
     <p>${esc(x.descricao)}</p>
 ${x.pontos.length ? `    <ul class="pontos">${x.pontos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>\n` : ''}    <div class="acoes">${x.ligacao ? `<a class="botao" href="${esc(x.ligacao.url)}">${esc(x.ligacao.texto)}</a>` : '<span class="privado">Código privado</span>'}<a class="botao claro" href="/" data-voltar>Voltar ao cérebro</a></div>
   </div>
-  <nav class="vizinhos tinta" aria-label="${esc(zona.area)}">
-    <h2>${esc(zona.area)}</h2><p>${esc(zona.tema)}</p>
+  <nav class="vizinhos tinta" aria-label="${esc(zona.titulo)}">
+    <h2>${esc(zona.titulo)}</h2><p>${esc(zona.area)}</p>
     <ul>${vizinhos.map((v) => `<li><a href="/projetos/${v.slug}"${v === x ? ' aria-current="page"' : ''}>${esc(v.nome)}</a></li>`).join('')}</ul>
-    <a class="seguinte" href="/projetos/${seguinte.projetos[0].slug}">Seguir para ${seguinte.area.startsWith('Área') ? 'a' : 'o'} ${esc(seguinte.area.replace(/^./, (c) => c.toLowerCase()))}</a>
+    <a class="seguinte" href="/projetos/${seguinte.projetos[0].slug}">Seguir para ${esc(seguinte.titulo.toLowerCase())}</a>
   </nav>
   <div class="lado tinta">
     <div class="vistas" role="group" aria-label="Imagens de ${esc(x.nome)}">
@@ -121,7 +121,7 @@ export function lista({ zonas, modo }) {
   const projetos = zonas.flatMap((z) => z.projetos);
   return pagina({
     titulo: `Todos os projetos de ${pessoa.nome}`,
-    descricao: `Os ${projetos.length} projetos de ${pessoa.nome} em lista simples, arrumados pelas zonas do cérebro: sites, apps e 3D no browser.`,
+    descricao: `Os ${projetos.length} projetos de ${pessoa.nome} em lista simples, arrumados por temas: sites, apps e 3D no browser.`,
     caminho: '/projetos',
     modo,
     lugar: 'lista',
@@ -131,7 +131,7 @@ export function lista({ zonas, modo }) {
   <h1>Todos os projetos</h1>
 ${zonas
   .map(
-    (z, i) => `  <section><header><h2>${esc(z.area)}</h2><p>${esc(z.tema)}</p></header><ul>
+    (z, i) => `  <section><header><h2>${esc(z.titulo)}</h2><p>${esc(z.area)}. ${esc(z.tema)}.</p></header><ul>
 ${z.projetos.map((p, n) => `    <li><a href="/projetos/${p.slug}">${imagem(capa(p), '', { sizes: '(max-width: 760px) 92vw, 30vw', ansiosa: i + n === 0 })}<h3>${esc(p.nome)}</h3></a><p>${esc(p.frase)}</p></li>`).join('\n')}
   </ul></section>`,
   )

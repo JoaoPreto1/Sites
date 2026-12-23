@@ -4,235 +4,6 @@ import { zonas } from './zonas.js';
 // Para juntar um projeto: uma entrada aqui, as capturas em scripts/imagens.mjs e o número da zona.
 const projetos = [
   {
-    slug: 'vaivem',
-    nome: 'Vaivém',
-    frase: 'O Porto em 3D, com os autocarros em direto',
-    zona: 6,
-    descricao: 'O Porto visto de cima, com as ruas e os edifícios verdadeiros. Os autocarros da STCP andam em direto, o metro e os comboios seguem o horário, e dá para recuar no tempo e ver as pontes que já desapareceram.',
-    pontos: [
-      'Autocarros com a posição dos dados abertos do Porto, paragens e próximas partidas',
-      'A vista da janela do metro, do comboio ou do autocarro',
-      'Instala-se no telemóvel e está em português e inglês'
-    ],
-    tecnologias: [
-      'MapLibre GL',
-      'Three.js',
-      'Node.js',
-      'Express 5',
-      'OpenStreetMap'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'A cidade',
-      'O metro na Ponte Luiz I',
-      'O Douro em 1825',
-      'Percurso'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/vaivem'
-    }
-  },
-  {
-    slug: 'conhecer',
-    nome: 'Conhecer Portugal',
-    frase: 'Portugal, para lá do óbvio',
-    zona: 6,
-    descricao: 'App em Flutter para descobrir os concelhos menos conhecidos do país: património, natureza, gastronomia e tradições. Lê-se como um diário de viagem e não como um site de reservas, com os 308 municípios e os destinos mais turísticos deixados de fora das sugestões.',
-    pontos: [
-      'Destino do dia, roleta por região e roteiros de um dia por tema',
-      'Caderneta de viagem: o mapa dos 308 concelhos vai ficando pintado, com o progresso de cada região',
-      'Funciona offline, com dados abertos e Supabase; em português e inglês'
-    ],
-    tecnologias: [
-      'Flutter',
-      'Dart',
-      'Riverpod',
-      'Supabase',
-      'OpenStreetMap'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Explorar, página do município e roleta',
-      'Diretório, roteiros e álbum',
-      'Caderneta de viagem: o mapa a ser completado'
-    ],
-    ligacao: null
-  },
-  {
-    slug: 'freixo',
-    nome: 'Freixo AI',
-    frase: 'Turismo e património com um assistente de IA',
-    zona: 6,
-    descricao: 'Plataforma inteligente de valorização turística, histórica e gastronómica de Freixo de Espada à Cinta. Junta uma interface web com mapas, uma API REST e um assistente com RAG que responde com base em fontes verificáveis.',
-    pontos: [
-      'Três serviços: frontend, API Node.js/Express e serviço de IA em FastAPI',
-      'RAG com modelos locais via Ollama e pgvector no Supabase',
-      'Mapa interativo em Leaflet, roteiros gerados por IA e favoritos'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Python',
-      'FastAPI',
-      'Ollama',
-      'Supabase',
-      'pgvector',
-      'Leaflet'
-    ],
-    contexto: 'Em desenvolvimento, 2026',
-    legendas: [
-      'Página inicial',
-      'Roteiro com IA',
-      'Gastronomia',
-      'Seda e património'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/FreixoAI'
-    }
-  },
-  {
-    slug: 'freixo-municipio',
-    nome: 'Freixo de Espada à Cinta',
-    frase: 'Proposta de redesign para um município',
-    zona: 6,
-    descricao: 'Proposta de redesign do site do Município, com as cores do brasão e um balcão online. É um exercício de portefólio: não é oficial nem tem ligação ao Município.',
-    pontos: [
-      'Pesquisa "O que precisa de tratar?" logo à entrada',
-      'Serviços com o que levar e quanto demoram',
-      'Pedidos seguidos passo a passo e painel da câmara'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Express 5',
-      'JWT',
-      'Acessibilidade'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'O menu',
-      'Versões por época',
-      'No Natal'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/freixo'
-    }
-  },
-  {
-    slug: 'santiago',
-    nome: 'Caminhos de Santiago',
-    frase: 'Explorar e planear a peregrinação',
-    zona: 6,
-    descricao: 'Aplicação web para conhecer os percursos e organizar o caminho: mapa interativo, geolocalização, favoritos, autenticação, gamificação e área de administração.',
-    pontos: [],
-    tecnologias: [
-      'JavaScript',
-      'Leaflet',
-      'JSON Server',
-      'MVC'
-    ],
-    contexto: 'ESMAD, 2025',
-    legendas: [
-      'Página inicial',
-      'Explorar caminhos',
-      'Sobre os caminhos'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Projeto-Caminhos-Santiago'
-    }
-  },
-  {
-    slug: 'mare',
-    nome: 'Maré',
-    frase: 'Casas de férias com reservas diretas',
-    zona: 6,
-    descricao: 'Site de uma empresa familiar de alojamento local com seis casas em Lagos. Os hóspedes pesquisam por datas, veem a disponibilidade em tempo real, reservam com experiências extra e gerem tudo na sua área pessoal.',
-    pontos: [
-      'Calendário com preço por noite, épocas e regras de cancelamento',
-      'Check-in online e experiências que se juntam depois de reservar',
-      'Painel da proprietária: ocupação, faturação, preços e bloqueio de datas'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Express 5',
-      'JWT',
-      'express-validator',
-      'JavaScript'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'Reserva',
-      'Alojamentos',
-      'Página da casa'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/mare'
-    }
-  },
-  {
-    slug: 'arriba',
-    nome: 'Arriba',
-    frase: 'Hotel com um quadro de chaves em 3D',
-    zona: 6,
-    descricao: 'Hotel de 14 quartos em Sagres (fictício), com ar de revista de viagens. Na receção há um quadro de chaves em 3D: se a chave está pendurada, o quarto está livre.',
-    pontos: [
-      'Datas, chave e dados: a reserva em três passos',
-      'Calendário de noites livres em cada quarto',
-      'Receção com chegadas, contas, ementa e preços'
-    ],
-    tecnologias: [
-      'Three.js',
-      'Node.js',
-      'Express 5',
-      'JWT'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'Os quartos',
-      'O restaurante',
-      'A receção'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/arriba'
-    }
-  },
-  {
-    slug: 'cume',
-    nome: 'Cume',
-    frase: 'Expedições de montanha contadas ao rolar',
-    zona: 6,
-    descricao: 'Expedições do Pico ao Mont Blanc (empresa fictícia). O nome aparece atrás da montanha e o dia do cume conta-se ao rolar, com um altímetro a subir.',
-    pontos: [
-      'Cinco montanhas desenhadas à escala e perfil de altitude por dia',
-      'Reserva com sinal, participantes e requisitos de experiência',
-      'Painel de saídas, guias e condições do tempo'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Express 5',
-      'JWT',
-      'SVG'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'A subida',
-      'As cinco montanhas',
-      'Calendário'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/cume'
-    }
-  },
-  {
     slug: 'roque',
     nome: 'Roque',
     frase: 'Clube de xadrez com um tabuleiro 3D',
@@ -260,62 +31,6 @@ const projetos = [
       texto: 'Ver o código',
       url: 'https://github.com/JoaoPreto1/Sites/tree/main/roque'
     }
-  },
-  {
-    slug: 'turno',
-    nome: 'Turno',
-    frase: 'Escalas para restaurantes, sem papel',
-    zona: 0,
-    descricao: 'App de escalas para restaurantes (fictícia). A gerência faz a semana numa grelha, vê o custo antes de publicar e aprova as trocas que a equipa pede no telemóvel.',
-    pontos: [
-      'Cada troca confirma as 11 horas de descanso',
-      'Custo da semana calculado ainda em rascunho',
-      'Horas do mês prontas para o salário, em CSV'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Express 5',
-      'JWT',
-      'JavaScript'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'A escala da semana',
-      'Trocas de turno',
-      'Horas do mês'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/turno'
-    }
-  },
-  {
-    slug: 'vida',
-    nome: 'Custo de Vida PT',
-    frase: 'Quanto custa realmente viver em Portugal?',
-    zona: 0,
-    descricao: 'Observatório económico com dados oficiais do INE, PORDATA e Banco de Portugal: inflação, salários, rendas e poder de compra desde 2015, com cada indicador ligado à sua fonte.',
-    pontos: [
-      'Mapa de Portugal para comparar rendas e salários entre concelhos',
-      'Simuladores de orçamento mensal e de crédito à habitação',
-      'API em Express com 59 testes automatizados'
-    ],
-    tecnologias: [
-      'React',
-      'Vite',
-      'Recharts',
-      'Node.js',
-      'Express'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Panorama',
-      'Comparador de cidades',
-      'Séries históricas',
-      'Simulador de orçamento'
-    ],
-    ligacao: null
   },
   {
     slug: 'duelos',
@@ -376,117 +91,6 @@ const projetos = [
     }
   },
   {
-    slug: 'cepa',
-    nome: 'Cepa',
-    frase: 'Garrafeira desenhada como uma carta de vinhos',
-    zona: 0,
-    descricao: 'Loja online de uma garrafeira no Porto que só vende vinho português de pequenos produtores. Em vez de uma fotografia, a página abre com uma pergunta, o prato, quantos são e o orçamento, e o escanção sugere o vinho certo.',
-    pontos: [
-      'Garrafas desenhadas em SVG a partir dos dados de cada vinho',
-      'Clube mensal, provas com lugares contados, cesto e painel de gestão',
-      'Lighthouse 97+ · 100 · 100 · 100'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Express 5',
-      'JWT',
-      'SVG',
-      'HTML & CSS'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'A carta',
-      'Provas',
-      'Página do vinho'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/cepa'
-    }
-  },
-  {
-    slug: 'lanternas',
-    nome: 'Lanternas',
-    frase: 'Aprender chinês, um traço de cada vez',
-    zona: 5,
-    descricao: 'Site pessoal para aprender mandarim em português de Portugal, da primária à universidade. Cada dia tem uma aula guiada, com revisão, escrita e um teste curto.',
-    pontos: [
-      '943 lições que seguem o vocabulário do novo HSK',
-      'Escrita traço a traço, primeiro por cima do modelo e depois de memória',
-      'Revisão espaçada e uma app que funciona sem o computador ligado'
-    ],
-    tecnologias: [
-      'Three.js',
-      'Node.js',
-      'Express 5',
-      'PWA'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial',
-      'Uma lição',
-      'Escrever à mão',
-      'Dicionário'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/lanternas'
-    }
-  },
-  {
-    slug: 'allanvip',
-    nome: 'AllanVip',
-    frase: 'Site e painel de gestão para uma empresa de comunicação visual',
-    zona: 5,
-    descricao: 'Plataforma para uma empresa de reclamos luminosos, decoração de viaturas e impressão de grande formato, na Maia. Tem a montra pública, serviços, produtos, portfólio e pedidos de orçamento, e um painel privado onde a empresa gere tudo sem mexer em código.',
-    pontos: [
-      'Painel de gestão com pedidos de orçamento, portfólio, serviços, produtos e destaques da página inicial',
-      'Node.js sem frameworks, login com JWT e dados no Supabase'
-    ],
-    tecnologias: [
-      'Node.js',
-      'Supabase',
-      'JWT',
-      'HTML & CSS',
-      'JavaScript'
-    ],
-    contexto: 'AllanVip, Maia, 2026',
-    legendas: [
-      'Página inicial',
-      'Portfólio de obras',
-      'Serviços',
-      'Catálogo de produtos'
-    ],
-    ligacao: null
-  },
-  {
-    slug: 'comentarios',
-    nome: 'Comentários Organizados',
-    frase: 'Extensão que arruma os comentários do TikTok',
-    zona: 5,
-    descricao: 'Extensão para o Opera, o Chrome e o Edge que junta os comentários de um vídeo num painel onde se ordenam, pesquisam e filtram. Tudo acontece no browser, sem enviar dados.',
-    pontos: [
-      'Mais recentes, mais gostos ou sem repetidos',
-      'Carrega sozinha até ao limite que se escolher',
-      'Feita para vídeos com milhares de comentários'
-    ],
-    tecnologias: [
-      'Extensão',
-      'JavaScript',
-      'Manifest V3'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'O painel',
-      'As preferências'
-    ],
-    ligacao: {
-      texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/extensao-opera-tiktok'
-    }
-  },
-  {
     slug: 'pulso',
     nome: 'Pulso',
     frase: 'Planos de treino para fazer em casa',
@@ -517,33 +121,32 @@ const projetos = [
     }
   },
   {
-    slug: 'linha',
-    nome: 'Linha',
-    frase: 'Alfaiataria com um pano 3D que cede ao rato',
+    slug: 'folego',
+    nome: 'Fôlego',
+    frase: 'Yoga e respiração, com luz que respira',
     zona: 1,
-    descricao: 'Site de uma alfaiataria por medida no Chiado (fictícia). Em vez de uma fotografia, abre com um pano de risca de giz em 3D que mexe com o rato.',
+    descricao: 'Estúdio de yoga e respiração em Cascais (fictício), com uma luz líquida no fundo que respira num ciclo de oito segundos. É só a parte visual, sem servidor de dados.',
     pontos: [
-      'Desenhador de peças: tecido, lapela, forro e bolsos, com a conta na hora',
-      'Encomendas acompanhadas em seis fases sobre uma fita métrica',
-      'Agenda do atelier e metros de tecido em armazém'
+      'Shader próprio em WebGL, com uma cor por página',
+      'Exercício guiado com quatro ritmos que comanda a luz',
+      'Aulas mostradas pela linha do seu ritmo'
     ],
     tecnologias: [
-      'Three.js',
-      'SVG',
-      'Node.js',
-      'Express 5',
-      'JWT'
+      'WebGL',
+      'GLSL',
+      'JavaScript',
+      'HTML & CSS'
     ],
     contexto: 'Projeto pessoal, 2026',
     legendas: [
       'Página inicial',
-      'Desenhar a peça',
-      'Os tecidos',
-      'Marcar prova'
+      'Respirar connosco',
+      'Horário',
+      'Retiros'
     ],
     ligacao: {
       texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/linha'
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/folego'
     }
   },
   {
@@ -720,27 +323,6 @@ const projetos = [
     }
   },
   {
-    slug: 'eclipse',
-    nome: 'Eclipse',
-    frase: 'Aplicação web para uma marca de vestuário',
-    zona: 3,
-    descricao: 'Plataforma multi-página para uma marca de vestuário independente, com coleções, lookbook, especificações de materiais e manifesto, minimalista e em dark mode nativo.',
-    pontos: [],
-    tecnologias: [
-      'Next.js',
-      'React',
-      'Tailwind CSS'
-    ],
-    contexto: 'Projeto pessoal, 2026',
-    legendas: [
-      'Página inicial'
-    ],
-    ligacao: {
-      texto: 'Ver site',
-      url: 'https://eclipse-seven-delta.vercel.app'
-    }
-  },
-  {
     slug: 'rotacao',
     nome: 'Rotação',
     frase: 'Loja de discos com um gira-discos 3D',
@@ -771,6 +353,66 @@ const projetos = [
     }
   },
   {
+    slug: 'cepa',
+    nome: 'Cepa',
+    frase: 'Garrafeira desenhada como uma carta de vinhos',
+    zona: 4,
+    descricao: 'Loja online de uma garrafeira no Porto que só vende vinho português de pequenos produtores. Em vez de uma fotografia, a página abre com uma pergunta, o prato, quantos são e o orçamento, e o escanção sugere o vinho certo.',
+    pontos: [
+      'Garrafas desenhadas em SVG a partir dos dados de cada vinho',
+      'Clube mensal, provas com lugares contados, cesto e painel de gestão',
+      'Lighthouse 97+ · 100 · 100 · 100'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Express 5',
+      'JWT',
+      'SVG',
+      'HTML & CSS'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'A carta',
+      'Provas',
+      'Página do vinho'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/cepa'
+    }
+  },
+  {
+    slug: 'linha',
+    nome: 'Linha',
+    frase: 'Alfaiataria com um pano 3D que cede ao rato',
+    zona: 4,
+    descricao: 'Site de uma alfaiataria por medida no Chiado (fictícia). Em vez de uma fotografia, abre com um pano de risca de giz em 3D que mexe com o rato.',
+    pontos: [
+      'Desenhador de peças: tecido, lapela, forro e bolsos, com a conta na hora',
+      'Encomendas acompanhadas em seis fases sobre uma fita métrica',
+      'Agenda do atelier e metros de tecido em armazém'
+    ],
+    tecnologias: [
+      'Three.js',
+      'SVG',
+      'Node.js',
+      'Express 5',
+      'JWT'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'Desenhar a peça',
+      'Os tecidos',
+      'Marcar prova'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/linha'
+    }
+  },
+  {
     slug: 'aura',
     nome: 'Aura Pods Ultra',
     frase: 'E-commerce imersivo com configurador 3D',
@@ -798,33 +440,391 @@ const projetos = [
     }
   },
   {
-    slug: 'folego',
-    nome: 'Fôlego',
-    frase: 'Yoga e respiração, com luz que respira',
-    zona: 8,
-    descricao: 'Estúdio de yoga e respiração em Cascais (fictício), com uma luz líquida no fundo que respira num ciclo de oito segundos. É só a parte visual, sem servidor de dados.',
+    slug: 'eclipse',
+    nome: 'Eclipse',
+    frase: 'Aplicação web para uma marca de vestuário',
+    zona: 4,
+    descricao: 'Plataforma multi-página para uma marca de vestuário independente, com coleções, lookbook, especificações de materiais e manifesto, minimalista e em dark mode nativo.',
+    pontos: [],
+    tecnologias: [
+      'Next.js',
+      'React',
+      'Tailwind CSS'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial'
+    ],
+    ligacao: {
+      texto: 'Ver site',
+      url: 'https://eclipse-seven-delta.vercel.app'
+    }
+  },
+  {
+    slug: 'lanternas',
+    nome: 'Lanternas',
+    frase: 'Aprender chinês, um traço de cada vez',
+    zona: 5,
+    descricao: 'Site pessoal para aprender mandarim em português de Portugal, da primária à universidade. Cada dia tem uma aula guiada, com revisão, escrita e um teste curto.',
     pontos: [
-      'Shader próprio em WebGL, com uma cor por página',
-      'Exercício guiado com quatro ritmos que comanda a luz',
-      'Aulas mostradas pela linha do seu ritmo'
+      '943 lições que seguem o vocabulário do novo HSK',
+      'Escrita traço a traço, primeiro por cima do modelo e depois de memória',
+      'Revisão espaçada e uma app que funciona sem o computador ligado'
     ],
     tecnologias: [
-      'WebGL',
-      'GLSL',
-      'JavaScript',
-      'HTML & CSS'
+      'Three.js',
+      'Node.js',
+      'Express 5',
+      'PWA'
     ],
     contexto: 'Projeto pessoal, 2026',
     legendas: [
       'Página inicial',
-      'Respirar connosco',
-      'Horário',
-      'Retiros'
+      'Uma lição',
+      'Escrever à mão',
+      'Dicionário'
     ],
     ligacao: {
       texto: 'Ver o código',
-      url: 'https://github.com/JoaoPreto1/Sites/tree/main/folego'
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/lanternas'
     }
+  },
+  {
+    slug: 'allanvip',
+    nome: 'AllanVip',
+    frase: 'Site e painel de gestão para uma empresa de comunicação visual',
+    zona: 5,
+    descricao: 'Plataforma para uma empresa de reclamos luminosos, decoração de viaturas e impressão de grande formato, na Maia. Tem a montra pública, serviços, produtos, portfólio e pedidos de orçamento, e um painel privado onde a empresa gere tudo sem mexer em código.',
+    pontos: [
+      'Painel de gestão com pedidos de orçamento, portfólio, serviços, produtos e destaques da página inicial',
+      'Node.js sem frameworks, login com JWT e dados no Supabase'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Supabase',
+      'JWT',
+      'HTML & CSS',
+      'JavaScript'
+    ],
+    contexto: 'AllanVip, Maia, 2026',
+    legendas: [
+      'Página inicial',
+      'Portfólio de obras',
+      'Serviços',
+      'Catálogo de produtos'
+    ],
+    ligacao: null
+  },
+  {
+    slug: 'comentarios',
+    nome: 'Comentários Organizados',
+    frase: 'Extensão que arruma os comentários do TikTok',
+    zona: 5,
+    descricao: 'Extensão para o Opera, o Chrome e o Edge que junta os comentários de um vídeo num painel onde se ordenam, pesquisam e filtram. Tudo acontece no browser, sem enviar dados.',
+    pontos: [
+      'Mais recentes, mais gostos ou sem repetidos',
+      'Carrega sozinha até ao limite que se escolher',
+      'Feita para vídeos com milhares de comentários'
+    ],
+    tecnologias: [
+      'Extensão',
+      'JavaScript',
+      'Manifest V3'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'O painel',
+      'As preferências'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/extensao-opera-tiktok'
+    }
+  },
+  {
+    slug: 'vaivem',
+    nome: 'Vaivém',
+    frase: 'O Porto em 3D, com os autocarros em direto',
+    zona: 6,
+    descricao: 'O Porto visto de cima, com as ruas e os edifícios verdadeiros. Os autocarros da STCP andam em direto, o metro e os comboios seguem o horário, e dá para recuar no tempo e ver as pontes que já desapareceram.',
+    pontos: [
+      'Autocarros com a posição dos dados abertos do Porto, paragens e próximas partidas',
+      'A vista da janela do metro, do comboio ou do autocarro',
+      'Instala-se no telemóvel e está em português e inglês'
+    ],
+    tecnologias: [
+      'MapLibre GL',
+      'Three.js',
+      'Node.js',
+      'Express 5',
+      'OpenStreetMap'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'A cidade',
+      'O metro na Ponte Luiz I',
+      'O Douro em 1825',
+      'Percurso'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/vaivem'
+    }
+  },
+  {
+    slug: 'conhecer',
+    nome: 'Conhecer Portugal',
+    frase: 'Portugal, para lá do óbvio',
+    zona: 6,
+    descricao: 'App em Flutter para descobrir os concelhos menos conhecidos do país: património, natureza, gastronomia e tradições. Lê-se como um diário de viagem e não como um site de reservas, com os 308 municípios e os destinos mais turísticos deixados de fora das sugestões.',
+    pontos: [
+      'Destino do dia, roleta por região e roteiros de um dia por tema',
+      'Caderneta de viagem: o mapa dos 308 concelhos vai ficando pintado, com o progresso de cada região',
+      'Funciona offline, com dados abertos e Supabase; em português e inglês'
+    ],
+    tecnologias: [
+      'Flutter',
+      'Dart',
+      'Riverpod',
+      'Supabase',
+      'OpenStreetMap'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Explorar, página do município e roleta',
+      'Diretório, roteiros e álbum',
+      'Caderneta de viagem: o mapa a ser completado'
+    ],
+    ligacao: null
+  },
+  {
+    slug: 'freixo',
+    nome: 'Freixo AI',
+    frase: 'Turismo e património com um assistente de IA',
+    zona: 6,
+    descricao: 'Plataforma inteligente de valorização turística, histórica e gastronómica de Freixo de Espada à Cinta. Junta uma interface web com mapas, uma API REST e um assistente com RAG que responde com base em fontes verificáveis.',
+    pontos: [
+      'Três serviços: frontend, API Node.js/Express e serviço de IA em FastAPI',
+      'RAG com modelos locais via Ollama e pgvector no Supabase',
+      'Mapa interativo em Leaflet, roteiros gerados por IA e favoritos'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Python',
+      'FastAPI',
+      'Ollama',
+      'Supabase',
+      'pgvector',
+      'Leaflet'
+    ],
+    contexto: 'Em desenvolvimento, 2026',
+    legendas: [
+      'Página inicial',
+      'Roteiro com IA',
+      'Gastronomia',
+      'Seda e património'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/FreixoAI'
+    }
+  },
+  {
+    slug: 'santiago',
+    nome: 'Caminhos de Santiago',
+    frase: 'Explorar e planear a peregrinação',
+    zona: 6,
+    descricao: 'Aplicação web para conhecer os percursos e organizar o caminho: mapa interativo, geolocalização, favoritos, autenticação, gamificação e área de administração.',
+    pontos: [],
+    tecnologias: [
+      'JavaScript',
+      'Leaflet',
+      'JSON Server',
+      'MVC'
+    ],
+    contexto: 'ESMAD, 2025',
+    legendas: [
+      'Página inicial',
+      'Explorar caminhos',
+      'Sobre os caminhos'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Projeto-Caminhos-Santiago'
+    }
+  },
+  {
+    slug: 'mare',
+    nome: 'Maré',
+    frase: 'Casas de férias com reservas diretas',
+    zona: 6,
+    descricao: 'Site de uma empresa familiar de alojamento local com seis casas em Lagos. Os hóspedes pesquisam por datas, veem a disponibilidade em tempo real, reservam com experiências extra e gerem tudo na sua área pessoal.',
+    pontos: [
+      'Calendário com preço por noite, épocas e regras de cancelamento',
+      'Check-in online e experiências que se juntam depois de reservar',
+      'Painel da proprietária: ocupação, faturação, preços e bloqueio de datas'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Express 5',
+      'JWT',
+      'express-validator',
+      'JavaScript'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'Reserva',
+      'Alojamentos',
+      'Página da casa'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/mare'
+    }
+  },
+  {
+    slug: 'arriba',
+    nome: 'Arriba',
+    frase: 'Hotel com um quadro de chaves em 3D',
+    zona: 6,
+    descricao: 'Hotel de 14 quartos em Sagres (fictício), com ar de revista de viagens. Na receção há um quadro de chaves em 3D: se a chave está pendurada, o quarto está livre.',
+    pontos: [
+      'Datas, chave e dados: a reserva em três passos',
+      'Calendário de noites livres em cada quarto',
+      'Receção com chegadas, contas, ementa e preços'
+    ],
+    tecnologias: [
+      'Three.js',
+      'Node.js',
+      'Express 5',
+      'JWT'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'Os quartos',
+      'O restaurante',
+      'A receção'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/arriba'
+    }
+  },
+  {
+    slug: 'cume',
+    nome: 'Cume',
+    frase: 'Expedições de montanha contadas ao rolar',
+    zona: 6,
+    descricao: 'Expedições do Pico ao Mont Blanc (empresa fictícia). O nome aparece atrás da montanha e o dia do cume conta-se ao rolar, com um altímetro a subir.',
+    pontos: [
+      'Cinco montanhas desenhadas à escala e perfil de altitude por dia',
+      'Reserva com sinal, participantes e requisitos de experiência',
+      'Painel de saídas, guias e condições do tempo'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Express 5',
+      'JWT',
+      'SVG'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'A subida',
+      'As cinco montanhas',
+      'Calendário'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/cume'
+    }
+  },
+  {
+    slug: 'turno',
+    nome: 'Turno',
+    frase: 'Escalas para restaurantes, sem papel',
+    zona: 8,
+    descricao: 'App de escalas para restaurantes (fictícia). A gerência faz a semana numa grelha, vê o custo antes de publicar e aprova as trocas que a equipa pede no telemóvel.',
+    pontos: [
+      'Cada troca confirma as 11 horas de descanso',
+      'Custo da semana calculado ainda em rascunho',
+      'Horas do mês prontas para o salário, em CSV'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Express 5',
+      'JWT',
+      'JavaScript'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'A escala da semana',
+      'Trocas de turno',
+      'Horas do mês'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/turno'
+    }
+  },
+  {
+    slug: 'freixo-municipio',
+    nome: 'Freixo de Espada à Cinta',
+    frase: 'Proposta de redesign para um município',
+    zona: 8,
+    descricao: 'Proposta de redesign do site do Município, com as cores do brasão e um balcão online. É um exercício de portefólio: não é oficial nem tem ligação ao Município.',
+    pontos: [
+      'Pesquisa "O que precisa de tratar?" logo à entrada',
+      'Serviços com o que levar e quanto demoram',
+      'Pedidos seguidos passo a passo e painel da câmara'
+    ],
+    tecnologias: [
+      'Node.js',
+      'Express 5',
+      'JWT',
+      'Acessibilidade'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Página inicial',
+      'O menu',
+      'Versões por época',
+      'No Natal'
+    ],
+    ligacao: {
+      texto: 'Ver o código',
+      url: 'https://github.com/JoaoPreto1/Sites/tree/main/freixo'
+    }
+  },
+  {
+    slug: 'vida',
+    nome: 'Custo de Vida PT',
+    frase: 'Quanto custa realmente viver em Portugal?',
+    zona: 8,
+    descricao: 'Observatório económico com dados oficiais do INE, PORDATA e Banco de Portugal: inflação, salários, rendas e poder de compra desde 2015, com cada indicador ligado à sua fonte.',
+    pontos: [
+      'Mapa de Portugal para comparar rendas e salários entre concelhos',
+      'Simuladores de orçamento mensal e de crédito à habitação',
+      'API em Express com 59 testes automatizados'
+    ],
+    tecnologias: [
+      'React',
+      'Vite',
+      'Recharts',
+      'Node.js',
+      'Express'
+    ],
+    contexto: 'Projeto pessoal, 2026',
+    legendas: [
+      'Panorama',
+      'Comparador de cidades',
+      'Séries históricas',
+      'Simulador de orçamento'
+    ],
+    ligacao: null
   },
   {
     slug: 'amparo',

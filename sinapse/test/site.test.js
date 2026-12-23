@@ -12,7 +12,7 @@ const abrir = async (caminho, opcoes) => { const r = await fetch(base + caminho,
 test('o início traz as zonas e a lista traz todos os projetos', async () => {
   const { r, t } = await abrir('/');
   assert.equal(r.status, 200);
-  for (const z of zonas) assert.ok(t.includes(`<strong>${repositorio.findByZona(z.id)[0].nome}</strong>`), z.area);
+  for (const z of zonas) assert.ok(t.includes(`<strong>${z.titulo}</strong>`), z.area);
   const lista = (await abrir('/projetos')).t;
   for (const p of repositorio.findAll()) assert.ok(lista.includes(`href="/projetos/${p.slug}"`), p.nome);
   assert.equal(t.match(/<h1/g).length, 1);
