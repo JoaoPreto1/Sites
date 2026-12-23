@@ -58,7 +58,7 @@ export function estilo(p) {
   const vias = (id, filtro, cor, l, min = 11, traco) => ({ id, type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: min, filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'brunnel'], 'tunnel'], semPontes, filtro], layout: { 'line-cap': traco ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': cor, 'line-width': l, ...(traco && { 'line-dasharray': traco }) } });
   const nome = (id, camada, min, filtro, layout, paint = {}) => ({ id, type: 'symbol', source: 'omt', 'source-layer': camada, minzoom: min, filter: filtro, layout: { 'text-field': NOME, 'text-font': ['Noto Sans Regular'], 'text-size': 12, ...layout }, paint: { 'text-color': p.texto, 'text-halo-color': p.halo, 'text-halo-width': 1.4, ...paint } });
   const vazio = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
-  const relevo = { type: 'raster-dem', tiles: [`${self.location.origin}/mapa/relevo/{z}/{x}/{y}.png?v=3`], bounds: [-9.05, 40.85, -8.15, 41.55], encoding: 'terrarium', tileSize: 256, maxzoom: 15 };
+  const relevo = { type: 'raster-dem', tiles: [`${self.location.origin}/mapa/relevo/{z}/{x}/{y}.png?v=3`], bounds: [-9.05, 40.85, -8.15, 41.55], encoding: 'terrarium', tileSize: 256, minzoom: 9, maxzoom: 15 };
   return {
     version: 8, transition: { duration: 0, delay: 0 },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',

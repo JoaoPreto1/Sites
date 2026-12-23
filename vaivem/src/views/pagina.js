@@ -104,6 +104,9 @@ export function pagina({ ficha, caminho }) {
 <meta name="theme-color" content="${escuro ? '#1e262e' : '#e4e8ea'}">
 ${cabeca({ titulo, descricao, caminho, dados })}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifesto.webmanifest">
+<link rel="apple-touch-icon" href="/img/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Vaivém">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script type="module" src="/js/app.js"></script>
@@ -112,7 +115,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
 <a class="saltar" href="#q">Saltar para a pesquisa</a>
 <main>
 <h1 class="so-leitor">${esc(ficha ? `${ficha.nome}, no mapa 3D do Porto` : 'Vaivém, o Porto em 3D visto de cima')}</h1>
-<div id="mapa" role="region" aria-label="Mapa 3D do Porto" data-voos="${esc(JSON.stringify(voos))}"${ficha ? ` data-ficha="${esc(`${ficha.classe}/${ficha.id}`)}"` : ''}>${ficha ? '' : `<picture><source media="(max-width: 760px)" srcset="/img/${capa}-824.webp" width="824" height="1720"><img class="capa" src="/img/${capa}-1440.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>`}<p class="espera" id="espera" role="status">${ficha ? 'A levantar a cidade…' : ''}</p></div>
+<div id="mapa" role="region" aria-label="Mapa 3D do Porto" data-voos="${esc(JSON.stringify(voos))}"${ficha ? ` data-ficha="${esc(`${ficha.classe}/${ficha.id}`)}"` : ''}>${ficha ? '' : `<picture><source media="(max-width: 760px), (max-height: 500px)" srcset="/img/${capa}-824.webp" width="824" height="1720"><img class="capa" src="/img/${capa}-1440.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>`}<p class="espera" id="espera" role="status">${ficha ? 'A levantar a cidade…' : ''}</p></div>
 
 <section class="painel" aria-label="Pesquisa e lugares">
   <button type="button" id="puxador" class="puxador" aria-label="Painel em ecrã inteiro" aria-expanded="true" aria-controls="corpo">${i('<path d="m9 5 7 7-7 7"/>')}</button>
@@ -123,6 +126,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
     <button type="button" id="limpar" aria-label="Limpar pesquisa" hidden>${i('<path d="m6 6 12 12M18 6 6 18"/>')}</button>
   </form>
   <ul id="resultados" role="listbox" aria-label="Resultados" hidden></ul>
+  <p id="sem-rede" class="sem-rede" role="status" hidden></p>
   <p id="aviso" class="aviso" role="status"></p>
   <div class="corpo" id="corpo">
     <div id="ficha" class="ficha" aria-labelledby="ficha-nome"${ficha ? '' : ' hidden'}>
@@ -134,6 +138,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
         ${ABAS.map(([id, nome, d], n) => `<button type="button" role="tab" id="aba-${id}" aria-controls="folha-${id}" aria-selected="${n === 0}"${n ? ' tabindex="-1"' : ''}>${i(d)}<span>${nome}</span></button>`).join('')}
       </div>
       <div class="folha" role="tabpanel" id="folha-explorar" aria-labelledby="aba-explorar">
+        <button type="button" id="instalar" class="instalar" hidden>${i('<path d="M12 4v11M7.5 10.500 12 15l4.500-4.500M5 19.500h14"/>'.replace(/500/g, '5'))}<span><strong>Instalar no ecrã principal</strong><small>Abre em ecrã inteiro e guarda os horários dos favoritos.</small></span></button>
         <div class="grupos">${GRUPO_ICONES.map(([id, nome, d]) => `<button type="button" data-grupo="${id}" aria-pressed="false">${i(d)}<span>${nome}</span></button>`).join('')}</div>
         <div class="tit"><h2>Voar até</h2><button type="button" id="passeio" class="passeio">Passeio por todos</button></div>
         <ol class="voos">${voos.map((v, n) => `<li><button type="button" data-voo="${n}"><strong>${esc(v.nome)}</strong><span>${esc(v.nota)}</span></button></li>`).join('')}</ol>

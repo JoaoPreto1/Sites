@@ -8,6 +8,7 @@ import mapa from './routes/mapa.routes.js';
 import paginas, { naoEncontrada } from './routes/paginas.routes.js';
 import { fichaHtml } from './views/pagina.js';
 import { fichaDe } from './services/ficha.service.js';
+import { pastaForte } from './utils/comprimir.js';
 
 const MAPAS = 'https://tiles.openfreemap.org';
 
@@ -25,6 +26,7 @@ app.use(
         styleSrcAttr: ["'unsafe-inline'"],
         fontSrc: ["'self'"],
         scriptSrc: ["'self'"],
+        manifestSrc: ["'self'"],
         workerSrc: ["'self'", 'blob:'],
         connectSrc: ["'self'", MAPAS],
         objectSrc: ["'none'"],
@@ -50,11 +52,13 @@ app.get('/ficha/:classe/:id', async (req, res) => {
   if (!f) return res.status(404).json({ erro: 'Não encontrámos esse sítio.' });
   res.set('Cache-Control', 'no-cache').json({ html: fichaHtml(f), id: f.id, nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, cor: f.cor, camara: f.camara, ano: f.ano, ate: f.ate, tracos: f.sentidos?.map((s) => s.traco), linhas: f.classe === 'rua' ? f.linhas : undefined });
 });
+app.use('/vendor', pastaForte(fileURLToPath(new URL('../public/vendor', import.meta.url))));
 app.use('/mapa', mapa);
 app.use('/api', api);
 app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), {
   index: false,
   setHeaders(res, caminho) {
+    if (caminho.endsWith('.webmanifest')) res.set('Content-Type', 'application/manifest+json');
     if (/[\\/](fonts|img)[\\/]/.test(caminho)) res.set('Cache-Control', 'public, max-age=604800');
     else res.set('Cache-Control', 'no-cache');
   },

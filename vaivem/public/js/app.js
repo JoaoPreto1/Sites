@@ -16,8 +16,9 @@ let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null,
 
 const dizer = (t = '') => { aviso.textContent = t; };
 async function buscar(url) {
-  const r = await fetch(url).catch(() => { throw new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'); });
+  const r = await fetch(url).catch(() => { avisarRede(true); throw new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'); });
   const j = await r.json();
+  if (r.headers.get('X-Guardado')) { j.guardado = new Date(r.headers.get('X-Guardado')); avisarRede(true); } else if (url.startsWith('/api/autocarros')) avisarRede(false);
   if (!r.ok) throw new Error(j.erro);
   return j;
 }
@@ -48,6 +49,7 @@ const pronto = (async () => {
   mapa.setPadding(margem());
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   window.__mapa = mapa;
+  window.__nitidez = (await import('/js/nitidez.js')).nitidez(mapa, movel);
   mapa.on('rotate', agulha);
   mapa.on('pitch', agulha);
   mapa.on('click', tocar);
@@ -62,7 +64,7 @@ const pronto = (async () => {
   $('#espera').textContent = '';
   setTimeout(() => $('.capa')?.remove(), 1200);
   agulha();
-  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=4'), import('/js/monumentos.js')]);
+  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=5'), import('/js/monumentos.js')]);
   monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel });
   mapa.addLayer(monumentos, 'paragens');
   // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
@@ -121,6 +123,7 @@ async function ir(sitio, { ficar = false, historico = true } = {}) {
     document.title = `${f.nome}${f.classe === 'linha' || f.classe === 'paragem' ? ' da STCP' : ['metro', 'estacao', 'comboio', 'gare'].includes(f.classe) ? '' : ', Porto'} | Vaivém`;
     if (historico) history.pushState({ sitio }, '', `/${sitio}`);
     $('#ficha-nome').focus({ preventScroll: true });
+    semRede(f);
     await marcar(f, ficar);
   } catch (e) { if (n === pedido) dizer(e.message); }
 }
@@ -193,6 +196,35 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   ir(a.dataset.ir);
 });
+
+/* ---------- sem rede e instalar ---------- */
+function avisarRede(falta) {
+  const e = $('#sem-rede');
+  if (e.hidden === !falta) return;
+  e.hidden = !falta;
+  e.textContent = falta ? 'Sem rede. Não há posições em direto, mas os horários guardados continuam.' : '';
+}
+addEventListener('offline', () => avisarRede(true));
+addEventListener('online', () => { avisarRede(false); if (bus) lerAutocarros(); });
+/** Uma ficha guardada traz horas velhas: refazem-se com o horário deste aparelho. */
+async function semRede(f) {
+  if (!f.guardado) return;
+  const e = $('#passagens'), { seguintes, listaGuardada } = await import('/js/horario.js');
+  if (!e) { const o = $('#ficha-corpo .acoes'); if (['linha', 'metro', 'comboio'].includes(f.classe) && !$('#ficha-corpo .de-antes')) o?.after(Object.assign(document.createElement('p'), { className: 'nota de-antes', textContent: `Sem rede. As partidas são as que viste às ${f.guardado.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}.` })); return; }
+  const h = await buscar(`/api/horario/${f.classe}/${f.id}`).catch(() => null);
+  if (e.isConnected) e.replaceChildren(listaGuardada(h && seguintes(h), f.classe === 'gare'));
+}
+const guardarFavoritos = async () => { if (navigator.onLine) (await import('/js/horario.js')).guardarHorarios(favoritos.todos().map((f) => f.sitio)); };
+let convite;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; $('#instalar').hidden = false; });
+addEventListener('appinstalled', () => { $('#instalar').hidden = true; dizer('O Vaivém ficou instalado.'); });
+$('#instalar').onclick = async () => {
+  if (!convite) return dizer('No iPhone: toca em Partilhar e depois em Adicionar ao ecrã principal.');
+  convite.prompt(); if ((await convite.userChoice).outcome === 'accepted') $('#instalar').hidden = true; convite = null;
+};
+// No iPhone não há convite: explica-se como se faz
+if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) $('#instalar').hidden = false;
+pronto.finally(() => navigator.serviceWorker?.register('/sw.js').then(guardarFavoritos).catch(() => {}));
 
 /* ---------- pesquisa ---------- */
 let achados = [], ativo = -1, espera, ultima = 0;
@@ -338,11 +370,19 @@ async function ligarAutocarros() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) lerAutocarros(); });
   } catch (e) { $('#frota-estado').textContent = e.message; }
 }
+// Um horário guardado de manhã serve à tarde, com o relógio do aparelho; de um dia para o outro, não
+function acertarHoras(d) {
+  if (!d.guardado) return false;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts().map((x) => [x.type, x.value]));
+  d.seg = +p.hour * 3600 + +p.minute * 60 + +p.second;
+  return !!d.dia && d.dia !== p.year + p.month + p.day;
+}
 async function ligarMetro() {
   const estado = $('#metro-estado');
   try {
     const m = await import('/js/metros.js');
     redeDoMetro = await buscar('/api/metro');
+    if (acertarHoras(redeDoMetro)) return (estado.textContent = 'Sem rede, e o horário do metro de hoje não ficou guardado.');
     metros = m.metros(monumentos, mapa, redeDoMetro, { movel, calmo });
     window.__metros = metros;
     verTransportes();
@@ -359,7 +399,7 @@ async function ligarVida() {
   const estado = $('#vida-estado');
   try {
     const m = await import('/js/vida.js');
-    vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico'), { movel, calmo, luz: () => luz.estado() });
+    vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico').then((d) => (acertarHoras(d), d)), { movel, calmo, luz: () => luz.estado() });
     window.__vida = vivo;
     verTransportes(); aplicarFiltro();
     const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos.`; };
@@ -372,6 +412,7 @@ async function ligarComboios() {
   try {
     const m = await import('/js/metros.js');
     redeDosComboios = await buscar('/api/comboios');
+    if (acertarHoras(redeDosComboios)) return (estado.textContent = 'Sem rede, e o horário dos comboios de hoje não ficou guardado.');
     comboios = m.metros(monumentos, mapa, redeDosComboios, { movel, calmo, comboio: true });
     window.__comboios = comboios;
     verTransportes();
@@ -546,7 +587,7 @@ function prepararFicha(f) {
   if (f.classe === 'linha') { naRua(f.id); atrasoDaLinha(f.id); }
   if (['paragem', 'estacao', 'gare'].includes(f.classe)) relogioFicha = setInterval(async () => {
     if (document.hidden) return;
-    try { const n = await buscar(`/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
+    try { const n = await buscar(`/ficha/${f.classe}/${f.id}`), e = $('#passagens'); if (atual === f && e) if (n.guardado) semRede(n); else e.innerHTML = new DOMParser().parseFromString(n.html, 'text/html').querySelector('#passagens').innerHTML; } catch { /* fica a última hora conhecida */ }
   }, 20_000);
 }
 const acertarGuardar = () => document.querySelectorAll('[data-guardar]').forEach((b) => { const t = favoritos.tem(b.dataset.guardar); b.setAttribute('aria-pressed', t); b.querySelector('span').textContent = t ? 'Guardado' : 'Guardar'; });
@@ -631,7 +672,7 @@ async function listarFavoritos() {
   $('#lista-favoritos').replaceChildren(listaFavoritos(favoritos.todos(), (f) => { favoritos.trocar(f); dizer(`${f.nome} saiu dos favoritos.`); }));
 }
 avisar.mudou(() => { acertarAvisar(); listarFavoritos(); });
-favoritos.mudou(() => { acertarGuardar(); listarFavoritos(); aplicarFiltro(); });
+favoritos.mudou(() => { acertarGuardar(); listarFavoritos(); aplicarFiltro(); guardarFavoritos(); });
 $('#so-favoritos').onchange = async (e) => {
   soFav = e.target.checked;
   await pronto;
@@ -680,5 +721,10 @@ abas.forEach((t, i) => {
   t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abrirAba(abas[(i + d + abas.length) % abas.length].id.slice(4), true); } };
 });
 
-if (caixaMapa.dataset.ficha) buscar(`/ficha/${caixaMapa.dataset.ficha}`).then((f) => marcar(f, false)).catch((e) => dizer(e.message));
+const doEndereco = location.pathname.match(/^\/((rua|lugar|paragem|linha|historia|estacao|metro|gare|comboio)\/[a-z0-9-]+)$/)?.[1];
+if (caixaMapa.dataset.ficha) buscar(`/ficha/${caixaMapa.dataset.ficha}`).then((f) => { semRede(f); return marcar(f, false); }).catch((e) => dizer(e.message));
+// Sem rede, uma página que não se tinha aberto chega como a inicial
+else if (doEndereco) ir(doEndereco, { historico: false });
+const pedida = new URLSearchParams(location.search).get('aba');
+if (abas.some((t) => t.id === `aba-${pedida}`)) abrirAba(pedida);
 $('#no-mapa').addEventListener('click', () => setTimeout(() => { if (viagem.aEscolher) folha.por('baixo'); }));

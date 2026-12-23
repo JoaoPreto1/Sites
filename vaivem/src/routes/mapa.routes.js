@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { enviarForte } from '../utils/comprimir.js';
 import { quadrado } from '../services/relevo.service.js';
 
 const router = Router(), pasta = new URL('../../dados/', import.meta.url);
@@ -25,6 +26,6 @@ router.get('/casas/:x/:y', (req, res) => {
   fs.readFile(f, (erro, b) => (erro ? res.status(404).json({ erro: 'Não temos edifícios para aí.' }) : guardar(res).set('Content-Encoding', 'gzip').type('json').send(b)));
 });
 const pontes = fs.readFileSync(new URL('pontes.json', pasta));
-router.get('/pontes', (req, res) => res.set('Cache-Control', 'no-cache').type('json').send(pontes));
+router.get('/pontes', (req, res) => { res.set('Cache-Control', 'no-cache'); enviarForte(req, res, 'pontes', pontes); });
 
 export default router;

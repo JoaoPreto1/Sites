@@ -374,3 +374,6 @@ details[open] > summary::before { rotate: 45deg; }
 #mapa .maplibregl-ctrl-attrib-button { min-height: 24px; display: block; }
 #mapa .maplibregl-ctrl-attrib-button::before { content: none; }
 .sair-limpo { white-space: nowrap; }
+.instalar { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 4px; padding: 11px 14px; border-radius: 10px; background: var(--azul-claro); text-align: left; }
+.instalar svg { flex: none; color: var(--azul); } .instalar small { display: block; font-size: 13.5px; color: var(--tinta-2); }
+.sem-rede { flex: none; margin: 0 12px 10px; padding: 9px 14px; border-radius: 9px; background: var(--papel-2); font-size: 14px; font-weight: 550; }

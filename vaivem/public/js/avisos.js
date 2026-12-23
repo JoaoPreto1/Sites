@@ -42,7 +42,7 @@ export function avisos({ buscar, dizer, abrir }) {
     while (caixa.children.length > 3) caixa.firstChild.remove();
     tocar();
     if ('Notification' in window && Notification.permission === 'granted') {
-      const o = { body: f.corpo, icon: '/favicon.svg', tag: a.id, data: { sitio: a.sitio } };
+      const o = { body: f.corpo, icon: '/img/icone-192.png', tag: a.id, data: { sitio: a.sitio } };
       try { const r = await navigator.serviceWorker?.getRegistration(); r ? await r.showNotification(f.titulo, o) : new Notification(f.titulo, o); } catch { /* fica o aviso no ecrã */ }
     }
   }

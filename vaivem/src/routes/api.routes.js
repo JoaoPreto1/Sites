@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { query, param, validationResult, matchedData } from 'express-validator';
@@ -7,6 +6,9 @@ import { historia } from '../data/historia.js';
 import { frotaAgora } from '../services/frota.service.js';
 import { transitoAgora } from '../services/transito.service.js';
 import { proximos, fichaAutocarro } from '../services/paragens.service.js';
+import fs from 'node:fs';
+import { horarioDe } from '../services/horario.service.js';
+import { enviarForte } from '../utils/comprimir.js';
 import { proximosMetro, redeMetro } from '../services/metro.service.js';
 import { proximosComboios, redeComboios } from '../services/comboios.service.js';
 import { tempoAgora } from '../services/tempo.service.js';
@@ -56,7 +58,8 @@ router.get('/rede', (req, res) => {
     linhas: linhas.filter((l) => l.padroes.length).map((l) => [l.id, l.nome, l.cor, l.percurso]),
     paragens: servidas.map((p) => [p.id, p.nome, ...p.centro, [...new Set(p.passam.map(([q]) => q.linha.id))]]),
   });
-  res.set('Cache-Control', 'no-cache').type('json').send(rede);
+  res.set('Cache-Control', 'no-cache');
+  enviarForte(req, res, 'rede', rede);
 });
 router.get('/autocarros', async (req, res) => {
   const f = await frotaAgora();
@@ -85,6 +88,18 @@ router.get('/estacoes/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).wi
   if (!p) return res.status(404).json({ erro: 'Não encontrámos essa estação.' });
   res.set('Cache-Control', 'no-store').json(p);
 });
+/* ---------- para usar sem rede ---------- */
+router.get('/horario/:classe/:id', param('classe').isIn(['paragem', 'estacao', 'gare']).withMessage('Pedido desconhecido.'), param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Paragem desconhecida.'), validar, (req, res) => {
+  const h = horarioDe(req.dados.classe, req.dados.id);
+  if (!h) return res.status(404).json({ erro: 'Não encontrámos essa paragem.' });
+  res.set('Cache-Control', 'public, max-age=3600').json(h);
+});
+const publico = new URL('../../public/', import.meta.url), VERSOES = { 'three.min.js': '?v=5', 'casas.worker.js': '?v=12' };
+router.get('/instalar', (req, res) => {
+  const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/mapa/pontes?v=3', '/api/rede?v=2', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
+});
+
 router.get('/comboios', (req, res) => { res.set('Cache-Control', 'no-store').json(redeComboios()); });
 router.get('/gares/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,10}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
   const p = proximosComboios(req.dados.id, { linha: req.dados.linha });
