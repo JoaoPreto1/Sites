@@ -143,9 +143,12 @@ ${cabeca({ titulo, descricao, caminho, dados })}
         <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-metro" checked><span>Mostrar metro no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-comboios" checked><span>Mostrar comboios no mapa</span></label>
+        <label class="troca"><input type="checkbox" id="ver-vida" checked><span>Mostrar elétrico, barcos e candeeiros</span></label>
         <label class="troca"><input type="checkbox" id="ver-transito" checked><span>Mostrar trânsito</span></label>
         <p class="legenda"><i class="lento"></i>Lento <i class="parado"></i>Quase parado</p>
         <p class="nota" id="transito-estado">A medir o trânsito pelo andamento dos autocarros…</p>
+        <h2>Elétrico, rio e noite</h2>
+        <p class="nota" id="vida-estado">A pôr os barcos no Douro…</p>
         <h2>Metro</h2>
         <p class="nota" id="metro-estado">Posições estimadas pelo horário.</p>
         <div class="placas" id="linhas-metro">${linhasMetro.map((l) => `<a href="/metro/${l.id}" data-ir="metro/${l.id}" aria-label="${l.expresso ? 'Linha B expresso' : `Linha ${esc(l.nome)} do metro`}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>

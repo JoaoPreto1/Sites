@@ -9,7 +9,7 @@ const estreito = matchMedia('(max-width: 760px)');
 const voos = JSON.parse(caixaMapa.dataset.voos);
 const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'gares', 'gares-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
-let bus, metros, comboios, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
+let bus, metros, comboios, vivo, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
 let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
@@ -60,7 +60,7 @@ const pronto = (async () => {
   $('#espera').textContent = '';
   setTimeout(() => $('.capa')?.remove(), 1200);
   agulha();
-  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=3'), import('/js/monumentos.js')]);
+  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=4'), import('/js/monumentos.js')]);
   monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel: estreito.matches });
   mapa.addLayer(monumentos, 'paragens');
   // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
@@ -68,7 +68,7 @@ const pronto = (async () => {
   mapa.addLayer(monumentos.placas);
   window.__monumentos = monumentos;
   luz.ligar(monumentos, (await import('/js/chuva.js')).chuva(T, monumentos, mapa, { movel: estreito.matches, calmo }));
-  await Promise.all([ligarAutocarros(), ligarMetro(), ligarComboios(), ligarHistoria()]);
+  await Promise.all([ligarAutocarros(), ligarMetro(), ligarComboios(), ligarVida(), ligarHistoria()]);
 })();
 pronto.catch((e) => { console.error(e); $('#espera').textContent = 'O mapa não abriu. O teu browser precisa de WebGL ligado; a pesquisa continua a funcionar.'; });
 
@@ -86,6 +86,8 @@ async function tocar(e) {
   const b = bus?.tocar(e.point);
   if (b) return abrirAutocarro(b);
   for (const c of [metros, comboios]) { const t = c?.tocar(e.point); if (t) return abrirMetro(t); }
+  const el = vivo?.tocar(e.point);
+  if (el) return dizer(`Elétrico 1 para ${el.destino}, ${el.parado ? `parado em ${el.paragem}` : `a caminho de ${el.paragem}`}. Horas aproximadas.`);
   if (p) return ir(p.sitio);
   const m = monumentos?.tocar(e.point);
   if (m && historia.some((h) => h.id === m)) return ir(`historia/${m}`, { ficar: true });
@@ -334,6 +336,18 @@ async function ligarMetro() {
     if (atual?.classe === 'metro') marcar(atual, false);
   } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; }
 }
+async function ligarVida() {
+  const estado = $('#vida-estado');
+  try {
+    const m = await import('/js/vida.js');
+    vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico'), { movel: estreito.matches, calmo, luz: () => luz.estado() });
+    window.__vida = vivo;
+    verTransportes(); aplicarFiltro();
+    const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos.`; };
+    contar();
+    setInterval(contar, 30_000);
+  } catch (e) { console.error(e); estado.textContent = `Os barcos e o elétrico não apareceram. ${e.message}`; }
+}
 async function ligarComboios() {
   const estado = $('#comboios-estado');
   try {
@@ -472,12 +486,13 @@ function verTransportes() {
   bus?.ver(v('#ver-autocarros'));
   metros?.ver(v('#ver-metro'));
   comboios?.ver(v('#ver-comboios'));
+  vivo?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
   camadas(['gares', 'gares-nomes'], v('#ver-comboios'));
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));
   camadas(['paragens', 'paragens-nomes'], hoje);
 }
-for (const id of ['#ver-transito', '#ver-metro', '#ver-comboios', '#ver-autocarros']) $(id).onchange = verTransportes;
+for (const id of ['#ver-transito', '#ver-metro', '#ver-comboios', '#ver-autocarros', '#ver-vida']) $(id).onchange = verTransportes;
 
 /* ---------- fichas ---------- */
 function prepararFicha(f) {
@@ -545,6 +560,7 @@ function aplicarFiltro() {
   const doMetro = new Set(l.filter((f) => f.sitio.startsWith('metro/')).map((f) => f.sitio.slice(6))), umaLinha = atual?.classe === 'metro' ? atual.id : atual?.classe === 'veiculo' && !atual.comboio ? atual.linha : null;
   const umComboio = atual?.classe === 'comboio' ? atual.id : atual?.classe === 'veiculo' && atual.comboio ? atual.linha : null, dosComboios = new Set(l.filter((f) => f.sitio.startsWith('comboio/')).map((f) => f.sitio.slice(8)));
   comboios?.filtrar(umComboio ? new Set([umComboio]) : linha || umaLinha || atual?.classe === 'autocarro' ? new Set() : so ? dosComboios : null);
+  vivo?.eletrico(!(so || linha || umaLinha || umComboio || atual?.classe === 'autocarro'));
   const garesDe = redeDosComboios && (umComboio || so) ? redeDosComboios.estacoes.filter((x) => x[4]?.some((y) => (umComboio ? y === umComboio : dosComboios.has(y)))).map((x) => `gare/${x[0]}`) : null;
   for (const c of ['gares', 'gares-nomes']) mapa.setFilter(c, garesDe ? ['in', ['get', 'sitio'], ['literal', garesDe]] : null);
   metros?.filtrar(umaLinha ? new Set([umaLinha]) : linha || umComboio || atual?.classe === 'autocarro' ? new Set() : so ? doMetro : null);

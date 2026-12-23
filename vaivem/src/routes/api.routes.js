@@ -1,7 +1,8 @@
+import fs from 'node:fs';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { query, param, validationResult, matchedData } from 'express-validator';
-import { tracosCrus, tracosUnicos, padroes, linhas, paragens, origem } from '../data/stcp.js';
+import { tracosCrus, tracosUnicos, padroes, linhas, paragens, origem, relogio } from '../data/stcp.js';
 import { historia } from '../data/historia.js';
 import { frotaAgora } from '../services/frota.service.js';
 import { transitoAgora } from '../services/transito.service.js';
@@ -13,6 +14,7 @@ import { atrasos } from '../services/atrasos.service.js';
 import { percurso } from '../services/percurso.service.js';
 import { pesquisar, ficha, ruaMaisPerto, doGrupo, GRUPOS } from '../services/mapa.service.js';
 
+const eletrico = JSON.parse(fs.readFileSync(new URL('../../dados/eletrico.json', import.meta.url), 'utf8'));
 const router = Router();
 router.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false, message: { erro: 'Muitos pedidos seguidos. Espera um minuto.' } }));
 
@@ -89,6 +91,7 @@ router.get('/gares/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withM
   if (!p) return res.status(404).json({ erro: 'Não encontrámos essa estação.' });
   res.set('Cache-Control', 'no-store').json(p);
 });
+router.get('/eletrico', (req, res) => { res.set('Cache-Control', 'no-store').json({ ...eletrico, seg: relogio().seg }); });
 router.get('/tempo', async (req, res) => { res.set('Cache-Control', 'public, max-age=300').json({ tempo: await tempoAgora() }); });
 router.get('/atrasos',
   query('dia').optional({ values: 'falsy' }).matches(/^([0-6]|hoje)$/).withMessage('Dia desconhecido.'),
