@@ -157,7 +157,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
         <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-metro" checked><span>Mostrar metro no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-comboios" checked><span>Mostrar comboios no mapa</span></label>
-        <label class="troca"><input type="checkbox" id="ver-vida" checked><span>Mostrar elétrico, barcos e candeeiros</span></label>
+        <label class="troca"><input type="checkbox" id="ver-vida" checked><span>Mostrar elétrico, barcos e vida nas ruas</span></label>
         <label class="troca"><input type="checkbox" id="ver-transito" checked><span>Mostrar trânsito</span></label>
         <p class="legenda"><i class="lento"></i>Lento <i class="parado"></i>Quase parado</p>
         <p class="nota" id="transito-estado">A medir o trânsito pelo andamento dos autocarros…</p>

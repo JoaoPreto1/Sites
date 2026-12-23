@@ -95,7 +95,9 @@ router.get('/horario/:classe/:id', param('classe').isIn(['paragem', 'estacao', '
   if (!h) return res.status(404).json({ erro: 'Não encontrámos essa paragem.' });
   res.set('Cache-Control', 'public, max-age=3600').json(h);
 });
-const publico = new URL('../../public/', import.meta.url), VERSOES = { 'three.min.js': '?v=5', 'casas.worker.js': '?v=12' };
+const publico = new URL('../../public/', import.meta.url), versao = (f, onde) => fs.readFileSync(new URL(onde, publico), 'utf8').match(new RegExp(`${f.replaceAll('.', '\\.')}(\\?v=\\d+)`))[1];
+// A versão de cada ficheiro é a que a página pede
+const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
   res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=3', '/api/rede?v=2', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);

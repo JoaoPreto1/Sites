@@ -76,9 +76,9 @@ void main() {
   // Árvores: a folha caduca muda com a estação; no inverno ficam os ramos
   if (tipo > 2.5) {
     float qual = vUv.x, h = vUv.y, perto = 1.0 - smoothstep(0.4, 1.2, fwidth(vP.y));
-    vec3 cel = floor(vP * 2.2); float folha = sorte(cel.xz + cel.y * 3.7);
+    vec3 cel = floor(vP * 4.6); float folha = sorte(cel.xz + cel.y * 3.7);
     if (qual < 0.5) {
-      if (estacao > 2.5) { c = mix(vec3(0.50, 0.43, 0.36), vec3(0.62, 0.54, 0.45), h); if (perto > 0.5 && folha < 0.56) discard; }
+      if (estacao > 2.5) { c = mix(vec3(0.50, 0.43, 0.36), vec3(0.62, 0.54, 0.45), h); if (perto > 0.5 && folha < 0.6) discard; }
       else if (estacao > 1.5) { c = h < 0.3 ? vec3(0.86, 0.66, 0.24) : h < 0.62 ? vec3(0.85, 0.49, 0.20) : h < 0.82 ? vec3(0.72, 0.32, 0.18) : mix(c, vec3(0.75, 0.66, 0.28), 0.6); }
       else if (estacao < 0.5) c = h < 0.12 ? vec3(0.93, 0.72, 0.80) : h < 0.18 ? vec3(0.66, 0.55, 0.84) : mix(c, vec3(0.66, 0.83, 0.42), 0.4);
     }
@@ -91,7 +91,7 @@ void main() {
 
 export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
-  const processo = new Worker('/vendor/casas.worker.js?v=13');
+  const processo = new Worker('/vendor/casas.worker.js?v=14');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
   const luzes = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { noite: { value: 0 }, longe: material.uniforms.longe, denso: material.uniforms.denso, ecra: { value: 1 } },
@@ -128,6 +128,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     g.computeBoundingSphere();
     q.malha = new T.Mesh(g, material);
     grupo.add(q.malha);
+    q.rua = d.rua;
     if (d.lampadas.length) q.luzes = acender(d.lampadas);
     sombra.velho();
     mapa.triggerRepaint();
@@ -158,7 +159,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
   let vezes = 1;
-  return { pintar, estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
+  return { pintar, ruas: () => [...quadrados.values()].filter((q) => q.rua?.length).map((q) => q.rua), estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
     grupo.visible = mapa.getZoom() >= 14;
     acesos.visible = grupo.visible && verLuzes && luzes.uniforms.noite.value > 0; luzes.uniforms.ecra.value = mapa.getCanvas().clientHeight / mapa.getCanvas().clientWidth;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso

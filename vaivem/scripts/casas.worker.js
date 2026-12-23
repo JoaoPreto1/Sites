@@ -297,6 +297,64 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
   }
   return new Float32Array(sai);
 }
+
+// Quem anda na rua, carros estacionados, esplanadas e bancos. Cada linha: tipo, x, y, z, e o resto conforme o tipo
+const [GENTE, CARRO, MESA, BANCO] = [0, 1, 2, 3];
+function vida(t, paraMetros, chao, porMetro, centro, muito) {
+  const c = t.layers.transportation, sai = [], casas = t.layers.building, G = 2048, k = G / 4096;
+  if (!c) return new Float32Array(0);
+  // Num desenho ficam as casas, a água e os carris; noutro, quantas ruas passam em cada sítio
+  const tela = () => { const g = new OffscreenCanvas(G, G).getContext('2d', { willReadFrequently: true }); g.scale(k, k); return g; }, cheio = tela(), cruza = tela();
+  const risca = (g, f) => { g.beginPath(); for (const r of f.loadGeometry()) r.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); };
+  for (const n of ['building', 'water']) for (let i = 0; i < (t.layers[n]?.length ?? 0); i++) { risca(cheio, t.layers[n].feature(i)); cheio.fill('evenodd'); }
+  cruza.globalCompositeOperation = 'lighter'; cruza.strokeStyle = '#500000';
+  for (let i = 0; i < c.length; i++) {
+    const f = c.feature(i), { class: q, brunnel } = f.properties;
+    if (f.type !== 2 || brunnel === 'tunnel') continue;
+    if (/rail|transit/.test(q)) { risca(cheio, f); cheio.lineWidth = 5 / porMetro; cheio.stroke(); }
+    else if (RUA[q] || /service|trunk|motorway/.test(q)) { risca(cruza, f); cruza.lineWidth = ((RUA[q]?.[0] ?? 3) * 2) / porMetro; cruza.stroke(); }
+  }
+  const a = cheio.getImageData(0, 0, G, G).data, b = cruza.getImageData(0, 0, G, G).data, em = (x, y) => (Math.floor(y * k) * G + Math.floor(x * k)) * 4;
+  const fora = (x, y) => x < 0 || y < 0 || x >= 4096 || y >= 4096, livre = (x, y) => !fora(x, y) && a[em(x, y) + 3] < 60, semCruzar = (x, y) => !fora(x, y) && b[em(x, y)] < 100;
+  const ponto = (x, y) => { const [X, Z] = paraMetros(x, y); return [X, chao([X, Z]), Z]; };
+  const pessoa = (x, y, dx, dy, m, h) => { const x2 = x + (dx * m) / porMetro, y2 = y + (dy * m) / porMetro; if (!livre(x, y) || !livre(x2, y2) || !livre((x + x2) / 2, (y + y2) / 2)) return; const p = ponto(x, y), q = ponto(x2, y2); if (p[1] > 1.2 && q[1] > 1.2) sai.push(GENTE, ...p, ...q, h); };
+  const parado = (tipo, x, y, rumo, inclina, h) => { const p = ponto(x, y); if (p[1] > 1.2) sai.push(tipo, ...p, rumo, inclina, 0, h); };
+  for (let i = 0; i < c.length; i++) {
+    const f = c.feature(i), { class: q, subclass: s, brunnel } = f.properties, peao = s === 'pedestrian', caminho = q === 'path' && !peao;
+    if (brunnel || s === 'steps') continue;
+    if (f.type === 3) {
+      // Praças e cais: gente espalhada e esplanadas encostadas às casas
+      if (!peao && s !== 'footway') continue;
+      risca(cruza, f); const cx = f.loadGeometry()[0]; let [x0, y0, x1, y1] = [4096, 4096, 0, 0]; for (const p of cx) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+      const passo = (muito ? 7 : 10) / porMetro;
+      for (let y = Math.max(0, y0); y < Math.min(4096, y1); y += passo) for (let x = Math.max(0, x0); x < Math.min(4096, x1); x += passo) {
+        const h = sorte(x + i, y), g = sorte(y, x + i), px = x + g * passo, py = y + h * passo;
+        if (h > 0.6 || !cruza.isPointInPath(px * k, py * k, 'evenodd')) continue;
+        const r = g * Math.PI * 2, perto = [[6, 0], [-6, 0], [0, 6], [0, -6]].some(([dx, dy]) => !fora(px + dx / porMetro, py + dy / porMetro) && a[em(px + dx / porMetro, py + dy / porMetro) + 3] > 60);
+        if (h < 0.2 && perto && livre(px + 2 / porMetro, py) && livre(px - 2 / porMetro, py) && livre(px, py + 2 / porMetro) && livre(px, py - 2 / porMetro)) parado(MESA, px, py, r, 0, g); else pessoa(px, py, Math.cos(r), Math.sin(r), g < 0.35 ? 0.6 : 5 + g * 9, h);
+      }
+      continue;
+    }
+    if (f.type !== 2 || !(RUA[q] || peao || caminho)) continue;
+    const meia = peao ? 1.6 : caminho ? 0.9 : RUA[q][0];
+    for (const l of f.loadGeometry()) {
+      let n = 0, comp = 0; for (let j = 1; j < l.length; j++) comp += Math.hypot(l[j].x - l[j - 1].x, l[j].y - l[j - 1].y);
+      const lado = sorte(l[0].x, l[0].y) < 0.5 ? 1 : -1, comprido = comp * porMetro;
+      const ao = (passo, fn) => { let falta = 4 / porMetro; for (let j = 1; j < l.length; j++) { const dx = l[j].x - l[j - 1].x, dy = l[j].y - l[j - 1].y, d = Math.hypot(dx, dy) || 1; for (; falta < d; falta += passo / porMetro) fn(l[j - 1].x + (dx * falta) / d, l[j - 1].y + (dy * falta) / d, dx / d, dy / d, sorte(l[j - 1].x + falta, dy + n++)); falta -= d; } };
+      // Gente nos passeios, mais no centro e nas ruas de peões
+      ao(peao ? 5 : centro ? 15 : caminho ? 30 : 42, (x, y, dx, dy, h) => { const s = h < 0.5 ? 1 : -1, o = ((peao || caminho ? (h * 7 % 1) * meia : meia + 0.9) * s) / porMetro; if (h * 11 % 1 < (muito ? 0.75 : 0.4)) pessoa(x - dy * o, y + dx * o, dx * s, dy * s, 6 + (h * 5 % 1) * 12, h); });
+      if ((q === 'minor' || q === 'tertiary') && comprido > 24) ao(6.1, (x, y, dx, dy, h) => {
+        const o = ((meia - 0.1) * lado) / porMetro, X = x - dy * o, Y = y + dx * o, f = 2.6 / porMetro;
+        if (h > (muito ? 0.68 : 0.34) || !livre(X, Y) || !livre(X + dx * f, Y + dy * f) || !livre(X - dx * f, Y - dy * f) || ![-8, -4, 0, 4, 8].every((m) => fora(x + (dx * m) / porMetro, y + (dy * m) / porMetro) || semCruzar(x + (dx * m) / porMetro, y + (dy * m) / porMetro))) return;
+        const p = ponto(X + dx * f, Y + dy * f), q = ponto(X - dx * f, Y - dy * f), vira = h < 0.34 ? 0 : Math.PI, sobe = Math.atan2(p[1] - q[1], 5.2);
+        parado(CARRO, X, Y, Math.atan2(-dy, dx) + vira, vira ? -sobe : sobe, (h * 3.7) % 1);
+      });
+      if (peao && comprido > 20) ao(centro ? 13 : 26, (x, y, dx, dy, h) => { const s = h * 9 % 1 < 0.5 ? 1 : -1, o = (2.1 * s) / porMetro, X = x - dy * o, Y = y + dx * o; if (h < 0.5 && livre(X - (dy * s) / porMetro, Y + (dx * s) / porMetro) && semCruzar(X, Y)) parado(h < 0.38 ? MESA : BANCO, X, Y, Math.atan2(-dy, dx) + (s > 0 ? 0 : Math.PI), 0, h * 2); });
+      if (caminho && comprido > 30) ao(24, (x, y, dx, dy, h) => { const s = h < 0.25 ? 1 : -1, o = (1.7 * s) / porMetro, X = x - dy * o, Y = y + dx * o; if (h < 0.42 && livre(X, Y) && !fora(X, Y) && b[em(X, Y)] < 20) parado(BANCO, X, Y, Math.atan2(-dy, dx) + (s > 0 ? Math.PI : 0), 0, h); });
+    }
+  }
+  return new Float32Array(sai);
+}
 function prisma(m, x, y, z, r, h, c) {
   for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2, b = ((i + 1) / 3) * Math.PI * 2, n = (a + b) / 2, v = [[a, 0], [b, 0], [b, h], [a, h]].map(([q, s]) => m.v(x + Math.cos(q) * r, y + s, z + Math.sin(q) * r, Math.cos(n), 0, Math.sin(n), c, LISO)); m.t(v[0], v[1], v[2]); m.t(v[0], v[2], v[3]); }
 }
@@ -325,7 +383,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     const salto = Math.max(1, a.length / 2 / limite);
     for (let i = 0; i < a.length / 2; i += salto) { const k = Math.floor(i) * 2, [mx, mz] = passar(a[k], a[k + 1]), h = sorte(a[k], a[k + 1]); arvore(m, mx, chao([mx, mz]) - 0.3, mz, 1.9 + h * 1.7, COPAS[Math.floor(h * 97) % COPAS.length], especie(mx, mz, sorte(a[k + 1], a[k] * 3), 'rua')); }
     arvores(m, t, paraMetros, chao, porMetro, limite);
-    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), o = m.fim();
-    self.postMessage({ chave, ...o, lampadas }, [lampadas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
+    const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), o = m.fim();
+    self.postMessage({ chave, ...o, lampadas, rua }, [lampadas.buffer, rua.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }
 };

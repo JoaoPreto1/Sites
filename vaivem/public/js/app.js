@@ -14,7 +14,7 @@ const folha = criarFolha($('.painel'), $('#corpo'), $('#puxador')), movel = estr
 const voos = JSON.parse(caixaMapa.dataset.voos);
 const TOCAVEIS = ['grupo', 'grupo-nomes', 'favoritos', 'favoritos-nomes', 'historia', 'estacoes', 'estacoes-nomes', 'gares', 'gares-nomes', 'paragens', 'paragens-nomes'];
 const VAZIO = { type: 'FeatureCollection', features: [] };
-let bus, metros, comboios, vivo, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
+let bus, metros, comboios, vivo, povo, luz, rede, redeDoMetro, redeDosComboios, historia = [], aba = 'explorar', anoAntes = null, seguido = null, relogioBus, relogioFicha, soFav = false, viagemDentro = null;
 let eu, mapa, ml, estilos, monumentos, pino, atual = null, paleta, grupo = null, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
@@ -406,11 +406,13 @@ async function ligarVida() {
     vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico').then((d) => (acertarHoras(d), d)), { movel, calmo, luz: () => luz.estado() });
     window.__vida = vivo;
     const e = await import('/js/estacoes.js'), festa = e.natal(monumentos, mapa, { luz: () => luz.estado(), calmo }), qual = $('#estacao-ano');
+    povo = (await import('/js/ruas.js')).ruas(monumentos, mapa, { movel, calmo, luz: () => luz.estado() });
+    window.__ruas = povo;
     // Sem escolha, é a estação de hoje, e as luzes de Natal só na altura delas
     const vestir = () => { const v = qual.value; monumentos.estacao(v === '' ? e.estacaoDe(new Date()) : v === '4' ? e.INVERNO : +v); festa.ver(v === '4' || (v === '' && e.eNatal(new Date()))); };
     qual.onchange = vestir; vestir();
     verTransportes(); aplicarFiltro();
-    const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos.`; };
+    const contar = () => { const n = vivo.quantos(); estado.textContent = `${n ? `${n} ${n === 1 ? 'elétrico' : 'elétricos'} na linha 1, entre o Infante e o Passeio Alegre` : 'A esta hora não há elétricos'}. O percurso é o verdadeiro, mas as horas são aproximadas: a STCP não põe os elétricos nos dados abertos. Os barcos e os candeeiros são ilustrativos. As pessoas, os carros e as esplanadas também.`; };
     contar();
     setInterval(contar, 30_000);
   } catch (e) { console.error(e); estado.textContent = `Os barcos e o elétrico não apareceram. ${e.message}`; }
@@ -579,7 +581,7 @@ function verTransportes() {
   bus?.ver(v('#ver-autocarros'));
   metros?.ver(v('#ver-metro'));
   comboios?.ver(v('#ver-comboios'));
-  vivo?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
+  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
   camadas(['gares', 'gares-nomes'], v('#ver-comboios'));
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));
