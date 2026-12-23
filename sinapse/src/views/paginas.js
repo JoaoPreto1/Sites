@@ -6,6 +6,8 @@ import { pagina } from './base.js';
 const capa = (p) => `${p.slug}-1`;
 const autor = { '@type': 'Person', name: pessoa.nome, url: env.siteUrl + '/', sameAs: pessoa.ligacoes.map((l) => l.url) };
 const tamanho = (n) => (n > 18 ? 'muito-longo' : n > 11 ? 'longo' : n > 6 ? 'medio' : 'curto');
+const ECRA = '(max-width: 760px) 84vw, min(56vw, 84vh)';
+const passo = (classe, rotulo, p) => (p ? `<a class="passo ${classe} tinta" href="/projetos/${p.slug}"><span>${rotulo}</span><strong>${esc(p.nome)}</strong></a>` : '');
 const conta = (n) => (n === 1 ? '1 projeto' : `${n} projetos`);
 const dados = (z) => `data-zona="${z.id}" data-ponto="${z.ponto.join(' ')}"`;
 
@@ -60,36 +62,35 @@ ${zonas
 }
 
 export function projeto({ projeto: x, zona, vizinhos, seguinte, modo }) {
-  const primeira = capa(x), alt = (l) => `${x.nome}: ${l}`;
+  const primeira = capa(x), alt = (l) => `${x.nome}: ${l}`, i = vizinhos.indexOf(x);
   return pagina({
     titulo: `${x.nome}: ${x.frase}`,
     descricao: `${x.descricao.split('. ')[0].replace(/\.$/, '')}. Projeto de ${pessoa.nome}.`,
     caminho: `/projetos/${x.slug}`,
     modo,
     lugar: zona.chave,
-    preload: `<link rel="preload" as="image" href="/img/${primeira}-960.webp" imagesrcset="${[480, 960, 1300].map((l) => `/img/${primeira}-${l}.webp ${l}w`).join(', ')}" imagesizes="(max-width: 760px) 92vw, 42vw" fetchpriority="high">`,
+    preload: `<link rel="preload" as="image" href="/img/${primeira}-960.webp" imagesrcset="${[480, 960, 1300].map((l) => `/img/${primeira}-${l}.webp ${l}w`).join(', ')}" imagesizes="${ECRA}" fetchpriority="high">`,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'CreativeWork', name: x.nome, description: x.descricao, url: `${env.siteUrl}/projetos/${x.slug}`, image: `${env.siteUrl}/img/${primeira}-1300.webp`, inLanguage: 'pt-PT', keywords: x.tecnologias.join(', '), author: autor },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Projetos', item: `${env.siteUrl}/projetos` }, { '@type': 'ListItem', position: 2, name: x.nome }] },
     ],
-    conteudo: `<article class="projeto" ${dados(zona)}>
-  <figure class="ecra" id="ecra">${imagem(primeira, alt(x.legendas[0]), { sizes: '(max-width: 760px) 92vw, 42vw', ansiosa: true })}</figure>
-  <div class="texto tinta">
+    conteudo: `<article class="projeto" ${dados(zona)} data-slug="${x.slug}">
+  <figure class="ecra" id="ecra">${imagem(primeira, alt(x.legendas[0]), { sizes: ECRA, ansiosa: true })}</figure>
+  ${passo('anterior', 'Anterior', vizinhos.length > 2 || i > 0 ? vizinhos.at(i - 1) : null)}${passo('proximo', 'Seguinte', vizinhos.length > 2 || i < vizinhos.length - 1 ? vizinhos[(i + 1) % vizinhos.length] : null)}
+  <div class="vistas tinta" role="group" aria-label="Imagens de ${esc(x.nome)}">
+${x.legendas.map((l, n) => `    <button type="button" data-imagem="${x.slug}-${n + 1}" data-alt="${esc(alt(l))}" aria-pressed="${n === 0}">${esc(l)}</button>`).join('\n')}
+  </div>
+  <div class="painel tinta">
     <h1 class="${tamanho(x.nome.length)}">${esc(x.nome)}</h1>
-    <p>${esc(x.descricao)}</p>
-${x.pontos.length ? `    <ul class="pontos">${x.pontos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>\n` : ''}    <div class="acoes">${x.ligacao ? `<a class="botao" href="${esc(x.ligacao.url)}">${esc(x.ligacao.texto)}</a>` : '<span class="privado">Código privado</span>'}<a class="botao claro" href="/" data-voltar>Voltar ao cérebro</a></div>
+    <div><p>${esc(x.descricao)}</p>${x.pontos.length ? `<ul class="pontos">${x.pontos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
+    <div><p><strong>Feito com</strong> ${x.tecnologias.map(esc).join(', ')}</p><p class="contexto">${esc(x.contexto)}</p>
+      <div class="acoes">${x.ligacao ? `<a class="botao" href="${esc(x.ligacao.url)}">${esc(x.ligacao.texto)}</a>` : '<span class="privado">Código privado</span>'}<a class="botao claro" href="/" data-voltar>Voltar ao cérebro</a></div></div>
   </div>
   <nav class="vizinhos tinta" aria-label="${esc(zona.titulo)}">
-    <h2>${esc(zona.titulo)}</h2><p>${esc(zona.area)}</p>
+    <h2>${esc(zona.titulo)}</h2>
     <ul>${vizinhos.map((v) => `<li><a href="/projetos/${v.slug}"${v === x ? ' aria-current="page"' : ''}>${esc(v.nome)}</a></li>`).join('')}</ul>
-    <a class="seguinte" href="/projetos/${seguinte.projetos[0].slug}">Seguir para ${esc(seguinte.titulo.toLowerCase())}</a>
+    <a class="seguinte" href="/projetos/${seguinte.projetos[0].slug}">Ir para ${esc(seguinte.titulo.toLowerCase())}</a>
   </nav>
-  <div class="lado tinta">
-    <div class="vistas" role="group" aria-label="Imagens de ${esc(x.nome)}">
-${x.legendas.map((l, n) => `      <button type="button" data-imagem="${x.slug}-${n + 1}" data-alt="${esc(alt(l))}" aria-pressed="${n === 0}">${esc(l)}</button>`).join('\n')}
-    </div>
-    <dl><dt>Feito com</dt><dd>${x.tecnologias.map(esc).join(', ')}</dd><dt>Contexto</dt><dd>${esc(x.contexto)}</dd></dl>
-  </div>
 </article>`,
   });
 }

@@ -74,12 +74,11 @@ async function ir(url, empurrar = true) {
     for (const p of novo.querySelectorAll('#poster')) p.removeAttribute('srcset');
     principal().replaceWith(novo); scrollTo(0, 0);
     document.title = doc.title; document.body.dataset.lugar = destino;
-    const imagem = novo.querySelector('.vistas [aria-pressed=true]')?.dataset.imagem;
-    if (imagem) await cena.mostrar(imagem, !mesma).catch(() => {});
+    if (!mesma) await abrirGaleria();
     cena.medir();
   };
   let montado;
-  if (mesma) { await new Promise((r) => setTimeout(r, calma ? 0 : 280)); await montar(); }
+  if (mesma) await Promise.all([cena.irPara(slugDe(doc)), new Promise((r) => setTimeout(r, calma ? 0 : 280)).then(montar)]);
   else {
     if (zona && partida !== 'cerebro') { await cena.viajar(null); document.body.dataset.lugar = 'cerebro'; }
     if (zona) { cena.focar(zona.id, zona.ponto); await Promise.race([imagemPronta(doc), new Promise((r) => setTimeout(r, 1200))]); }
@@ -95,7 +94,9 @@ async function ir(url, empurrar = true) {
   // se entretanto se carregou em "voltar" no browser, segue para lá
   if (new URL(url, location.href).pathname !== location.pathname) ir(location.href, false);
 }
-const imagemPronta = (doc) => { const i = doc.querySelector('.vistas [aria-pressed=true]')?.dataset.imagem; return i ? cena.mostrar(i, true).catch(() => {}) : null; };
+const slugDe = (doc) => doc.querySelector('.projeto')?.dataset.slug;
+const imagemPronta = (doc) => (slugDe(doc) ? cena.carregar(`${slugDe(doc)}-1`).catch(() => {}) : null);
+const abrirGaleria = (c = cena) => { const s = slugDe(document); return s ? c.galeria([...document.querySelectorAll('.vizinhos li a')].map((a) => a.pathname.split('/').pop()), s) : null; };
 function arrumar() {
   prepararLinhas(); focar(null);
   cena.aoPintar = caminhos.length ? desenharLinhas : null;
@@ -115,9 +116,19 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a || !cena || a.origin !== location.origin || !/^\/(sobre|projetos\/.+)?$/.test(a.pathname)) return;
   e.preventDefault();
-  if (a.pathname !== location.pathname) ir(a.href);
+  if (a.pathname !== location.pathname && !puxou) ir(a.href);
 });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.dataset.lugar !== 'cerebro' && cena) ir('/'); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.dataset.lugar !== 'cerebro' && cena) ir('/');
+  if (cena && !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) passar(e.key === 'ArrowRight' ? 1 : -1);
+});
+const passar = (s) => { const a = document.querySelector(s > 0 ? '.proximo' : '.anterior'); if (a) ir(a.href); };
+// dentro de um tema, arrastar para o lado muda de projeto
+let puxao = null;
+addEventListener('pointerdown', (e) => { puxao = cena && document.querySelector('.ecra') && (e.target === canvas || e.target.closest('.ecra, .passo')) ? { x: e.clientX, y: e.clientY } : null; });
+const soltar = (e) => { if (!puxao) return; const dx = e.clientX - puxao.x, dy = e.clientY - puxao.y; puxao = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { puxou = true; setTimeout(() => (puxou = false)); passar(dx < 0 ? 1 : -1); } };
+let puxou = false;
+addEventListener('pointerup', soltar);
+addEventListener('dragstart', (e) => { if (e.target.closest?.('.passo, .ecra')) e.preventDefault(); });
 document.addEventListener('pointerover', (e) => { const a = e.target.closest?.('#zonas a'); if (a) focar(a); const l = e.target.closest?.('a[href^="/projetos/"], a[href="/sobre"]'); if (l) buscar(l.href).catch(() => {}); });
 document.addEventListener('pointerout', (e) => { if (e.target.closest?.('#zonas a') && !e.relatedTarget?.closest?.('#zonas a')) focar(null); });
 document.addEventListener('focusin', (e) => { const a = e.target.closest('#zonas a'); if (a && a !== apontada) focar(a); });
@@ -147,8 +158,7 @@ function comecar() {
       const { criarCena } = await import('./cena/cena.js');
       await document.fonts.load('900 100px Archivo').catch(() => {});
       const nova = await criarCena({ canvas, modo: document.body.dataset.modo, zona: zonaDe(document), leve, calma });
-      const imagem = document.querySelector('.vistas [aria-pressed=true]')?.dataset.imagem;
-      if (imagem) await nova.mostrar(imagem, true);
+      await abrirGaleria(nova);
       cena = nova;
       arrumar();
       requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('com-cena')));
