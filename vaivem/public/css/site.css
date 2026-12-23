@@ -185,15 +185,88 @@ details[open] > summary::before { rotate: 45deg; }
 .noite #mapa .maplibregl-ctrl-attrib { background: #1e262e; color: #d5dde4; }
 .noite #mapa .maplibregl-ctrl-attrib a { color: #d5dde4; }
 
-@media (max-width: 760px) {
+.puxador { display: none; }
+
+/* Telemóvel em pé: uma folha com três alturas, que se arrasta */
+@media (max-width: 560px), (max-width: 760px) and (min-height: 501px) {
+  :root { --folha: max(290px, 45dvh); --mexe: .32s cubic-bezier(.2, .8, .2, 1); }
+  .a-arrastar { --mexe: 0s; }
   .espera { left: 50%; top: 27%; width: 80%; }
   .epoca { left: 12px; top: 12px; translate: none; }
-  .painel { z-index: 1; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 45dvh; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-  .painel:has(input:focus) { height: 78dvh; }
-  .comandos { top: 12px; right: 12px; }
-  .corpo { padding-top: 0; }
-  #mapa .maplibregl-ctrl-bottom-right { bottom: calc(45dvh); }
+  .painel { z-index: 1; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: calc(var(--folha) + env(safe-area-inset-bottom)); transition: height var(--mexe); border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
+  .puxador { display: block; flex: none; height: 26px; width: 100%; touch-action: none; }
+  .puxador svg { display: none; }
+  .puxador::before { content: ""; display: block; width: 42px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--tinta-2); opacity: .55; }
+  .puxador:focus-visible { outline-offset: -3px; border-radius: 18px 18px 0 0; }
+  .procura { margin: 0 12px 10px; }
+  .procura, .abas { touch-action: pan-x; }
+  .corpo { padding-top: 0; overscroll-behavior: contain; }
+  .comandos { top: auto; right: 12px; bottom: calc(var(--folha) + env(safe-area-inset-bottom) + 12px); transition: bottom var(--mexe), opacity .2s; }
+  #norte, #mais, #menos { display: none; }
+  .comandos #vista { border-top: 0; }
+  [data-folha="alto"] .comandos { opacity: 0; visibility: hidden; }
+  #mapa .maplibregl-ctrl-bottom-right { right: auto; left: 0; bottom: calc(var(--folha) + env(safe-area-inset-bottom)); transition: bottom var(--mexe); }
+  #mapa .maplibregl-ctrl-attrib { margin-left: 10px; }
+  /* Com uma ficha aberta, a pesquisa dá o lugar: o que interessa aparece logo */
+  .painel:has(#ficha:not([hidden])):not(:has(#q:focus)) .procura { display: none; }
+  .ficha { position: relative; }
+  .voltar { position: absolute; z-index: 1; left: -12px; top: -5px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; }
+  .voltar span, .ficha .acoes button[data-guardar] span, .ficha .acoes button[data-avisar] span, .ficha .acoes button[data-levar] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ficha h2 { font-size: 23px; padding-left: 30px; min-height: 34px; padding-top: 3px; }
+  #ficha-corpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  #ficha-corpo > * { grid-column: 1 / -1; min-width: 0; }
+  #ficha-corpo > .tipo, #ficha-corpo > .onde { grid-column: 1; margin-top: 3px; }
+  #ficha-corpo > .tipo { grid-row: 2; } #ficha-corpo > .tipo + .onde { grid-row: 3; font-size: 13.5px; }
+  #ficha-corpo > .acoes:has([data-guardar]) { grid-column: 2; grid-row: 2 / span 2; margin: 2px 0 0 12px; gap: 6px; flex-wrap: nowrap; align-self: start; }
+  .acoes button[data-guardar], .acoes button[data-avisar], .acoes button[data-levar] { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  #ficha-corpo > .acoes + h3 { margin-top: 10px; }
 }
+
+/* Telemóvel deitado: uma barra de ícones, que se abre ao tocar */
+@media (max-height: 500px) and (min-width: 561px) {
+  .painel { top: 8px; left: 8px; bottom: 8px; width: min(340px, 46vw); transition: width .28s cubic-bezier(.2, .8, .2, 1); }
+  .puxador { display: grid; place-items: center; position: absolute; z-index: 3; top: 8px; right: 6px; width: 40px; height: 44px; border-radius: 9px; color: var(--azul); rotate: 180deg; }
+  .procura { margin: 8px 50px 6px 8px; height: 44px; }
+  .corpo { padding: 0 14px 12px; }
+  .abas button { padding-top: 4px; }
+  .voltar { margin-top: 0; } .ficha h2 { font-size: 21px; } .acoes { margin-top: 10px; } .ficha h3 { margin-top: 12px; }
+  .espera { left: 50%; }
+  .epoca { left: 50%; top: 8px; }
+  .comandos { top: 8px; right: 8px; }
+  #norte, #mais, #menos { display: none; }
+  .comandos #vista { border-top: 0; }
+  [data-folha="baixo"] .painel { width: 60px; }
+  [data-folha="baixo"] .puxador { position: static; width: 60px; height: 44px; flex: none; rotate: none; }
+  [data-folha="baixo"] .procura { margin: 0 8px; padding: 0; width: 44px; justify-content: center; position: relative; }
+  [data-folha="baixo"] .procura input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  [data-folha="baixo"] :is(#limpar, .aviso, #ficha, .folha, #resultados) { display: none; }
+  [data-folha="baixo"] .corpo { padding: 4px 8px; overflow: hidden; }
+  [data-folha="baixo"] #inicio { display: block !important; }
+  [data-folha="baixo"] .abas { display: grid; grid-template-columns: 1fr; margin: 0; border: 0; position: static; }
+  [data-folha="baixo"] .abas button { height: min(46px, calc((100dvh - 118px) / 5)); padding: 0; place-content: center; border: 0; border-radius: 9px; }
+  [data-folha="baixo"] .abas [aria-selected="true"] { background: var(--azul-claro); }
+  [data-folha="baixo"] .abas span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.comandos { z-index: 1; }
+
+/* A seguir um veículo: fica só a linha, a próxima paragem e os minutos */
+.viagem { position: fixed; z-index: 1; top: 16px; left: 16px; width: 372px; padding: 16px 18px; background: var(--papel); border-radius: var(--raio); border-top: 6px solid var(--cor); box-shadow: var(--sombra); }
+.a-seguir .painel { visibility: hidden; }
+.viagem-linha { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viagem-proxima { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-top: 10px; }
+.viagem-proxima small { display: block; font-size: 13.5px; color: var(--tinta-2); }
+.viagem-proxima strong { font-size: 21px; line-height: 1.2; letter-spacing: -.01em; }
+.viagem-proxima b { flex: none; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.viagem .acoes { margin-top: 12px; } .viagem .acoes button { flex: 1; justify-content: center; padding: 0 10px; }
+@media (max-width: 560px), (max-width: 760px) and (min-height: 501px) { .viagem { top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; } }
+@media (max-height: 500px) and (min-width: 561px) { .viagem { top: auto; bottom: 8px; left: 8px; width: 310px; padding: 12px 14px; } }
+
+/* Só a cidade */
+.limpo :is(.painel, .comandos, .painel-luz, .epoca, .viagem) { visibility: hidden; }
+.limpo .maplibregl-control-container { opacity: .55; }
+.limpo #mapa .maplibregl-ctrl-bottom-right { bottom: 0; }
+.sair-limpo { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: calc(26px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 20px; border-radius: 12px; background: var(--papel); box-shadow: var(--sombra); font-weight: 600; transition: opacity .8s; }
+.sair-limpo.apagado:not(:focus-visible) { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Trânsito e o que o autocarro está a fazer */
@@ -250,10 +323,10 @@ details[open] > summary::before { rotate: 45deg; }
 .painel-luz .nota { margin: 0 0 6px; }
 .nevoeiro { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.5s; background: linear-gradient(#dfe4e6f2, #dfe4e6b0 30%, #dfe4e666 65%, #dfe4e680); }
 .noite .nevoeiro { background: linear-gradient(#39434df2, #39434db0 30%, #39434d66 65%, #39434d80); }
-@media (max-width: 760px) {
-  #alarme { left: 12px; right: 70px; top: 12px; width: auto; translate: none; }
+@media (max-width: 560px), (max-width: 760px) and (min-height: 501px) {
+  #alarme { left: 12px; right: 12px; top: 12px; width: auto; translate: none; }
   .alarme { flex-wrap: wrap; justify-content: flex-end; } .alarme div { flex: 1 0 100%; }
-  .painel-luz { top: 12px; right: 68px; left: 12px; width: auto; }
+  .painel-luz { top: 12px; right: 12px; left: 12px; width: auto; }
 }
 /* Os nomes dos comboios são compridos: a placa cresce com eles */
 .comprida li { grid-template-columns: 92px 1fr auto; }
@@ -281,7 +354,7 @@ details[open] > summary::before { rotate: 45deg; }
 .no-tunel { background: #101418; }
 .tunel { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 600; }
 @keyframes entrar { from { background: #101418; } }
-@media (max-width: 760px) {
+@media (max-width: 560px), (max-width: 760px) and (min-height: 501px) {
   .vidro { border-width: 104px 12px 132px; } .vidro::after { bottom: -132px; }
   .dentro header { height: 104px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; padding: 0 16px; }
   .dentro h2 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .proxima { font-size: 15.5px; padding: 5px 11px; max-width: 100%; }
@@ -289,3 +362,15 @@ details[open] > summary::before { rotate: 45deg; }
   .la-fora { flex: 0 0 100%; min-height: 22px; font-size: 15px; } .lados { flex: 1; } .lados button { flex: 1; padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .dentro { animation: none; } }
+
+@media (max-height: 500px) and (min-width: 561px) {
+  .painel-luz { top: 8px; right: 62px; max-height: calc(100dvh - 16px); overflow-y: auto; }
+  #alarme { top: 8px; }
+  .vidro { border-width: 52px 14px 60px; } .vidro::after { bottom: -60px; }
+  .dentro header { height: 52px; } .dentro footer { height: 60px; } .dentro header, .dentro footer { padding: 0 20px; }
+  .lados button, .dentro .sair { min-height: 40px; }
+}
+/* O botão dos créditos do mapa é um summary: não leva a seta dos nossos */
+#mapa .maplibregl-ctrl-attrib-button { min-height: 24px; display: block; }
+#mapa .maplibregl-ctrl-attrib-button::before { content: none; }
+.sair-limpo { white-space: nowrap; }

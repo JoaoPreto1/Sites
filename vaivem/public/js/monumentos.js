@@ -240,6 +240,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     },
     // Visto de dentro de um autocarro: sem placas no ar e com a névoa mais longe
     dentro(sim) { cima.visible = !sim; fita.material.visible = !sim; bairro.longe(sim ? 9 : 1); mapa.triggerRepaint(); },
+    limpo(sim) { cima.visible = !sim; fita.material.visible = !sim; mapa.triggerRepaint(); },
     candeeiros(v) { bairro?.candeeiros(v); mapa?.triggerRepaint(); },
     casas: () => bairro?.quantos() ?? 0,
     onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); luz(estado.e, estado.p); },

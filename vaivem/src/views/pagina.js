@@ -115,6 +115,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
 <div id="mapa" role="region" aria-label="Mapa 3D do Porto" data-voos="${esc(JSON.stringify(voos))}"${ficha ? ` data-ficha="${esc(`${ficha.classe}/${ficha.id}`)}"` : ''}>${ficha ? '' : `<picture><source media="(max-width: 760px)" srcset="/img/${capa}-824.webp" width="824" height="1720"><img class="capa" src="/img/${capa}-1440.webp" width="1440" height="900" alt="" fetchpriority="high"></picture>`}<p class="espera" id="espera" role="status">${ficha ? 'A levantar a cidade…' : ''}</p></div>
 
 <section class="painel" aria-label="Pesquisa e lugares">
+  <button type="button" id="puxador" class="puxador" aria-label="Painel em ecrã inteiro" aria-expanded="true" aria-controls="corpo">${i('<path d="m9 5 7 7-7 7"/>')}</button>
   <form class="procura" role="search" action="/" autocomplete="off">
     <label class="so-leitor" for="q">Procurar rua, lugar, paragem ou linha no Porto</label>
     ${i('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')}
@@ -125,7 +126,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
   <p id="aviso" class="aviso" role="status"></p>
   <div class="corpo" id="corpo">
     <div id="ficha" class="ficha" aria-labelledby="ficha-nome"${ficha ? '' : ' hidden'}>
-      <button type="button" id="voltar" class="voltar">${i('<path d="m14 6-6 6 6 6"/>')}Voltar</button>
+      <button type="button" id="voltar" class="voltar">${i('<path d="m14 6-6 6 6 6"/>')}<span>Voltar</span></button>
       <div id="ficha-corpo">${ficha ? fichaHtml(ficha) : ''}</div>
     </div>
     <div id="inicio"${ficha ? ' hidden' : ''}>
@@ -188,6 +189,12 @@ ${cabeca({ titulo, descricao, caminho, dados })}
   </div>
 </section>
 
+<section class="viagem" id="viagem" aria-label="Viagem que estás a seguir" hidden>
+  <p class="viagem-linha" id="viagem-linha"></p>
+  <p class="viagem-proxima"><span><small>Próxima paragem</small><strong id="viagem-paragem" aria-live="polite"></strong></span><b id="viagem-min"></b></p>
+  <div class="acoes"><button type="button" id="viagem-tudo">Ver paragens</button><button type="button" id="viagem-parar">Deixar de seguir</button></div>
+</section>
+<button type="button" id="sair-limpo" class="sair-limpo" hidden>Toca no mapa para voltar</button>
 <div id="alarme"></div>
 <div class="epoca" id="epoca" hidden><strong id="epoca-ano"></strong><button type="button">Voltar a hoje</button></div>
 
@@ -197,6 +204,7 @@ ${cabeca({ titulo, descricao, caminho, dados })}
   <button type="button" id="menos" aria-label="Afastar">${i('<path d="M5 12h14"/>')}</button>
   <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="2D, ver mesmo de cima">2D</button>
   <button type="button" id="luz" aria-label="Luz e tempo" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
+  <button type="button" id="limpo" aria-label="Ver só a cidade">${i('<path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>')}</button>
   <button type="button" id="aqui" aria-label="Onde estou">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
 </div>
 <section class="painel-luz" id="painel-luz" aria-label="Luz e tempo" hidden>
