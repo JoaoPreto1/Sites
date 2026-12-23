@@ -61,13 +61,21 @@ function juntar(membros) {
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 
 // Desenhados à mão em public/js/antigos.js
-const A_MAO = new Set(['w98835889', 'w1431136435', 'w1431136436', 'w1431136437', 'w1431136438', 'w332760514', 'r21319956', 'w332760562',
+const A_MAO = new Set([
+  // Biblioteca, quiosque e elevador do Jardim do Marquês, em public/js/marques.js
+  'w620819015', 'w710522695', 'w546864455',
+  'w98835889', 'w1431136435', 'w1431136436', 'w1431136437', 'w1431136438', 'w332760514', 'r21319956', 'w332760562',
   // Contorno do hotel ao lado da Ponte Luiz I, que repete os edifícios de dentro
   'w1354913354']);
 // Alturas do mapa contadas a partir do rio, em edifícios que assentam lá em cima
 // Quem desenha põe às vezes a camada -1 em prédios que estão à vista, só por terem uma ponte ou um passadiço por cima
 const A_VISTA = /^(house|apartments|residential|church|chapel|temple|school|hospital|university|public|civic|commercial|warehouse|garages?|greenhouse)$/;
-const ACERTOS = { w349661220: { height: '9' } };
+const ACERTOS = {
+  w349661220: { height: '9' },
+  // Casas do Marquês, com os andares e a cor que se veem nas fotografias
+  w144660140: { height: '12', 'building:levels': '2', 'building:colour': '#d9aaa2' }, w144660133: { height: '12.5', 'building:levels': '3', 'building:colour': '#c4bfb3' },
+  w474622117: { 'building:levels': '2', 'building:colour': '#dcc488' }, w474622118: { 'building:levels': '2', 'building:colour': '#e2d2a8' },
+};
 let casas = [];
 for (const e of brutos) {
   const t = Object.assign(e.tags, ACERTOS[e.type[0] + e.id]);

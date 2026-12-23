@@ -57,32 +57,69 @@ export function obras({ face, tampa, bloco, area, cor, tipos }) {
       const lado = Math.max(3, Math.min(5.4, larg * 0.3));
       for (const s of torres) sineira(m, em(s * (w - (torres.length > 1 ? 0 : sorte * lado * 0.3)), -lado / 2 + 0.6), a, lado, y0, topo + alto, tom, remate, telhado);
     },
-    /** Igreja do Marquês (Senhora da Conceição): torre alta de agulha verde, torre pequena, frontão e escadaria. */
+    /** Igreja do Marquês (Senhora da Conceição), medida em fotografias de frente: torre dos sinos, torre pequena, fachada recuada entre as duas e escadaria. */
     marques(m, { fora, min, ponto }) {
-      const y0 = min - 1.5, chao = min, pedra = cor('#d6cab0'), sombra = cor('#b8ab90'), verde = cor('#5f7d66'), porta = cor('#33483d'), u = [0.88, 0.475], a = [-u[1], u[0]], meio = [17.3, 8], P = ([i, j]) => ponto([meio[0] + a[0] * i + u[0] * j, meio[1] + a[1] * i + u[1] * j]), V = (i, y, j) => { const q = P([i, j]); return [q[0], y, q[1]]; };
-      muro(m, fora, y0, chao + 14, pedra, tipos.IGREJA, 1, 5); tampa(m, [fora], chao + 13.9, sombra, LISO);
-      // Nave: telhado de duas águas e o frontão da entrada
-      const beira = chao + 14, cume = chao + 21.5, W = 11;
-      for (const s of [-1, 1]) face(m, [V(s * W, beira, 0), V(s * W, beira, -48), V(0, cume, -48), V(0, cume, 0)], cor('#b9684a'), tipos.TELHA);
-      face(m, [V(-W, beira, -48), V(W, beira, -48), V(0, cume, -48)], pedra, LISO);
-      face(m, [V(-9, y0, 0.6), V(9, y0, 0.6), V(9, chao + 17, 0.6), V(-9, chao + 17, 0.6)], pedra, LISO); face(m, [V(-9, chao + 17, 0.6), V(9, chao + 17, 0.6), V(0, chao + 24, 0.6)], pedra, LISO); face(m, [V(-9, beira, -0.4), V(9, beira, -0.4), V(9, chao + 17, -0.4), V(0, chao + 24, -0.4), V(-9, chao + 17, -0.4)], sombra, LISO);
-      for (const s of [-1, 1]) face(m, [V(s * 9.2, chao + 17, 0.9), V(0, chao + 24.3, 0.9), V(0, chao + 24.3, -0.6), V(s * 9.2, chao + 17, -0.6)], sombra, LISO);
-      const n = P([0, 1]), o = P([0, 0]), un = [n[0] - o[0], n[1] - o[1]], an = [-un[1], un[0]];
-      cruz(m, o[0], chao + 24, o[1], an, 3.4, pedra);
-      face(m, [V(-5.5, chao + 18, 0.7), V(5.5, chao + 18, 0.7), V(0, chao + 22, 0.7)], sombra, LISO);
-      for (const i of [-4.3, 0, 4.3]) { arco(m, P([i, 0.65]), an, un, chao + 2.6, 2.9, 5.2, sombra); arco(m, P([i, 0.75]), an, un, chao + 2.6, 2.3, 3.7, porta); for (const k of [-1, 0, 1]) arco(m, P([i + k * 0.9, 0.65]), an, un, chao + 12.2, 0.6, 1.7, ESCURO); }
-      for (const i of [-6.4, -2.15, 2.15, 6.4]) bloco(m, [[-0.35, 0.5], [0.35, 0.5], [0.35, 1.3], [-0.35, 1.3]].map(([x, z]) => P([i + x, z])), y0, chao + 14.5, sombra, sombra);
-      // Escadaria
-      for (let k = 0; k < 7; k++) { const q = [[-7.4, 0.6], [7.4, 0.6], [7.4, 2.4 + k * 0.95], [-7.4, 2.4 + k * 0.95]].map(P); if (area(q) < 0) q.reverse(); bloco(m, q, y0, chao + 2.6 - k * 0.37, sombra, cor('#c9bfa8')); }
-      // Torres de oito lados, com sinos, coroa de pináculos e agulha
-      const torre = (c, r, fuste, sinos, agulha, ponta, tom) => {
-        const q = ponto(c), g = Math.PI / 8, anel = (k) => roda(q, r * k, r * k, 8, g), larg = r * 0.765;
-        muro(m, anel(1), y0, chao + fuste, pedra); entre(m, anel(1), chao + fuste - 1.4, anel(1.17), chao + fuste, sombra, LISO); muro(m, anel(1.17), chao + fuste, chao + sinos, pedra); entre(m, anel(1.17), chao + sinos, anel(1.28), chao + sinos + 0.4, sombra, LISO); entre(m, anel(1.28), chao + sinos + 0.4, anel(0.82), chao + sinos + 0.5, sombra, LISO);
-        for (let i = 0; i < 8; i++) { const b = (i / 8) * Math.PI * 2 + g * 2, d = [Math.cos(b), Math.sin(b)], ap = r * 1.17 * Math.cos(g); arco(m, [q[0] + d[0] * ap, q[1] + d[1] * ap], [-d[1], d[0]], d, chao + fuste + 0.6, larg * 0.62, sinos - fuste - 1.2, ESCURO); if (r > 4) { const e = roda(q, r * 1.15, r * 1.15, 8, g)[i], z = roda(e, 0.42, 0.42, 4, 0), t = chao + sinos + 0.4; for (let k = 0; k < 4; k++) face(m, [[z[k][0], t, z[k][1]], [z[(k + 1) % 4][0], t, z[(k + 1) % 4][1]], [e[0], t + 2.6, e[1]]], pedra, LISO); } }
-        const base = chao + sinos + 0.5; if (agulha > sinos + 1) entre(m, anel(0.82), base, anel(0.5), chao + agulha, pedra, LISO); entre(m, anel(agulha > sinos + 1 ? 0.5 : 1.05), agulha > sinos + 1 ? chao + agulha : base, anel(0.03), chao + ponta, tom, LISO);
-        cruz(m, q[0], chao + ponta - 0.3, q[1], an, r > 4 ? 2.2 : 1.2, ESCURO);
+      const y0 = min - 1.5, g = min, pedra = cor('#d8cfba'), clara = cor('#e4dccb'), sombra = cor('#bfb49b'), telha = cor('#b9684a'), verde = cor('#7f9a7c'), porta = cor('#2f463c'), u = [0.88, 0.475], a = [-u[1], u[0]], meio = [17.3, 8];
+      const P = ([i, j]) => ponto([meio[0] + a[0] * i + u[0] * j, meio[1] + a[1] * i + u[1] * j]), V = (i, y, j) => { const q = P([i, j]); return [q[0], g + y, q[1]]; }, n = P([0, 1]), o = P([0, 0]), un = [n[0] - o[0], n[1] - o[1]], an = [-un[1], un[0]];
+      const plano = (l, j, c) => { for (let k = 1; k + 1 < l.length; k++) face(m, [V(...l[0], j), V(...l[k], j), V(...l[k + 1], j)].map((p) => p), c, LISO); };
+      const caixa = (i1, i2, j1, j2, b, t, c, topo = c) => { const q = [[i1, j1], [i2, j1], [i2, j2], [i1, j2]].map(P); if (area(q) < 0) q.reverse(); bloco(m, q, g + b, g + t, c, topo); };
+      // Vão com o arco em degraus, como os da igreja; serve em qualquer parede
+      const degraus = ([x, z], dir, nor, y, l, h, c) => { const w = l / 2, p = [[0, 0], [w, 0], [w, h * 0.7], [w * 0.68, h * 0.7], [w * 0.68, h * 0.82], [w * 0.36, h * 0.82], [w * 0.36, h * 0.93], [0, h], [-w * 0.36, h * 0.93], [-w * 0.36, h * 0.82], [-w * 0.68, h * 0.82], [-w * 0.68, h * 0.7], [-w, h * 0.7], [-w, 0], [0, 0]].map(([i, j]) => m.v(x + dir[0] * i + nor[0] * 0.08, y + j, z + dir[1] * i + nor[1] * 0.08, nor[0], 0, nor[1], c, LISO)); for (let i = 1; i + 1 < p.length; i++) m.t(p[0], p[i], p[i + 1]); };
+      const vao = (i, j, y, l, h, c) => degraus(P([i, j]), an, un, g + y, l, h, c);
+
+      // Nave: paredes altas com janelas e telhado de duas águas
+      muro(m, fora, y0, g + 15.5, pedra, tipos.IGREJA, 1, 5); tampa(m, [fora], g + 15.4, sombra, LISO);
+      for (const s of [-1, 1]) face(m, [V(s * 11, 15.5, -0.3), V(s * 11, 15.5, -48), V(0, 23.6, -48), V(0, 23.6, -0.3)], telha, tipos.TELHA);
+      face(m, [V(-11, 15.5, -48), V(11, 15.5, -48), V(0, 23.6, -48)], pedra, LISO);
+
+      // Fachada: empena com cumeeira de pedra e cruz
+      const F = 0.6, L = 7.2, PISO = 4.2, EMP = [[-L, -1.5], [L, -1.5], [L, 19.6], [0, 25.6], [-L, 19.6]];
+      plano(EMP, F, pedra); plano([[-L, 14], [L, 14], [L, 19.6], [0, 25.6], [-L, 19.6]], -0.7, sombra);
+      for (const s of [-1, 1]) { face(m, [V(s * L, 19.6, F + 0.35), V(0, 25.8, F + 0.35), V(0, 25.8, -0.8), V(s * L, 19.6, -0.8)], clara, LISO); face(m, [V(s * L, 19.1, F + 0.35), V(0, 25.3, F + 0.35), V(0, 25.8, F + 0.35), V(s * L, 19.6, F + 0.35)], clara, LISO); }
+      caixa(-0.55, 0.55, -0.45, 0.45, 25.4, 26.5, clara); { const q = P([0, 0]), b = (e, y1, y2) => bloco(m, [[-e, -0.2], [e, -0.2], [e, 0.2], [-e, 0.2]].map(([i, j]) => [q[0] + an[0] * i - an[1] * j, q[1] + an[1] * i + an[0] * j]), g + y1, g + y2, clara, clara); b(0.25, 26.4, 29.4); b(1.05, 27.7, 28.25); b(0.5, 29.1, 29.5); }
+      // Relevo da Senhora entre dois anjos, debaixo da empena
+      plano([[-5, 18.7], [-1.2, 18.7], [-1.2, 21.4]], F + 0.1, sombra); plano([[1.2, 18.7], [5, 18.7], [1.2, 21.4]], F + 0.1, sombra); vao(0, F + 0.1, 17.9, 1.9, 4.9, sombra); vao(0, F + 0.3, 18.3, 1, 3.7, clara); for (const s of [-1, 1]) plano([[s * 1.6, 18.9], [s * 4.2, 18.9], [s * 1.7, 20.8]], F + 0.25, clara);
+      // Três portas em ogiva com grelha de pedra por cima, e as janelinhas em fila
+      for (const i of [-3.75, 0, 3.75]) {
+        vao(i, F, PISO, 2.9, 7.1, clara); vao(i, F + 0.06, PISO, 2.5, 6.6, ESCURO); arco(m, P([i, F + 0.12]), an, un, g + PISO, 2.3, 4.3, porta); caixa(i - 0.04, i + 0.04, F + 0.1, F + 0.3, PISO, PISO + 4.1, ESCURO);
+        for (const s of [-1, 1]) for (let k = -2; k <= 2; k++) { const c = k * 0.55, q = (t) => [i + c + s * t, PISO + 5.25 + t], ok = [q(-0.62), q(0.62)].map(([x, y]) => [Math.max(i - 1.1, Math.min(i + 1.1, x)), Math.min(y, PISO + 6.5 - Math.abs(x - i) * 1.1)]); face(m, [V(ok[0][0] - 0.05, ok[0][1], F + 0.2), V(ok[0][0] + 0.05, ok[0][1], F + 0.2), V(ok[1][0] + 0.05, ok[1][1], F + 0.2), V(ok[1][0] - 0.05, ok[1][1], F + 0.2)], clara, LISO); }
+        plano([[i - 1.45, 13], [i + 1.45, 13], [i + 1.45, 15.4], [i - 1.45, 15.4]], F + 0.08, clara); for (let k = 0; k < 4; k++) vao(i - 1.05 + k * 0.7, F + 0.12, 13.3, 0.46, 1.8, ESCURO);
+      }
+      // Quatro colunas com um santo em cada, debaixo de um dossel
+      for (const i of [-5.65, -1.88, 1.88, 5.65]) {
+        caixa(i - 0.3, i + 0.3, F, F + 0.65, -1.5, 10.2, clara); caixa(i - 0.48, i + 0.48, F, F + 1, 10.2, 10.6, sombra); caixa(i - 0.24, i + 0.24, F + 0.2, F + 0.7, 10.6, 12.7, pedra); caixa(i - 0.13, i + 0.13, F + 0.3, F + 0.6, 12.7, 13.1, pedra); caixa(i - 0.45, i + 0.45, F, F + 0.95, 13.5, 14.6, clara);
+        const b = [[-0.45, F], [0.45, F], [0.45, F + 0.95], [-0.45, F + 0.95]]; b.forEach(([x, z], k) => { const [x2, z2] = b[(k + 1) % 4]; face(m, [V(i + x, 14.6, z), V(i + x2, 14.6, z2), V(i, 17.2, F + 0.45)], clara, LISO); });
+      }
+      for (const s of [-1, 1]) vao(s * 6.6, F + 0.05, PISO + 0.6, 0.8, 1.9, ESCURO);
+
+      // Escadaria larga, entre dois muros que descem com ela
+      caixa(-L, L, F, 5.2, -1.5, PISO, clara, sombra);
+      for (let k = 0; k < 16; k++) caixa(-6.4, 6.4, 5.2 + k * 0.42, 5.2 + (k + 1) * 0.42, -1.5, PISO - (k + 1) * (PISO / 17), sombra, k % 2 ? clara : pedra);
+      for (const s of [-1, 1]) { const x = s * 6.4, y = s * 7.1, A = 5, B = 12.3; for (const i of [x, y]) face(m, [V(i, -1.5, A), V(i, -1.5, B), V(i, 1.2, B), V(i, PISO + 1, A)], clara, LISO); face(m, [V(x, PISO + 1, A), V(y, PISO + 1, A), V(y, 1.2, B), V(x, 1.2, B)], pedra, LISO); face(m, [V(x, -1.5, B), V(y, -1.5, B), V(y, 1.2, B), V(x, 1.2, B)], clara, LISO); caixa(Math.min(x, y) - 0.15, Math.max(x, y) + 0.15, B - 0.1, B + 0.9, -1.5, 1.5, clara); }
+
+      // Torres de oito lados
+      const lado8 = Math.PI / 8, torre = (i, j, r, h) => {
+        const q = P([i, j]), giro = Math.atan2(un[1], un[0]) + lado8, anel = (k) => roda(q, r * k, r * k, 8, giro), ap = Math.cos(lado8), alta = r > 3.5, faces = (f) => { for (let k = 0; k < 8; k++) { const b = giro + lado8 + (k / 8) * Math.PI * 2, d = [Math.cos(b), Math.sin(b)]; f(d, [-d[1], d[0]], (e) => [q[0] + d[0] * r * e * ap, q[1] + d[1] * r * e * ap], k); } };
+        muro(m, anel(1.05), y0, g + 1.6, sombra); muro(m, anel(1), g + 1.6, g + h.fuste, pedra);
+        // Cachorros que abrem para a sineira
+        entre(m, anel(1), g + h.fuste - 2, anel(1.05), g + h.fuste - 1.2, sombra, LISO); entre(m, anel(1.05), g + h.fuste - 1.2, anel(1.2), g + h.fuste - 0.2, sombra, LISO); muro(m, anel(1.24), g + h.fuste - 0.2, g + h.fuste + 0.35, clara); entre(m, anel(1.24), g + h.fuste + 0.35, anel(1.1), g + h.fuste + 0.45, clara, LISO);
+        muro(m, anel(1.12), g + h.fuste + 0.3, g + h.sinos, pedra); muro(m, anel(1.22), g + h.sinos - 0.4, g + h.sinos + 0.2, clara); entre(m, anel(1.22), g + h.sinos - 0.4, anel(1.12), g + h.sinos - 0.6, sombra, LISO); entre(m, anel(1.22), g + h.sinos + 0.2, anel(0.7), g + h.sinos + 0.5, sombra, LISO);
+        const L8 = 2 * r * Math.sin(lado8), H = h.sinos - h.fuste;
+        faces((d, t, em) => { degraus(em(1.12), t, d, g + h.fuste + 0.8, L8 * 0.74, H - 1.5, clara); degraus(em(1.13), t, d, g + h.fuste + 0.8, L8 * 0.58, H - 1.9, ESCURO); if (alta) for (let k = 0; k < 5; k++) { const [x, z] = em(1.16), w = L8 * 0.28, y = g + h.fuste + 1.3 + k * 0.62; face(m, [[x - t[0] * w, y, z - t[1] * w], [x + t[0] * w, y, z + t[1] * w], [x + t[0] * w, y + 0.16, z + t[1] * w], [x - t[0] * w, y + 0.16, z - t[1] * w]], sombra, LISO); } });
+        // Janelas do fuste e relógio, só nos lados que se veem da praça
+        faces((d, t, em) => { const v = d[0] * un[0] + d[1] * un[1]; if (v < 0.5) return; for (const y of h.janelas) for (const s of alta ? [-0.32, 0.32] : [-0.42, 0, 0.42]) { const [x, z] = em(1), c = [x + t[0] * s, z + t[1] * s]; alta ? degraus(c, t, d, g + y, 0.5, 1.9, ESCURO) : arco(m, c, t, d, g + y, 0.24, 1.9, ESCURO); } if (alta) { const [x, z] = em(1); arco(m, [x, z], t, d, g + 19.5, 0.3, 1.9, ESCURO); if (v > 0.9) { const r1 = roda([0, 0], 0.72, 0.72, 12).map(([i, k]) => [x + t[0] * i + d[0] * 0.1, g + 26 + k, z + t[1] * i + d[1] * 0.1]); for (let k = 1; k < 11; k++) face(m, [r1[0], r1[k], r1[k + 1]], clara, LISO); for (const [i, k] of [[0.06, 0.5], [0.4, 0.06]]) face(m, [[x - t[0] * i + d[0] * 0.14, g + 26 - k * 0.1, z - t[1] * i + d[1] * 0.14], [x + t[0] * i + d[0] * 0.14, g + 26 - k * 0.1, z + t[1] * i + d[1] * 0.14], [x + t[0] * i + d[0] * 0.14, g + 26 + k, z + t[1] * i + d[1] * 0.14], [x - t[0] * i + d[0] * 0.14, g + 26 + k, z - t[1] * i + d[1] * 0.14]], ESCURO, LISO); } } });
+        if (alta) {
+          // Coroa: um pináculo em cada canto, lanterna que afunila e agulha de escamas verdes
+          for (const e of anel(1.14)) { const z = roda(e, 0.36, 0.36, 4, giro), y = g + h.sinos + 0.2; muro(m, z, y, y + 1.1, clara); z.forEach((p, k) => { const s = z[(k + 1) % 4]; face(m, [[p[0], y + 1.1, p[1]], [s[0], y + 1.1, s[1]], [e[0], y + 2.9, e[1]]], clara, LISO); }); }
+          faces((d, t, em) => { const [x, z] = em(1.16), w = L8 * 0.42, y = g + h.sinos + 0.2; face(m, [[x - t[0] * w, y, z - t[1] * w], [x + t[0] * w, y, z + t[1] * w], [x, y + 1.7, z]], pedra, LISO); });
+          muro(m, anel(0.74), g + h.sinos + 0.3, g + h.sinos + 2.4, pedra); entre(m, anel(0.74), g + h.sinos + 2.4, anel(0.56), g + h.sinos + 2.9, clara, LISO); muro(m, anel(0.54), g + h.sinos + 2.8, g + h.lanterna, pedra); muro(m, anel(0.62), g + h.lanterna - 0.2, g + h.lanterna + 0.2, clara); faces((d, t, em) => degraus(em(0.55), t, d, g + h.sinos + 3, 0.7, h.lanterna - h.sinos - 3.4, sombra));
+          const N = 6, sobe = (h.ponta - h.lanterna) / N; for (let k = 0; k < N; k++) { const e = 0.55 * (1 - k / N), f = 0.55 * (1 - (k + 1) / N) + 0.015; entre(m, anel(e), g + h.lanterna + 0.1 + k * sobe, anel(f), g + h.lanterna + 0.1 + (k + 1) * sobe, k % 2 ? verde : cor('#6e8c70'), LISO); }
+        } else { const top = g + h.sinos + 0.3; for (const e of anel(1.12)) bloco(m, roda(e, 0.22, 0.22, 4, giro), top, top + 0.8, clara, clara); entre(m, anel(1), top, anel(0.03), g + h.ponta, clara, LISO); }
+        cruz(m, q[0], g + h.ponta - 0.3, q[1], an, alta ? 2.4 : 1, ESCURO);
       };
-      torre([13.2, 17.3], 4.5, 30, 37, 41, 48, verde); torre([22.8, -0.5], 3.3, 20, 23, 23, 29, pedra);
+      torre(10.3, 0.9, 3.85, { fuste: 30, sinos: 36.6, lanterna: 41.2, ponta: 46.8, janelas: [7.2, 13.4] }); torre(-10.2, 0.9, 3.4, { fuste: 22.4, sinos: 26, ponta: 31.6, janelas: [6.8, 13] });
+      // Os panos de parede que ligam as torres à fachada
+      for (const s of [-1, 1]) caixa(Math.min(s * 6.9, s * 11), Math.max(s * 6.9, s * 11), -3, F, -1.5, 19.4, pedra);
     },
     /** Terminal de Cruzeiros: fitas brancas que se enrolam à volta de um corpo de vidro. */
     cruzeiros(m, { fora, min }) {
