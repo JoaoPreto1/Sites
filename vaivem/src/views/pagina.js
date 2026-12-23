@@ -3,6 +3,7 @@ import { voos } from '../data/voos.js';
 import { tinta } from '../../public/js/cor.js';
 import { recolhido } from '../data/porto.js';
 import { historia as historiaPt } from '../data/historia.js';
+import { fotos } from '../data/fotos.js';
 import { historiaEn } from '../data/historia-en.js';
 import { tr, trHtml } from '../../public/js/ingles.js';
 import { linhas, origem } from '../data/stcp.js';
@@ -66,10 +67,17 @@ ${acoes(f, false, true)}
 ${metro ? '' : `<section id="atraso-linha" data-linha="${f.id}" hidden><h3>Tempo a mais, por hora</h3><div></div></section>`}
 ${f.sentidos.map((s) => `<h3>Para ${esc(s.destino)}</h3><p class="onde">${s.partidas.length ? `Próximas partidas: ${s.partidas.join(', ')}` : 'Hoje já não há mais partidas.'}</p><details><summary>${s.paragens.length} ${metro ? 'estações' : 'paragens'}</summary><ol class="percurso-linha" style="--cor:${f.cor}">${s.paragens.map((p) => `<li><a href="/${paragem}/${p.id}" data-ir="${paragem}/${p.id}">${esc(p.nome)}</a></li>`).join('')}</ol></details>`).join('')}`;
 }
+// A fotografia, sempre com o autor, a licença e a página de onde veio
+const fotografia = (f) => {
+  const o = fotos[f.id]; if (!o) return '';
+  const quem = o.gravura ? `Gravura de ${esc(o.autor)}` : o.autor ? `Fotografia de ${esc(o.autor)}` : 'Fotografia de autor desconhecido';
+  return `<figure class="foto"><img src="/img/historia/${f.id}-480.webp" srcset="/img/historia/${f.id}-480.webp 480w, /img/historia/${f.id}-900.webp 900w" sizes="(max-width: 700px) 92vw, 380px" width="${o.w}" height="${o.h}" alt="${esc(f.nome)}" loading="lazy" decoding="async"><figcaption><a href="${esc(o.pagina)}" rel="noopener">${quem}</a> <span>${o.sobre ? `<a href="${esc(o.sobre)}" rel="noopener license">${esc(o.licenca)}</a>` : esc(o.licenca)}</span> <span>Recortada</span></figcaption></figure>
+`;
+};
 const fichaHistoria = (f) => `<h2 id="ficha-nome" tabindex="-1">${esc(f.nome)}</h2>
 <p class="tipo">${esc(f.tipo)}, ${esc(f.quando[0].toLowerCase() + f.quando.slice(1))}</p>
 ${acoes(f, !f.ate)}
-<p class="conto">${esc(f.texto)}</p>
+${fotografia(f)}<p class="conto">${esc(f.texto)}</p>
 <ol class="passos">${f.passos.map(([q, t]) => `<li><strong>${esc(q)}</strong><span>${esc(t)}</span></li>`).join('')}</ol>
 <p class="nota"><a href="${f.fonte}" rel="noopener">${/wikipedia/.test(f.fonte) ? 'Ler mais na Wikipédia' : 'Ler mais na fonte'}</a></p>`;
 

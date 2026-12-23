@@ -105,6 +105,10 @@ details[open] > summary::before { rotate: 45deg; }
 .percurso-linha a { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 8px 18px; text-decoration: none; }
 .percurso-linha a:hover { text-decoration: underline; }
 .percurso-linha small { flex: none; font-size: 13.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.foto { margin: 16px 0 0; }
+.foto img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--papel-2); }
+.foto figcaption { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--tinta-2); }
+.foto a { color: inherit; padding: 2px 0; }
 .conto { margin-top: 16px; font-size: 16.5px; line-height: 1.52; }
 .passos { margin-top: 18px; display: grid; gap: 12px; }
 .passos li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; }
