@@ -45,4 +45,17 @@ for (const { n, t, c, a, d } of arte) {
   else lugares.push(indice({ id: slugUnico(n), classe: 'lugar', nome: n, tipo: t, freguesias: [], centro: c, conhecido: false, ...mais }));
 }
 
+// O dia a dia: supermercados, shoppings, farmácias, casas de banho e bebedouros
+const dia = JSON.parse(fs.readFileSync(new URL('../../dados/diaadia.json', import.meta.url), 'utf8')).lista, shoppings = dia.filter((o) => o.t === 'Centro comercial');
+// Algumas lojas vinham como centro comercial: só o são as que o mapa marca assim
+for (const l of lugares) if (l.tipo === 'Centro comercial') {
+  const s = shoppings.find((o) => o.n === l.nome && perto(l.centro, o.c));
+  if (!s) l.tipo = /^livraria/i.test(l.nome) ? 'Livraria' : /^mercado/i.test(l.nome) ? 'Mercado' : 'Loja';
+  else if (s.h) l.horario = s.h;
+}
+for (const { n, t, c, h, r, f, paga, rodas } of dia) if (t !== 'Centro comercial') lugares.push(indice({ id: slugUnico(n), classe: 'lugar', nome: n, tipo: t, freguesias: f ? [f] : [], centro: c, conhecido: false, ...(h && { horario: h }), ...(r && { morada: r }), ...(paga !== undefined && { paga }), ...(rodas !== undefined && { rodas }) }));
+
+// Números de porta de cada rua, por ordem
+export const portas = JSON.parse(fs.readFileSync(new URL('../../dados/portas.json', import.meta.url), 'utf8')).portas;
+
 export const recolhido = cru.recolhido;
