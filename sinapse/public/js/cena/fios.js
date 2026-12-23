@@ -1,10 +1,10 @@
-import { AddEquation, BufferAttribute, CustomBlending, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, LineSegments, OneFactor, ShaderMaterial, GLSL3 } from '/vendor/three.min.js';
+import { AddEquation, BufferAttribute, CustomBlending, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, LineSegments, OneFactor, ShaderMaterial, GLSL3, Vector3 } from '/vendor/three.min.js';
 import { caminho } from './luz.glsl.js';
 import { ESCALA } from './dados.js';
 
 const vertice = `
 in vec3 c0,c1,c2,c3; in vec2 aFio;
-uniform float uTempo,uLuz,uEscala,uFase; uniform float uAceso[9]; uniform float uAlgum;
+uniform float uTempo,uLuz,uEscala,uCalmo; uniform vec3 uTomA,uTomB; uniform float uAceso[9]; uniform float uAlgum;
 out vec3 vCor;
 ${caminho}
 void main(){
@@ -15,7 +15,8 @@ void main(){
   float ponta=pow(sin(3.14159*clamp(t,.04,.96)),.35);
 #ifdef TUNEL
   float a=atan(p.y,p.x);
-  vec3 cor=pow(.5+.5*cos(a+uFase+vec3(0.,2.2,4.3)+p.z*.06+sorte*.9),vec3(2.4))*1.1+.03;
+  float faixa=.5+.5*cos(a*2.+p.z*.07+sorte*1.4);
+  vec3 cor=mix(uTomA,uTomB,faixa)*(.16+.62*pow(.5+.5*sin(a*5.+p.z*.13+sorte*2.),2.))*mix(1.,.62,uCalmo);
   float acesa=0.;
   p.xy+=curva(p.z);
 #else
@@ -24,7 +25,11 @@ void main(){
   float acesa=max(uAceso[int(za)],uAceso[int(zb)]*.8);
   cor*=1.-.45*uAlgum*(1.-acesa); cor*=1.+acesa*1.7;
 #endif
+  #ifdef TUNEL
+  if(tipo>.5) cor=mix(vec3(1.,.52,.1),uTomB,.35)*mix(1.1,.3,uCalmo);
+#else
   if(tipo>.5) cor=vec3(1.,.52,.1)*(1.1+.9*acesa);
+#endif
   float impulso=exp(-pow((t-fract(uTempo*(.10+.08*sorte)+sorte*17.)*1.4+.2)*16.,2.))*step(.72,sorte);
   vCor=cor*ponta*uLuz*(1.+impulso*7.);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -50,7 +55,7 @@ export function fiosDoCerebro(dados, { leve, aceso }) {
   g.setAttribute('aFio', new InterleavedBufferAttribute(b, 2, 12, false));
   const total = dados.length / 14;
   g.instanceCount = leve ? Math.min(total, 7500) : total;
-  return criar(g, { uTempo: { value: 0 }, uLuz: { value: leve ? 0.17 : 0.105 }, uEscala: { value: ESCALA }, uFase: { value: 0 }, uAceso: { value: aceso }, uAlgum: { value: 0 } }, false);
+  return criar(g, { uTempo: { value: 0 }, uLuz: { value: leve ? 0.17 : 0.105 }, uEscala: { value: ESCALA }, uAceso: { value: aceso }, uAlgum: { value: 0 } }, false);
 }
 
 export function fiosDoTunel(acaso, fim, leve) {
@@ -70,5 +75,5 @@ export function fiosDoTunel(acaso, fim, leve) {
   dados.forEach((d, k) => g.setAttribute(`c${k}`, new InstancedBufferAttribute(new Float32Array(d), 3)));
   g.setAttribute('aFio', new InstancedBufferAttribute(new Float32Array(fio), 2));
   g.instanceCount = n + 700;
-  return criar(g, { uTempo: { value: 0 }, uLuz: { value: leve ? 0.42 : 0.3 }, uEscala: { value: 1 }, uFase: { value: 0 }, uAceso: { value: new Array(9).fill(0) }, uAlgum: { value: 0 } }, true);
+  return criar(g, { uTempo: { value: 0 }, uLuz: { value: leve ? 0.42 : 0.3 }, uEscala: { value: 1 }, uCalmo: { value: 0 }, uTomA: { value: new Vector3(1, 0.5, 0.1) }, uTomB: { value: new Vector3(1, 0.3, 0.2) }, uAceso: { value: new Array(9).fill(0) }, uAlgum: { value: 0 } }, true);
 }

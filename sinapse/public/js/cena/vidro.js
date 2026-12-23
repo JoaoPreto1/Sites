@@ -84,22 +84,14 @@ export function globulos(acaso, fim, leve) {
   for (let i = 0; i < n; i++) { const t = acaso() * 6.28319, r = 0.75 + Math.sqrt(acaso()) * 0.95; a.set([Math.cos(t) * r, Math.sin(t) * r, acaso() * (fim - 22), 0.09 + 0.09 * acaso()], i * 4); e.set([acaso() * 6, acaso() * 6, acaso() * 2 - 1, 0.35 + acaso() * 0.6], i * 4); }
   g.setAttribute('aPos', new InstancedBufferAttribute(a, 4)); g.setAttribute('aGiro', new InstancedBufferAttribute(e, 4)); g.instanceCount = n;
   const m = new Mesh(g, new ShaderMaterial({
-    glslVersion: GLSL3, uniforms: { uTempo: { value: 0 }, uTom: { value: 0 }, uFim: { value: fim }, uEstreito: { value: 0 } },
-    vertexShader: `in vec4 aPos,aGiro; uniform float uTempo,uFim,uEstreito; out vec3 vN,vP,vCor; ${caminho}
+    glslVersion: GLSL3, uniforms: { uTempo: { value: 0 }, uTom: { value: 0 }, uFim: { value: fim } },
+    vertexShader: `in vec4 aPos,aGiro; uniform float uTempo,uFim; out vec3 vN,vP,vCor; ${caminho}
     mat3 rot(vec2 a){ float c=cos(a.x),s=sin(a.x),C=cos(a.y),S=sin(a.y); return mat3(1.,0.,0.,0.,c,s,0.,-s,c)*mat3(C,0.,-S,0.,1.,0.,S,0.,C); }
     void main(){ mat3 r=rot(aGiro.xy+uTempo*aGiro.z*.5); float L=-(uFim-22.); float z=6.-mod(-aPos.z+uTempo*aGiro.w,L);
-    vec2 c=aPos.xy; float perto=smoothstep(uFim+7.,uFim+2.,z); c.x=mix(c.x,c.x*.5+.25,perto); c.y=mix(c.y,-1.05-.3*abs(c.y),perto); // junto ao projeto passam por baixo
-    vec3 p=r*position*aPos.w*(1.-uEstreito*perto)+vec3(c+curva(z),z); vCor=vec3(.86,.02,.2); vec4 m=modelViewMatrix*vec4(p,1.); vP=m.xyz; vN=normalMatrix*(r*normal); gl_Position=projectionMatrix*m; }`,
+    vec2 c=aPos.xy; float perto=smoothstep(uFim+9.,uFim+3.,z); // antes de chegarem aos projetos, desaparecem
+    vec3 p=r*position*aPos.w*(1.-perto)+vec3(c+curva(z),z); vCor=vec3(.86,.02,.2); vec4 m=modelViewMatrix*vec4(p,1.); vP=m.xyz; vN=normalMatrix*(r*normal); gl_Position=projectionMatrix*m; }`,
     fragmentShader: lisoFrag(''),
   }));
   m.frustumCulled = false;
   return m;
-}
-
-export function materialLiso(cor) {
-  return new ShaderMaterial({
-    glslVersion: GLSL3, uniforms: { uCor: { value: cor }, uTom: { value: 0 } }, side: 2,
-    vertexShader: `uniform vec3 uCor; out vec3 vN,vP,vCor; void main(){ vCor=uCor; vec4 m=modelViewMatrix*vec4(position,1.); vP=m.xyz; vN=normalMatrix*normal; gl_Position=projectionMatrix*m; }`,
-    fragmentShader: lisoFrag(''),
-  });
 }
