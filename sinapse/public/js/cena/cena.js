@@ -1,9 +1,9 @@
-import { CanvasTexture, Color, ColorManagement, GLSL3, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShaderMaterial, Texture, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer } from '/vendor/three.min.js';
+import { BufferGeometry, CanvasTexture, Color, ColorManagement, GLSL3, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShaderMaterial, Texture, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer } from '/vendor/three.min.js';
 import { ESCALA, lerFios, lerMalha, lerVasos, tubos } from './dados.js';
 import { fiosDoCerebro, fiosDoTunel } from './fios.js';
 import { globulos, materialLiso, materialVasos, materialVidro, tuboDeVidro } from './vidro.js';
 import { curva, destom } from './luz.glsl.js';
-import { ponte } from './ponte.js';
+import { cores, objeto } from './objetos.js';
 
 ColorManagement.enabled = false; // as cores são escritas já como aparecem no ecrã
 const FIM = -36; // onde a viagem acaba, dentro da veia
@@ -14,13 +14,14 @@ const suave = (v) => { v = limitar(v); return v * v * (3 - 2 * v); };
 const misturar = (a, b, t) => a + (b - a) * t;
 const semente = (s) => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 
-export async function criarCena({ canvas, modo, lugar, leve, calma }) {
+// `zona` é { id, ponto } quando a página abre já dentro de um projeto
+export async function criarCena({ canvas, modo, zona, leve, calma }) {
   const [malha, ramos, dadosFios] = await Promise.all([lerMalha(leve ? 5 : 6), lerVasos(), lerFios()]);
   const pausa = () => new Promise((r) => setTimeout(r));
   await pausa();
   const ren = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   ren.autoClear = false;
-  const estado = { modo, lugar, viagem: lugar === 'cerebro' ? 0 : 1, troca: null, foco: null, az: VISTA.az, el: VISTA.el, giro: 0, giroEl: 0, rato: [0, 0], ratoS: [0, 0], tempo: 0, vivo: true };
+  const estado = { modo, viagem: zona ? 1 : 0, troca: null, foco: null, az: VISTA.az, el: VISTA.el, giro: 0, giroEl: 0, rato: [0, 0], ratoS: [0, 0], tempo: 0, vivo: true };
 
   // ---------- cenas
   const camara = new PerspectiveCamera(28, 1, 0.02, 90), plana = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -61,7 +62,7 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
   const ecra = new Mesh(new PlaneGeometry(1, 1, 40, 1), new ShaderMaterial({ glslVersion: GLSL3, uniforms: uEcra, side: 2,
     vertexShader: 'uniform float uCurva; out vec2 u; void main(){ u=uv; vec3 p=position; p.z+=uCurva*p.x*p.x*4.; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }',
     fragmentShader: `in vec2 u; uniform sampler2D a,b; uniform float m,uTom; out vec4 cor; ${destom} void main(){ float k=smoothstep(u.x-.12,u.x+.02,m*1.14-.02); vec3 c=mix(texture(a,u).rgb,texture(b,u).rgb,k); cor=vec4(uTom>.5?destom(c):c,1.); }` }));
-  const arco = new Mesh(ponte(), materialLiso(new Color(1, 1, 1)));
+  const arco = new Mesh(new BufferGeometry(), materialLiso(new Color(1, 1, 1)));
   for (const m of [ecra, arco]) { m.layers.set(2); m.frustumCulled = false; }
   const texturas = new Map();
   const imagem = (nome) => {
@@ -105,7 +106,7 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
     opaco.setSize(w, h);
     for (const m of [vidro, tubo.material]) m.uniforms.uTam.value.set(w, h);
     junta.u.uRacio.value = W / H;
-    cel.material.uniforms.uEstreito.value = W < 761 ? 1 : 0;
+    cel.material.uniforms.uEstreito.value = W < 761 || document.querySelector('.sobre') ? 1 : 0;
     const p = document.getElementById('palco')?.getBoundingClientRect(); if (p?.height) palco = { x: p.left + p.width / 2, y: p.top + p.height / 2, h: p.height };
     // quanto mais píxeis, mais finos os fios ficam: a luz sobe para o desenho parecer o mesmo
     fios.material.uniforms.uLuz.value = (6.4e-5 * (palco?.h ?? H) * pr * 24000) / fios.geometry.instanceCount;
@@ -115,19 +116,28 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
   }
   // o ecrã 3D fica exatamente por cima da imagem que está na página
   function colocarProjeto() {
-    const q = document.getElementById('ecra')?.getBoundingClientRect(); if (!q?.width) return;
+    const q = document.getElementById('ecra')?.getBoundingClientRect();
+    if (!q?.width) { if (document.querySelector('.projeto')) lugarEcra = null; return; }
     const d = 3, k = (2 * d * Math.tan((58 * Math.PI) / 360)) / H;
     lugarEcra = { x: (q.left + q.width / 2 - W / 2) * k, y: -(q.top + scrollY + q.height / 2 - H / 2) * k, w: q.width * k, h: q.height * k, d };
   }
 
   // ---------- câmaras
-  const v = new Vector3(), alvoOlhar = new Vector3(), porta = new Vector3(0.44, -0.4, 0.3);
+  const v = new Vector3(), alvoOlhar = new Vector3(), porta = new Vector3(0.44, -0.4, 0.3), lado = { az: 0.95, el: 0 };
+  const corObjeto = { fios: new Color(), vidro: new Color() };
+  function abrirEm({ id, ponto }) {
+    porta.set(...ponto); const l = porta.length();
+    lado.az = Math.atan2(ponto[0], ponto[2]); lado.el = limitar(Math.asin(ponto[1] / l) * 0.6, -0.35, 0.6);
+    tunelFios.material.uniforms.uFase.value = id * 0.8;
+    arco.geometry = objeto(id) ?? arco.geometry;
+    if (cores[id]) { corObjeto.fios.setRGB(...cores[id][0]); corObjeto.vidro.setRGB(...cores[id][1]); }
+  }
   function camaraCerebro(p) {
     const e = suave(p / PORTA[1]), pl = palco ?? { x: W / 2, y: H * 0.53, h: H * 0.86 };
-    const azPorta = 0.95, d = Math.exp(misturar(Math.log(VISTA.d), Math.log(0.42), e));
+    const azPorta = lado.az, d = Math.exp(misturar(Math.log(VISTA.d), Math.log(0.42), e));
     const balanco = calma ? 0 : Math.sin(estado.tempo * 0.22) * 0.13 * (1 - e);
     let az = estado.az + balanco; az = misturar(az, az + Math.atan2(Math.sin(azPorta - az), Math.cos(azPorta - az)), e);
-    const el = misturar(estado.el, 0.02, e), f0 = 2 * Math.atan((1.02 * H) / pl.h / VISTA.d);
+    const el = misturar(estado.el, lado.el, e), f0 = 2 * Math.atan((1.02 * H) / pl.h / VISTA.d);
     alvoOlhar.set(0, -0.1, 0).lerp(porta, suave(p / PORTA[1] * 1.25));
     camara.fov = (misturar(f0, 0.9, e) * 180) / Math.PI; camara.aspect = W / H; camara.updateProjectionMatrix();
     camara.projectionMatrix.elements[8] = -((pl.x / W) * 2 - 1) * (1 - e); camara.projectionMatrix.elements[9] = ((pl.y / H) * 2 - 1) * (1 - e);
@@ -157,11 +167,10 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
   }
 
   // ---------- desenhar
-  const corPonte = { fios: new Color(1, 0.7, 0.28), vidro: new Color(0.42, 0.14, 0.82) };
   function desenhar(m, onde, p, destino) {
     if (onde === 'cerebro') camaraCerebro(p); else camaraVeia(p);
     const cena = cenas[m][onde];
-    if (onde === 'veia') { cena.add(ecra, arco); uEcra.uTom.value = arco.material.uniforms.uTom.value = m === 'fios' ? 1 : 0; arco.material.uniforms.uCor.value = corPonte[m]; }
+    if (onde === 'veia') { cena.add(ecra, arco); uEcra.uTom.value = arco.material.uniforms.uTom.value = m === 'fios' ? 1 : 0; arco.material.uniforms.uCor.value = corObjeto[m]; }
     if (m === 'vidro') {
       const mat = onde === 'cerebro' ? vidro : tubo.material;
       mat.uniforms.uAtras.value = null;
@@ -232,7 +241,6 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
 
   const api = {
     get modo() { return estado.modo; },
-    get lugar() { return estado.lugar; },
     set aoPintar(f) { aoPintar = f; },
     medir,
     zonaEm,
@@ -245,9 +253,11 @@ export async function criarCena({ canvas, modo, lugar, leve, calma }) {
     noEcra(ponto) { v.set(...ponto); const n = v.clone().normalize(), c = camara.position.clone().sub(v).normalize(); const [x, y] = projetar(v.set(...ponto)); return { x: x * W, y: (1 - y) * H, frente: n.dot(c) > -0.15 }; },
     trocar(novo, passo) { if (estado.troca || novo === estado.modo) return Promise.resolve(); estado.troca = { de: estado.modo, para: novo, k: 0 }; return animar(1150, (k) => { estado.troca.k = suave(k); passo?.(estado.troca.k); }).then(() => { estado.modo = novo; estado.troca = null; }); },
     mostrar: async (nome, ja) => { const t = await imagem(nome); if (ja) { uEcra.a.value = t; uEcra.m.value = 0; return; } uEcra.b.value = t; await animar(520, (k) => (uEcra.m.value = suave(k))); uEcra.a.value = t; uEcra.m.value = 0; },
-    viajar(destino, meio) { const de = estado.viagem, ate = destino === 'cerebro' ? 0 : 1; estado.lugar = destino; let feito = false; return animar((ate ? 4600 : 2500) * Math.abs(ate - de), (k) => { const e = ate ? k : suave(k); estado.viagem = misturar(de, ate, e); if (!feito && k > 0.12) { feito = true; meio?.(); } }); },
+    // zona: para onde ir; sem zona, volta ao cérebro
+    viajar(zona, meio) { const de = estado.viagem, ate = zona ? 1 : 0; if (zona) abrirEm(zona); let feito = false; return animar((ate ? 4600 : 2500) * Math.abs(ate - de), (k) => { const e = ate ? k : suave(k); estado.viagem = misturar(de, ate, e); if (!feito && k > 0.12) { feito = true; meio?.(); } }); },
     parar() { estado.vivo = false; cancelAnimationFrame(pedido); },
   };
+  if (zona) abrirEm(zona);
   medir();
   estado.troca = { de: 'fios', para: 'vidro', k: 0.5 }; pintar(); estado.troca = null; // prepara os dois modos antes de aparecer
   await pausa();

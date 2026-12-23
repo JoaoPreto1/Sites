@@ -45,21 +45,14 @@ function prepararLinhas() {
 }
 function desenharLinhas() {
   for (const { a, p, linha, bola } of caminhos) {
-    const s = cena.noEcra(p), q = a.querySelector('strong').getBoundingClientRect(), esq = q.left < innerWidth / 2;
+    const s = cena.noEcra(p), l = a.getBoundingClientRect(), f = a.querySelector('strong').getBoundingClientRect(), q = { left: l.left, right: l.right, top: f.top, height: f.height }, esq = q.left < innerWidth / 2;
     const cor = getComputedStyle(a).getPropertyValue(a === apontada || a.classList.contains('aberta') ? '--acento' : '--tinta');
     const x = esq ? q.right + 14 : q.left - 14, y = q.top + q.height * 0.55, forca = s.frente ? (a === apontada || a.classList.contains('aberta') ? 1 : 0.5) : 0.14;
     linha.setAttribute('d', `M${x} ${y}L${s.x} ${s.y}`); linha.setAttribute('stroke', cor); linha.setAttribute('opacity', forca); linha.setAttribute('stroke-width', a.classList.contains('aberta') ? 2 : 1);
     bola.setAttribute('cx', s.x); bola.setAttribute('cy', s.y); bola.setAttribute('r', a.classList.contains('aberta') ? 7 : 4.5); bola.setAttribute('fill', cor); bola.setAttribute('opacity', s.frente ? 1 : 0.2);
   }
 }
-async function escolher(a) {
-  if (a.classList.contains('aberta')) return ir(a.href);
-  const ficha = document.getElementById(`ficha-${a.dataset.slug}`);
-  focar(a);
-  cena?.virarPara(ponto(a));
-  if (!ficha.open) ficha.showModal();
-}
-document.addEventListener('close', () => focar(null), true);
+const zonaDe = (doc) => { const p = doc.querySelector('.projeto'); return p ? { id: Number(p.dataset.zona), ponto: ponto(p) } : null; };
 
 // ---------- mudar de página sem sair da cena
 const paginas = new Map();
@@ -70,25 +63,30 @@ async function ir(url, empurrar = true) {
   ocupado = true;
   let doc;
   try { doc = new DOMParser().parseFromString(await buscar(url), 'text/html'); } catch { location.href = url; return; }
-  const destino = doc.body.dataset.lugar;
+  const destino = doc.body.dataset.lugar, partida = document.body.dataset.lugar, zona = zonaDe(doc);
   if (empurrar) history.pushState(null, '', url);
   principal().classList.add('fora');
   cena.aoPintar = null; focar(null);
-  if (calma) document.documentElement.classList.remove('com-cena');
+  const mesma = zona && destino === partida; // outro projeto da mesma zona: só muda o ecrã
+  if (calma && !mesma) document.documentElement.classList.remove('com-cena');
   const montar = async () => {
     const novo = doc.getElementById('conteudo'); novo.classList.add('fora');
     for (const p of novo.querySelectorAll('#poster')) p.removeAttribute('srcset');
     principal().replaceWith(novo); scrollTo(0, 0);
     document.title = doc.title; document.body.dataset.lugar = destino;
     const imagem = novo.querySelector('.vistas [aria-pressed=true]')?.dataset.imagem;
-    if (imagem) await cena.mostrar(imagem, true).catch(() => {});
+    if (imagem) await cena.mostrar(imagem, !mesma).catch(() => {});
     cena.medir();
   };
   let montado;
-  if (destino !== 'cerebro') await Promise.race([imagemPronta(doc), new Promise((r) => setTimeout(r, 1200))]);
-  await cena.viajar(destino, () => (montado = montar()));
-  await montado;
-  if (calma) { await new Promise((r) => setTimeout(r, 260)); document.documentElement.classList.add('com-cena'); }
+  if (mesma) { await new Promise((r) => setTimeout(r, calma ? 0 : 280)); await montar(); }
+  else {
+    if (zona && partida !== 'cerebro') { await cena.viajar(null); document.body.dataset.lugar = 'cerebro'; }
+    if (zona) { cena.focar(zona.id, zona.ponto); await Promise.race([imagemPronta(doc), new Promise((r) => setTimeout(r, 1200))]); }
+    await cena.viajar(zona, () => (montado = montar()));
+    await montado;
+  }
+  if (calma && !mesma) { await new Promise((r) => setTimeout(r, 260)); document.documentElement.classList.add('com-cena'); }
   arrumar();
   principal().classList.remove('fora');
   (principal().querySelector('h1') ?? principal()).setAttribute('tabindex', '-1');
@@ -114,12 +112,13 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  const zona = e.target.closest('#zonas a'), voltar = e.target.closest('[data-voltar], .marca');
-  if (zona) { e.preventDefault(); escolher(zona); }
-  else if (voltar && cena) { e.preventDefault(); if (document.body.dataset.lugar !== 'cerebro') ir('/'); }
+  const a = e.target.closest('a');
+  if (!a || !cena || a.origin !== location.origin || !/^\/(sobre|projetos\/.+)?$/.test(a.pathname)) return;
+  e.preventDefault();
+  if (a.pathname !== location.pathname) ir(a.href);
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.dataset.lugar !== 'cerebro' && cena) ir('/'); });
-document.addEventListener('pointerover', (e) => { const a = e.target.closest?.('#zonas a'); if (a) { focar(a); if (a.classList.contains('aberta')) buscar(a.href).catch(() => {}); } });
+document.addEventListener('pointerover', (e) => { const a = e.target.closest?.('#zonas a'); if (a) focar(a); const l = e.target.closest?.('a[href^="/projetos/"], a[href="/sobre"]'); if (l) buscar(l.href).catch(() => {}); });
 document.addEventListener('pointerout', (e) => { if (e.target.closest?.('#zonas a') && !e.relatedTarget?.closest?.('#zonas a')) focar(null); });
 document.addEventListener('focusin', (e) => { const a = e.target.closest('#zonas a'); if (a && a !== apontada) focar(a); });
 
@@ -136,7 +135,7 @@ addEventListener('pointermove', (e) => {
 const largar = (e) => {
   if (!dedo) return;
   const parado = Math.hypot(e.clientX - dedo.x0, e.clientY - dedo.y0) < 7; dedo = null; cena?.agarrar(false);
-  if (parado && e.type === 'pointerup' && cena) { const a = porZona(cena.zonaEm(e.clientX, e.clientY)); if (a) escolher(a); }
+  if (parado && e.type === 'pointerup' && cena) { const a = porZona(cena.zonaEm(e.clientX, e.clientY)); if (a) ir(a.href); }
 };
 canvas.addEventListener('pointerup', largar);
 canvas.addEventListener('pointercancel', largar);
@@ -146,9 +145,8 @@ function comecar() {
   aCarregar ??= (async () => {
     try {
       const { criarCena } = await import('./cena/cena.js');
-      const lugar = document.body.dataset.lugar;
       await document.fonts.load('900 100px Archivo').catch(() => {});
-      const nova = await criarCena({ canvas, modo: document.body.dataset.modo, lugar, leve, calma });
+      const nova = await criarCena({ canvas, modo: document.body.dataset.modo, zona: zonaDe(document), leve, calma });
       const imagem = document.querySelector('.vistas [aria-pressed=true]')?.dataset.imagem;
       if (imagem) await nova.mostrar(imagem, true);
       cena = nova;
