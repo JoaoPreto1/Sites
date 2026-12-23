@@ -28,29 +28,31 @@ O mesmo cérebro existe de duas maneiras, e um botão troca entre elas.
 
 Ao trocar, uma linha atravessa o ecrã e muda tudo por onde passa, incluindo a cor e a largura das letras. Também funciona dentro da veia.
 
-Cada zona junta projetos do mesmo tema, e cada uma tem um objeto 3D próprio lá dentro.
+Cada zona junta projetos do mesmo tema e tem as suas cores nos fios. Lá dentro há uma galeria: os projetos ficam em ecrãs curvos à volta de quem vê, e roda-se de um para o outro.
 
-| Tema | Zona | O que faz a zona | Projetos | Objeto |
-| --- | --- | --- | :-: | --- |
-| Mapas e viagens | Hipocampo | Guarda os caminhos e os lugares | 7 | Ponte Luiz I |
-| Jogos e estratégia | Córtex pré-frontal | Planeia, calcula e decide | 3 | Peças de xadrez |
-| Aprender e comunicar | Área da linguagem | Trata das palavras | 3 | Lanternas |
-| Saúde e movimento | Córtex motor | Comanda o corpo | 2 | Barra com pesos |
-| Imagem e design | Córtex visual | Trata do que se vê | 6 | Planetas |
-| Lojas e marcas | Córtex auditivo | Ouve quem está do outro lado | 5 | Gira-discos |
-| Gestão e serviços | Tronco cerebral | Mantém tudo a funcionar | 6 | Rodas dentadas |
-| Sobre mim | Cerebelo | | | |
+| Tema | Zona | O que faz a zona | Projetos |
+| --- | --- | --- | :-: |
+| Mapas e viagens | Hipocampo | Guarda os caminhos e os lugares | 7 |
+| Jogos e estratégia | Córtex pré-frontal | Planeia, calcula e decide | 3 |
+| Aprender e comunicar | Área da linguagem | Trata das palavras | 3 |
+| Saúde e movimento | Córtex motor | Comanda o corpo | 2 |
+| Imagem e design | Córtex visual | Trata do que se vê | 6 |
+| Lojas e marcas | Córtex auditivo | Ouve quem está do outro lado | 5 |
+| Gestão e serviços | Tronco cerebral | Mantém tudo a funcionar | 6 |
+| Sobre mim | Cerebelo | | |
 
-| Jogos e estratégia | Aprender e comunicar | Lojas e marcas |
-| --- | --- | --- |
-| ![Peças de xadrez por baixo do Roque](docs/zona-xadrez.jpg) | ![Lanternas de vidro](docs/zona-lanternas.jpg) | ![Gira-discos por baixo da Rotação](docs/zona-disco.jpg) |
+![A galeria a rodar do Vaivém para o Conhecer Portugal](docs/galeria.jpg)
+
+| Aprender e comunicar, em fios | Lojas e marcas, em vidro |
+| --- | --- |
+| ![Lanternas ao centro da galeria](docs/zona-lanternas.jpg) | ![Rotação ao centro da galeria](docs/zona-lojas.jpg) |
 
 ## Funcionalidades
 
 - **Rodar o cérebro** com o rato ou o dedo. Ao passar por uma zona, ela acende e o título fica marcado.
 - **Entrar numa veia:** a câmara aproxima-se, a veia abre e segue-se até ao projeto, sem mudar de página nem esperar.
-- **Dentro do projeto:** imagens num ecrã 3D, o objeto da zona, o que é, com que foi feito e o código, ou a indicação de que é privado.
-- **Passar de projeto em projeto:** na mesma zona só muda o ecrã. Para outra zona, a câmara recua ao cérebro e entra pela outra veia.
+- **Dentro do projeto:** um ecrã 3D grande com várias imagens, o que é, com que foi feito e o código, ou a indicação de que é privado.
+- **Passar de projeto em projeto:** na mesma zona a galeria roda, com as setas do teclado, a arrastar ou a carregar no ecrã do lado. Para outra zona, a câmara recua ao cérebro e entra pela outra veia.
 - **Sobre mim** em `/sobre`: percurso, o que sei fazer e as ligações para me contactar.
 - **Voltar atrás** com o botão do browser, a tecla Esc ou "Voltar ao cérebro". Cada projeto tem o seu endereço.
 - **O visual escolhido fica guardado**, e a página seguinte já sai certa do servidor.
@@ -59,13 +61,13 @@ Cada zona junta projetos do mesmo tema, e cada uma tem um objeto 3D próprio lá
 
 | A veia abre | Vidro por dentro | Fios por dentro |
 | --- | --- | --- |
-| ![A veia a abrir-se](docs/entrada.jpg) | ![O Vaivém dentro da veia de vidro](docs/veia-vidro.jpg) | ![O Vaivém dentro dos fios](docs/veia-fios.jpg) |
+| ![A veia a abrir-se](docs/entrada.jpg) | ![O Roque dentro da veia de vidro](docs/veia-vidro.jpg) | ![O Vaivém dentro dos fios](docs/veia-fios.jpg) |
 
 ![Quatro ecrãs no telemóvel](docs/telemovel.jpg)
 
 ## Como é feito
 
-- O cérebro é todo gerado por código em `scripts/modelo.mjs`: as dobras, as veias e 17 551 fios. Os objetos das zonas estão em `public/js/cena/objetos.js`. Não há modelos 3D descarregados.
+- O cérebro é todo gerado por código em `scripts/modelo.mjs`: as dobras, as veias e 17 551 fios. As cores de cada tema estão em `public/js/cena/tons.js`. Não há modelos 3D descarregados.
 - three.js só com as partes usadas, e shaders próprios para os fios, o vidro e a veia.
 - Node.js com Express 5. As páginas saem completas do servidor e o JavaScript só acrescenta a cena.
 - `helmet` com CSP sem scripts na página, `express-validator`, `express-rate-limit` e `compression`.
