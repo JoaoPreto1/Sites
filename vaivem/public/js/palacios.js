@@ -27,6 +27,7 @@ export function palacios({ T, mat, peca, obra, sitio, pecas }) {
     for (let i = 0; i < n; i++) { const t = w.c / 2 + (i - (n - 1) / 2) * passo; for (const [y, larg, alt, redondo, vidro = G.escuro, moldura = G.claro] of filas) vao(g, w.x + w.dx * t - w.nx * 0.12, y, w.z + w.dz * t - w.nz * 0.12, larg, alt, ry, vidro, moldura, !!redondo); }
   };
   const platibanda = (g, p, y, h, m) => planta(g, folga(p, 0.15), y, h, m, [folga(p, -0.45)]);
+  Object.assign(pecas, { ler, planta, folga, paredes, janelas, platibanda });
 
   /* ---------- Palácio da Bolsa ---------- */
   obra('palacio-da-bolsa', () => {

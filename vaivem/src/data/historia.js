@@ -1,4 +1,4 @@
-// Textos escritos a partir dos artigos da Wikipédia indicados em "fonte", lidos a 22 dez 2026.
+// Textos escritos a partir dos artigos da Wikipédia indicados em "fonte", lidos a 22 e 23 dez 2026.
 // "ano" é o ano em que ficou como se conhece. "ate" existe no que já desapareceu. "camara" é [zoom, inclinação, direção].
 const W = 'https://pt.wikipedia.org/wiki/';
 export const historia = [
@@ -64,6 +64,20 @@ export const historia = [
     texto: 'A casa do FC Porto, desenhada por Manuel Salgado para substituir o Estádio das Antas.', passos: [['2003', 'Abre a 16 de novembro contra o Barcelona, no jogo de estreia de um Messi de 16 anos.'], ['2004', 'Recebe jogos do Europeu.']] },
   { id: 'casa-da-musica', lugar: 'casa-da-musica', nome: 'Casa da Música', tipo: 'Sala de concertos', ano: 2005, quando: '1999 a 2005', centro: [-8.63074, 41.15888], camara: [17.3, 60, -35], fonte: `${W}Casa_da_M%C3%BAsica`,
     texto: 'O arquiteto Rem Koolhaas desenhou-a para a Capital Europeia da Cultura de 2001, mas só abriu quatro anos depois. No terreno arranjavam-se os elétricos da cidade.', passos: [['1999', 'Começam os trabalhos.'], ['2005', 'É inaugurada a 15 de abril.']] },
+  { id: 'igreja-do-carmo', lugar: 'igreja-do-carmo', nome: 'Igreja do Carmo', tipo: 'Igreja', ano: 1768, quando: '1756 a 1768', centro: [-8.61622, 41.14744], camara: [18.3, 60, -40], fonte: `${W}Igreja_do_Carmo_(Porto)`,
+    texto: 'Parece uma igreja larga, mas são duas: a do Carmo e a dos Carmelitas. Entre elas está a Casa Escondida, com pouco mais de metro e meio de largura, porque não era permitido encostar duas igrejas.',
+    passos: [['1752', 'A Ordem Terceira do Carmo recebe o terreno ao lado da igreja dos Carmelitas.'], ['1756', 'Começa a obra, com projeto de José Figueiredo Seixas.'], ['1912', 'A parede lateral é coberta de azulejos feitos em Gaia, com a fundação da Ordem Carmelita.'], ['2013', 'As duas igrejas passam a Monumento Nacional.']] },
+  { id: 'palacio-de-cristal', nome: 'Palácio de Cristal', tipo: 'Palácio desaparecido', ano: 1865, ate: 1951, quando: '1865 a 1951', centro: [-8.62589, 41.14682], camara: [16.9, 60, -60], fonte: `${W}Pal%C3%A1cio_de_Cristal_(Porto)`,
+    texto: 'Era de granito, ferro e vidro, à imagem do Crystal Palace de Londres, com 150 metros de comprimento. Foi demolido, mas o nome ficou: os jardins ainda se chamam do Palácio de Cristal.',
+    passos: [['1861', 'Começa a construção, com projeto do inglês Thomas Dillen Jones.'], ['1865', 'D. Luís I inaugura-o a 18 de setembro, para a Exposição Internacional do Porto.'], ['1933', 'A Câmara compra o edifício e os jardins.'], ['1951', 'É demolido para dar lugar ao Pavilhão dos Desportos. O órgão de tubos é desfeito à martelada.']] },
+  { id: 'mercado-do-bolhao', lugar: 'mercado-do-bolhao', nome: 'Mercado do Bolhão', tipo: 'Mercado', ano: 1914, quando: 'Desde 1914', centro: [-8.60705, 41.14945], camara: [17.6, 60, 20], fonte: `${W}Mercado_do_Bolh%C3%A3o`,
+    texto: 'O nome vem de uma bolha de água que um regato formava neste lameiro. O edifício juntou betão armado, ferro, madeira e granito, uma novidade na altura.',
+    passos: [['1839', 'A Câmara decide fazer aqui uma praça.'], ['1914', 'Avança o edifício atual, desenhado por Correia da Silva.'], ['Anos 40', 'Constrói-se a passagem que divide o mercado ao meio.'], ['2022', 'Reabre a 15 de setembro, depois de mais de quatro anos de obras.']] },
+  { id: 'camara-de-gaia', nome: 'Câmara de Gaia', tipo: 'Paços do Concelho', ano: 1925, quando: 'Desde 1925', centro: [-8.60668, 41.13], camara: [17.9, 60, -30], fonte: 'https://2025.openhouseporto.com/en/plus/plus-concertos-pacos-concelho',
+    texto: 'É a sede do município do outro lado do rio, junto à Avenida da República.', passos: [['1925', 'Realiza-se aqui a primeira sessão da Câmara.'], ['2025', 'Reabre a 1 de março, cem anos depois, com o edifício todo remodelado.']] },
+  { id: 'coliseu-do-porto', lugar: 'coliseu-do-porto', nome: 'Coliseu do Porto', tipo: 'Sala de espetáculos', ano: 1941, quando: '1937 a 1941', centro: [-8.60545, 41.14705], camara: [18, 60, -10], fonte: `${W}Coliseu_do_Porto`,
+    texto: 'É uma sala Arte Deco, com uma torre ao lado da entrada que se vê de toda a rua. Passaram pelo projeto vários arquitetos, e foi Cassiano Branco quem lhe deu a forma final.',
+    passos: [['1937', 'Surgem os primeiros desenhos, de José Porto.'], ['1939', 'Cassiano Branco toma conta do projeto.'], ['1941', 'Abre a 19 de dezembro, com um concerto da Sinfónica Nacional.'], ['2012', 'É classificado como Monumento de Interesse Público.']] },
 ].sort((a, b) => a.ano - b.ano);
 export const historiaPorId = new Map(historia.map((h) => [h.id, h]));
 export const historiaDoLugar = new Map(historia.filter((h) => h.lugar).map((h) => [h.lugar, h]));

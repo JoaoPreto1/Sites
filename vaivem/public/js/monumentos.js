@@ -35,6 +35,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       const p = new Float32Array(n), q = new Float32Array(n); let i = 0;
       for (const x of gs) { p.set(x.attributes.position.array, i); q.set(x.attributes.normal.array, i); i += x.attributes.position.array.length; x.dispose(); }
       const t = new T.BufferGeometry(); t.setAttribute('position', new T.BufferAttribute(p, 3)); t.setAttribute('normal', new T.BufferAttribute(q, 3));
+      if (m.map) t.setAttribute('uv', new T.BufferAttribute(new Float32Array(gs.flatMap((x) => [...x.attributes.uv.array])), 2));
       g.add(new T.Mesh(t, m));
     }
     fora.forEach((x) => x.dispose());

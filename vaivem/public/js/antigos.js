@@ -1,6 +1,7 @@
 // Os monumentos com história, modelados à mão em metros reais sobre a planta de cada um.
 // Simplificados: as proporções gerais estão certas, os ornamentos são sugeridos.
 import { palacios } from '/js/palacios.js';
+import { edificios } from '/js/edificios.js';
 
 export function antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, obra, sitio, xz }) {
   const G = { granito: mat('#b3a896'), claro: mat('#cdc3b1'), cal: mat('#efe9dc'), telha: mat('#c06f4d'), ardosia: mat('#5d6b78'), escuro: mat('#39424c'), vidro: mat('#6f8fa3'), ferro: mat('#5f7d72'), bronze: mat('#7d9a8a'), pedra: mat('#978d7e'), madeira: mat('#7a5638'), azulejo: mat('#5b85bd'), ouro: mat('#d8b45a') };
@@ -39,6 +40,7 @@ export function antigos({ T, mat, M, peca, barra, eixo, tabuleiro, arco, pilar, 
 
   const pecas = { G, caixa, rolo, torno, aguas, piramide, vao, disco, cruz, urna, cimalha, varanda };
   palacios({ T, mat, peca, obra, sitio, pecas });
+  edificios({ T, mat, peca, barra, obra, sitio, pecas });
 
   /* ---------- Igreja e Torre dos Clérigos ---------- */
   obra('clerigos', () => {
