@@ -57,9 +57,12 @@ const pronto = (async () => {
   mapa.on('terrain', chaoLeve); chaoLeve();
   mapa.setPadding(margem());
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
-  if (movel) (await import('/js/acordar.js')).poupar(100);
   window.__mapa = mapa;
-  window.__nitidez = (await import('/js/nitidez.js')).nitidez(mapa, movel);
+  // O 3D vem a caminho enquanto o mapa abre, em vez de um ficheiro de cada vez no fim
+  const tresD = Promise.all([import('/vendor/three.min.js?v=6'), import('/js/monumentos.js')]);
+  tresD.catch(() => {});
+  for (const f of ['luz', 'chuva', 'autocarros', 'metros', 'vida', 'modo-leve']) import(`/js/${f}.js`).catch(() => {});
+  window.__nitidez = (await import('/js/nitidez.js')).nitidez(mapa, movel, () => leve?.lento());
   mapa.on('rotate', agulha);
   mapa.on('pitch', agulha);
   mapa.on('click', tocar);
@@ -77,7 +80,7 @@ const pronto = (async () => {
   $('#espera').textContent = '';
   setTimeout(() => $('.capa')?.closest('picture').remove(), 1200);
   agulha();
-  const [T, mon] = await Promise.all([import('/vendor/three.min.js?v=6'), import('/js/monumentos.js')]);
+  const [T, mon] = await tresD;
   monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel });
   mapa.addLayer(monumentos, 'paragens');
   // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
@@ -85,6 +88,10 @@ const pronto = (async () => {
   mapa.addLayer(monumentos.placas);
   window.__monumentos = monumentos;
   luz.ligar(monumentos, (await import('/js/chuva.js')).chuva(T, monumentos, mapa, { movel, calmo }));
+  const { ritmar, intervalo } = await import('/js/acordar.js');
+  if (movel) ritmar(() => intervalo(monumentos.mpp(), leve?.ligado));
+  leve = (await import('/js/modo-leve.js')).modoLeve({ caixa: $('#modo-leve'), nota: $('#leve-nota'), aoMudar(v) { monumentos.leve(v); window.__nitidez.leve(v); verTransportes(); } });
+  window.__leve = leve;
   await Promise.all([ligarAutocarros(), ligarMetro(), ligarComboios(), ligarVida(), ligarHistoria()]);
 })();
 pronto.catch((e) => { console.error(e); $('#espera').textContent = 'O mapa não abriu. O teu browser precisa de WebGL ligado; a pesquisa continua a funcionar.'; });
@@ -503,7 +510,7 @@ async function ligarMetro() {
     if (atual?.classe === 'metro') marcar(atual, false);
   } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; }
 }
-let rodas, zonasLentas = null;
+let leve, rodas, zonasLentas = null;
 async function ligarVida() {
   const estado = $('#vida-estado');
   try {
@@ -698,7 +705,7 @@ function verTransportes() {
   bus?.ver(v('#ver-autocarros'));
   metros?.ver(v('#ver-metro'));
   comboios?.ver(v('#ver-comboios'));
-  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida')); rodas?.ver(v('#ver-vida')); monumentos?.candeeiros(v('#ver-vida'));
+  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida') && !leve?.ligado); rodas?.ver(v('#ver-vida') && !leve?.ligado); monumentos?.candeeiros(v('#ver-vida'));
   camadas(['gares', 'gares-nomes'], v('#ver-comboios'));
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));

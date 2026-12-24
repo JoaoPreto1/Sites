@@ -241,16 +241,19 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
   <button type="button" id="mais" aria-label="Aproximar">${i('<path d="M12 5v14M5 12h14"/>')}</button>
   <button type="button" id="menos" aria-label="Afastar">${i('<path d="M5 12h14"/>')}</button>
   <button type="button" id="vista" class="texto" aria-pressed="false" aria-label="2D, ver mesmo de cima">2D</button>
-  <button type="button" id="luz" aria-label="Luz e tempo" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
+  <button type="button" id="luz" aria-label="Luz, tempo e modo leve" aria-expanded="false" aria-controls="painel-luz">${i('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')}</button>
   <button type="button" id="limpo" aria-label="Ver só a cidade">${i('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')}</button>
   <button type="button" id="aqui" aria-label="Onde estou" aria-pressed="false">${i('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>')}</button>
 </div>
-<section class="painel-luz" id="painel-luz" aria-label="Luz e tempo" hidden>
+<section class="painel-luz" id="painel-luz" aria-label="Luz, tempo e modo leve" hidden>
   <p class="tempo-agora" id="tempo-agora">A ver o tempo que faz…</p>
   <div class="tres" role="group" aria-label="Luz do mapa"><button type="button" data-luz="agora" aria-pressed="true">Agora</button><button type="button" data-luz="dia" aria-pressed="false">Dia</button><button type="button" data-luz="noite" aria-pressed="false">Noite</button></div>
   <div class="tempo hora-sol"><label for="hora-sol">Ver a cidade às</label><output id="hora-sol-valor" for="hora-sol"></output><input id="hora-sol" type="range" min="0" max="1435" step="5"></div>
   <p class="nota" id="sol-hoje"></p>
   <label class="troca"><input type="checkbox" id="ver-tempo" checked><span>Mostrar chuva e nevoeiro</span></label>
+  <label class="troca"><input type="checkbox" id="modo-leve" aria-describedby="leve-explica"><span>Modo leve</span></label>
+  <p class="nota" id="leve-explica">Sem sombras, pessoas, carros nem ondas. Anda mais solto e gasta menos bateria.</p>
+  <p class="nota" id="leve-nota" role="status"></p>
   <label class="estacao-ano"><span>Estação do ano</span><select id="estacao-ano"><option value="">A de agora</option><option value="0">Primavera</option><option value="1">Verão</option><option value="2">Outono</option><option value="3">Inverno</option><option value="4">Natal nos Aliados</option></select></label>
 </section>
 </main>

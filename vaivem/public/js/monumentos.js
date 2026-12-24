@@ -147,6 +147,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     // Visto de dentro de um autocarro: sem placas no ar e com a névoa mais longe
     dentro(sim) { cima.visible = !sim; fita.material.visible = !sim; bairro.longe(sim ? 9 : 1); mapa.triggerRepaint(); },
     limpo(sim) { cima.visible = !sim; fita.material.visible = !sim; mapa.triggerRepaint(); },
+    leve(v) { sombra.leve(v); rio.leve(v); mapa.triggerRepaint(); },
     candeeiros(v) { bairro?.candeeiros(v); mapa?.triggerRepaint(); },
     estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
     ruas: () => bairro?.ruas() ?? [], vias: () => bairro?.vias() ?? [],

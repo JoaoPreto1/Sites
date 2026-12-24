@@ -60,9 +60,9 @@ function juntar(membros) {
 }
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 
-// Desenhados à mão em public/js/antigos.js
+// Desenhados à mão em scripts/monumentos/
 const A_MAO = new Set([
-  // Biblioteca, quiosque e elevador do Jardim do Marquês, em public/js/marques.js
+  // Biblioteca, quiosque e elevador do Jardim do Marquês, em scripts/monumentos/marques.js
   'w620819015', 'w710522695', 'w546864455',
   'w98835889', 'w1431136435', 'w1431136436', 'w1431136437', 'w1431136438', 'w332760514', 'r21319956', 'w332760562',
   // Contorno do hotel ao lado da Ponte Luiz I, que repete os edifícios de dentro

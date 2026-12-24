@@ -5,6 +5,7 @@ import { LER_SOMBRA } from '/js/sombras.js';
 const NIVEL = 0.4;
 
 export function agua(T, mapa, cena, { movel, calmo, sombra }) {
+  let leve = false;
   const alvo = movel ? null : new T.WebGLRenderTarget(4, 4), espelho = new T.Matrix4().set(1, 0, 0, 0, 0, -1, 0, NIVEL * 2, 0, 0, 1, 0, 0, 0, 0, 1), vira = new T.Matrix4().makeScale(-1, 1, 1);
   const u = { ...sombra.uniformes, hora: { value: 0 }, olho: { value: new T.Vector3() }, fundo: { value: new T.Vector3() }, ceu: { value: new T.Vector3() }, horizonte: { value: new T.Vector3() }, dirSol: { value: new T.Vector3(0, 1, 0) }, sol: { value: 1 }, quente: { value: 0 }, noite: { value: 0 }, vista: { value: 1 }, margens: { value: alvo?.texture ?? null }, ecra: { value: new T.Vector2(1, 1) } };
   const plano = new T.PlaneGeometry(30000, 30000); plano.rotateX(-Math.PI / 2); plano.translate(0, NIVEL, 0);
@@ -52,13 +53,14 @@ void main() {
       // O olho é o ponto que a câmara projeta para o infinito
       const m = inv.copy(camara.projectionMatrix).invert().elements, w = m[11];
       u.olho.value.copy(olho4.set(m[8] / w, m[9] / w, m[10] / w));
-      u.hora.value = calmo.matches ? 0 : (performance.now() / 1000) % 3600;
+      if (!leve) u.hora.value = calmo.matches ? 0 : (performance.now() / 1000) % 3600;
       const c = mapa.getCanvas(); u.ecra.value.set(c.width, c.height);
-      if (perto && !calmo.matches && !document.hidden) acordar(mapa, movel ? 66 : 33);
+      if (perto && !leve && !calmo.matches && !document.hidden) acordar(mapa, movel ? 66 : 33, 250);
     },
+    leve(v) { leve = v; },
     /** Antes de o mapa se desenhar: a cidade de pernas para o ar, para a água a refletir. */
     refletir(r3, camara, vp, perto) {
-      if (!alvo || !perto || mapa.getZoom() < 14) { if (alvo?.cheio) { alvo.cheio = false; const x = r3.getRenderTarget(); r3.setRenderTarget(alvo); r3.setClearColor(0, 0); r3.clear(); r3.setRenderTarget(x); } return; }
+      if (!alvo || !perto || leve || mapa.getZoom() < 14) { if (alvo?.cheio) { alvo.cheio = false; const x = r3.getRenderTarget(); r3.setRenderTarget(alvo); r3.setClearColor(0, 0); r3.clear(); r3.setRenderTarget(x); } return; }
       const c = mapa.getCanvas(), l = Math.max(4, c.width >> 1), h = Math.max(4, c.height >> 1);
       if (alvo.width !== l || alvo.height !== h) alvo.setSize(l, h);
       const vistos = cena.children.map((x) => x.visible);

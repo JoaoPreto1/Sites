@@ -360,6 +360,7 @@ details[open] > summary::before { rotate: 45deg; }
 .tres [aria-pressed="true"] { background: var(--azul); color: var(--papel); }
 .hora-sol output { font-size: 22px; } .hora-sol input { accent-color: var(--azul); }
 .painel-luz .nota { margin: 0 0 6px; }
+.painel-luz .troca { display: flex; }
 .nevoeiro { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.5s; background: linear-gradient(#dfe4e6f2, #dfe4e6b0 30%, #dfe4e666 65%, #dfe4e680); }
 .noite .nevoeiro { background: linear-gradient(#39434df2, #39434db0 30%, #39434d66 65%, #39434d80); }
 @media (max-width: 560px), (max-width: 760px) and (min-height: 501px) {

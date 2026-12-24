@@ -21,7 +21,7 @@ export function chuva(T, camada, mapa, { movel, calmo }) {
     u.meio.value.set(x, (mapa.queryTerrainElevation(c) ?? 0) - 5, z);
     if (calmo.matches) return;
     u.tempo.value = (performance.now() / 1000 * 1.1) % 1000;
-    if (!document.hidden) acordar(mapa, movel ? 45 : 30);
+    if (!document.hidden) acordar(mapa, movel ? 45 : 30, 100);
   });
   return (nivel, escuro, vento, de) => {
     m.visible = nivel > 0;

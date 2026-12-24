@@ -34,7 +34,7 @@ export function sombras(T, mapa, camada, cena, { movel }) {
   }));
   chao.frustumCulled = false; chao.visible = false;
   const palco = new T.Scene(); palco.add(chao);
-  let dir = null, feito = null, velho = true, relvado = null;
+  let dir = null, feito = null, velho = true, relvado = null, leve = false, pedida = 0;
   mapa.on('idle', () => { velho = true; });
 
   function montar(c, raio) {
@@ -45,7 +45,8 @@ export function sombras(T, mapa, camada, cena, { movel }) {
   }
   return {
     uniformes,
-    sol(d, forca) { dir = d; uniformes.forca.value = d ? forca : 0; velho = true; feito = null; },
+    leve(v) { leve = v; uniformes.forca.value = leve ? 0 : pedida; velho = true; },
+    sol(d, forca) { dir = d; pedida = d ? forca : 0; uniformes.forca.value = leve ? 0 : pedida; velho = true; feito = null; },
     velho() { velho = true; },
     /** Antes de desenhar: refaz o retrato só quando a vista, as casas ou o sol mudaram. */
     retratar(r3) {
