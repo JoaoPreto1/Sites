@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Estúdio de imagens</title><style>body{margin:0;background:#d6e5dd}canvas{display:block}</style>
+<script type="module">
+import * as T from '/vendor/three.min.js';
+import { criarCena } from '/js/cena/cadeiras.js';
+import { cadeira, palco, mat, malha } from '/js/cena/modelos.js';
+import { dentista, marquesa, salao } from '/scripts/moveis.js';
+const tela = (w, h) => { const c = document.createElement('canvas'); c.style.cssText = `width:${w}px;height:${h}px`; const g = c.getContext.bind(c); c.getContext = (t, o) => g(t, { ...o, preserveDrawingBuffer: true }); document.body.replaceChildren(c); return c; };
+async function guardar(c, nome, larguras, fundo) {
+  for (const w of larguras) {
+    const d = document.createElement('canvas'); d.width = w; d.height = Math.round((w * c.height) / c.width);
+    const x = d.getContext('2d'); x.imageSmoothingQuality = 'high';
+    if (fundo) { x.fillStyle = fundo; x.fillRect(0, 0, d.width, d.height); }
+    x.drawImage(c, 0, 0, d.width, d.height);
+    const b = await new Promise((r) => d.toBlob(r, 'image/webp', 0.84));
+    await fetch(`/guardar/${nome}-${w}.webp`, { method: 'POST', body: b });
+  }
+}
+const LUGARES = ['Vasco', 'Leonel', 'Artur', 'Simão', null, 'Jaime', 'Bento'];
+const so = new URLSearchParams(location.search).get('so');
+const PARTES = {
+  async fila() { const c = tela(1440, 620); criarCena(c, LUGARES, { sombra: 4096 }); await guardar(c, 'fila', [1080, 1440, 2160], '#d6e5dd'); },
+  async tel() { const c = tela(412, 392); criarCena(c, LUGARES, { sombra: 4096 }); await guardar(c, 'fila-tel', [412, 640, 824], '#d6e5dd'); },
+  async oficios() {
+    for (const [nome, faz, y, dist] of [['barbeiro', cadeira, 1.15, 8.6], ['dentista', dentista, 1.25, 9.6], ['cabeleireiro', salao, 1.4, 9.4], ['estetica', marquesa, 0.75, 8.4]]) {
+      const c = tela(480, 400); const { r, cena } = palco(c, { sombra: 2048 });
+      const m = faz(); m.rotation.y = nome === 'barbeiro' || nome === 'cabeleireiro' ? 0.55 : 0.95; cena.add(m);
+      const chao = malha(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ opacity: 0.2, color: '#17332f' })); chao.rotation.x = -Math.PI / 2; cena.add(chao);
+      const f = new T.PerspectiveCamera(24, 1.2, 0.1, 60); f.position.set(0, 3.2, dist); f.lookAt(0, y, 0);
+      r.setPixelRatio(2); r.setSize(480, 400, false); r.render(cena, f); await guardar(c, nome, [480, 800], '#c6dcd2');
+    }
+  },
+  async vaga() { const c = tela(412, 300); const { r, cena } = palco(c, { sombra: 2048 }); const { chao } = await import('/js/cena/modelos.js'); cena.add(chao()); const m = cadeira(); m.userData.roda.rotation.y = 0.55; cena.add(m); const f = new T.PerspectiveCamera(24, 412 / 300, 0.1, 60); f.position.set(-1, 2.3, 8.4); f.lookAt(0, 1.18, 0); f.updateProjectionMatrix(); r.setPixelRatio(2); r.setSize(412, 300, false); r.render(cena, f); await guardar(c, 'vaga', [412, 824], '#d6e5dd'); },
+};
+for (const [n, f] of Object.entries(PARTES)) if (!so || so === n) await f();
+window.pronto = true;
+</script>
