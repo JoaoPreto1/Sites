@@ -54,7 +54,7 @@ function volta(agora) {
 async function preparar(canvas, painel, dados, montar, op) {
   iniciar(canvas);
   progresso.avisar = op.aoCarregar;
-  mundo = await montar();
+  mundo = await montar(dados);
   prepararPos();
   prepararCorpo(mundo);
   ligarEcra(canvas, tocar);

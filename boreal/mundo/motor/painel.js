@@ -146,14 +146,20 @@ export function fechar(comFoco = true) {
 export const fichaAberta = () => aberto;
 
 const v = new THREE.Vector3();
-let espera = 0;
+let espera = 0; let desvio = 0;
 export function atualizarPainel(dt) {
   const L = innerWidth; const A = innerHeight;
+  // no telemóvel a ficha tapa a metade de baixo, por isso a imagem sobe
+  const alvo = aberto && L < 760 && A > L ? 0.21 : 0;
+  if (desvio !== alvo) {
+    desvio = CALMO || Math.abs(alvo - desvio) < 0.002 ? alvo : desvio + (alvo - desvio) * Math.min(1, dt * 5);
+    if (desvio) cam.setViewOffset(L, A, 0, A * desvio, L, A); else cam.clearViewOffset();
+  }
   const postos = [];
   let melhor = null; let melhorD = Infinity;
   const ordem = pinos.map((q) => { q.d = cam.position.distanceTo(q.w.pino); return q; }).sort((a, b) => a.d - b.d);
   // as etiquetas não passam por baixo da lista nem do mapa
-  const tapa = [raiz.querySelector('.lista'), raiz.querySelector('.mapa')].map((e) => e.getBoundingClientRect());
+  const tapa = [raiz.querySelector('.lista'), raiz.querySelector('.mapa'), raiz.querySelector('.extra')].map((e) => e.getBoundingClientRect());
   for (const q of ordem) {
     v.copy(q.w.pino).project(cam);
     const x = (v.x * 0.5 + 0.5) * L; const y = (-v.y * 0.5 + 0.5) * A;
