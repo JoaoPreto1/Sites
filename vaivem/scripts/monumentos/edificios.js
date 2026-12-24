@@ -11,7 +11,8 @@ export function edificios({ T, mat, peca, barra, obra, sitio, pecas }) {
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); geo.computeVertexNormals();
     return peca(geo, m, g);
   };
-  const pintura = (l, a, f) => { const c = document.createElement('canvas'); c.width = l; c.height = a; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.anisotropy = 4; return mat('#ffffff', { map: t, side: T.DoubleSide }); };
+  // As paredes pintadas só levam o nome: quem as pinta é o browser, em public/js/pinturas.js
+  const pintura = (nome) => mat('#ffffff', { pintura: nome, side: T.DoubleSide });
   const quadro = (g, x, y, z, lx, ly, ry, m) => { const o = peca(new T.PlaneGeometry(lx, ly), m, g); o.position.set(x, y + ly / 2, z); o.rotation.y = ry; return o; };
 
   /* ---------- Mercado do Bolhão ---------- */
@@ -59,14 +60,7 @@ export function edificios({ T, mat, peca, barra, obra, sitio, pecas }) {
     for (const [x, y] of [[-4.2, 19.6], [-1.9, 21.6], [1.9, 21.6], [4.2, 19.6]]) torno(f, x, b + y - 0.6, 0.1, [[0.6, 0], [0.55, 0.7], [0.32, 0.8], [0.5, 1.8], [0.46, 2.5], [0.2, 2.9], [0.26, 3.2], [0, 3.5]], G.claro, 8);
     for (const x of [-6.9, 6.9]) urna(f, x, b + 16.4, 0, 1.2);
     // Parede de azulejo para a Praça de Carlos Alberto
-    const azul = pintura(1024, 512, (c) => {
-      c.fillStyle = '#f0f3f4'; c.fillRect(0, 0, 1024, 512); c.lineCap = 'round';
-      const volta = (x, y, r, s) => { c.beginPath(); for (let i = 0; i <= 26; i++) { const a = i * 0.36, q = r * (1 - i / 30); c.lineTo(x + Math.cos(a) * q * s, y + Math.sin(a) * q); } c.stroke(); };
-      c.strokeStyle = '#2f73b8'; c.lineWidth = 16; c.strokeRect(10, 10, 1004, 492); c.lineWidth = 5; c.strokeRect(34, 34, 956, 444);
-      for (const [cor, larg, d] of [['#8db9df', 9, 5], ['#2b69ad', 5, 0]]) { c.strokeStyle = cor; c.lineWidth = larg; for (let i = 0; i < 17; i++) { const x = 62 + i * 56; for (const y of [70, 440]) volta(x + d, y + d, 26, i % 2 ? 1 : -1); } for (let i = 0; i < 6; i++) for (const y of [150, 215, 300, 370]) for (const s of [-1, 1]) volta(112 + i * 160 + s * 34 + d, y + d, 24, s); }
-      // Figuras ao centro de cada pano, só sugeridas
-      for (let i = 0; i < 5; i++) { const x = 192 + i * 160; c.fillStyle = '#5b91c8'; c.beginPath(); c.ellipse(x, 268, 26, 44, 0, 0, 7); c.fill(); c.fillStyle = '#f0f3f4'; c.beginPath(); c.ellipse(x, 262, 16, 30, 0, 0, 7); c.fill(); c.fillStyle = '#2f64a5'; c.beginPath(); c.arc(x, 246, 7, 0, 7); c.fill(); c.fillRect(x - 6, 254, 12, 30); }
-    });
+    const azul = pintura('azulejos');
     quadro(g, -474.62, b + 2.4, -40.6, 5.6, 12, Math.PI / 2 + 0.014, azul); quadro(g, -474.5, b + 2.4, -56.4, 24.2, 12, Math.PI / 2 - 0.016, azul);
     caixa(g, -474.9, b - 3, -53, 0.8, 5.2, 32.4, G.granito); cimalha(g, -474.9, b + 14.6, -53, 1.4, 33, G.granito, 0.7);
     for (const z of [-37.4, -43.8, -69]) caixa(g, -474.8, b - 2, z, 0.9, 17, 1, G.granito);
@@ -106,9 +100,8 @@ export function edificios({ T, mat, peca, barra, obra, sitio, pecas }) {
     for (let i = 0; i < 4; i++) m(20.5, 12, 8.4 + i * 1.75, 0.45, 0.9, 0.9, claro);
     { const o = disco(f, 11, b + 16.5, 0.75, 1.9, S, claro, 0.3); o.scale.y = 1.25; disco(f, 11, b + 16.5, 0.9, 1.2, S, creme, 0.3); }
     m(4.5, 33.5, 6.2, 1.5, 0.6, 3.6, claro);
-    const letras = (t, l, a, fundo) => pintura(l, a, (c) => { c.fillStyle = fundo; c.fillRect(0, 0, l, a); c.fillStyle = '#27231c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 58px sans-serif'; [...t].forEach((q, i) => c.fillText(q, l / 2, (a / t.length) * (i + 0.5))); });
-    const nome = letras('COLISEU', 80, 512, '#f0e7c9'); for (const s of [-1, 1]) quadro(f, 6.2 + s * 0.77, b + 11, 0.7, 2.6, 18, s * Math.PI / 2, nome);
-    quadro(f, 6.76, b + 24.2, -4.2, 7.4, 5, -Math.PI / 2, letras(['COLISEU', 'DO', 'PORTO'], 300, 200, '#e6dab4'));
+    const nome = pintura('coliseu'); for (const s of [-1, 1]) quadro(f, 6.2 + s * 0.77, b + 11, 0.7, 2.6, 18, s * Math.PI / 2, nome);
+    quadro(f, 6.76, b + 24.2, -4.2, 7.4, 5, -Math.PI / 2, pintura('coliseu-do-porto'));
   });
 
   /* ---------- Palácio de Cristal, de 1865 a 1951 ---------- */

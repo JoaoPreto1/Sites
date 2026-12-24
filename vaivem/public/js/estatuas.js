@@ -1,7 +1,9 @@
 // As estátuas e as fontes em 3D, em metros. Só aparecem quando alguém liga o grupo.
 // As mais conhecidas têm forma própria; as outras são figuras simples no sítio certo.
+import { montagem } from './montagem.js';
+
 export function estatuas(camada) {
-  const { T, cena, xz, mat, peca, barra, juntar, cada, mpp } = camada;
+  const { T, cena, xz, cada, mpp } = camada, { mat, peca, barra, juntar } = montagem(T);
   const B = mat('#4f7466'), E = mat('#3d4a45'), P = mat('#d3cbbb'), C = mat('#eeeae0'), A = mat('#9db9c4'), F = mat('#1f6f63'), V = mat('#c8323a'), R = mat('#c8323a', { transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false });
   const caixa = (g, x, y, z, lx, ly, lz, m, ry = 0) => { const o = peca(new T.BoxGeometry(lx, ly, lz), m, g); o.position.set(x, y + ly / 2, z); o.rotation.y = ry; return o; };
   const rolo = (g, x, y, z, r1, r2, h, m, n = 10) => { const o = peca(new T.CylinderGeometry(r2, r1, h, n), m, g); o.position.set(x, y + h / 2, z); return o; };

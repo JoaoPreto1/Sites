@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   const p = e.request, u = new URL(p.url);
   if (p.method !== 'GET' || (u.origin !== location.origin && u.origin !== TILES)) return;
   if (p.mode === 'navigate') return e.respondWith(daRede(APP, p, 6000).catch(async () => (await caches.match(u.pathname.startsWith('/en') ? '/en' : '/')) ?? Response.error()));
-  if (u.origin === TILES || /^\/mapa\/(relevo|casas)\//.test(u.pathname)) return e.respondWith(doMapa(p));
+  if (u.origin === TILES || /^\/mapa\/(relevo|casas|monumentos)\//.test(u.pathname)) return e.respondWith(doMapa(p));
   if (u.pathname.startsWith('/api/horario/')) return e.respondWith(daRede(HORAS, p));
   if (/^\/(en\/)?ficha\//.test(u.pathname) || /^\/api\/(rede|metro|comboios|eletrico|historia)$/.test(u.pathname)) return e.respondWith(daRede(HORAS, p, 6000));
   if (u.pathname.startsWith('/api/') || u.pathname === '/sw.js') return;

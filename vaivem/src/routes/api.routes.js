@@ -104,16 +104,17 @@ const publico = new URL('../../public/', import.meta.url), versao = (f, onde) =>
 const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
-  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/mapa/monumentos', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
 });
 
 // O Porto inteiro, quadrado a quadrado: edifícios, relevo e mapa de base
 let quadrados;
 router.get('/instalar/mapa', (req, res) => {
   quadrados ??= (() => {
+    const { obras } = JSON.parse(fs.readFileSync(new URL('../../dados/monumentos/indice.json', import.meta.url)));
     const casas = fs.readdirSync(new URL('../../dados/edificios/', import.meta.url)).map((n) => n.match(/^(\d+)_(\d+)/)?.slice(1).map(Number)).filter(Boolean), base = [];
     for (let z = 14; z >= 10; z--) base.push(...[...new Set(casas.map(([x, y]) => `${x >> (14 - z)}/${y >> (14 - z)}`))].map((k) => [z, ...k.split('/').map(Number)]));
-    return { nossos: ['/mapa/pormenor/chao?v=3', '/mapa/pormenor/pecas?v=2', ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
+    return { nossos: ['/mapa/pormenor/chao?v=3', ...Object.entries(obras).filter(([, o]) => o.v).map(([id, o]) => `/mapa/monumentos/${id}?v=${o.v}`), ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
   })();
   res.set('Cache-Control', 'no-cache').json(quadrados);
 });

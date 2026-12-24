@@ -26,10 +26,16 @@ router.get('/casas/:x/:y', (req, res) => {
   fs.readFile(f, (erro, b) => (erro ? res.status(404).json({ erro: 'Não temos edifícios para aí.' }) : guardar(res).set('Content-Encoding', 'gzip').type('json').send(b)));
 });
 const pontes = fs.readFileSync(new URL('pontes.json', pasta));
-// O chão e as peças das zonas desenhadas ao pormenor
-const { chao, objetos } = JSON.parse(fs.readFileSync(new URL('pormenor.json', pasta))), CHAO = Buffer.from(JSON.stringify(chao)), OBJETOS = Buffer.from(JSON.stringify(objetos));
+// O chão das zonas desenhadas ao pormenor
+const { chao } = JSON.parse(fs.readFileSync(new URL('pormenor.json', pasta))), CHAO = Buffer.from(JSON.stringify(chao));
 router.get('/pormenor/chao', (req, res) => { res.set('Cache-Control', 'public, max-age=31536000, immutable'); enviarForte(req, res, 'pormenor-chao', CHAO); });
-router.get('/pormenor/pecas', (req, res) => { res.set('Cache-Control', 'public, max-age=31536000, immutable'); enviarForte(req, res, 'pormenor-pecas', OBJETOS); });
+// Os monumentos já construídos. O índice diz a versão de cada um, por isso os ficheiros podem ficar guardados para sempre
+const MONUMENTOS = fs.readFileSync(new URL('monumentos/indice.json', pasta)), nomes = new Set(Object.keys(JSON.parse(MONUMENTOS).obras));
+router.get('/monumentos', (req, res) => { res.set('Cache-Control', 'no-cache'); enviarForte(req, res, 'monumentos', MONUMENTOS); });
+router.get('/monumentos/:id', (req, res) => {
+  if (!nomes.has(req.params.id)) return res.status(404).json({ erro: 'Não temos esse monumento.' });
+  fs.readFile(new URL(`monumentos/${req.params.id}.bin.gz`, pasta), (erro, b) => (erro ? res.status(404).json({ erro: 'Não temos esse monumento.' }) : res.set({ 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Encoding': 'gzip' }).type('application/octet-stream').send(b)));
+});
 router.get('/pontes', (req, res) => { res.set('Cache-Control', 'no-cache'); enviarForte(req, res, 'pontes', pontes); });
 
 export default router;
