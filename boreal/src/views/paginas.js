@@ -45,7 +45,7 @@ export const inicio = ({ lanternas }) => `
       <div class="mover__colunas">
         <table><caption>No computador</caption><tbody>
           <tr><th scope="row"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></th><td>Andar, ou dirigir a coruja</td></tr>
-          <tr><th scope="row">Arrastar ou <kbd>←</kbd> <kbd>→</kbd></th><td>Olhar à volta</td></tr>
+          <tr><th scope="row">Rato ou <kbd>←</kbd> <kbd>→</kbd></th><td>Olhar à volta. Clica para prender o rato, <kbd>Esc</kbd> solta-o</td></tr>
           <tr><th scope="row"><kbd>Shift</kbd></th><td>Ir mais depressa</td></tr>
           <tr><th scope="row"><kbd>Espaço</kbd></th><td>Saltar, ou subir a voar</td></tr>
           <tr><th scope="row"><kbd>F</kbd></th><td>Levantar voo e pousar</td></tr>
