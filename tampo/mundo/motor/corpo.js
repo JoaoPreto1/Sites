@@ -162,8 +162,10 @@ function voar(dt) {
   d.y += quer.sobe * 0.75;
   if (d.lengthSq() > 1) d.normalize();
   corpo.vel.lerp(d.multiplyScalar(v), 1 - Math.exp(-dt * 2.6));
-  const p = corpo.pos;
+  const p = corpo.pos; const ax = p.x; const az = p.z;
   p.addScaledVector(corpo.vel, dt);
+  // desliza pelas paredes, se o mundo as tiver
+  if (mundo.bate?.(p.x, p.z, p.y)) { if (!mundo.bate(p.x, az, p.y)) p.z = az; else if (!mundo.bate(ax, p.z, p.y)) p.x = ax; else { p.x = ax; p.z = az; } }
   const r = Math.hypot(p.x - c.centro.x, p.z - c.centro.z);
   if (r > c.raio) { p.x = c.centro.x + ((p.x - c.centro.x) * c.raio) / r; p.z = c.centro.z + ((p.z - c.centro.z) * c.raio) / r; }
   const g = mundo.chao(p.x, p.z, p.y) + c.min;

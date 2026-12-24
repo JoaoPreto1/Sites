@@ -102,6 +102,7 @@
   .info{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:54%;padding:20px;border-radius:18px}
   .info h2{font-size:25px}.info p{font-size:14.6px}
   .com-ficha :is(.manche,.dedos){display:none}
+  .com-ficha :is(.extra,.mapa){display:none}
   .pino b{font-size:13px;padding:6px 10px}
 }
 @media (max-height:520px){.info{left:auto;right:10px;width:min(400px,54vw);max-height:calc(100% - 84px)}.extra{top:auto;bottom:12px;left:168px;flex-direction:row}.painel .perto{bottom:64px}}
