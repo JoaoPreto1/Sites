@@ -50,7 +50,7 @@ export const inicio = () => `
       <div class="mover__colunas">
         <table><caption>No computador</caption><tbody>
           <tr><th scope="row"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></th><td>Andar, ou dirigir a joaninha</td></tr>
-          <tr><th scope="row">Arrastar ou <kbd>←</kbd> <kbd>→</kbd></th><td>Olhar à volta</td></tr>
+          <tr><th scope="row">Rato ou <kbd>←</kbd> <kbd>→</kbd></th><td>Olhar à volta. Clica para prender o rato, <kbd>Esc</kbd> solta-o</td></tr>
           <tr><th scope="row"><kbd>Espaço</kbd> e <kbd>Shift</kbd></th><td>Saltar e correr</td></tr>
           <tr><th scope="row"><kbd>F</kbd></th><td>Levantar voo e pousar</td></tr>
           <tr><th scope="row"><kbd>E</kbd> ou tocar no objeto</th><td>Ver de perto</td></tr>

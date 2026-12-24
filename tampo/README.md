@@ -38,7 +38,7 @@
 | | Computador | Telemóvel |
 | --- | --- | --- |
 | Andar ou dirigir o voo | `W` `A` `S` `D` | Manípulo à esquerda |
-| Olhar | Arrastar ou setas | Arrastar o dedo |
+| Olhar | Mexer o rato, depois de clicar uma vez (`Esc` solta-o), ou setas | Arrastar o dedo |
 | Saltar, correr | `Espaço`, `Shift` | Botão à direita |
 | Subir e descer a voar | `Espaço`, `C` | Botões à direita |
 | Levantar voo e pousar | `F` | Botão no topo |
