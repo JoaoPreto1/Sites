@@ -5,7 +5,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => { const l = await (await fetch('/api/instalar')).json(), c = await caches.open(APP); await Promise.allSettled(l.map((u) => c.add(u))); })());
 });
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const n of await caches.keys()) if (n.startsWith('vaivem-') && ![APP, MAPA, HORAS].includes(n)) await caches.delete(n);
+  for (const n of await caches.keys()) if (n.startsWith('vaivem-') && ![APP, MAPA, HORAS, 'vaivem-casas-1'].includes(n)) await caches.delete(n);
   await self.clients.claim();
 })()));
 

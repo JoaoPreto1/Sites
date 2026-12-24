@@ -1,5 +1,6 @@
 // Transforma um quadrado do mapa em casas com telhado, fachada e janelas, e em árvores nos jardins.
 // Corre fora da página principal. As medidas são metros a partir da origem que a página envia.
+import { abrirPronta, embrulhar, guardarPronta } from './prontas.js';
 import clareiras from './clareiras.json';
 import pormenor from './pormenor.json';
 import { VectorTile } from '@mapbox/vector-tile';
@@ -488,6 +489,9 @@ function partir(o, x0, z0, lado) {
   return o;
 }
 self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite, detalhe } }) => {
+  // Uma zona que o aparelho já calculou abre-se logo, sem refazer as contas
+  const nome = `/casas-prontas/${x}/${y}/${detalhe ? 'pc' : 'leve'}${self.location.search}&mapa=${encodeURIComponent(url)}`, feita = await abrirPronta(nome);
+  if (feita) return self.postMessage({ chave, pronta: true, ...feita.dados }, feita.memoria);
   try {
     const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=7`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
@@ -517,6 +521,8 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
     arvores(m, t, paraMetros, chao, porMetro, limite);
     for (const [X, Z, r, palma] of daqui(pormenor.arvores, 4)) arvore(m, X, chao([X, Z]) - 0.3, Z, r, COPAS[Math.floor(sorte(X, Z) * COPAS.length)], palma ? PALMEIRA : 'platano');
     const lampadas = candeeiros(m, t, paraMetros, chao, porMetro, detalhe ? 1 : 1.8), rua = vida(t, paraMetros, chao, porMetro, Math.hypot(x0 + lado / 2, z0 + lado / 2 - 100) < 1500, detalhe), estradas = vias(t, paraMetros), o = partir(m.fim(), x0, z0, lado);
+    const copia = resposta.ok && (edificios.ok || edificios.status === 404) && embrulhar({ ...o, placas, lampadas, rua, estradas });
     self.postMessage({ chave, ...o, placas, lampadas, rua, estradas }, [lampadas.buffer, rua.buffer, estradas.buffer, o.pos.buffer, o.nor.buffer, o.cor.buffer, o.uv.buffer, o.ind.buffer]);
+    if (copia) await guardarPronta(nome, copia);
   } catch (e) { self.postMessage({ chave, erro: e.message }); }
 };
