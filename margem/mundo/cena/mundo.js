@@ -343,7 +343,7 @@ export async function montar(dados) {
 
   return {
     fov: 62, alcance: 7, ver: 150, chao, impede, pouso, teto, bate: (x, z, y) => naParede(x, z, y - 0.4, 0.35),
-    andar: { olhos: 1.68, vel: 3.9, corrida: 2, salto: 4, gravidade: 10, degrau: 0.45, raio: 0.35, passada: 0.8 },
+    andar: { olhos: 1.68, vel: 4.6, corrida: 2, salto: 4, gravidade: 10, degrau: 0.45, raio: 0.35, passada: 0.8 },
     voar: { vel: 11, min: 0.9, teto: 42, raio: 125, centro: { x: 0, z: 0 }, atras: 3.6, acima: 0.95 },
     criatura,
     partida: { andar: { x: 7.7, z: 55.4, para: V(1.5, 2.6, 20) } },

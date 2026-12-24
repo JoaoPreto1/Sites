@@ -1,6 +1,6 @@
 import { THREE, CALMO, NIVEIS, TOQUE, cam, mudarNivel, nivel } from './base.js';
 import { corpo, irPara, mudarModo } from './corpo.js';
-import { aoCarregar, ligarManche, ligarSubir } from './entrada.js';
+import { aoCarregar, ligarManche, ligarSubir, rato, retomar, soltar } from './entrada.js';
 import { ligarSom, som, sopro } from './som.js';
 
 const h = (tag, props = {}, ...filhos) => {
@@ -39,12 +39,12 @@ export function montarPainel(el, dados, mundo, { aoSair }) {
   const canto = h('div', { class: 'cx mapa' }, mapa, leituras);
 
   botaoSom = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { ligarSom(!som.ligado); botaoSom.setAttribute('aria-pressed', String(som.ligado)); botaoSom.textContent = som.ligado ? 'Som ligado' : 'Som'; } }, 'Som');
-  const qualidade = h('select', { 'aria-label': 'Qualidade da imagem', onchange: (e) => mudarNivel(e.target.value) }, NIVEIS.map((n) => h('option', { value: n, selected: n === nivel }, { leve: 'Imagem leve', media: 'Imagem média', alta: 'Imagem alta' }[n])));
+  const qualidade = h('select', { 'aria-label': 'Qualidade da imagem', onchange: (e) => { mudarNivel(e.target.value); e.target.blur(); } }, NIVEIS.map((n) => h('option', { value: n, selected: n === nivel }, { leve: 'Imagem leve', media: 'Imagem média', alta: 'Imagem alta' }[n])));
   const extra = h('div', { class: 'cx extra' }, botaoSom, qualidade, h('button', { type: 'button', onclick: aoSair }, 'Sair'));
 
   const tecla = (k, t) => h('span', {}, h('kbd', {}, k), t);
   const ajuda = h('div', { class: 'cx teclas' });
-  const pintarAjuda = () => ajuda.replaceChildren(tecla('W A S D', corpo.modo === 'voar' ? 'dirigir' : 'andar'), tecla('Arrastar', 'olhar'), tecla('Espaço', corpo.modo === 'voar' ? 'subir' : 'saltar'), corpo.modo === 'voar' ? tecla('C', 'descer') : tecla('Shift', 'correr'), tecla('E', 'ver de perto'), tecla('F', corpo.modo === 'voar' ? 'pousar' : 'voar'));
+  const pintarAjuda = () => ajuda.replaceChildren(tecla('W A S D', corpo.modo === 'voar' ? 'dirigir' : 'andar'), tecla('Rato', 'olhar'), tecla('Espaço', corpo.modo === 'voar' ? 'subir' : 'saltar'), corpo.modo === 'voar' ? tecla('C', 'descer') : tecla('Shift', 'correr'), tecla('E', 'ver de perto'), tecla('F', corpo.modo === 'voar' ? 'pousar' : 'voar'), ...(rato.preso ? [tecla('Esc', 'soltar o rato')] : []));
   pintarAjuda();
 
   perto = h('button', { type: 'button', class: 'perto', hidden: true, onclick: () => foco && abrir(foco.id) });
@@ -52,6 +52,10 @@ export function montarPainel(el, dados, mundo, { aoSair }) {
   ficha = h('section', { class: 'cx info rola', hidden: true, 'aria-labelledby': 'ficha-t' });
   const pinosEl = h('div', { class: 'pinos' });
   raiz.replaceChildren(h('div', { class: 'marca' }, h('p', { class: 'nome' }, D.nome), h('p', {}, D.frase)), pinosEl, botaoModo, caderno, ficha, canto, ajuda, extra, perto, aviso);
+  if (!TOQUE) {
+    raiz.append(h('i', { class: 'mira', 'aria-hidden': 'true' }), h('p', { class: 'clica' }, 'Clica para olhar com o rato'));
+    rato.aoMudar = (preso) => { raiz.classList.toggle('preso', preso); pintarAjuda(); };
+  }
 
   if (TOQUE) {
     const manche = h('div', { class: 'manche', 'aria-hidden': 'true' }, h('i'));
@@ -66,7 +70,7 @@ export function montarPainel(el, dados, mundo, { aoSair }) {
   }
   ouvirModo.push((m) => { for (const b of botaoModo.children) b.setAttribute('aria-pressed', String(b.dataset.modo === m)); pintarAjuda(); });
   corpo.aoMudar = (m) => ouvirModo.forEach((f) => f(m));
-  corpo.aoMexer = () => { if (aberto) fechar(false); };
+  corpo.aoMexer = () => { if (aberto) fechar(false); retomar(); };
 
   pinos = D.pontos.map((p) => {
     const w = W.pontos[p.id];
@@ -85,7 +89,7 @@ export function montarPainel(el, dados, mundo, { aoSair }) {
 const ouvirModo = [];
 
 export function trocar(m) {
-  if (aberto) fechar(false);
+  if (aberto) { fechar(false); retomar(); }
   sopro({ freq: 500, ate: 1400, dura: 0.5, volume: 0.12 });
   mudarModo(m);
 }
@@ -101,6 +105,7 @@ export function abrir(id, { viajar = true } = {}) {
   const p = D.pontos.find((x) => x.id === id);
   if (!p) return;
   if (aberto) W.pontos[aberto]?.aoFechar?.();
+  soltar();
   aberto = id;
   const w = W.pontos[id];
   const acoes = p.acoes.map((a) => h('button', {
@@ -142,7 +147,9 @@ export function fechar(comFoco = true) {
   ficha.hidden = true;
   raiz.classList.remove('com-ficha');
   if (comFoco) (li?.offsetParent ? li : raiz.querySelector('summary')).focus({ preventScroll: true });
+  if (comFoco) retomar();
 }
+export const pinoEm = (x, y) => pinos.find((q) => { if (!q.b.classList.contains('ve')) return false; const c = q.b.getBoundingClientRect(); return x > c.left - 12 && x < c.right + 12 && y > c.top - 12 && y < c.bottom + 12; })?.id;
 export const fichaAberta = () => aberto;
 
 const v = new THREE.Vector3();
