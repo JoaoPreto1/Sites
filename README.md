@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-23-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-26-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,9 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 26 | [Margem](margem/) | Os meus sites numa galeria 3D no meio de um lago, para percorrer a pé ou num avião de papel | 24 dez 2026 | 3027 |
+| 25 | [Tampo](tampo/) | Os meus projetos em cima de uma secretária em 3D, vistos por uma formiga ou por uma joaninha | 24 dez 2026 | 3026 |
+| 24 | [Boreal](boreal/) | Um vale do Ártico em 3D, com aurora, gelo e animais, para explorar a pé ou como uma coruja | 24 dez 2026 | 3025 |
 | 23 | [Cadeira Vazia](cadeira-vazia/) | Sistema para barbeiros, dentistas e salões: a hora desmarcada é oferecida à lista de espera e passa em cadeia. Página com cadeiras 3D | 24 dez 2026 | 3024 |
 | 22 | [Sinapse](sinapse/) | Portefólio dentro de um cérebro 3D, em fios de luz ou em vidro, com 32 projetos em sete zonas e uma viagem pelas veias | 23 dez 2026 | 3023 |
 | 21 | [Vaivém](vaivem/) | Mapa 3D do Porto com os autocarros da STCP em direto, metro, comboios, paragens, percursos e história | 23 dez 2026 | 3022 |
@@ -51,7 +54,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse, Cadeira Vazia | 4 / 3 | ✅ Cumprida |
+| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse, Cadeira Vazia, Boreal, Tampo, Margem | 7 / 3 | ✅ Cumprida |
 | 7 a 13 dez 2026 | Turno | 1 / 3 | Ficou a meio |
 | 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
@@ -61,6 +64,39 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="margem/"><img src="margem/docs/capa.jpg" alt="Margem" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quinta, 24 dez 2026</strong></p>
+      <h3><a href="margem/">Margem</a></h3>
+      <p>Quatro salas sobre a água com os 23 sites anteriores nas paredes. Anda-se pelos passadiços ou voa-se num avião de papel, e cada mensagem do livro de visitas é um barco no lago.</p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><a href="tampo/"><img src="tampo/docs/capa.jpg" alt="Tampo" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quinta, 24 dez 2026</strong></p>
+      <h3><a href="tampo/">Tampo</a></h3>
+      <p>Uma secretária ao fim da tarde, vista por uma formiga. O xadrez abre o Roque, a máquina fotográfica abre a Lente e o computador mostra o Vaivém. Também se voa, como uma joaninha.</p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><a href="boreal/"><img src="boreal/docs/capa.jpg" alt="Boreal" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quinta, 24 dez 2026</strong></p>
+      <h3><a href="boreal/">Boreal</a></h3>
+      <p>Uma noite no Ártico para explorar a pé ou a voar como uma coruja. Oito sítios explicam a aurora, o gelo e os animais, com as fontes, e cada mensagem deixada acende uma lanterna no lago.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -279,7 +315,7 @@ O mais recente primeiro.
 
 ### ⏳ Próximo
 
-Ainda por escolher. A semana de 7 a 13 dez começa amanhã.
+Ainda por escolher.
 
 ## 🧰 Base comum
 
