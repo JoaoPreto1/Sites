@@ -1,0 +1,119 @@
+/* O mundo em 3D ocupa o ecrã todo e o painel fica por cima */
+.mundo{position:fixed;inset:0;z-index:50;background:var(--fundo);color:var(--ink);font:500 14px/1.45 var(--t);opacity:0;visibility:hidden;transition:opacity .8s;overscroll-behavior:none}
+.mundo[hidden]{display:none}
+.dentro .mundo{opacity:1;visibility:visible}
+.dentro{overflow:hidden}
+.mundo canvas{display:block}
+.mundo>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}
+.mundo>canvas.a-olhar{cursor:grabbing}
+.painel{position:absolute;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+.painel :is(p,h2,ul,dl,dd){margin:0;padding:0;list-style:none}
+.painel :is(button,select,input,textarea,a,summary){pointer-events:auto}
+.painel button,.painel select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.painel :focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.painel h2:focus{outline:0}
+.cx{position:absolute;background:var(--p);border-radius:var(--r);box-shadow:0 10px 34px #0003;pointer-events:auto}
+.painel .marca{position:absolute;left:32px;top:26px;color:#fff;text-shadow:0 1px 3px #0008,0 2px 18px #0009;font-weight:500}
+.painel .marca .nome{font:var(--peso-d,600) 30px/1 var(--d);letter-spacing:-.01em}
+.painel .marca p+p{margin-top:7px;max-width:420px}
+.modo{right:32px;top:26px;display:flex;padding:5px;gap:4px}
+.modo button{font-weight:600;min-height:40px;padding:0 16px;border-radius:calc(var(--r) - 3px);color:var(--m)}
+.modo button[aria-pressed=true]{background:var(--a);color:var(--ia)}
+.lista{right:32px;top:90px;width:276px;padding:0 18px;max-height:calc(100% - 200px);overflow:auto}
+.lista summary{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 12px;font:600 16px/1.2 var(--d);cursor:pointer;list-style:none}
+.lista summary::-webkit-details-marker{display:none}
+.lista summary small{font:500 12.5px var(--t);color:var(--m)}
+.lista>p{color:var(--m);font-size:13px;margin:-8px 0 8px}
+.lista li button{display:flex;gap:10px;align-items:center;width:100%;min-height:36px;padding:4px 0;border-top:1px solid var(--l);font-size:13.8px;text-align:left}
+.lista li button:hover b{text-decoration:underline;text-underline-offset:3px}
+.lista li b{font-weight:600}
+.lista li i{width:14px;height:14px;border-radius:50%;border:1.6px solid var(--m);flex:none}
+.lista li.visto i{background:var(--a);border-color:var(--a)}
+.lista li span{margin-left:auto;color:var(--m);font-size:12.5px}
+.com-ficha .lista{display:none}
+.mapa{left:32px;bottom:28px;padding:9px;display:flex;gap:14px}
+.mapa canvas{width:140px;height:140px;border-radius:calc(var(--r) - 4px)}
+.mapa dl{display:grid;align-content:space-between;padding:4px 10px 4px 0;font-size:12.5px;color:var(--m);min-width:92px}
+.mapa dd{color:var(--ink);font:600 16px/1.2 var(--d);font-variant-numeric:tabular-nums}
+.teclas{left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;display:flex;gap:18px;font-size:13px;white-space:nowrap}
+.teclas span{display:flex;gap:7px;align-items:center}
+.painel kbd{font:600 12px/1 var(--t);border:1px solid var(--m);border-radius:5px;padding:4px 6px}
+.extra{right:32px;bottom:28px;padding:4px 6px;display:flex;font-size:13px}
+.extra :is(button,select){min-height:36px;padding:0 10px;border-radius:6px}
+.extra select option{color:#111;background:#fff}
+.extra :is(button,select):hover{background:var(--l)}
+.pinos{position:absolute;inset:0;overflow:hidden}
+.painel .pino{position:absolute;left:0;top:0;display:grid;justify-items:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;padding:0 0 6px;will-change:transform}
+.painel .pino.ve{opacity:1;visibility:visible}
+.pino b{background:var(--p);padding:7px 13px;border-radius:calc(var(--r) - 2px);font-weight:600;font-size:13.8px;white-space:nowrap;box-shadow:0 5px 18px #0003}
+.pino:hover b{background:var(--a);color:var(--ia)}
+.pino:hover small{color:inherit}
+.pino small{font-weight:500;color:var(--m);font-size:12.3px;margin-left:7px}
+.pino:before{content:"";order:2;width:1.5px;height:32px;background:#fff}
+.pino:after{content:"";order:3;width:11px;height:11px;margin:-1px 0 -6px;border-radius:50%;background:var(--a);border:2.5px solid #fff}
+.painel .perto{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--a);color:var(--ia);font-weight:600;min-height:44px;padding:0 18px;border-radius:var(--r);box-shadow:0 8px 26px #0004}
+.perto kbd{border-color:currentColor;margin-right:9px}
+.painel [hidden]{display:none!important}
+.painel .aviso{position:absolute;left:50%;top:92px;transform:translate(-50%,-10px);background:var(--p);padding:10px 18px;border-radius:var(--r);opacity:0;transition:.3s;max-width:min(420px,86vw);text-align:center}
+.painel .aviso.ve{opacity:1;transform:translate(-50%,0)}
+.info{right:32px;top:90px;width:424px;max-height:calc(100% - 180px);overflow:auto;padding:26px 28px 24px;-webkit-user-select:text;user-select:text;animation:ficha .45s .1s both}
+@keyframes ficha{from{opacity:0;transform:translateY(14px)}}
+.info h2{font:var(--peso-d,600) 31px/1.08 var(--d);letter-spacing:-.015em;padding-right:34px}
+.painel .info .s{color:var(--m);margin:7px 0 14px}
+.info p{font-size:15.2px;line-height:1.55}
+.painel .info p+p{margin-top:10px}
+.painel .info dl{margin:17px 0;border-top:1px solid var(--l)}
+.info dl div{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px solid var(--l);font-size:14px}
+.info dt{color:var(--m)}.info dd{text-align:right;font-weight:600}
+.info .x{position:absolute;right:14px;top:14px;width:40px;height:40px;font-size:25px;line-height:1;border-radius:50%}
+.info .x:hover{background:var(--l)}
+.fb{display:flex;flex-wrap:wrap;gap:9px}
+.info .fb>*{min-height:44px;display:inline-flex;align-items:center;padding:0 17px;border-radius:calc(var(--r) - 3px);background:var(--a);color:var(--ia);font-weight:600;text-decoration:none}
+.info .fb>*+*{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.4px var(--m)}
+.painel .fonte{font-size:12.5px!important;color:var(--m);margin-top:14px!important}
+.propria:not(:empty){margin:16px 0}
+.desliza{display:grid;gap:8px;font-weight:600}
+.desliza input{width:100%;accent-color:var(--a);height:28px;margin:0}
+.info .form{display:grid;gap:12px}
+.info .form label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.info .form :is(input,textarea,select){font:500 16px/1.4 var(--t);color:var(--ink);background:var(--l);border:1px solid var(--m);border-radius:8px;padding:9px 11px;resize:none;width:100%}
+.info .form button{justify-self:start;min-height:44px;padding:0 18px;border-radius:calc(var(--r) - 3px);background:var(--a);color:var(--ia);font-weight:600}
+.info .erro{color:var(--erro);font-size:14px}.info .erro:empty{display:none}
+.info .mel{position:absolute!important;left:-9999px;width:1px!important;height:1px}
+.painel .mensagens{display:grid;gap:0;margin-top:18px}
+.mensagens li{padding:10px 0;border-top:1px solid var(--l)}
+.mensagens small{color:var(--m)}
+.manche{position:absolute;left:22px;bottom:30px;width:126px;height:126px;border-radius:50%;background:#ffffff1f;border:1.5px solid #ffffff90;pointer-events:auto;touch-action:none}
+.manche i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#ffffffe8;box-shadow:0 4px 14px #0004}
+.dedos{position:absolute;right:18px;bottom:30px;display:grid;gap:10px;justify-items:end}
+.painel .dedos button{background:var(--p);min-height:52px;padding:0 20px;border-radius:26px;font-weight:600;touch-action:none}
+@media (max-width:1240px){.teclas{display:none}}
+@media (max-width:760px),(max-height:520px),(pointer:coarse){
+  .painel .marca{left:16px;top:16px}.painel .marca .nome{font-size:24px}.painel .marca p+p{display:none}
+  .modo{right:12px;top:12px}.modo button{padding:0 12px;font-size:13px}
+  .lista{right:12px;top:72px;width:min(276px,72vw);max-height:46%;padding:0 14px}
+  .lista:not([open]){width:auto}.lista:not([open]) summary{gap:14px}
+  .lista li button{min-height:44px}
+  .mapa{left:12px;top:72px;bottom:auto;padding:5px}.mapa canvas{width:84px;height:84px}.mapa dl{display:none}
+  .extra{left:12px;top:176px;right:auto;bottom:auto;flex-direction:column}
+  .extra select{width:128px}
+  .painel .perto{bottom:172px;max-width:88vw}
+  .painel .aviso{top:auto;bottom:230px}
+  .info{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:54%;padding:20px;border-radius:18px}
+  .info h2{font-size:25px}.info p{font-size:14.6px}
+  .com-ficha :is(.manche,.dedos){display:none}
+  .pino b{font-size:13px;padding:6px 10px}
+}
+@media (max-height:520px){.info{left:auto;right:10px;width:min(400px,54vw);max-height:calc(100% - 84px)}.extra{top:auto;bottom:12px;left:168px;flex-direction:row}.painel .perto{bottom:64px}}
+@media (prefers-reduced-motion:reduce){.info{animation:none}.mundo,.painel .pino,.aviso{transition:none}}
+.fotografia img{width:100%;height:auto;border:8px solid #fbf6ea;border-bottom-width:26px;border-radius:3px;animation:revelar 1.6s both}
+.fotografia a{display:inline-block;padding:10px 0;color:inherit}
+@keyframes revelar{from{filter:brightness(3) saturate(0)}}
+.painel .volumes{display:grid;border-top:1px solid var(--l)}
+.volumes a{display:grid;padding:9px 0;border-bottom:1px solid var(--l);color:inherit;text-decoration:none}
+.volumes a:hover b{color:var(--a)}
+.volumes span{color:var(--m);font-size:13.5px}
+.painel .feito{font-weight:600;color:var(--a)}
+@media (prefers-reduced-motion:reduce){.fotografia img{animation:none}}
+.painel .marca{background:var(--p);padding:14px 18px;border-radius:var(--r);left:26px;top:22px;text-shadow:none}
+@media (max-width:760px),(pointer:coarse){.painel .marca{padding:9px 13px;left:12px;top:12px}}
