@@ -2,7 +2,7 @@ import { CALMO, Q, THREE, aCada, cam, correrTarefas, iniciar, nivel, progresso, 
 import { ajustes, desenhar, prepararPos, tamanhoPos } from './pos.js';
 import { corpo, mover, prepararCorpo } from './corpo.js';
 import { ligarEcra, ligarEntrada } from './entrada.js';
-import { abrir, atualizarPainel, montarPainel, progressoPontos, refazerProgresso, trocar } from './painel.js';
+import { abrir, atualizarPainel, fichaAberta, montarPainel, pinoEm, progressoPontos, refazerProgresso, trocar } from './painel.js';
 import { ligarSom } from './som.js';
 import { vento } from './plantas.js';
 
@@ -57,7 +57,7 @@ async function preparar(canvas, painel, dados, montar, op) {
   mundo = await montar(dados);
   prepararPos();
   prepararCorpo(mundo);
-  ligarEcra(canvas, tocar);
+  ligarEcra(canvas, tocar, () => !fichaAberta());
   montarPainel(painel, dados, mundo, { aoSair: op.aoSair });
   progressoPontos.aoMudar = op.aoVer ?? (() => {});
   addEventListener('resize', ajustarTamanho);
@@ -67,7 +67,10 @@ async function preparar(canvas, painel, dados, montar, op) {
 
 const raio = new THREE.Raycaster();
 raio.layers.enable(1);
-function tocar(x, y) {
+function tocar(x, y, mira) {
+  // com o rato preso, clicar numa etiqueta que está na mira abre-a
+  const p = mira && pinoEm(x, y);
+  if (p) { abrir(p); return; }
   raio.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), cam);
   mundo.tocar?.(raio);
 }
