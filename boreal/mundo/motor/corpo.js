@@ -110,7 +110,7 @@ function andar(dt) {
   const n = Math.max(1, l);
   const s = Math.sin(corpo.giro); const k = Math.cos(corpo.giro);
   d.set((-s * quer.frente + k * quer.lado) / n, 0, (-k * quer.frente - s * quer.lado) / n).multiplyScalar(v);
-  const a = 1 - Math.exp(-dt * (corpo.noChao ? 10 : 2.5));
+  const a = 1 - Math.exp(-dt * (corpo.noChao ? 14 : 4));
   corpo.vel.x += (d.x - corpo.vel.x) * a;
   corpo.vel.z += (d.z - corpo.vel.z) * a;
   const p = corpo.pos;
@@ -168,12 +168,14 @@ function voar(dt) {
   const c = mundo.voar;
   const v = c.vel * (quer.corre ? 1.9 : 1);
   f.set(-Math.sin(corpo.giro) * Math.cos(corpo.inclina), Math.sin(corpo.inclina), -Math.cos(corpo.giro) * Math.cos(corpo.inclina));
+  // vai para onde se olha; A e D vão para os lados, como a pé
+  const lado = quer.lado - quer.curva;
+  corpo.giro -= quer.curva * dt * 1.25;
   d.copy(f).multiplyScalar(quer.frente);
-  // A e D fazem curva, como um animal que voa
-  corpo.giro -= quer.lado * dt * 1.25;
+  d.x += Math.cos(corpo.giro) * lado; d.z -= Math.sin(corpo.giro) * lado;
   d.y += quer.sobe * 0.75;
   if (d.lengthSq() > 1) d.normalize();
-  corpo.vel.lerp(d.multiplyScalar(v), 1 - Math.exp(-dt * 2.6));
+  corpo.vel.lerp(d.multiplyScalar(v), 1 - Math.exp(-dt * 5));
   const p = corpo.pos; const ax = p.x; const az = p.z;
   p.addScaledVector(corpo.vel, dt);
   // desliza pelas paredes, se o mundo as tiver
@@ -185,7 +187,7 @@ function voar(dt) {
   p.y = Math.min(p.y, c.teto);
   if (mundo.teto) p.y = Math.min(p.y, mundo.teto(p.x, p.z, p.y));
   atras += (1 - atras) * (1 - Math.exp(-dt * 2));
-  rolar += ((-quer.lado * 0.55 - limitar(quer.rodaX * 3, -0.5, 0.5)) - rolar) * (1 - Math.exp(-dt * 4));
+  rolar += ((-quer.lado * 0.4 + limitar((quer.rodaX / Math.max(dt, 0.001)) * 0.15, -0.5, 0.5)) - rolar) * (1 - Math.exp(-dt * 4));
   if (criatura) {
     criatura.visible = atras > 0.35;
     criatura.position.copy(p);

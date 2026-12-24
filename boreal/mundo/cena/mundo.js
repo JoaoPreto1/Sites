@@ -286,7 +286,7 @@ export async function montar() {
 
   return {
     fov: fovBase, alcance: 5.5, ver: 160, chao, impede, pouso,
-    andar: { olhos: 1.68, vel: 3.6, corrida: 1.9, salto: 4.2, gravidade: 10, degrau: 0.45, raio: 0.4, passada: 0.78 },
+    andar: { olhos: 1.68, vel: 4.4, corrida: 1.9, salto: 4.2, gravidade: 10, degrau: 0.45, raio: 0.4, passada: 0.78 },
     voar: { vel: 13, min: 1.3, teto: 90, raio: 260, centro: { x: 0, z: -20 }, atras: 2.9, acima: 1.35 },
     criatura,
     partida: { andar: { x: trilho(27) + 1.7, z: 27, para: V(-1.2, 5.2, 4) } },
