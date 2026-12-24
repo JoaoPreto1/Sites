@@ -9,7 +9,7 @@ const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(da
 export function renderHead({ title, description, path = '/', type = 'website', image, noindex = false, schema = [] }) {
   const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
   const url = absolute(path);
-  const img = absolute(image ?? '/img/og.png');
+  const img = absolute(image ?? '/img/og.jpg');
   const [w, h] = image ? [640, 480] : [1200, 630];
 
   return [

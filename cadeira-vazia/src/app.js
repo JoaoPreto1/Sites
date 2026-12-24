@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import apiRoutes from './routes/api.routes.js';
@@ -51,6 +52,17 @@ app.use(compression());
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 
+// Cada zona recebe uma só folha de estilos: a base e o que é seu
+const FOLHAS = { site: ['base', 'inicio', 'portas'], app: ['base', 'painel'] };
+const juntar = (nomes) => nomes.map((n) => readFileSync(new URL(`../public/css/${n}.css`, import.meta.url), 'utf8')).join('\n');
+const folhas = env.isProduction ? Object.fromEntries(Object.entries(FOLHAS).map(([k, v]) => [k, juntar(v)])) : null;
+for (const nome of Object.keys(FOLHAS)) {
+  app.get(`/css/${nome}.css`, (req, res) => {
+    res.set('Cache-Control', env.isProduction ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.type('css').send(folhas?.[nome] ?? juntar(FOLHAS[nome]));
+  });
+}
+
 app.use('/api', apiRoutes);
 app.use(pageRoutes);
 
@@ -58,8 +70,7 @@ app.use(
   express.static(publicDir, {
     index: false,
     setHeaders(res, path) {
-      if (/[\\/](fonts|img)[\\/]/.test(path)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
-      else if (path.endsWith('.css')) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      if (/[\\/](fonts|img|vendor)[\\/]/.test(path)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
       else if (path.endsWith('.js')) res.set('Cache-Control', 'no-cache');
       else res.set('Cache-Control', 'public, max-age=86400');
     },

@@ -1,0 +1,55 @@
+@font-face { font-family: Schibsted; src: url(/fonts/schibsted.woff2) format('woff2'); font-weight: 400 900; font-display: optional; }
+@font-face { font-family: 'Schibsted reserva'; src: local('Arial'); size-adjust: 99.5%; ascent-override: 97%; descent-override: 25%; line-gap-override: 0%; }
+:root { --parede: #d6e5dd; --parede2: #c6dcd2; --tinta: #17332f; --tinta2: #41605a; --couro: #c5371d; --couro2: #a92c15; --amarelo: #f2c14e; --linha: #cfdfd8; --folha: #fff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { font: 400 17px/1.5 Schibsted, 'Schibsted reserva', Arial, sans-serif; color: var(--tinta); background: var(--folha); }
+a { color: inherit; text-underline-offset: 4px; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4 { line-height: 1.08; letter-spacing: -.025em; font-weight: 800; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--couro); outline-offset: 3px; border-radius: 6px; }
+main:focus, h1:focus { outline: none; }
+[hidden] { display: none !important; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.saltar { position: fixed; left: 16px; top: -90px; z-index: 30; background: var(--tinta); color: #fff; padding: 12px 18px; border-radius: 8px; }
+.saltar:focus { top: 16px; }
+.bt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; border-radius: 9px; background: var(--tinta); color: #fff; font-weight: 700; text-decoration: none; transition: background .15s, transform .15s; }
+.bt:hover { background: #0c211e; }
+.bt:active { transform: scale(.98); }
+.bt:disabled { opacity: .55; cursor: default; }
+.bt--claro { background: #e3efea; color: var(--tinta); }
+.bt--claro:hover { background: #d0e2da; }
+.bt--couro { background: var(--couro); }
+.bt--couro:hover { background: var(--couro2); }
+
+.topo { display: flex; align-items: center; gap: 26px; padding: 18px max(20px, calc(50vw - 696px)); }
+.marca { font-size: 23px; font-weight: 800; letter-spacing: -.025em; text-decoration: none; margin-right: auto; white-space: nowrap; }
+.topo__nav { display: flex; gap: 26px; }
+.topo__nav a, .topo__entrar { font-weight: 600; text-decoration: none; padding: 12px 0; white-space: nowrap; }
+.topo__nav a:hover, .topo__entrar:hover, .topo [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+
+/* formulários */
+form { display: grid; gap: 18px; }
+.campo { display: grid; gap: 6px; border: 0; min-width: 0; }
+.campo > span:first-child, .campo legend { font-weight: 700; font-size: 16px; }
+.campo legend { margin-bottom: 6px; }
+.campo input:not([type='radio'], [type='checkbox']), .campo select { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid #7d9992; border-radius: 9px; background: #fff; }
+.campo [aria-invalid] { border-color: var(--couro) !important; }
+.erro { color: var(--couro2); font-size: 15px; font-weight: 600; }
+.erro:empty { display: none; }
+.form__erro { background: #fde6df; color: #7d1f0d; border-radius: 9px; padding: 12px 15px; font-weight: 600; font-size: 16px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcoes label { position: relative; }
+.opcoes input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.opcoes span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 15px; border-radius: 9px; background: #e8f1ed; font-weight: 600; font-size: 16px; }
+.opcoes :checked + span { background: var(--tinta); color: #fff; }
+.opcoes :focus-visible + span { outline: 3px solid var(--couro); outline-offset: 2px; }
+.opcoes--dias { gap: 6px; }
+.opcoes--dias span { padding: 0 11px; min-width: 48px; }
+.mel { position: absolute; left: -9999px; }
+@media (max-width: 860px) { .topo__nav { display: none; } .topo { gap: 14px; padding: 12px 16px 12px 20px; } .topo .bt { padding-inline: 14px; font-size: 16px; } .marca { font-size: 21px; } }
+@media (max-width: 380px) { .marca { font-size: 18px; } .topo { gap: 11px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
