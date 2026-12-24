@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-90_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-94_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -88,6 +88,8 @@
 - Instala-se como app e guarda o Porto inteiro no aparelho, em Wi-Fi. Se o servidor estiver desligado, o mapa abre na mesma e os autocarros vêm diretamente dos dados abertos do Porto. As paragens, estações e linhas também abrem, com o horário de duas semanas guardado no aparelho. A pesquisa e os percursos precisam do servidor.
 - Os horários das paragens favoritas também ficam guardados.
 - Se o aparelho ficar lento, o mapa baixa a nitidez sozinho.
+- O modo leve, no botão do sol, tira as sombras, as pessoas, os carros e as ondas. Liga-se sozinho com menos de 20% de bateria ou se o mapa andar devagar, a não ser que já o tenhas desligado.
+- Quanto mais longe se vê a cidade, menos vezes o mapa se redesenha, para poupar bateria.
 
 **Inglês**
 - O site todo em inglês, incluindo a história, em `/en`.
@@ -185,15 +187,16 @@
 | --- | --- | --- | --- |
 | ![Só a pesquisa, com o mapa à vista](docs/painel-tel.jpg) | ![Cartão da viagem no telemóvel](docs/viagem-tel.jpg) | ![História em inglês no telemóvel](docs/ingles-tel.jpg) | ![Rua de Santa Catarina, 312, no telemóvel](docs/porta-tel.jpg) |
 
-| Paragem | Aviso | De noite | História |
-| --- | --- | --- | --- |
-| ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) |
+| Paragem | Aviso | De noite | História | Modo leve |
+| --- | --- | --- | --- | --- |
+| ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) | ![Ribeira sem sombras, pessoas nem carros](docs/leve-tel.jpg) |
 
 ## Tecnologias
 
 - Node.js 22+ e Express 5 em ES Modules, páginas geradas no servidor.
 - MapLibre GL para o mapa e o relevo, three.js para as casas, as árvores e os monumentos.
-- As casas são construídas num processo à parte (Web Worker), só para a zona que se está a ver.
+- As casas são construídas num processo à parte (Web Worker), só para a zona que se está a ver, e ficam guardadas no aparelho para a vez seguinte.
+- Os monumentos já vêm construídos do servidor, um ficheiro para cada um, e só se descarregam os que estão perto.
 - As texturas das fachadas e dos telhados são calculadas na placa gráfica, sem imagens para descarregar. Só se desenha o pedaço da cidade que está à vista, o que cortou cerca de dois terços dos triângulos no telemóvel.
 - O percurso a pé e de autocarro é calculado no servidor, com os horários da STCP e as ruas do OpenStreetMap, e conta com as subidas.
 - helmet com CSP sem scripts inline, express-validator, express-rate-limit e compression.
@@ -201,11 +204,11 @@
 
 ## Lighthouse
 
-Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 23 dez 2026 com o servidor local. Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
+Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 24 dez 2026 com o servidor local. Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
-| Início | 98 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Início | 96 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Metro D | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Paragem | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Linha 500 | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
@@ -223,7 +226,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. Quem mexer nos monumentos, em `scripts/monumentos/`, tem de correr `node scripts/monumentos.mjs` para os voltar a construir. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -245,7 +248,8 @@ npm test
 | GET | `/api/rede` | Linhas, paragens e traçados |
 | GET | `/api/horarios` | O horário de tudo para duas semanas, para abrir paragens sem o servidor |
 | GET | `/api/instalar/mapa` | O que a app guarda para abrir sem o servidor |
-| GET | `/mapa/pormenor/chao` e `/mapa/pormenor/pecas` | As ruas desenhadas ao pormenor e o jardim do Marquês |
+| GET | `/mapa/pormenor/chao` | As ruas desenhadas ao pormenor |
+| GET | `/mapa/monumentos` e `/mapa/monumentos/:id` | A lista dos monumentos e cada um já construído em 3D |
 | GET | `/api/historia` | Os monumentos e as datas |
 | GET | `/api/perto?lng=-8.61&lat=41.14` | A rua mais próxima de um ponto |
 | GET | `/api/grupos/:grupo` | Os lugares de um grupo, como os museus ou as estátuas |
