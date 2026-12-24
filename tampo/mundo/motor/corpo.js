@@ -115,12 +115,14 @@ function andar(dt) {
   corpo.vel.z += (d.z - corpo.vel.z) * a;
   const p = corpo.pos;
   const partes = Math.max(1, Math.ceil((Math.hypot(corpo.vel.x, corpo.vel.z) * dt) / (c.raio * 0.5)));
+  // quem trepa só desliza se for de lado; de frente, sobe
+  const liso = Math.hypot(corpo.vel.x, corpo.vel.z) * (c.trepa ? 0.5 : 0.05);
   for (let i = 0; i < partes; i++) {
     const nx = p.x + (corpo.vel.x * dt) / partes;
     const nz = p.z + (corpo.vel.z * dt) / partes;
     // tenta o caminho todo e, se bater, desliza ao longo do que encontrou
-    if (passa(nx, nz)) { p.x = nx; p.z = nz; } else if (passa(nx, p.z)) { p.x = nx; corpo.vel.z *= 0.6; } else if (passa(p.x, nz)) { p.z = nz; corpo.vel.x *= 0.6; } else {
-      if (c.trepa && corpo.vel.lengthSq() > 0) { p.y += c.trepa * dt; corpo.noChao = true; corpo.vel.y = 0; corpo.aTrepar = 0.15; }
+    if (passa(nx, nz)) { p.x = nx; p.z = nz; } else if (Math.abs(corpo.vel.x) > liso && passa(nx, p.z)) { p.x = nx; corpo.vel.z *= 0.6; } else if (Math.abs(corpo.vel.z) > liso && passa(p.x, nz)) { p.z = nz; corpo.vel.x *= 0.6; } else if (!c.trepa && contornar(nx - p.x, nz - p.z)) { /* seguiu pela borda */ } else {
+      if (c.trepa && corpo.vel.lengthSq() > 0 && !mundo.impede?.(nx, nz, p.y)) { p.y += c.trepa * dt; corpo.noChao = true; corpo.vel.y = 0; corpo.aTrepar = 0.15; }
       corpo.vel.x *= 0.5; corpo.vel.z *= 0.5;
       break;
     }
@@ -145,6 +147,16 @@ function andar(dt) {
   balanco += ((corpo.noChao ? Math.min(1, vh / c.vel) : 0) - balanco) * (1 - Math.exp(-dt * 8));
   olho.copy(p);
   olho.y += c.olhos + (CALMO ? 0 : Math.sin(corpo.passo * Math.PI * 2) * c.olhos * 0.014 * balanco);
+}
+
+// Junto a uma borda enviesada, experimenta virar um pouco para cada lado
+function contornar(dx, dz) {
+  for (const a of [0.35, -0.35, 0.7, -0.7, 1.05, -1.05]) {
+    const k = Math.cos(a); const s = Math.sin(a);
+    const x = corpo.pos.x + (dx * k - dz * s) * k; const z = corpo.pos.z + (dx * s + dz * k) * k;
+    if (passa(x, z)) { corpo.pos.x = x; corpo.pos.z = z; return true; }
+  }
+  return false;
 }
 
 function passa(x, z) {

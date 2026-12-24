@@ -281,7 +281,7 @@ export async function montar(dados) {
     const ciclo = resp % 10;
     const fol = respira ? (ciclo < 4 ? ss(ciclo, 0, 4) : 1 - ss(ciclo, 4, 10)) : 0.62;
     const livre = corpo.modo === 'voar' && !corpo.parado && !corpo.viagem;
-    ajustes.abertura += ((livre ? 0.7 : 3.2) - ajustes.abertura) * Math.min(1, dt * 3);
+    ajustes.abertura += ((livre ? 0.002 : 3.2) - ajustes.abertura) * Math.min(1, dt * (livre ? 9 : 3));
     luz.intensity = lerp(7.5, 0.4, noite);
     luz.color.set('#ffd9a2').lerp(fora2.set('#8fb0ff'), noite);
     cena.environmentIntensity = lerp(0.75, 0.17, noite);
