@@ -1,0 +1,26 @@
+{
+  "name": "margem",
+  "version": "1.0.0",
+  "description": "Margem: uma galeria em 3D sobre um lago, com sites nas paredes, para percorrer a pé ou num avião de papel",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "mundo": "esbuild mundo/entrada.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=public/mundo/app.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.188.0" }
+}
