@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-22-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-23-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 23 | [Cadeira Vazia](cadeira-vazia/) | Sistema para barbeiros, dentistas e salões: a hora desmarcada é oferecida à lista de espera e passa em cadeia. Página com cadeiras 3D | 24 dez 2026 | 3024 |
 | 22 | [Sinapse](sinapse/) | Portefólio dentro de um cérebro 3D, em fios de luz ou em vidro, com 32 projetos em sete zonas e uma viagem pelas veias | 23 dez 2026 | 3023 |
 | 21 | [Vaivém](vaivem/) | Mapa 3D do Porto com os autocarros da STCP em direto, metro, comboios, paragens, percursos e história | 23 dez 2026 | 3022 |
 | 20 | [Roque](roque/) | Clube de xadrez em Braga, com um tabuleiro 3D para rever partidas e um torneio que se emparelha sozinho | 22 dez 2026 | 3021 |
@@ -50,7 +51,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse | 3 / 3 | ✅ Cumprida |
+| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse, Cadeira Vazia | 4 / 3 | ✅ Cumprida |
 | 7 a 13 dez 2026 | Turno | 1 / 3 | Ficou a meio |
 | 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
@@ -60,6 +61,17 @@ Três sites por semana, de segunda a domingo.
 ## 📅 Diário
 
 O mais recente primeiro.
+
+<table>
+  <tr>
+    <td width="50%"><a href="cadeira-vazia/"><img src="cadeira-vazia/docs/capa.jpg" alt="Cadeira Vazia" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Quinta, 24 dez 2026</strong></p>
+      <h3><a href="cadeira-vazia/">Cadeira Vazia</a></h3>
+      <p>Sistema fictício para negócios de hora marcada. Quando alguém desmarca, a hora é oferecida a quem está à espera e cabe nela, uma pessoa de cada vez. Quem vem mais cedo deixa a sua hora, que também é oferecida. Mensagens simuladas no ecrã.</p>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
