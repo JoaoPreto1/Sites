@@ -10,7 +10,7 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-94_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-100_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
@@ -87,8 +87,8 @@
 - Ao seguir um autocarro fica só um cartão com a linha, a próxima paragem e os minutos. O botão do olho esconde tudo e deixa só a cidade.
 - Instala-se como app e guarda o Porto inteiro no aparelho, em Wi-Fi. Se o servidor estiver desligado, o mapa abre na mesma e os autocarros vêm diretamente dos dados abertos do Porto. As paragens, estações e linhas também abrem, com o horário de duas semanas guardado no aparelho. A pesquisa e os percursos precisam do servidor.
 - Os horários das paragens favoritas também ficam guardados.
-- Se o aparelho ficar lento, o mapa baixa a nitidez sozinho.
-- O modo leve, no botão do sol, tira as sombras, as pessoas, os carros e as ondas. Liga-se sozinho com menos de 20% de bateria ou se o mapa andar devagar, a não ser que já o tenhas desligado.
+- Se o aparelho ficar lento, o mapa baixa a nitidez sozinho e lembra-se disso na vez seguinte.
+- O modo leve, no botão do sol, tira as sombras, as pessoas, os carros e as ondas. Liga-se sozinho com menos de 20% de bateria ou se o mapa andar devagar, a não ser que já o tenhas desligado. Se o mapa andou devagar, abre logo leve durante uma semana.
 - Quanto mais longe se vê a cidade, menos vezes o mapa se redesenha, para poupar bateria.
 
 **Inglês**
@@ -102,6 +102,7 @@
 - Dos 85 498 edifícios, 13 579 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
 - Num quadrado de 1,8 km à volta do Marquês, o desenho do jardim, as passadeiras, os semáforos e as vias são do OpenStreetMap. As árvores, os candeeiros, os carros parados, o desenho exato das marcas no chão e a largura das ruas que não a trazem no mapa são aproximados, e as medidas da igreja foram tiradas de fotografias.
+- No Parque do Covelo, os caminhos, os muros, os bancos e a planta da casa em ruínas são do OpenStreetMap. A altura das paredes, o lado da fachada e a forma dos baloiços são aproximados.
 - As estátuas são aproximadas: nem todas têm a pose e a direção certas.
 - Os shoppings, as torres e as lojas têm a planta verdadeira. As cores, os materiais e o sítio dos letreiros são aproximados, e só alguns foram feitos a partir de fotografias.
 - Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
@@ -123,6 +124,7 @@
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
 - A zona do Marquês está desenhada rua a rua: jardim com sebes, fonte e coreto, passeios com lancil, passadeiras, setas, semáforos, abrigos e a igreja com as duas torres e a escadaria. As ruas à volta, num quadrado de 1,8 km, têm a largura, o piso (asfalto ou paralelos), as faixas, os lugares de estacionamento e as passadeiras de cada uma.
+- O Parque do Covelo tem a casa em ruínas, os muros de pedra, o parque infantil, o anfiteatro e o café.
 - Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Bolhão, o Carmo, o Coliseu, a Câmara de Gaia, o antigo Palácio de Cristal, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
 - Os shoppings e os edifícios grandes não são casas em ponto grande: o NorteShopping tem o estacionamento no telhado, o El Corte Inglés é de vidro verde, e o Mercado do Bom Sucesso tem a abóbada curva. O Silo Auto, o Planetário e o Terminal de Cruzeiros também têm forma própria.
 - Escritórios, supermercados, parques de estacionamento, armazéns e prédios altos têm cada um a sua fachada. As lojas grandes têm letreiro e entrada de vidro.
@@ -142,6 +144,10 @@
 | Ruas à volta do Marquês |
 | --- |
 | ![Rua de Faria Guimarães e travessas, com faixas, setas, passadeira e carros estacionados](docs/ruas.jpg) |
+
+| Parque do Covelo |
+| --- |
+| ![O parque com a casa em ruínas, o arvoredo e o parque infantil](docs/covelo.jpg) |
 
 | Trânsito | Clérigos |
 | --- | --- |
@@ -204,11 +210,11 @@
 
 ## Lighthouse
 
-Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 24 dez 2026 com o servidor local. Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
+Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 25 dez 2026 com o servidor local (a estátua é de dia 24). Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
-| Início | 96 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
+| Início | 98 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Metro D | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Paragem | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | Linha 500 | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
