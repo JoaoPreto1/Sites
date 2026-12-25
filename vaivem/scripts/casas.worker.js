@@ -2,6 +2,7 @@
 // Corre fora da página principal. As medidas são metros a partir da origem que a página envia.
 import { abrirPronta, embrulhar, guardarPronta } from './prontas.js';
 import clareiras from './clareiras.json';
+import { vagas } from './covelo.json';
 import pormenor from './pormenor.json';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
@@ -297,7 +298,7 @@ function daqui(lista, n) {
 }
 const naZona = (x, z) => Math.hypot(x - zona[0], z - zona[1]) < zona[2];
 function arvore(m, x, y, z, raio, c, qual = CADUCA) {
-  if (clareiras.some(([a, b]) => Math.hypot(x - a, z - b) < 7)) return;
+  if (clareiras.some(([a, b]) => Math.hypot(x - a, z - b) < 7) || vagas.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) return;
   const h = sorte(x, z);
   if (qual === PALMEIRA) {
     const alto = 6 + h * 5, t = y + alto; tronco(m, x, y, z, 0.32, alto, TRONCO);
@@ -493,7 +494,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
   const nome = `/casas-prontas/${x}/${y}/${detalhe ? 'pc' : 'leve'}${self.location.search}&mapa=${encodeURIComponent(url)}`, feita = await abrirPronta(nome);
   if (feita) return self.postMessage({ chave, pronta: true, ...feita.dados }, feita.memoria);
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=7`), altitudes(x, y)]);
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=8`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);

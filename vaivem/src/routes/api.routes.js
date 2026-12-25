@@ -114,7 +114,7 @@ router.get('/instalar/mapa', (req, res) => {
     const { obras } = JSON.parse(fs.readFileSync(new URL('../../dados/monumentos/indice.json', import.meta.url)));
     const casas = fs.readdirSync(new URL('../../dados/edificios/', import.meta.url)).map((n) => n.match(/^(\d+)_(\d+)/)?.slice(1).map(Number)).filter(Boolean), base = [];
     for (let z = 14; z >= 10; z--) base.push(...[...new Set(casas.map(([x, y]) => `${x >> (14 - z)}/${y >> (14 - z)}`))].map((k) => [z, ...k.split('/').map(Number)]));
-    return { nossos: ['/mapa/pormenor/chao?v=3', ...Object.entries(obras).filter(([, o]) => o.v).map(([id, o]) => `/mapa/monumentos/${id}?v=${o.v}`), ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=7`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
+    return { nossos: ['/mapa/pormenor/chao?v=4', ...Object.entries(obras).filter(([, o]) => o.v).map(([id, o]) => `/mapa/monumentos/${id}?v=${o.v}`), ...casas.map(([x, y]) => `/mapa/casas/${x}/${y}?v=8`), ...casas.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => `/mapa/relevo/15/${x * 2 + (i & 1)}/${y * 2 + (i >> 1)}.png?v=4`)), ...base.map(([z, x, y]) => `/mapa/relevo/${z}/${x}/${y}.png?v=4`)], base };
   })();
   res.set('Cache-Control', 'no-cache').json(quadrados);
 });

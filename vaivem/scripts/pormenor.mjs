@@ -171,6 +171,9 @@ if (adro) {
   for (const s of [26, 31]) { const c = q(s, 0), e = []; for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI, r = i % 2 ? 0.75 : 1.6; e.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); } area('tinta', [e]); }
 }
 
+/* ---------- Parque do Covelo: caminhos, parque infantil e esplanada (scripts/covelo.mjs) ---------- */
+{ const { linhas, areas } = JSON.parse(fs.readFileSync(new URL('./covelo.json', import.meta.url))), m = (l) => l.map(([lon, lat]) => xy({ lon, lat })); for (const [t, w, l] of linhas) linha(t, m(l), w); for (const [t, l] of areas) area(t, [m(l)]); }
+
 /* ---------- guardar ---------- */
 const cota = async (p) => +(await altitude(...ll(p))).toFixed(2), ponto = async (p) => { const [a, b] = ll(p); return [a, b, await cota(p)]; };
 const saida = { chao: { type: 'FeatureCollection', features: feitio }, objetos: {

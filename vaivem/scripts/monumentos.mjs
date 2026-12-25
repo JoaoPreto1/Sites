@@ -8,6 +8,7 @@ import * as T from 'three';
 import { ferramentas, cidade } from './monumentos/cidade.js';
 import { antigos } from './monumentos/antigos.js';
 import { marques } from './monumentos/marques.js';
+import { covelo } from './monumentos/covelo.js';
 import { xz } from '../public/js/metrico.js';
 
 const mat = (cor, { side = T.FrontSide, ...extra } = {}) => Object.assign(new T.MeshLambertMaterial({ color: cor, side, ...(({ pintura, ...x }) => x)(extra) }), { receita: { cor, ...(side === T.DoubleSide && { dois: 1 }), ...extra } });
@@ -17,6 +18,7 @@ const uso = { T, mat, xz, obra, onde: () => grupo };
 Object.assign(uso, ferramentas(uso));
 cidade(uso); antigos(uso);
 marques(uso, JSON.parse(fs.readFileSync(new URL('../dados/pormenor.json', import.meta.url))).objetos);
+covelo(uso, JSON.parse(fs.readFileSync(new URL('./covelo.json', import.meta.url))).objetos);
 
 const receitas = [], qualReceita = (m) => { const k = JSON.stringify(m.receita), i = receitas.indexOf(k); return i < 0 ? receitas.push(k) - 1 : i; };
 const pasta = new URL('../dados/monumentos/', import.meta.url), indice = {};

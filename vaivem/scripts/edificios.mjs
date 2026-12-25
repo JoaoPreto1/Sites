@@ -64,6 +64,8 @@ const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); re
 const A_MAO = new Set([
   // Biblioteca, quiosque e elevador do Jardim do Marquês, em scripts/monumentos/marques.js
   'w620819015', 'w710522695', 'w546864455',
+  // Casa da quinta em ruínas e café do Parque do Covelo, em scripts/monumentos/covelo.js
+  'w310838323', 'w310307078', 'w818895032',
   'w98835889', 'w1431136435', 'w1431136436', 'w1431136437', 'w1431136438', 'w332760514', 'r21319956', 'w332760562',
   // Contorno do hotel ao lado da Ponte Luiz I, que repete os edifícios de dentro
   'w1354913354']);

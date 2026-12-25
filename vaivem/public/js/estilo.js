@@ -85,7 +85,7 @@ export function estilo(p) {
     version: 8, transition: { duration: 0, delay: 0 },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
-      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=3`, tolerance: 0.05, maxzoom: 17 },
+      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=4`, tolerance: 0.05, maxzoom: 17 },
       omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       relevo: { ...relevo, attribution: 'Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>' },
       encostas: relevo,
