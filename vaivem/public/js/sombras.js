@@ -18,6 +18,8 @@ float tapado(vec3 p, float folga) {
   return s / 9. * b.x * b.y;
 }`;
 
+/** Forma vazia para preparar desenhos na placa gráfica: com posições e normais, para o desenho servir às formas a sério. */
+export const molde = (T) => { const g = new T.BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new T.BufferAttribute(new Float32Array(3), 3)); return g; };
 export function sombras(T, mapa, camada, cena, { movel }) {
   const { camara, lnglat, mpp } = camada, LADO = movel ? 1024 : 2048, N = movel ? 64 : 88;
   const alvo = new T.WebGLRenderTarget(LADO, LADO, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false });
@@ -45,6 +47,7 @@ export function sombras(T, mapa, camada, cena, { movel }) {
   }
   return {
     uniformes,
+    preparar(r3) { const o = new T.Mesh(molde(T), material), s = new T.Scene(); s.add(o); return Promise.all([r3.compileAsync(palco, camara), r3.compileAsync(s, camara)]); },
     leve(v) { leve = v; uniformes.forca.value = leve ? 0 : pedida; velho = true; },
     sol(d, forca) { dir = d; pedida = d ? forca : 0; uniformes.forca.value = leve ? 0 : pedida; velho = true; feito = null; },
     velho() { velho = true; },

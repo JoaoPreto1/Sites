@@ -1,4 +1,4 @@
-import { LER_SOMBRA } from '/js/sombras.js';
+import { LER_SOMBRA, molde } from '/js/sombras.js';
 import { letreiros } from '/js/letreiros.js';
 // Pede as casas quadrado a quadrado a um processo à parte e desenha as que estão perto do olhar.
 const N = 2 ** 14;
@@ -197,7 +197,8 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     const o = new T.Mesh(g, luzes); o.renderOrder = 5; acesos.add(o); return o;
   };
   // Uma amostra escondida, para o desenho das casas ficar pronto antes de chegarem as primeiras
-  const amostra = new T.Mesh(new T.BufferGeometry(), material); amostra.visible = false; cena.add(amostra);
+  // Tem de levar posições e normais, como as casas: sem elas a placa gráfica preparava outro desenho e parava tudo na primeira casa
+  const amostra = new T.Mesh(molde(T), material); amostra.visible = false; cena.add(amostra);
   const nomes = letreiros(T);
   const quadrados = new Map(), maximo = movel ? 6 : 14, grupo = new T.Group();
   grupo.userData.sombra = true;
@@ -205,7 +206,18 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   const pintar = (l, h, dir) => { const u = material.uniforms; u.noite.value = nomes.noite.value = l.k; luzes.uniforms.noite.value = Math.max(0, Math.min(1, (l.k - 0.45) / 0.4)); u.janelas.value = l.janelas; u.quente.value = l.quente; u.claro.value = l.sol; u.denso.value = l.nevoeiro; u.dirSol.value.copy(dir); material.uniforms.nevoa.value.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
   pintar(luz.e, nevoa, luz.dir);
 
-  processo.onmessage = ({ data: d }) => {
+  // As zonas guardadas chegam todas ao mesmo tempo: entram uma a uma, e nunca com o dedo a arrastar o mapa
+  const porEntrar = [];
+  let aEntrar = 0;
+  const entrar = () => {
+    aEntrar = 0;
+    if (!porEntrar.length) return;
+    if (movel && mapa.isMoving() && performance.now() - porEntrar[0].chegou < 2500) return void (aEntrar = setTimeout(entrar, 120));
+    por(porEntrar.shift().d);
+    if (porEntrar.length) aEntrar = setTimeout(entrar, movel ? 140 : 16);
+  };
+  processo.onmessage = ({ data: d }) => { porEntrar.push({ d, chegou: performance.now() }); aEntrar ||= setTimeout(entrar, 0); };
+  function por(d) {
     const q = quadrados.get(d.chave);
     if (!q) return;
     if (d.erro || !d.ind.length) { if (d.erro) quadrados.delete(d.chave); return; }
@@ -224,7 +236,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
     if (d.lampadas.length) q.luzes = acender(d.lampadas);
     sombra.velho();
     mapa.triggerRepaint();
-  };
+  }
 
   let agora = 0;
   function escolher() {

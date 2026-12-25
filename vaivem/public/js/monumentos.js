@@ -1,6 +1,6 @@
 import { agua } from '/js/agua.js';
 import { casas } from './casas.js';
-import { sombras } from './sombras.js';
+import { sombras, molde } from './sombras.js';
 import { tabuleiros } from './pontes.js';
 import { abrirObra } from './obra.js';
 import { pintar } from './pinturas.js';
@@ -154,10 +154,11 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     casas: () => bairro?.quantos() ?? 0,
     onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
       // Os programas da placa gráfica preparam-se à parte, sem prender a página
-      const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(new T.BufferGeometry(), x); a.visible = false; cena.add(a); return a; });
-      amostras.push(...[amostras[0], amostras[3]].map((a) => { const i = new T.InstancedMesh(new T.BufferGeometry(), a.material, 1); i.setColorAt(0, new T.Color()); i.visible = false; cena.add(i); return i; }));
+      const forma = molde(T);
+      const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(forma, x); a.visible = false; cena.add(a); return a; });
+      amostras.push(...[amostras[0], amostras[3]].map((a) => { const i = new T.InstancedMesh(forma, a.material, 1); i.setColorAt(0, new T.Color()); i.visible = false; cena.add(i); return i; }));
       const pronto = () => { if (compilado) return; compilado = true; m.triggerRepaint(); };
-      r3.resetState(); r3.compileAsync(cena, camara).then(pronto, pronto); r3.resetState(); setTimeout(pronto, 4000);
+      r3.resetState(); Promise.all([r3.compileAsync(cena, camara), sombra.preparar(r3)]).then(pronto, pronto); r3.resetState(); setTimeout(pronto, 4000);
     },
     render(gl, a) {
       if (!compilado || mapa.getZoom() < 10) return;

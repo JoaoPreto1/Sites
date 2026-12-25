@@ -49,7 +49,7 @@ const pronto = (async () => {
   const v = voos[0];
   mapa = new ml.Map({
     container: caixaMapa, style: estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
-    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: true }, ...(movel && { clickTolerance: 7, fadeDuration: 600 }),
+    minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: !movel || devicePixelRatio < 2 }, ...(movel && { clickTolerance: 7, fadeDuration: 600 }),
     locale: { 'Map.Title': 'Mapa 3D do Porto' },
   });
   // O relevo vinha com quatro vezes mais triângulos do que os nossos dados têm de pormenor
@@ -604,7 +604,7 @@ async function lerAutocarros() {
     for (const v of r.veiculos) conta.set(v[1], (conta.get(v[1]) ?? 0) + 1);
     document.querySelectorAll('#linhas [data-linha]').forEach((a) => a.classList.toggle('parada', !conta.has(a.dataset.linha)));
     const n = r.veiculos.length;
-    estado.textContent = (n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} na rua agora, em ${conta.size} linhas.` : 'Agora não há autocarros na rua.') + (r.atrasada ? ' A fonte está a falhar: estas posições podem ter alguns minutos.' : '');
+    estado.textContent = (n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} na rua agora, em ${conta.size} linhas.` : 'Agora não há autocarros na rua.') + (r.outroHorario ? ' Hoje a STCP anda com um horário especial.' : n < 40 ? ' À noite e nos feriados há menos.' : '') + (r.atrasada ? ' A fonte está a falhar: estas posições podem ter alguns minutos.' : '');
     if (atual?.classe === 'linha') naRua(atual.id);
     if (seguido && !bus.frota.has(seguido) && !metros?.tem(seguido) && !comboios?.tem(seguido)) { dizer('Este autocarro deixou de enviar a posição.'); largar(); }
   } catch (e) { estado.textContent = e.message; }
