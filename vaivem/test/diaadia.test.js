@@ -46,6 +46,13 @@ test('a ficha de um supermercado diz as horas, também em inglês', () => {
   assert.match(fichaNaLingua(f, true), /Every day/);
   assert.doesNotMatch(fichaNaLingua(f, true), /Aberto|Fechado|voluntários/);
 });
+test('num feriado a ficha avisa, e em inglês não sobra português', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: em('2026-12-25T11:00') });
+  const f = ficha('lugar', doGrupo('supermercados').find((x) => /^Mo-Su \d\d:\d\d-\d\d:\d\d$/.test(x.horario)).id);
+  assert.match(fichaNaLingua(f, false), /Hoje é feriado/);
+  assert.match(fichaNaLingua(f, true), /public holiday/);
+  assert.doesNotMatch(fichaNaLingua(f, true), /feriado|voluntários/);
+});
 test('o movimento segue a hora, o dia e a chuva', () => {
   assert.ok(carros({ dia: 2, minuto: 510 }) > carros({ dia: 2, minuto: 180 }) * 10);
   assert.ok(gente({ dia: 2, minuto: 1080, chuva: 2 }) < gente({ dia: 2, minuto: 1080 }));

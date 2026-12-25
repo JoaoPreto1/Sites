@@ -69,7 +69,7 @@ function abertoHtml(f) {
   const e = estado(f.horario), dias = e ? semana(f.horario) : [], sabe = [f.paga === true ? 'Paga-se para entrar.' : f.paga === false ? 'É grátis.' : '', f.rodas === true ? 'Dá para cadeira de rodas.' : f.rodas === false ? 'Não dá para cadeira de rodas.' : ''].filter(Boolean);
   return `<p class="aberto${e ? (e.aberto ? ' sim' : ' nao') : ''}">${frase(e)}</p>${sabe.map((t) => `<p class="onde">${t}</p>`).join('')}
 ${dias.length ? `<dl class="semana">${dias.map(([d, h]) => `<div><dt>${d}</dt><dd>${h}</dd></div>`).join('')}</dl>` : ''}
-${e ? `<p class="nota">${e.duvida ? 'Hoje é feriado: este horário pode não valer. ' : ''}Horário do OpenStreetMap, escrito por voluntários. Pode estar desatualizado.</p>` : ''}`;
+${e?.duvida ? '<p class="nota">Hoje é feriado: este horário pode não valer.</p>' : ''}${e ? `<p class="nota">Horário do OpenStreetMap, escrito por voluntários. Pode estar desatualizado.</p>` : ''}`;
 }
 // O que se sabe de cada sítio: morada, telefone, página e o que lá há
 const TEM = { esplanada: 'esplanada', levar: 'comida para levar', entrega: 'entregas em casa', internet: 'internet sem fios', vegetariano: 'pratos vegetarianos' };
