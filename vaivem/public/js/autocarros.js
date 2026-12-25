@@ -1,5 +1,6 @@
 // Os autocarros da STCP no mapa: deslizam pelo traçado da linha entre uma leitura e a seguinte.
 import { acordar } from './acordar.js';
+import { continuar } from './continuar.js';
 import { solido as juntar, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
 
 export function autocarros(camada, mapa, rede, { movel, calmo }) {
@@ -115,7 +116,10 @@ export function autocarros(camada, mapa, rede, { movel, calmo }) {
         const u = frota.get(id), b = u ?? { id }, t = traco >= 0 ? tracos[traco] : null, [ax, az] = xz([lng, lat]);
         const novo = !u || u.traco !== traco;
         Object.assign(b, { linha: l, destino, traco, t, s0: s, v, em: agora, ax, az, fim: t?.s.at(-1) });
-        if (novo) { b.n = +id || id.length; b.vel = v; b.espera = 0; b.segura = 0; b.nasce = 1; b.lado = undefined; b.para = t ? t.paradas.findIndex((q) => q[0] > s + 1) : -2; b.s = Math.max(0, s); b.x = ax; b.z = az; b.r = t ? undefined : ((90 - rumo) * Math.PI) / 180; }
+        // Mudou de percurso: segue de onde está, ou então reaparece aos poucos no sítio certo
+        const segue = novo && t && b.x !== undefined ? continuar(t, [b.x, b.z], s) : null;
+        if (segue !== null) { b.s = segue; b.espera = 0; b.segura = 0; b.para = t.paradas.findIndex((q) => q[0] > segue + 1); }
+        else if (novo) { b.n = +id || id.length; b.vel = v; b.espera = 0; b.segura = 0; b.nasce = u ? 0 : 1; b.lado = undefined; b.para = t ? t.paradas.findIndex((q) => q[0] > s + 1) : -2; b.s = Math.max(0, s); b.x = ax; b.z = az; b.r = t ? undefined : ((90 - rumo) * Math.PI) / 180; }
         frota.set(id, b);
       }
       for (const id of frota.keys()) if (!ha.has(id)) frota.delete(id);
