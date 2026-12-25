@@ -74,6 +74,9 @@ const fichario = pesquisaveis.map((o) => ({
   tipo: o.classe === 'lugar' ? palavras(`${o.tipo} ${SINONIMOS[o.tipo] ?? ''} ${o.loja ? 'loja' : ''}`).filter((x) => !LIGACAO.has(x)).map(numero) : [],
   zona: palavras([...o.freguesias, o.concelho ?? '', o.dentro ?? '', o.classe === 'rua' ? '' : (o.numero ?? o.morada ?? '')].join(' ')).filter((x) => !LIGACAO.has(x)).map(numero),
 }));
+// Parques cujo nome é "Parque do" mais o nome de uma zona pequena
+const ZONAS = new Set(lugares.filter((l) => l.tipo === 'Zona' || l.tipo === 'Bairro').map((l) => palavras(l.nome).filter((x) => !LIGACAO.has(x)).join(' ')));
+const VERDES = new Set(lugares.filter((l) => l.tipo === 'Jardim ou parque' && /^(parque|jardim|quinta) d[aeo]s? /i.test(l.nome) && ZONAS.has(palavras(l.nome).filter((x) => !LIGACAO.has(x)).slice(1).join(' '))));
 const fichasDeRua = fichario.filter((f) => f.o.classe === 'rua');
 
 /** Quanto vale cada palavra conhecida para uma palavra escrita. */
@@ -109,7 +112,9 @@ function pontos({ o, nomes, tipo, zona }, valores, perto, primeira) {
   else if (o.classe === 'paragem') melhor -= 0.4;
   else if (o.conhecido || ['linha', 'metro', 'comboio'].includes(o.classe)) melhor += 1;
   if (primeira && nomes[0].p[0] === primeira) melhor += 1;
-  if (o.tipo === 'Zona') melhor += 0.6;
+  // Quem escreve "Covelo" quer o parque, não o ponto do bairro com o mesmo nome
+  if (VERDES.has(o) && qual === nomes[0] && n === qual.n - 1) melhor += 2.6;
+  else if (o.tipo === 'Zona') melhor += 0.6;
   else if (o.tipo === 'Bairro') melhor -= 0.4;
   if (perto && o.classe !== 'rua') melhor += 1.6 * Math.exp(-metros(o.centro, perto) / 1800);
   return [melhor, o, qual === nomes[0] ? null : qual.nome];
