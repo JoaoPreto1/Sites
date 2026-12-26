@@ -1,0 +1,22 @@
+{
+  "name": "figuras",
+  "version": "0.1.0",
+  "description": "A Sala das Figuras: um jogo de terror em 3D num palácio de azulejos, para jogar no browser",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "jogo": "esbuild mundo/entrada.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=public/jogo/app.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.188.0" }
+}
