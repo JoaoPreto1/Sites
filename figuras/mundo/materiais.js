@@ -53,6 +53,7 @@ export const criarMateriais = () => {
     }
     sujar(g, 512, 512, 60, 0.3);
   });
+  const papel = tela(512, 512, (g) => { g.fillStyle = '#5d6b5c'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(20,28,22,.35)'; g.fillRect(i * 64, 0, 26, 512); for (let j = 0; j < 8; j++) { g.fillStyle = 'rgba(190,180,140,.4)'; g.beginPath(); g.ellipse(i * 64 + 45, j * 64 + 32, 6, 12, 0.5, 0, 7); g.fill(); } } sujar(g, 512, 512, 90, 0.7); });
   const pano = tela(256, 256, (g) => { g.fillStyle = '#b9b4a6'; g.fillRect(0, 0, 256, 256); sujar(g, 256, 256, 40, 0.4); });
   return {
     gesso: mat(gesso, 3.4, { espelhar: true }),
@@ -63,8 +64,12 @@ export const criarMateriais = () => {
     xadrez: mat(xadrez, 2.6, { roughness: 0.32, bumpScale: 0.5 }),
     livros: mat(livros, 1, { roughness: 0.8 }),
     padrao: mat(padrao, 0.6, { roughness: 0.3, bumpScale: 0.6 }),
+    parede: mat(papel, 1.4, { roughness: 1 }),
     pano: mat(pano, 0.8, { roughness: 1, side: THREE.DoubleSide }),
     ouro: liso('#a07a35', { metalness: 0.85, roughness: 0.38 }),
+    vidro: liso('#0b0f14', { roughness: 0.12, metalness: 0.6 }),
+    loica: liso('#d9dad2', { roughness: 0.25 }),
+    vermelho: liso('#4a0d0d', { roughness: 0.9 }),
     preto: liso('#070606', { roughness: 0.9 }),
     ferro: liso('#25252a', { metalness: 0.7, roughness: 0.5 }),
     barro: liso('#8a5136', { roughness: 0.95 }),

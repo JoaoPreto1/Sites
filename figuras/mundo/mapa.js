@@ -5,6 +5,9 @@ export const SALAS = {
   biblioteca: { x0: 3, x1: 10.6, z0: -9.8, z1: -2, alto: 4.2 },
   corredor: { x0: 7, x1: 9, z0: -17.8, z1: -10.2, alto: 2.7 },
   musica: { x0: 3, x1: 10.6, z0: -28, z1: -18.2, alto: 4.4 },
+  jantar: { x0: 11, x1: 19, z0: -12, z1: -2, alto: 4 },
+  quarto: { x0: 11, x1: 19, z0: -22, z1: -12.4, alto: 3.5 },
+  espelhos: { x0: 11, x1: 19, z0: -32, z1: -22.4, alto: 4.2 },
 };
 // eixo: direção em que se atravessa
 export const PORTAS = [
@@ -13,10 +16,23 @@ export const PORTAS = [
   { x0: 2.6, x1: 3, z0: -22.7, z1: -21.3, eixo: 'x', alto: 2.5 },
   { x0: 7.3, x1: 8.7, z0: -10.2, z1: -9.8, eixo: 'z', alto: 2.4 },
   { x0: 7.3, x1: 8.7, z0: -18.2, z1: -17.8, eixo: 'z', alto: 2.4 },
+  { x0: 10.6, x1: 11, z0: -6.7, z1: -5.4, eixo: 'x', alto: 2.4 },
+  { x0: 10.6, x1: 11, z0: -24.7, z1: -23.3, eixo: 'x', alto: 2.4 },
+  { x0: 14, x1: 15.4, z0: -12.4, z1: -12, eixo: 'z', alto: 2.4 },
+  { x0: 14, x1: 15.4, z0: -22.4, z1: -22, eixo: 'z', alto: 2.4 },
 ];
 
 export const obstaculos = [];
 export const obstaculo = (x0, x1, z0, z1, alto = true) => obstaculos.push({ x0, x1, z0, z1, alto });
+
+// Portas que começam trancadas e a chave que as abre
+export const TRANCADAS = [
+  { id: 'quarto', chave: 'bronze', x: 14.7, z: -12.2, x0: 14, x1: 15.4, z0: -12.35, z1: -12.05, eixo: 'z' },
+  { id: 'espelhosN', chave: 'prata', x: 14.7, z: -22.2, x0: 14, x1: 15.4, z0: -22.35, z1: -22.05, eixo: 'z' },
+  { id: 'espelhosO', chave: 'prata', x: 10.8, z: -24, x0: 10.65, x1: 10.95, z0: -24.7, z1: -23.3, eixo: 'x' },
+];
+export const trancar = (t) => { t.bloco = { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, alto: true }; obstaculos.push(t.bloco); };
+export const destrancar = (t) => { const i = obstaculos.indexOf(t.bloco); if (i >= 0) obstaculos.splice(i, 1); };
 
 export const salaEm = (x, z) => Object.keys(SALAS).find((k) => { const s = SALAS[k]; return x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1; }) ?? null;
 
@@ -44,10 +60,13 @@ export const vista = (ax, az, bx, bz) => {
 };
 
 // Campo de distâncias até um alvo. Quem persegue só tem de descer.
-const C = 0.35, X0 = -4.2, Z0 = -32.4, NX = 43, NZ = 113;
+const C = 0.35, X0 = -4.2, Z0 = -32.4, NX = 67, NZ = 113;
 export class Caminhos {
   constructor(raio, podeEntrar = () => true) {
-    this.ok = new Uint8Array(NX * NZ); this.d = new Uint16Array(NX * NZ); this.fila = new Int32Array(NX * NZ);
+    this.ok = new Uint8Array(NX * NZ); this.d = new Uint16Array(NX * NZ); this.fila = new Int32Array(NX * NZ); this.raio = raio; this.pode = podeEntrar; this.refazer();
+  }
+  refazer() {
+    const { raio, pode: podeEntrar } = this;
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const [x, z] = this.centro(i, j); this.ok[j * NX + i] = livre(x, z, raio) && podeEntrar(x, z) ? 1 : 0; }
   }
   centro(i, j) { return [X0 + (i + 0.5) * C, Z0 + (j + 0.5) * C]; }
@@ -74,6 +93,11 @@ export class Caminhos {
       if (this.d[n] < this.d[m]) m = n;
     }
     return this.centro(m % NX, (m / NX) | 0);
+  }
+  // Um sítio livre a uma certa distância a pé do alvo atual
+  sitio(min, max, serve) {
+    const l = []; for (let c = 0; c < NX * NZ; c++) if (this.ok[c] && this.d[c] !== 65535 && this.d[c] * C >= min && this.d[c] * C <= max) { const p = this.centro(c % NX, (c / NX) | 0); if (serve(...p)) l.push(p); }
+    return l.length ? l[Math.floor(Math.random() * l.length)] : null;
   }
   distancia(x, z) { const s = this.celula(x, z); return s < 0 ? Infinity : this.d[s] * C; }
 }

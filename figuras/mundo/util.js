@@ -39,8 +39,11 @@ export const textura = (c) => {
 };
 export const sujar = (g, w, h, escala, forca) => {
   const d = g.getImageData(0, 0, w, h), p = d.data;
+  // As manchas são largas: basta calculá-las de 3 em 3 pontos. O grão é que é ponto a ponto
+  const P = 3, lw = Math.ceil(w / P), manchas = new Float32Array(lw * Math.ceil(h / P));
+  for (let i = 0; i < manchas.length; i++) manchas[i] = 1 - forca + forca * 2 * fbm(((i % lw) * P) / escala, (Math.floor(i / lw) * P) / escala, 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const n = 1 - forca + forca * 2 * fbm(x / escala, y / escala, 4) + (h2(x, y) - 0.5) * 0.08, i = (y * w + x) * 4;
+    const n = manchas[((y / P) | 0) * lw + ((x / P) | 0)] + (Math.random() - 0.5) * 0.08, i = (y * w + x) * 4;
     p[i] *= n; p[i + 1] *= n; p[i + 2] *= n;
   }
   g.putImageData(d, 0, 0);
