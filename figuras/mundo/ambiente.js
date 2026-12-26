@@ -13,7 +13,9 @@ const MARCAS = [
   [17, 1.8, -11.98, 0, 2.6, 1.3, (g) => { riscar(g, 20, 130, 'treze à mesa', 78, 'rgba(48,8,6,.85)'); mao(g, 430, 170, 0.7, 180); }],
   [11.02, 1.75, -17.9, Math.PI / 2, 2.4, 1.6, (g) => { g.strokeStyle = 'rgba(200,190,170,.75)'; g.lineWidth = 6; for (let i = 0; i < 6; i++) { const x = 50 + i * 80, h = i === 4 ? 210 : 95; g.beginPath(); g.arc(x, 330 - h, 17, 0, 7); g.moveTo(x, 347 - h); g.lineTo(x, 300); g.moveTo(x - 26, 380 - h * 1); g.lineTo(x + 26, 370 - h); g.moveTo(x, 300); g.lineTo(x - 16, 340); g.moveTo(x, 300); g.lineTo(x + 16, 340); g.stroke(); if (i === 4) { g.fillStyle = 'rgba(48,8,6,.9)'; g.beginPath(); g.arc(x, 330 - h, 17, 0, 7); g.fill(); } } }],
   [-1.6, 1.7, 6.98, Math.PI, 2.6, 1.2, (g) => { g.strokeStyle = 'rgba(20,14,12,.8)'; g.lineWidth = 4; for (let k = 0; k < 9; k++) for (let i = 0; i < 5; i++) { const x = 40 + (k % 5) * 92, y = 40 + ((k / 5) | 0) * 90; g.beginPath(); if (i < 4) { g.moveTo(x + i * 14, y); g.lineTo(x + i * 14 + R(-4, 4), y + 60); } else { g.moveTo(x - 8, y + 48); g.lineTo(x + 52, y + 10); } g.stroke(); } }],
-  [18.98, 1.6, -27, -Math.PI / 2, 2.8, 1.4, (g) => riscar(g, 20, 160, 'olha outra vez', 78, 'rgba(48,8,6,.85)')],
+  [28.98, 1.7, -17.4, -Math.PI / 2, 3, 1.4, (g) => { riscar(g, 20, 130, 'um deles', 72, 'rgba(48,8,6,.85)'); riscar(g, 60, 220, 'respira', 72, 'rgba(48,8,6,.85)'); }],
+  [22.4, 1.9, -31.98, 0, 2.8, 1.5, (g) => { for (let i = 0; i < 5; i++) riscar(g, 20 + R(60), 60 + i * 52, 'Inês Inês Inês', 44, i === 4 ? 'rgba(48,8,6,.9)' : 'rgba(20,14,12,.8)'); }],
+  [18.98, 1.6, -25.2, -Math.PI / 2, 2.8, 1.4, (g) => riscar(g, 20, 160, 'olha outra vez', 78, 'rgba(48,8,6,.85)')],
 ];
 
 export class Ambiente {

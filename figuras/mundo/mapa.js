@@ -8,6 +8,9 @@ export const SALAS = {
   jantar: { x0: 11, x1: 19, z0: -12, z1: -2, alto: 4 },
   quarto: { x0: 11, x1: 19, z0: -22, z1: -12.4, alto: 3.5 },
   espelhos: { x0: 11, x1: 19, z0: -32, z1: -22.4, alto: 4.2 },
+  estufa: { x0: 19.4, x1: 29, z0: -12, z1: -2, alto: 4.6 },
+  rouparia: { x0: 19.4, x1: 29, z0: -22, z1: -12.4, alto: 3.2 },
+  arquivo: { x0: 19.4, x1: 29, z0: -32, z1: -22.4, alto: 3.6 },
 };
 // eixo: direção em que se atravessa
 export const PORTAS = [
@@ -20,6 +23,10 @@ export const PORTAS = [
   { x0: 10.6, x1: 11, z0: -24.7, z1: -23.3, eixo: 'x', alto: 2.4 },
   { x0: 14, x1: 15.4, z0: -12.4, z1: -12, eixo: 'z', alto: 2.4 },
   { x0: 14, x1: 15.4, z0: -22.4, z1: -22, eixo: 'z', alto: 2.4 },
+  { x0: 19, x1: 19.4, z0: -6.3, z1: -4.9, eixo: 'x', alto: 2.4 },
+  { x0: 23.5, x1: 24.9, z0: -12.4, z1: -12, eixo: 'z', alto: 2.4 },
+  { x0: 23.5, x1: 24.9, z0: -22.4, z1: -22, eixo: 'z', alto: 2.4 },
+  { x0: 19, x1: 19.4, z0: -27.9, z1: -26.5, eixo: 'x', alto: 2.4 },
 ];
 
 export const obstaculos = [];
@@ -30,6 +37,8 @@ export const TRANCADAS = [
   { id: 'quarto', chave: 'bronze', x: 14.7, z: -12.2, x0: 14, x1: 15.4, z0: -12.35, z1: -12.05, eixo: 'z' },
   { id: 'espelhosN', chave: 'prata', x: 14.7, z: -22.2, x0: 14, x1: 15.4, z0: -22.35, z1: -22.05, eixo: 'z' },
   { id: 'espelhosO', chave: 'prata', x: 10.8, z: -24, x0: 10.65, x1: 10.95, z0: -24.7, z1: -23.3, eixo: 'x' },
+  { id: 'espelhosE', chave: 'prata', x: 19.2, z: -27.2, x0: 19.05, x1: 19.35, z0: -27.9, z1: -26.5, eixo: 'x' },
+  { id: 'arquivo', chave: 'ferro', x: 24.2, z: -22.2, x0: 23.5, x1: 24.9, z0: -22.35, z1: -22.05, eixo: 'z' },
 ];
 export const trancar = (t) => { t.bloco = { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, alto: true }; obstaculos.push(t.bloco); };
 export const destrancar = (t) => { const i = obstaculos.indexOf(t.bloco); if (i >= 0) obstaculos.splice(i, 1); };
@@ -60,8 +69,9 @@ export const vista = (ax, az, bx, bz) => {
 };
 
 // Campo de distâncias até um alvo. Quem persegue só tem de descer.
-const C = 0.35, X0 = -4.2, Z0 = -32.4, NX = 67, NZ = 113;
+const C = 0.35, X0 = -4.2, Z0 = -32.4, NX = 97, NZ = 113;
 export class Caminhos {
+  static NX = NX;
   constructor(raio, podeEntrar = () => true) {
     this.ok = new Uint8Array(NX * NZ); this.d = new Uint16Array(NX * NZ); this.fila = new Int32Array(NX * NZ); this.raio = raio; this.pode = podeEntrar; this.refazer();
   }

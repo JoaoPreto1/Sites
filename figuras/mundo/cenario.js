@@ -81,13 +81,14 @@ export const construir = async (cena, M, qualidade, progresso) => {
     return [];
   });
   for (const k in SALAS) {
-    const s = SALAS[k], zona = k === 'galeria' ? 'galeria' : 'casa', mat = k === 'corredor' ? M.padrao : k === 'quarto' || k === 'jantar' ? M.parede : M.gesso;
+    const s = SALAS[k], zona = k === 'galeria' ? 'galeria' : 'casa', mat = k === 'corredor' ? M.padrao : k === 'quarto' || k === 'jantar' || k === 'arquivo' ? M.parede : M.gesso;
     const janelas = k === 'galeria' ? Array.from({ length: 8 }, (_, i) => ({ a0: -2 - 4 * i - 0.7, a1: -2 - 4 * i + 0.7, y0: 2.65, y1: 4.75 })) : [];
     parede(o, zona, mat, 'x', s.z0, s.x0 - 0.14, s.x1 + 0.14, s.alto, -1, vaosDe(k, 'n'));
     parede(o, zona, mat, 'x', s.z1, s.x0 - 0.14, s.x1 + 0.14, s.alto, 1, vaosDe(k, 's'));
     parede(o, zona, mat, 'z', s.x0, s.z0, s.z1, s.alto, -1, [...vaosDe(k, 'o'), ...janelas]);
     parede(o, zona, mat, 'z', s.x1, s.z0, s.z1, s.alto, 1, vaosDe(k, 'e'));
     const w = s.x1 - s.x0, d = s.z1 - s.z0, cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2;
+    if (k === 'estufa') { for (let x = s.x0; x <= s.x1 + 0.1; x += 1.2) C(zona, M.ferro, 0.05, 0.1, d + 0.2, x, s.alto + 0.05, cz); for (let z = s.z0; z <= s.z1 + 0.1; z += 1) C(zona, M.ferro, w + 0.2, 0.08, 0.04, cx, s.alto + 0.05, z); C('chao', M.pedra, w, 0.1, d, cx, -0.05, cz); continue; }
     C(zona, k === 'corredor' ? M.gesso : M.madeira, w + 0.3, 0.14, d + 0.3, cx, s.alto + 0.07, cz);
     if (k !== 'galeria') { C('chao', k === 'corredor' ? M.pedra : M.soalho, w, 0.1, d, cx, -0.05, cz); }
     if (k !== 'corredor') for (let z = s.z0 + 1.3; z < s.z1; z += 2) C(zona, M.madeira, w, 0.18, 0.2, cx, s.alto - 0.09, z);
@@ -184,6 +185,36 @@ export const construir = async (cena, M, qualidade, progresso) => {
   for (const [x, z, v] of MOLDURAS) {
     const w = 1.7; C('casa', M.movel, v ? 0.1 : w, 2.5, v ? w : 0.1, x, 1.25, z); C('casa', M.vidro, v ? 0.12 : w - 0.2, 2.2, v ? w - 0.2 : 0.12, x, 1.27, z); obstaculo(x - (v ? 0.08 : w / 2), x + (v ? 0.08 : w / 2), z - (v ? w / 2 : 0.08), z + (v ? w / 2 : 0.08));
   }
+
+  // Estufa: um tanque seco à luz da Lua, trepadeiras mortas e uma estátua sem cabeça
+  for (const q of [-1, 1]) { C('casa', M.pedra, 2.2, 0.62, 0.22, 24.2, 0.31, -7 + q * 0.99); C('casa', M.pedra, 0.22, 0.62, 2.2, 24.2 + q * 0.99, 0.31, -7); } C('casa', M.preto, 1.8, 0.02, 1.8, 24.2, 0.3, -7); cilindro(M.pedra, 0.16, 0.12, 1.25, 24.2, 0.3, -7); cilindro(M.pedra, 0.12, 0.42, 0.14, 24.2, 1.5, -7); obstaculo(23.1, 25.3, -8.1, -5.9, false);
+  for (const x of [23.75, 24.2, 24.65]) { C('casa', M.ferro, 0.04, 0.22, 0.04, x, 0.73, -5.98); o.forma('casa', M.ferro, new THREE.TorusGeometry(0.075, 0.012, 8, 20).rotateX(Math.PI / 2), x, 0.85, -5.98); }
+  C('casa', M.pedra, 3.4, 0.5, 0.7, 27.2, 0.25, -11.62); C('casa', M.barro, 3.2, 0.04, 0.52, 27.2, 0.51, -11.62); obstaculo(25.5, 28.9, -11.97, -11.27, false);
+  C('casa', M.pedra, 0.7, 0.5, 5, 28.62, 0.25, -7.2); C('casa', M.barro, 0.52, 0.04, 4.8, 28.62, 0.51, -7.2); obstaculo(28.27, 28.97, -9.7, -4.7, false);
+  mesa(21.4, -2.5, 2.4, 0.75, 0.85); for (let i = 0; i < 6; i++) cilindro(M.barro, 0.05, 0.075, 0.14, 20.5 + i * 0.32, 0.86, -2.45 + R(-0.12, 0.12));
+  cilindro(M.pedra, 0.42, 0.38, 0.3, 20.2, 0, -11.2); { const g = new THREE.LatheGeometry(new THREE.SplineCurve([[0.36, 0], [0.27, 0.5], [0.14, 0.95], [0.2, 1.3], [0.07, 1.45], [0.06, 1.52], [0.001, 1.5]].map((q) => new THREE.Vector2(...q))).getPoints(40), 60), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const an = Math.atan2(p.getX(i), p.getZ(i)), k = 1 + 0.08 * Math.max(0, 1 - p.getY(i)) * Math.sin(an * 13); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * 0.8); } g.computeVertexNormals(); o.forma('casa', M.pedra, g, 20.2, 0.3, -11.2); } obstaculo(19.78, 20.62, -11.62, -10.78);
+  const vaso = (x, z, e = 1) => { o.forma('casa', M.barro, new THREE.LatheGeometry(new THREE.SplineCurve([[0.001, 0], [0.17, 0], [0.24, 0.22], [0.25, 0.42], [0.17, 0.6], [0.23, 0.68], [0.2, 0.68], [0.14, 0.6]].map((q) => new THREE.Vector2(q[0] * e, q[1] * e))).getPoints(36), 28), x, 0, z); obstaculo(x - 0.24 * e, x + 0.24 * e, z - 0.24 * e, z + 0.24 * e, false); };
+  vaso(28.4, -2.8, 1.15); vaso(20, -4, 1); vaso(26.6, -2.5, 0.8); vaso(2.32, -12); vaso(-2.32, -24);
+  const trepadeira = (x, y, z, l, desvio) => { const c = new THREE.CatmullRomCurve3([V(x, y, z), V(x + desvio * 0.3, y - l * 0.3, z + R(-0.15, 0.15)), V(x - desvio * 0.2, y - l * 0.65, z + R(-0.2, 0.2)), V(x + desvio * 0.4, y - l, z)]); o.por('casa', M.ramo, new THREE.TubeGeometry(c, 18, 0.013, 5)); for (let i = 0; i < l * 7; i++) { const p = c.getPoint(R(0.08, 1)); o.por('casa', M.ramo, new THREE.SphereGeometry(0.06, 6, 5).scale(1, 0.12, 0.55).rotateZ(R(-1.2, 1.2)).rotateY(R(6)).translate(p.x + R(-0.05, 0.05), p.y, p.z + R(-0.05, 0.05))); } };
+  for (let i = 0; i < 24; i++) trepadeira(R(19.9, 28.6), 4.6, R(-11.6, -2.4), R(0.7, 2.1), R(-0.7, 0.7));
+  for (let i = 0; i < 13; i++) { const parede_ = i < 6; const x = parede_ ? 25.8 + i * 0.55 : 28.65, z = parede_ ? -11.65 : -9.3 + (i - 6) * 0.72; trepadeira(x, 0.5 + R(0.7, 1.5), z, R(0.5, 1), R(-0.5, 0.5)); }
+  // Rouparia: filas de lençóis estendidos. Alguns têm gente atrás
+  const estendido = (x, z, w, i) => { const g = new THREE.PlaneGeometry(w, 1.95, 36, 14), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const b = 1 - (p.getY(k) + 0.975) / 1.95; p.setZ(k, Math.sin(p.getX(k) * 7 + i * 2) * 0.05 * (0.3 + b) + Math.sin(p.getX(k) * 17 + i) * 0.015); } g.computeVertexNormals(); o.forma('casa', M.pano, g, x, 1.14, z); obstaculo(x - w / 2, x + w / 2, z - 0.05, z + 0.05); };
+  [[20.7, -14.7], [23.3, -14.7], [25.9, -14.7], [28.2, -14.7], [22, -17], [24.6, -17], [27.2, -17], [20.7, -19.4], [23.3, -19.4], [25.9, -19.4]].forEach(([x, z], i) => estendido(x, z, i === 3 ? 1.3 : 1.6, i));
+  for (const z of [-14.7, -17, -19.4]) C('casa', M.ferro, 9.6, 0.012, 0.012, 24.2, 2.13, z);
+  C('casa', M.movel, 0.6, 2.1, 1.5, 28.68, 1.05, -20.8); C('casa', M.madeira, 0.03, 1.8, 0.65, 28.37, 1.1, -20.45); C('casa', M.madeira, 0.03, 1.8, 0.65, 28.37, 1.1, -21.15); obstaculo(28.38, 29, -21.55, -20.05);
+  o.forma('casa', M.soalho, new THREE.CylinderGeometry(0.42, 0.32, 0.55, 22, 1, true), 20, 0.28, -21.35); C('casa', M.pano, 0.6, 0.25, 0.6, 20, 0.45, -21.35, { redondo: 0.1 }); obstaculo(19.6, 20.4, -21.75, -20.95, false);
+  mesa(20, -15.8, 0.55, 1.5, 0.82); C('casa', M.pano, 0.5, 0.04, 1.4, 20, 0.83, -15.8); C('casa', M.ferro, 0.13, 0.1, 0.24, 20, 0.9, -15.5); C('casa', M.ferro, 0.03, 0.03, 0.2, 20, 1, -15.5);
+  C('casa', M.movel, 1.3, 0.55, 0.65, 28.2, 0.28, -12.9); C('casa', M.madeira, 1.36, 0.08, 0.7, 28.2, 0.59, -12.9); for (const q of [-0.45, 0.45]) C('casa', M.ferro, 0.05, 0.57, 0.67, 28.2 + q, 0.29, -12.9); obstaculo(27.5, 28.9, -13.25, -12.5, false);
+  // Arquivo: corredores estreitos entre estantes de papéis
+  for (const x of [21.9, 24.25, 26.6]) estante(x, -28.4, 0.5, 4.6);
+  estante(19.62, -30.2, 0.42, 3); for (let i = 0; i < 4; i++) { C('casa', M.ferro, 0.45, 1.4, 0.6, 28.75, 0.7, -27.6 - i * 0.64); for (let k = 0; k < 4; k++) { C('casa', M.preto, 0.015, 0.29, 0.5, 28.52, 0.2 + k * 0.34, -27.6 - i * 0.64); C('casa', M.ouro, 0.03, 0.03, 0.12, 28.505, 0.24 + k * 0.34, -27.6 - i * 0.64); } } obstaculo(28.5, 29, -29.85, -27.28, false);
+  mesa(28.1, -24.3, 0.85, 1.7, 0.8); C('casa', M.movel, 0.45, 0.06, 0.45, 27.1, 0.46, -24.3); C('casa', M.movel, 0.05, 0.65, 0.45, 26.9, 0.8, -24.3); obstaculo(26.86, 27.34, -24.54, -24.06, false);
+  C('casa', M.madeira, 1.1, 0.5, 0.6, 20.2, 0.25, -22.9); C('casa', M.movel, 1.14, 0.1, 0.64, 20.2, 0.55, -22.9); obstaculo(19.6, 20.8, -23.25, -22.5, false);
+  for (let i = 0; i < 34; i++) C('chao', M.papel, 0.21, 0.004, 0.29, R(20, 28.3), 0.004 + i * 0.0004, R(-31.5, -23), { ry: R(6) });
+  // Cómoda dos espelhos e tábua solta
+  C('casa', M.movel, 0.5, 0.95, 1.1, 11.28, 0.48, -26.6); for (let k = 0; k < 3; k++) for (const q of [-0.25, 0.25]) C('casa', M.ouro, 0.03, 0.03, 0.1, 11.55, 0.22 + k * 0.28, -26.6 + q); obstaculo(11, 11.55, -27.17, -26.03, false);
+  C('casa', M.movel, 0.75, 0.02, 0.16, 11.5, 0.012, -31.4, { ry: 0.12 });
 
   // Castiçais fixos
   const castical = (x, y, z, n = 3) => { for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.13, h = 0.16 + (i % 2) * 0.05; cilindro(M.ouro, 0.03, 0.02, 0.1, x + a, y + 0.02, z); cilindro(M.cera, 0.018, 0.016, h, x + a, y + 0.12, z); } C('casa', M.ouro, n * 0.13, 0.025, 0.08, x, y + 0.012, z); };

@@ -76,5 +76,6 @@ export const criarMateriais = () => {
     papel: liso('#d8cba8', { roughness: 0.95, emissive: '#3a3222', emissiveIntensity: 0.55 }),
     cera: liso('#efe3c4', { emissive: '#7a4a18', emissiveIntensity: 0.55 }),
     tela: liso('#14100c', { roughness: 0.55 }),
+    ramo: liso('#2a2b1c', { roughness: 0.95 }),
   };
 };
