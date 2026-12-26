@@ -9,7 +9,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-0.188-1b3f91?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-9_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-11_a_passar-1f8a4c?style=flat-square)
 ![Capítulos](https://img.shields.io/badge/capítulos-1_de_6-c99a2e?style=flat-square)
 
 </div>
@@ -26,18 +26,20 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 
 ## O que já se joga
 
-- **Capítulo 1, a galeria:** oito divisões. Atelier, galeria, biblioteca, corredor, sala de música, sala de jantar, quarto das crianças e sala dos espelhos. As últimas duas estão trancadas.
+- **Capítulo 1, a galeria:** onze divisões. Atelier, galeria, biblioteca, corredor, sala de música, sala de jantar, quarto das crianças, sala dos espelhos, estufa, rouparia e arquivo. O quarto, os espelhos e o arquivo estão trancados.
 - **Três senhoras de loiça:** só andam quando não as vês. D. Constança traz uma gaiola na cabeça. D. Mariana não tem cara e avança ao longe mesmo que a vejas. D. Leonor é a mais rápida. Persegue-te uma de cada vez, a da missão em que vais. Na dificuldade Terror podem andar todas à solta.
-- **Os cobertos:** sete lençóis que mudam de sítio desde o início. Cada um fica na sua sala e também te apanha. Só na dificuldade Calma é que se limitam a roubar a vela, até à fuga final.
+- **Azulejos escondidos:** há 30 sítios onde procurar, como gavetas, armários, vasos e tábuas soltas. Dezasseis azulejos calham em sítios diferentes em cada jogo novo, e a única pista é uma charada. Na dificuldade Calma, o mapa diz também em que sala estão. Nos outros sítios pode haver um coto de vela, nada, ou uma mão.
+- **A tua mão:** a direita segura o castiçal e treme quando tens medo. A esquerda estica-se quando apanhas ou procuras alguma coisa.
+- **Os cobertos:** onze lençóis que mudam de sítio desde o início. Cada um fica na sua sala e também te apanha. Só na dificuldade Calma é que se limitam a roubar a vela, até à fuga final.
 - **A chama:** às vezes apaga-se. No escuro ouves passos a correr e, quando a luz volta, a figura está mais perto, mas nunca em cima de ti.
 - **As caras:** se olhares muito tempo para uma figura, a cabeça tomba e a boca vai abrindo. Se ela tiver de sair do caminho, reaparece longe.
 - **Ser apanhado:** a câmara vira-se à força, tudo se cala, ela atira-se a ti e acabas pintado na parede. A partir da segunda vez podes saltar a cena.
-- **Missões e mapa:** `Tab` pára o jogo e mostra o que falta fazer, em que salas, e a planta da casa com as portas trancadas.
-- **O restauro:** são quatro painéis. Apanhas os azulejos por qualquer ordem e os buracos onde servem brilham na parede. Arrastas a peça para o sítio e rodas até encaixar. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
+- **Missões e mapa:** `Tab` pára o jogo e mostra o que falta fazer, as charadas dos azulejos e a planta da casa com as portas trancadas.
+- **O restauro:** são quatro painéis. Encontras os azulejos por qualquer ordem e os buracos onde servem brilham na parede. Arrastas a peça para o sítio e rodas até encaixar. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
 - **A vela:** gasta-se, e mais depressa se correres. Às escuras vês pouco, e ela sabe.
-- **Enigmas:** um relógio parado e um cravo dão as chaves das portas trancadas. As pistas estão nos papéis da casa.
-- **Investigar:** cada senhora só descansa quando lhe dizes o nome certo. Há quatro memórias escondidas que vão contar para o final.
-- **A fuga:** o capítulo acaba com a galeria inteira para atravessar, com os cobertos todos lá.
+- **Enigmas:** um relógio parado, um cravo e três torneiras dão as chaves das portas trancadas. As pistas estão nos papéis da casa.
+- **Investigar:** cada senhora só descansa quando lhe dizes o nome certo. Há cinco memórias escondidas que vão contar para o final.
+- **A fuga:** o capítulo acaba com a galeria inteira para atravessar, com sete cobertos à espera.
 - **O resto:** gravação automática, três dificuldades, caderno com o que já leste, legendas dos sons e comandos para telemóvel.
 
 ## Comandos
@@ -69,7 +71,9 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | ![D. Mariana no quarto das crianças](docs/quarto.jpg) | ![Os reflexos na sala dos espelhos](docs/espelhos.jpg) |
 | ![A fuga pela galeria](docs/fuga.jpg) | ![Apanhada por D. Leonor](docs/apanhada.jpg) |
 | ![As missões e o mapa](docs/missoes.jpg) | ![A sala de música](docs/musica.jpg) |
-| ![O restauro de um painel](docs/restauro.jpg) | |
+| ![O restauro de um painel](docs/restauro.jpg) | ![A mão que procura na gaveta](docs/procurar.jpg) |
+| ![A estufa, com o tanque e as torneiras](docs/estufa.jpg) | ![A rouparia, entre lençóis estendidos](docs/rouparia.jpg) |
+| ![D. Leonor no arquivo](docs/arquivo.jpg) | ![A galeria, com a vela na mão](docs/mao.jpg) |
 
 ![No telemóvel](docs/telemovel.jpg)
 

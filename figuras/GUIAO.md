@@ -36,7 +36,7 @@ O atelier é o refúgio de todo o jogo. As chaves e ferramentas de cada capítul
 
 | | Lugar | Figura | O que se aprende | Ferramenta | Revelação |
 |---|---|---|---|---|---|
-| 1 | Galeria, biblioteca, música, jantar, quarto e espelhos | D. Constança, D. Mariana, D. Leonor e os cobertos | Olhar, restaurar, poupar a vela, acertar o relógio, tocar o cravo | Chave das caves | Há um painel tapado que ninguém mencionou |
+| 1 | Galeria, biblioteca, música, jantar, quarto, espelhos, estufa, rouparia e arquivo | D. Constança, D. Mariana, D. Leonor e os cobertos | Olhar, restaurar, poupar a vela, decifrar charadas, acertar o relógio, tocar o cravo, esvaziar o tanque | Chave das caves | Há um painel tapado que ninguém mencionou |
 | 2 | Cozinha e caves | O Cego, Baltasar | Ouve os passos: andar devagar, atirar loiça para o enganar | Candeia a azeite | O mestre comprava os nomes à família |
 | 3 | Capela | A Criança, Rosa, e o Padre | Várias figuras ao mesmo tempo; a Criança apaga velas | Espelho de mão, para ver atrás | A lista de batismos tem um nome riscado |
 | 4 | Jardim e labirinto | O Caçador, Tomé | Perseguição ao ar livre, com a Lua a entrar e sair das nuvens | Torquês | A avó fugiu por aqui em 1931 |
