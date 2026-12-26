@@ -105,6 +105,12 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 .celula.falha { background: #6f5f49 repeating-linear-gradient(48deg, rgb(0 0 0 / .14) 0 5px, transparent 5px 11px); box-shadow: inset 0 0 14px #1c140b; }
 .celula.falha canvas { visibility: hidden; }
 .celula.falha:hover { background-color: #96805f; }
+.a-espera .falha:not(.posta) { box-shadow: inset 0 0 0 3px var(--chama), inset 0 0 14px #1c140b; }
+.celula.por-cima { background-color: #d49a4e; }
+.celula.posta canvas { visibility: visible; transition: transform .16s; }
+.celula.posta { box-shadow: 0 0 0 3px #fff; z-index: 1; cursor: pointer; }
+.peca { touch-action: none; cursor: grab; }
+.peca.no-ar { position: relative; z-index: 9; cursor: grabbing; opacity: .92; }
 .celula.falha:focus-visible, .peca:focus-visible { outline-offset: -4px; outline-width: 4px; }
 .celula.certa { animation: assentar .5s; }
 .celula:disabled { opacity: 1; cursor: default; }
