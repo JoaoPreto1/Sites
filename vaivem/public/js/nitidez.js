@@ -15,13 +15,15 @@ export function nitidez(mapa, movel, aoLento = () => {}) {
   const por = () => { if (Math.abs(mapa.getPixelRatio() - qual()) > 0.01) mapa.setPixelRatio(qual()); };
   const lembrar = () => { try { (movel ? localStorage : sessionStorage).setItem('vaivem:nitidez', n); } catch { /* fica só nesta página */ } };
   por();
-  let antes = 0, tempos = [], primeira = true;
+  // Enquanto a cidade se levanta, qualquer telemóvel anda aos solavancos: só se avalia depois
+  let antes = 0, tempos = [], primeira = true, aberta = false;
+  setTimeout(() => { aberta = true; }, 25_000);
   mapa.on('movestart', () => { primeira = true; });
   // Só conta enquanto a cidade se mexe: parada, o mapa desenha devagar de propósito
   mapa.on('render', () => {
     const agora = performance.now(), d = agora - antes;
     antes = agora;
-    if (!mapa.isMoving() || document.hidden || d > 3000) return;
+    if (!aberta || !mapa.isMoving() || document.hidden || d > 3000) return;
     // A primeira imagem de cada gesto conta o tempo em que esteve parado
     if (primeira) { primeira = false; return; }
     tempos.push(d);
@@ -33,5 +35,5 @@ export function nitidez(mapa, movel, aoLento = () => {}) {
     if (meio > 34 && n === degraus.length - 1 && ++devagar === 2) aoLento();
     if (meio > 34 && n < degraus.length - 1) { n++; por(); lembrar(); }
   });
-  return { degraus, qual, leve(v) { leve = v; por(); } };
+  return { aberto() { setTimeout(() => { aberta = true; }, 4000); }, degraus, qual, leve(v) { leve = v; por(); } };
 }

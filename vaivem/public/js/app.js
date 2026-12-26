@@ -521,7 +521,7 @@ async function ligarVida() {
     povo = (await import('/js/ruas.js')).ruas(monumentos, mapa, { movel, calmo, luz: () => luz.estado() });
     window.__ruas = povo;
     rodas = (await import('/js/trafego.js')).trafego(monumentos, mapa, { geometria: povo.carro, movel, calmo, luz: () => luz.estado(), autocarros: () => bus?.posicoes() ?? [] });
-    window.__rodas = rodas;
+    window.__rodas = rodas; window.__nitidez.aberto();
     if (zonasLentas) rodas.zonas(zonasLentas);
     // Sem escolha, é a estação de hoje, e as luzes de Natal só na altura delas
     const vestir = () => { const v = qual.value; monumentos.estacao(v === '' ? e.estacaoDe(new Date()) : v === '4' ? e.INVERNO : +v); festa.ver(v === '4' || (v === '' && e.eNatal(new Date()))); };
