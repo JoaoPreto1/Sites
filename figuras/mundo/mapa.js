@@ -99,5 +99,6 @@ export class Caminhos {
     const l = []; for (let c = 0; c < NX * NZ; c++) if (this.ok[c] && this.d[c] !== 65535 && this.d[c] * C >= min && this.d[c] * C <= max) { const p = this.centro(c % NX, (c / NX) | 0); if (serve(...p)) l.push(p); }
     return l.length ? l[Math.floor(Math.random() * l.length)] : null;
   }
+  livreAqui(x, z) { const i = Math.floor((x - X0) / C), j = Math.floor((z - Z0) / C); return !!this.ok[j * NX + i]; }
   distancia(x, z) { const s = this.celula(x, z); return s < 0 ? Infinity : this.d[s] * C; }
 }

@@ -34,7 +34,7 @@
       <button type="button" data-abre="opcoes">Opções</button>
       <button type="button" data-abre="como">Como se joga</button>
     </div>
-    <p class="aviso">Tem sustos, escuridão e sons fortes. Joga com auscultadores.</p>
+    <p class="aviso">Tem sustos, escuridão, clarões e sons fortes. Joga com auscultadores.</p>
   </div>
 </main>
 
@@ -50,10 +50,10 @@
       <tr><th scope="row">Correr</th><td>Shift (gasta mais vela)</td><td>Botão Correr</td></tr>
       <tr><th scope="row">Pegar, ler, abrir</th><td>E ou clicar</td><td>Botão Agir</td></tr>
       <tr><th scope="row">Olhar para trás no restauro</th><td>Espaço, sem largar</td><td>Botão, sem largar</td></tr>
-      <tr><th scope="row">Pausa e caderno</th><td>Esc ou P</td><td>Botão Pausa</td></tr>
+      <tr><th scope="row">Missões e mapa (o jogo pára)</th><td>Tab, Esc ou P</td><td>Botão Missões</td></tr>
     </tbody>
   </table>
-  <p>O atelier é seguro: elas não entram lá. O jogo grava sozinho neste browser.</p>
+  <p>Carrega em Tab para veres as missões e o mapa: o jogo pára enquanto lês. O atelier é seguro: elas não entram lá. O jogo grava sozinho neste browser.</p>
   <button type="button" class="botao" data-fecha>Fechar</button>
 </dialog>
 
@@ -84,12 +84,13 @@
     <div id="vela" hidden><span id="vela-nivel"></span></div>
     <span class="mira" aria-hidden="true"></span>
     <button type="button" id="acao" hidden><kbd>E</kbd><span id="acao-texto"></span></button>
+    <p id="lembrete"><kbd>Tab</kbd> Missões e mapa</p>
     <p id="clica" hidden>Clica para olhar em volta com o rato</p>
     <div id="toque" hidden>
       <div id="manipulo"><span></span></div>
       <button type="button" id="botao-agir">Agir</button>
       <button type="button" id="botao-correr" aria-pressed="false">Correr</button>
-      <button type="button" id="botao-pausa">Pausa</button>
+      <button type="button" id="botao-pausa">Missões</button>
     </div>
   </div>
   <p id="legenda" role="status"></p>
@@ -98,9 +99,10 @@
   <section id="pausa" class="camada" hidden><div class="painel">
     <h2>Pausa</h2>
     <div class="acoes"><button type="button" class="botao" id="continuar-jogo">Continuar</button><button type="button" class="botao fraco" data-abre="opcoes">Opções</button><button type="button" class="botao fraco" id="sair-jogo">Gravar e sair</button></div>
+    <div class="plano"><div><h3>Missões</h3><ol id="missoes"></ol></div><canvas id="planta" width="560" height="820" role="img" aria-label="Planta da casa"></canvas></div>
     <h3>Caderno</h3><p id="memorias"></p><ul id="caderno"></ul>
   </div></section>
-  <section id="morte" class="camada" hidden><div class="painel"><h2>Ficaste na parede.</h2><p>Os azulejos que já encontraste continuam contigo.</p><div class="acoes"><button type="button" class="botao" id="outra-vez">Acender a vela</button><button type="button" class="botao fraco" id="morte-sair">Sair</button></div></div></section>
+  <section id="morte" class="camada" hidden><canvas id="azulejada" width="1024" height="512" aria-hidden="true"></canvas><div class="painel"><h2>Ficaste na parede.</h2><p>Mas ainda não secaste. Os azulejos, as chaves e os nomes continuam contigo.</p><div class="acoes"><button type="button" class="botao" id="outra-vez">Acender a vela</button><button type="button" class="botao fraco" id="morte-sair">Sair</button></div></div></section>
   <section id="fim" class="camada" hidden><div class="painel"><div id="fim-texto"></div><h2>Fim do primeiro capítulo</h2><p id="fim-resumo"></p><p>O segundo, «A cozinha e as caves», ainda está a ser feito.</p><button type="button" class="botao" id="fim-sair">Voltar ao início</button></div></section>
 </div>
 <div id="carregar" hidden role="status"><p id="carregar-texto">A abrir o palácio</p><div class="barra"><span></span></div></div>

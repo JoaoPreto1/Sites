@@ -6,22 +6,25 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { V, tela, limitar, suave, anguloCurto } from './util.js';
-import { livre, vista, salaEm, Caminhos, TRANCADAS, destrancar } from './mapa.js';
+import { livre, vista, salaEm, Caminhos, TRANCADAS, destrancar, SALAS } from './mapa.js';
 import { criarMateriais } from './materiais.js';
 import { construir, LUA, ESPELHOS } from './cenario.js';
 import { FIGURAS } from './azulejos.js';
 import { criarInimigos } from './inimigos.js';
+import { Ambiente } from './ambiente.js';
+import { missoes, planta } from './missoes.js';
+import { Painel } from './azulejos.js';
 import { Som } from './som.js';
 import { Restauro } from './restauro.js';
 import { Enigma } from './enigmas.js';
 import { Controlos } from './controlos.js';
-import { OBJETIVOS, DOCUMENTOS, PECAS, COTOS, NOME_CERTO, SOSSEGO, MELODIA, FIM } from './historia.js';
+import {  DOCUMENTOS, PECAS, COTOS, NOME_CERTO, SOSSEGO, MELODIA, FIM } from './historia.js';
 
 const GRAVACAO = 'figuras.cap1.v2', PAINEIS = [3, 2, 5, 7], SENHORAS = [2, 5, 7];
 const DIFICULDADES = {
-  calmo: { veloz: 0.95, graca: 2.4, vela: 480, regresso: 100, apagao: [40, 70] },
-  normal: { veloz: 1.45, graca: 1.5, vela: 330, regresso: 80, apagao: [24, 46] },
-  terror: { veloz: 2.1, graca: 0.9, vela: 230, regresso: 60, apagao: [13, 28] },
+  calmo: { veloz: 0.85, graca: 3, vela: 600, regresso: 100, apagao: [45, 80] },
+  normal: { veloz: 1.25, graca: 2.1, vela: 420, regresso: 100, apagao: [28, 50] },
+  terror: { veloz: 2, graca: 1, vela: 240, regresso: 70, apagao: [14, 28], todas: true },
 };
 const NOVO = () => ({ passo: 'vela', vela: 100, pecas: [], feitas: { 2: [], 3: [], 5: [], 7: [] }, nomes: [], chaves: [], abertas: [], docs: [], cotos: [], mortes: 0, tempo: 0 });
 
@@ -70,7 +73,10 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   const luzVela = new THREE.PointLight('#ffa04a', 0, 15, 1.55); luzVela.castShadow = true; luzVela.shadow.mapSize.setScalar(q === 'alta' ? 768 : 384); luzVela.shadow.bias = -0.004; luzVela.shadow.normalBias = 0.02; luzVela.shadow.camera.near = 0.12; cena.add(luzVela);
   mao.traverse((o) => { o.castShadow = false; });
 
-  const { damas, cobertos } = criarInimigos(cena, M, !!cena.userData.espelho), todos = [...Object.values(damas), ...cobertos];
+  const { damas, cobertos, garras } = criarInimigos(cena, M, !!cena.userData.espelho), todos = [...Object.values(damas), ...cobertos];
+  garras.visible = false; garras.scale.setScalar(0.55); cam.add(garras);
+  // Um vulto negro que só se vê durante o relâmpago
+  const vulto = damas[7].corpo.children[1].clone(), negro = new THREE.MeshBasicMaterial({ color: '#010103' }); vulto.traverse((o) => { if (o.isMesh) { o.material = negro; o.castShadow = false; } }); vulto.visible = false; cena.add(vulto);
 
   /* ---------- objetos ---------- */
   const objetos = new Map();
@@ -97,30 +103,34 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
 
   /* ---------- estado ---------- */
   const som = new Som(); som.volume = opcoes.volume; som.ligar();
+  const ambiente = new Ambiente(cena, { lua, ceu, som, qualidade: q, reduzir, vulto });
   const ctl = new Controlos(r.domElement, toque); ctl.sens = opcoes.sensibilidade; r.toneMappingExposure = opcoes.brilho * 1.15;
   const J = { x: 0.6, z: 5.6, yaw: 0.35, pitch: -0.05, passoD: 0, bob: 0, giro: 0 };
   const rotas = new Caminhos(0.34, (x, z) => z < 0.05), restauro = new Restauro($('#restauro'), som, () => voltar()), enigma = new Enigma($('#restauro'), som, () => voltar());
   const mesa = () => (restauro.aberto ? restauro : enigma.aberto ? enigma : null), espreita = () => !!mesa()?.espreitar;
-  let fase = 'jogo', alvo = null, legendaFim = 0, medo = 0, bate = 0, t = 0, morto = 0, vivo = true, apagao = 0, proxApagao = 30, relogio = 0, atacante = null;
+  let fase = 'jogo', alvo = null, legendaFim = 0, medo = 0, bate = 0, t = 0, morto = 0, vivo = true, apagao = 0, proxApagao = 30, relogio = 0, atacante = null, fimApagao = null, semVela = 6, estalo = 0, cartao = 0;
 
   const legenda = (txt, s = 4.5) => { $('#legenda').textContent = txt; $('#legenda').classList.add('ver'); legendaFim = t + s; };
   const ruido = (txt, s = 2.5) => { if (opcoes.legendas && t > legendaFim - 0.2) legenda(`[${txt}]`, s); };
   const temVela = () => S.passo !== 'vela' && S.vela > 0;
   const interface_ = () => {
-    $('#objetivo').textContent = OBJETIVOS[S.passo] ?? ''; const conta = (n) => `${PECAS[n].filter((p) => S.pecas.includes(p.id)).length} de ${PECAS[n].length}`;
-    $('#pecas').textContent = S.passo === 'tres' || S.passo === 'contrato' ? `Azulejos: ${conta(3)}` : S.passo === 'damas' ? SENHORAS.map((n) => `Painel ${n}: ${S.nomes.includes(n) ? 'sossegada' : conta(n)}`).join('\n') : ''; $('#vela').hidden = S.passo === 'vela';
+    const atual = missoes(S).find((m) => !m.feita); $('#objetivo').textContent = atual?.titulo ?? ''; $('#pecas').textContent = atual?.dica ?? ''; $('#vela').hidden = S.passo === 'vela';
   };
-  const passar = (p) => { S.passo = p; interface_(); $('#objetivo').classList.remove('novo'); void $('#objetivo').offsetWidth; $('#objetivo').classList.add('novo'); gravar(); };
+  const passar = (p) => { S.passo = p; interface_(); $('#objetivo').classList.remove('novo'); void $('#objetivo').offsetWidth; $('#objetivo').classList.add('novo'); gravar(); respirar(6); };
+  // Uns segundos de sossego quando a missão muda, para dar tempo de a ler
+  const respirar = (s) => { for (const e of todos) if (e.ativa) e.espera = Math.max(e.espera, s); proxApagao = Math.max(proxApagao, s + 6); };
   const mostrar = (id) => { for (const e of ['documento', 'pausa', 'morte', 'fim']) $(`#${e}`).hidden = e !== id; $('#hud').classList.toggle('longe', !!id); };
   function voltar() { fase = 'jogo'; ctl.ativo = true; mostrar(null); ctl.prender(); som.pausar(false); }
   const parar = (f) => { fase = f; ctl.ativo = false; ctl.teclas.clear(); ctl.soltar(); };
-  const pausar = () => { if (fase !== 'jogo') return; parar('pausa'); listarCaderno(); mostrar('pausa'); som.pausar(true); gravar(); $('#continuar-jogo').focus(); };
+  const pausar = () => { if (fase !== 'jogo') return; parar('pausa'); $('#legenda').classList.remove('ver'); legendaFim = 0; listarCaderno(); mostrar('pausa'); som.pausar(true); gravar(); $('#continuar-jogo').focus(); };
 
   const abrirDocumento = (id) => {
     const d = DOCUMENTOS[id]; parar('documento'); som.papel(); $('#documento h2').textContent = d.titulo;
     $('#documento-texto').replaceChildren(...d.texto.map((p) => Object.assign(document.createElement('p'), { textContent: p }))); mostrar('documento'); $('#fechar-documento').focus();
   };
   const listarCaderno = () => {
+    const lista = missoes(S), agora = lista.findIndex((m) => !m.feita); $('#missoes').replaceChildren(...lista.map((m, i) => { const li = document.createElement('li'); li.className = m.feita ? 'feita' : i === agora ? 'agora' : ''; li.append(Object.assign(document.createElement('strong'), { textContent: m.titulo })); if (m.feita) li.append(Object.assign(document.createElement('span'), { className: 'so-leitor', textContent: ' (feita)' })); else if (i === agora) li.append(Object.assign(document.createElement('p'), { textContent: m.dica })); return li; }));
+    planta($('#planta'), J, S, lista[agora]);
     const l = $('#caderno'); l.replaceChildren(...S.docs.map((id) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = DOCUMENTOS[id].titulo; b.addEventListener('click', () => { som.pausar(false); abrirDocumento(id); }); li.append(b); return li; }));
     const m = Object.entries(DOCUMENTOS).filter(([, d]) => d.memoria); $('#memorias').textContent = `Memórias encontradas: ${m.filter(([id]) => S.docs.includes(id)).length} de ${m.length}.${S.chaves.length ? ` Chaves no bolso: ${S.chaves.join(' e ')}.` : ''}`;
   };
@@ -128,7 +138,7 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   const fugaFinal = () => ['chave', 'porta'].includes(S.passo);
   // Põe em cena quem deve andar à solta neste momento da história
   const soltar = (repor = false) => {
-    for (const n of SENHORAS) { const e = damas[n], solta = S.passo === 'damas' && !S.nomes.includes(n) && (n !== 7 || S.nomes.length > 0 || S.abertas.includes('quarto')); if (!solta) e.adormecer(); else if (!e.ativa || repor) e.acordar(...e.casa, 4); }
+    for (const n of SENHORAS) { const e = damas[n], solta = S.passo === 'damas' && !S.nomes.includes(n) && (D.todas ? n !== 7 || S.nomes.length > 0 || S.abertas.includes('quarto') : n === SENHORAS.find((k) => !S.nomes.includes(k))); if (!solta) e.adormecer(); else if (!e.ativa || repor) e.acordar(...e.casa, 4); }
     cobertos.forEach((e, i) => { if (S.passo === 'vela') { e.adormecer(); return; } e.zona = fugaFinal() ? 'galeria' : e.zonaInicial ??= e.zona; e.veloz = fugaFinal() ? 0.95 : 0.75; if (!e.ativa || repor) { if (fugaFinal()) e.acordar(i % 2 ? 1.5 : -1.4, -4.5 - i * 3.4, 1); else e.acordar(...e.casa, 0.5); e.olharPara(J.x, J.z); } });
   };
   const abrirPorta = (id, animar) => { const p = portas[id], tr = TRANCADAS.find((k) => k.id === id); destrancar(tr); if (tr.eixo === 'z') { p.position.set(tr.x - 0.68, 1.2, tr.z - 0.75); p.rotation.y = Math.PI / 2; } else { p.position.set(tr.x + 0.8, 1.2, tr.z - 0.68); p.rotation.y = Math.PI / 2; } if (animar) { rotas.refazer(); lua.shadow.needsUpdate = true; } };
@@ -141,24 +151,51 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   /* ---------- acontecimentos ---------- */
   const depoisDoTres = () => {
     passar('damas'); restauro.fechar(); som.sino(); ruido('um relógio bate as duas'); renovar(); soltar();
-    setTimeout(() => { if (!vivo) return; som.partir(); legenda('Alguma coisa se partiu. Há três lugares vazios na parede: o 2, o 5 e o 7.', 6); }, 3000);
+    setTimeout(() => { if (!vivo) return; som.partir(); legenda('Alguma coisa se partiu. Há três lugares vazios na parede. Carrega em Tab para veres as missões com calma.', 8); }, 3000);
   };
   const colocada = (n) => (feitas) => { S.feitas[n] = feitas; gravar(); renovar(); if (n === 3 && feitas.length === 3) setTimeout(depoisDoTres, 900); };
   // Traz uma figura para perto, mas nunca para dentro do campo de visão
-  const chamar = (e, min, max) => { rotas.apontar(J.x, J.z); const p = rotas.sitio(min, max, (x, z) => !vista(J.x, J.z, x, z) && (!e.zona || salaEm(x, z) === e.zona) && !todos.some((o) => o !== e && o.ativa && Math.hypot(o.x - x, o.z - z) < 0.9)); if (p) { e.por(...p); e.olharPara(J.x, J.z); e.graca = D.graca; } return !!p; };
+  const chamar = (e, min, max) => { rotas.apontar(J.x, J.z); const p = rotas.sitio(min, max, (x, z) => !vista(J.x, J.z, x, z) && (!e.zona || salaEm(x, z) === e.zona) && !todos.some((o) => o !== e && o.ativa && Math.hypot(o.x - x, o.z - z) < 0.9)); if (p) { const de = { x: e.x, z: e.z }; e.por(...p); e.espera = Math.max(e.espera, 4); som.passos(de, { x: e.x, z: e.z }, 7, 1.3); e.olharPara(J.x, J.z); e.graca = D.graca; } return !!p; };
   const nomeDito = (n) => (nome) => {
-    if (nome !== NOME_CERTO[n]) { S.vela = Math.max(6, S.vela - 20); som.partir(); chamar(damas[n], 4, 8); return false; }
+    if (nome !== NOME_CERTO[n]) { S.vela = Math.max(6, S.vela - 20); som.partir(); if (damas[n].ativa) chamar(damas[n], 10, 20); respirar(3); return false; }
     S.nomes.push(n); restauro.fechar(); som.caixinha([...MELODIA, 'mi'], 0.42); legenda(SOSSEGO[n], 7);
     if (S.nomes.length === 3) { passar('pano'); setTimeout(() => { if (!vivo) return; som.lencol(); legenda('Ao fundo da galeria, o pano caiu da parede.', 6); }, 7200); } else { gravar(); interface_(); }
     renovar(); soltar(); return true;
   };
-  const apanhar = (e) => {
-    parar('morte'); atacante = e; morto = 0.0001; apagao = 0; $('#hud').classList.add('longe'); legendaFim = 0; S.mortes++; S.vela = Math.max(S.vela, D.regresso); const m = mesa(); if (m) { m.aberto = false; m.espreitar = false; $('#restauro').hidden = true; } som.susto(); gravar();
-    for (const o of todos) if (o !== e) o.corpo.visible = false;
-    e.pose(2); const f = V(0, 0, -1).applyEuler(new THREE.Euler(0, cam.rotation.y, 0)); cam.rotation.x = 0; cam.rotation.z = 0; e.corpo.position.set(cam.position.x + f.x * 0.95, cam.position.y - e.cara, cam.position.z + f.z * 0.95); e.corpo.rotation.y = Math.atan2(-f.x, -f.z); e.corpo.visible = true;
+  let cena1 = null; const retrato = new Painel(0, 1024); retrato.figura = { objeto: 'pincel', criada: 1 }; let retratoPronto = null;
+  const uma = (nome, f) => { if (!cena1.feito.has(nome)) { cena1.feito.add(nome); f(); } };
+  // A cena de quando és apanhado: volta-te, silêncio, investida, queda, e ficas em azulejo
+  const L_ = 1.0, H = 1.17, Q = 2.0, E_ = 2.75;
+  const encenar = (dt) => {
+    const e = atacante, m = (morto += dt), c = cena1, s01 = (a, b) => { const k = limitar((m - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    const cai = s01(Q, E_ - 0.1), forca = reduzir ? 0 : m > H && m < Q ? 1 - (m - H) * 0.55 : 0, yaw = c.yaw + c.giro * s01(0, 0.3);
+    if (m > 0.42) uma('t1', () => som.estala(1)); if (m > 0.66) uma('t2', () => som.estala(1.2)); if (m > 0.84) uma('t3', () => som.estala(1.4)); if (m > L_) uma('grito', () => { e.pose(2); som.grito(); som.susto(); garras.visible = true; }); if (m > Q) uma('queda', () => som.arrastada());
+    // A cabeça tomba aos solavancos, a boca abre, e só depois vem a investida
+    const degraus = (m > 0.42) * 0.3 + (m > 0.66) * 0.3 + (m > 0.84) * 0.35; e.expressao(m < L_ ? s01(0.3, 0.95) * 0.6 : 0.94 + Math.sin(m * 29) * 0.08 * forca, m < L_ ? degraus : Math.sin(m * 41) * 0.22 * forca, m < L_ ? 0 : -0.1);
+    const perto = e.painel === 5 ? 0.62 : 0.54, inv = limitar((m - L_) / (H - L_), 0, 1), dist = m < H ? c.D0 + (perto - c.D0) * inv * inv : perto + Math.sin(m * 33) * 0.018 * forca + cai * 0.75;
+    cam.position.set(c.x - Math.sin(c.alvoYaw) * cai * 0.35, 1.6 - cai * 1.33, c.z - Math.cos(c.alvoYaw) * cai * 0.35);
+    cam.rotation.set(c.pitch * (1 - s01(0, 0.3)) + cai * 0.72 + Math.sin(m * 61) * 0.018 * forca, yaw + Math.sin(m * 53) * 0.02 * forca, (reduzir ? 0.15 : 1.1) * cai + Math.sin(m * 47) * 0.045 * forca);
+    const alto = e.alturaCara(), sobe = m < L_ ? Math.min(0, 1.56 - alto) : (e.pano ? 1.6 : 1.635) - alto; e.corpo.position.set(c.x - Math.sin(c.alvoYaw) * dist, sobe * (1 - cai) + cai * Math.min(0, sobe), c.z - Math.cos(c.alvoYaw) * dist); e.corpo.rotation.y = c.alvoYaw;
+    const vem = s01(L_, H + 0.06), sai = s01(Q, Q + 0.35); garras.children.forEach((g) => { const lado = g.userData.q; g.position.set(lado * ((1 - vem + sai) * 0.42 - 0.03), -(1 - vem + sai) * 0.28 + Math.sin(m * 37 + lado) * 0.006 * forca, (1 - vem) * 0.16); g.rotation.z = lado * (1 - vem) * -0.5; }); if (sai >= 1) garras.visible = false;
+    cam.fov = (innerWidth < innerHeight ? 78 : 66) + (reduzir ? 0 : 17 * vem * (1 - cai)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.getWorldDirection(dir); luzVela.position.copy(cam.position).addScaledVector(dir, m < L_ ? 0.16 : 0.05); luzVela.position.y -= m < L_ ? 0.32 : 0.2 * (1 - cai); luzVela.intensity = m < 0.28 ? 0.2 : m < L_ ? 3.4 : (e.pano ? 1.1 : 0.7) + cai * 0.9; medo = m > L_ ? 0.8 : 0.3; mao.visible = m < 0.3; if (chama.visible && m > 0.3) chama.visible = false;
+    const escuro = 1 - 0.9 * Math.max(0, 1 - Math.abs(m - 0.24) / 0.1) - 0.85 * (reduzir ? 0 : Math.max(0, 1 - Math.abs(m - 1.62) / 0.09)); r.toneMappingExposure = opcoes.brilho * 1.15 * Math.max(0.02, escuro) * (1 - s01(Q + 0.35, E_));
+    if (m > E_) {
+      uma('parede', () => { retratoPronto ??= retrato.inteira(1024); mostrar('morte'); $('#morte').classList.remove('escrito'); const g = $('#azulejada').getContext('2d'); g.fillStyle = '#05070d'; g.fillRect(0, 0, 1024, 512); c.ordem = Array.from({ length: 98 }, (_, i) => i).sort(() => Math.random() - 0.5); c.postos = 0; });
+      const alvoN = Math.min(98, Math.floor((m - E_) / 1.5 * 98)), g = $('#azulejada').getContext('2d'), l = 1024 / 14; while (c.postos < alvoN) { const i = c.ordem[c.postos++], x = i % 14, y = (i / 14) | 0; g.drawImage(retratoPronto, x * l, y * l, l, l, x * l, y * l, l, l); if (c.postos % 5 === 0) som.azulejo(false); }
+      if (m > E_ + 1.7) uma('texto', () => { $('#morte').classList.add('escrito'); som.sino(); $('#outra-vez').focus(); });
+    }
   };
-  const tocar = (e) => { S.vela = Math.max(0, S.vela - 25); som.lencol(); medo = 1; apagao = 0.5; legenda('O lençol fecha-se à tua volta e cai vazio. Levou-te um quarto da vela.', 5); if (!chamar(e, 5, 40)) { e.por(...e.casa); e.espera = 8; } e.graca = D.graca; gravar(); };
-  const renascer = () => { Object.assign(J, { x: 0.6, z: 4.6, yaw: 0, pitch: 0, giro: 0 }); morto = 0; atacante = null; soltar(true); proxApagao = D.apagao[1]; voltar(); legenda('Acordas no atelier. A vela está acesa.', 4); };
+  const saltarCena = () => { if (fase !== 'morte' || !cena1 || cena1.feito.has('texto')) return; if (S.mortes > 1 && morto > 0.2 || morto > Q) morto = Math.max(morto, E_ + 1.6); };
+  const apanhar = (e) => {
+    parar('morte'); atacante = e; morto = 0.0001; apagao = 0; $('#hud').classList.add('longe'); legendaFim = 0; S.mortes++; S.vela = Math.max(S.vela, D.regresso); const m = mesa(); if (m) { m.aberto = false; m.espreitar = false; $('#restauro').hidden = true; } gravar();
+    for (const o of todos) if (o !== e) o.corpo.visible = false; ambiente.vulto.visible = false; $('#legenda').classList.remove('ver');
+    // A câmara vira-se à força para quem te apanhou
+    const alvoYaw = Math.atan2(-(e.x - J.x), -(e.z - J.z)); let D0 = 1.75; while (D0 > 0.85 && !livre(J.x - Math.sin(alvoYaw) * D0, J.z - Math.cos(alvoYaw) * D0, 0.2)) D0 -= 0.1;
+    cena1 = { yaw: cam.rotation.y, giro: anguloCurto(alvoYaw - cam.rotation.y), pitch: cam.rotation.x, D0, alvoYaw, x: cam.position.x, z: cam.position.z, feito: new Set() }; e.pose(1); som.silencio(1.02); som.estala(1);
+  };
+  const tocar = (e) => { S.vela = Math.max(0, S.vela - 25); som.lencol(); medo = 1; apagao = 0.5; legenda('O lençol fecha-se à tua volta e cai vazio. Levou-te um quarto da vela.', 5); if (!chamar(e, 9, 60)) { e.por(...e.casa); e.espera = 12; } e.graca = D.graca; gravar(); };
+  const renascer = () => { Object.assign(J, { x: 0.6, z: 4.6, yaw: 0, pitch: 0, giro: 0 }); morto = 0; atacante = null; cena1 = null; garras.visible = false; medir(); soltar(true); respirar(8); proxApagao = D.apagao[1]; voltar(); legenda('Acordas no atelier. Aqui elas não entram. Carrega em Tab para veres as missões.', 6); };
   const terminar = () => {
     parar('fim'); som.porta(); S.feito = true; S.passo = 'porta'; gravar(); mostrar('fim'); const min = Math.max(1, Math.round(S.tempo / 60));
     $('#fim-texto').replaceChildren(...FIM.map((p, i) => { const e = Object.assign(document.createElement('p'), { textContent: p }); e.style.animationDelay = `${0.6 + i * 1.7}s`; return e; }));
@@ -187,7 +224,7 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
     }
     if (!S.chaves.includes('bronze')) add('relogio', V(18.45, 1.6, -4), 'Mexer no relógio', () => { parar('restauro'); $('#hud').classList.add('longe'); legendaFim = 0; enigma.relogio(() => { S.chaves.push('bronze'); gravar(); som.sino(); som.chave(); legenda('A caixa abre-se. Lá dentro há uma chave de bronze.', 5); }); }, 2);
     add('caixinha', V(15.8, 0.7, -16.95), 'Dar corda à caixa de música', () => { som.caixinha(MELODIA); legenda(`A caixa toca devagar: ${MELODIA.join(', ')}.`, 7); }, 1.8);
-    if (!S.chaves.includes('prata')) add('cravo', V(7.1, 0.95, -24.55), 'Tocar o cravo', () => { parar('restauro'); $('#hud').classList.add('longe'); legendaFim = 0; enigma.cravo(() => { S.chaves.push('prata'); gravar(); som.chave(); legenda('Abre-se uma gaveta por baixo das teclas. Tem uma chave de prata.', 5); }, () => { const e = cobertos.find((k) => k.zona === 'musica' && !k.vista); if (e) chamar(e, 2, 6); som.vozes(); }); }, 2.1);
+    if (!S.chaves.includes('prata')) add('cravo', V(7.1, 0.95, -24.55), 'Tocar o cravo', () => { parar('restauro'); $('#hud').classList.add('longe'); legendaFim = 0; enigma.cravo(() => { S.chaves.push('prata'); gravar(); som.chave(); legenda('Abre-se uma gaveta por baixo das teclas. Tem uma chave de prata.', 5); }, () => { const e = cobertos.find((k) => k.zona === 'musica' && !k.vista); if (e) som.bafo(e.x, e.z); som.vozes(); }); }, 2.1);
     if (S.passo === 'chave') add('chaveCaves', objetos.get('chaveCaves').position, 'Pegar na chave', () => { som.chave(); passar('porta'); renovar(); legenda('A porta fica ao fundo da galeria. Eles estão todos lá.', 6); }, 2);
     const pt = paineis.tapado; add('tapado', V(pt.x, 1.35, pt.z), ['pano', 'chave', 'porta'].includes(S.passo) ? 'Ver o último painel' : 'Ver o pano', () => {
       if (S.passo === 'pano') { passar('chave'); renovar(); apagao = 0.9; som.apaga(); soltar(true); cobertos.forEach((e) => { if (Math.hypot(e.x - J.x, e.z - J.z) < 4) e.por(e.x, -14); }); legenda('O espaço vazio tem a tua altura. Alguém riscou por baixo: «a chave está onde dormes».', 8); } else legenda(fugaFinal() ? 'O espaço vazio tem a tua altura.' : 'Está pregado com força. O contrato não fala deste painel.', 5);
@@ -217,12 +254,12 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
       if (!e.vista && e.desde > 0.5) { if (d < 4 && e.susto <= 0) { som.avistada(e.pano ? 0.6 : 1); e.susto = 12; medo = Math.max(medo, 0.9); } e.desde = 0; }
       e.vista = true; e.graca = Math.min(D.graca, e.graca + dt * 0.8);
       // Se ficares a olhar muito tempo, a chama treme e ela muda de sítio. Assim nunca tapa uma porta para sempre
-      if (d < 5) { e.olhada += dt; if (e.olhada > 5 && !apagao) { e.olhada = 0; apagao = 0.55; som.apaga(); if (!chamar(e, 7, 18)) chamar(e, 3, 40); } } return;
+      if (d < 5) { e.olhada += dt; if (e.olhada > 5 && !apagao) { e.olhada = 0; apagao = 1.3; som.apaga(); if (!chamar(e, 11, 26) && !chamar(e, 9, 60)) { som.passos({ x: e.x, z: e.z }, { x: e.casa[0], z: e.casa[1] }, 7, 1.3); e.por(...e.casa); e.espera = 8; } } } return;
     }
     e.vista = false;
-    if (e.pano && salaEm(J.x, J.z) !== e.zona) { e.fora += dt; if (e.fora > 5) { e.fora = 0; e.olharPara(J.x, J.z); e.pose(Math.random() < 0.5 ? 0 : 1); if (!refugio && Math.hypot(e.x - J.x, e.z - J.z) > 3) chamar(e, 3, 30); } return; } e.fora = 0;
+    if (e.pano && salaEm(J.x, J.z) !== e.zona) { e.fora += dt; if (e.fora > 5) { e.fora = 0; e.olharPara(J.x, J.z); e.pose(Math.random() < 0.5 ? 0 : 1); const c = SALAS[e.zona]; if (Math.hypot((c.x0 + c.x1) / 2 - J.x, (c.z0 + c.z1) / 2 - J.z) > 7) { const x = c.x0 + 1 + Math.random() * (c.x1 - c.x0 - 2), z = c.z0 + 1 + Math.random() * (c.z1 - c.z0 - 2); if (rotas.livreAqui(x, z) && !vista(J.x, J.z, x, z)) { e.por(x, z); e.olharPara(J.x, J.z); } } } return; } e.fora = 0;
     if (!refugio && d < 1.15 && vista(J.x, J.z, e.x, e.z)) {
-      if (!e.aviso) { som.vozes(); ruido('respiração atrás de ti', 1.6); e.aviso = true; e.pose(2); } e.graca -= dt; medo = 1; if (e.graca <= 0) { if (mortal) { apanhar(e); return; } tocar(e); }
+      if (!e.aviso) { const lado = anguloCurto(Math.atan2(-(e.x - J.x), -(e.z - J.z)) - J.yaw); som.bafo(e.x, e.z); legenda(Math.abs(lado) > 2.2 ? 'Está mesmo atrás de ti. Vira-te!' : lado > 0 ? 'Está à tua esquerda. Olha!' : 'Está à tua direita. Olha!', 1.8); e.aviso = true; e.pose(2); } e.graca -= dt; medo = 1; if (e.graca <= 0) { if (mortal) { apanhar(e); return; } tocar(e); }
     } else {
       e.aviso = false; const s = rotas.seguinte(e.x, e.z);
       if (s && rotas.distancia(e.x, e.z) > 0.3) {
@@ -235,14 +272,21 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   };
   const atualizarFiguras = (dt) => {
     if ((relogio -= dt) <= 0) { relogio = 0.3; if (J.z > 0.1) rotas.apontar(0, -13); else rotas.apontar(J.x, J.z); }
+    // Enquanto as olhas o corpo não se mexe. A cabeça, sim: tomba devagar e a boca vai abrindo
+    estalo -= dt; for (const e of todos) if (e.ativa) {
+      const d = Math.hypot(e.x - J.x, e.z - J.z), k = limitar(e.olhada / 5, 0, 1), alvoBoca = e.vista && !apagao ? 0.08 + k * 0.85 : d < 4 ? 0.75 : 0.05; e.boca = suave(e.boca ?? 0, alvoBoca, 3, dt); const treme = !reduzir && k > 0.75 ? Math.sin(t * 43) * 0.03 : 0;
+      e.expressao(e.boca, (e.painel === 5 ? -1 : 1) * k * k * 0.7 + treme, -k * 0.12); if (k > 0.25 && e.vista && estalo <= 0) { estalo = 1.25 - k * 0.8; som.estala(0.35 + k * 0.6); }
+    }
     // Só uma das senhoras vem a toda a velocidade. As outras rondam
     let caca = null, m = 1e9; for (const n of SENHORAS) if (damas[n].ativa) { const d = rotas.distancia(damas[n].x, damas[n].z); if (d < m) { m = d; caca = damas[n]; } }
     for (const e of todos) { atualizarFigura(e, dt, e.pano || e === caca ? 1 : 0.55); if (fase === 'morte') return; }
     if (apagao > 0) { apagao -= dt; if (apagao <= 0) { apagao = 0; const e = todos.find((o) => veFigura(o) && Math.hypot(o.x - J.x, o.z - J.z) < 6); if (e) { som.avistada(0.8); medo = 1; } } }
     // De vez em quando a chama apaga-se por um instante e quem estava à tua frente fica mais perto
+    // Sem vela, andam à tua volta
+    if (!temVela() && S.passo !== 'vela' && J.z < 0 && (semVela -= dt) <= 0) { semVela = 3.5 + Math.random() * 4; const a = Math.random() * 6.28, b = a + 1 + Math.random(); som.passos({ x: J.x + Math.cos(a) * 5, z: J.z + Math.sin(a) * 5 }, { x: J.x + Math.cos(b) * 2.2, z: J.z + Math.sin(b) * 2.2 }, 6, 1.6); ruido('passos à tua volta', 1.6); }
     if (fase === 'jogo' && temVela() && (proxApagao -= dt) <= 0) {
       const e = todos.filter((o) => o.ativa && o.vista && Math.hypot(o.x - J.x, o.z - J.z) > 3.6 && Math.hypot(o.x - J.x, o.z - J.z) < 12)[0];
-      if (!e) proxApagao = 1; else { proxApagao = D.apagao[0] + Math.random() * (D.apagao[1] - D.apagao[0]); apagao = 0.7; som.apaga(); rotas.apontar(J.x, J.z); for (let i = 0; i < 30 && Math.hypot(e.x - J.x, e.z - J.z) > 2.4; i++) { const s = rotas.seguinte(e.x, e.z); if (!s || (e.pano && salaEm(...s) !== e.zona) || i > 9) break; [e.x, e.z] = s; } e.corpo.position.set(e.x, 0, e.z); e.olharPara(J.x, J.z); e.pose(2); }
+      if (!e) proxApagao = 1; else { proxApagao = D.apagao[0] + Math.random() * (D.apagao[1] - D.apagao[0]); apagao = 1.7; som.apaga(); const de = { x: e.x, z: e.z }; rotas.apontar(J.x, J.z); for (let i = 0; i < 30 && Math.hypot(e.x - J.x, e.z - J.z) > 2.7; i++) { const s = rotas.seguinte(e.x, e.z); if (!s || (e.pano && salaEm(...s) !== e.zona) || i > 14) break; [e.x, e.z] = s; } e.corpo.position.set(e.x, 0, e.z); e.olharPara(J.x, J.z); e.pose(2); e.espera = 1.9; som.passos(de, { x: e.x, z: e.z }, 9, 1.35); som.bafo(e.x, e.z, 1.42); ruido('passos a correr no escuro', 1.6); }
     }
   };
 
@@ -260,7 +304,8 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
     mao.visible = S.passo !== 'vela'; luzVela.intensity = suave(luzVela.intensity, tem ? 9.4 * f * k : 0, apagao ? 40 : 9, dt); aux.set(0.2, -0.02, -0.38).applyMatrix4(cam.matrixWorld); luzVela.position.copy(aux);
     cera.scale.y = 0.25 + (S.vela / 100) * 0.75; chama.position.y = 0.05 + 0.15 * cera.scale.y + 0.03; chama.visible = tem; chama.scale.set(0.034 * (0.95 + f * 0.1), 0.075 * f * k, 1); mao.position.y = -0.33 + Math.sin(J.bob) * (reduzir ? 0 : 0.006);
     chamas.forEach((c, i) => { c.scale.y = 0.085 * (0.93 + 0.08 * Math.sin(t * 8 + i * 2)); }); luzMesa.intensity = 9 * (0.95 + 0.05 * Math.sin(t * 7)); $('#vela-nivel').style.transform = `scaleY(${S.vela / 100})`; $('#vela').classList.toggle('fraca', S.vela < 18);
-    r.toneMappingExposure = opcoes.brilho * 1.15 * (apagao ? 0.03 : 1);
+    r.toneMappingExposure = opcoes.brilho * 1.15 * (apagao ? 0.025 : 1); ambiente.atualizar(dt, J, cam, luzVela.position, luzVela.intensity / 9, fase === 'jogo' && J.z < 0 && !apagao);
+    if (som.chuva) som.chuva.gain.value = salaEm(J.x, J.z) === 'galeria' ? 0.05 : 0.018;
     ceu.intensity = suave(ceu.intensity, tem || S.passo === 'vela' ? 0.36 : 0.5, 2, dt);
   };
   const procurar = () => {
@@ -281,7 +326,7 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
       if (J.z > 0.1) d = 99; if (som1 && ds < 7) ruido(som1.pano ? 'um pano a arrastar no chão' : ds < 3.5 ? 'loiça a raspar, muito perto' : 'loiça a raspar no chão', 1.2);
       const tens = limitar(1 - (d - 1) / 8, 0, 1); medo = suave(medo, tens * 0.75, 1.6, dt); bate -= dt; if (tens > 0.25 && bate <= 0) { som.coracao(0.3 + tens * 0.5); bate = 1.15 - tens * 0.6; }
       cam.getWorldDirection(dir); som.ouvinte(cam.position, dir); som.figura(som1 ?? { x: J.x, z: J.z }, !!som1, som1?.pano); som.perigo(tens, J.z > 0.1); $('#restauro').style.setProperty('--sombra', limitar(1 - (d - 0.8) / 4.5, 0, 1).toFixed(2));
-    } else if (fase === 'morte' && morto) { morto += dt; medo = 0.45; luzVela.position.copy(cam.position).addScaledVector(cam.getWorldDirection(dir), 0.2); luzVela.position.y += 0.18; luzVela.intensity = 1.5; r.toneMappingExposure = opcoes.brilho * 1.15; const av = Math.max(0, 0.3 - morto) * 1.4; atacante.corpo.position.set(cam.position.x + dir.x * (0.85 + av), cam.position.y - atacante.cara, cam.position.z + dir.z * (0.85 + av)); if (!reduzir) cam.rotation.z = Math.sin(morto * 60) * 0.012 * Math.max(0, 1 - morto); if (morto > 1.15 && $('#morte').hidden) { mostrar('morte'); $('#outra-vez').focus(); } }
+    } else if (fase === 'morte' && morto) encenar(dt);
     if (fase !== 'morte') luzes(dt);
     const noEspelho = salaEm(J.x, J.z) === 'espelhos'; if (noEspelho || espelhos[0]?.userData.ligado) { const l = espelhos.map((m) => [m, Math.hypot(m.position.x - J.x, m.position.z - J.z), (J.x - m.position.x) * m.userData.f.x + (J.z - m.position.z) * m.userData.f.z]).filter(([, d, k]) => d < 7 && k > 0).sort((a, b) => a[1] - b[1]).slice(0, 4).map(([m]) => m); for (const m of espelhos) m.visible = noEspelho && l.includes(m); espelhos[0].userData.ligado = noEspelho; }
     for (const e of todos) e.refletir(salaEm(e.x, e.z) === 'galeria' && fase !== 'morte');
@@ -297,11 +342,11 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   };
 
   /* ---------- ligações ---------- */
-  ctl.aoClique = agir; ctl.aoPrender = (p) => { if (!p && fase === 'jogo' && !toque) pausar(); };
+  ctl.aoClique = agir; r.domElement.addEventListener('pointerdown', saltarCena); addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyE', 'Escape'].includes(e.code) && fase === 'morte' && !cena1?.feito.has('texto')) { e.preventDefault(); saltarCena(); } }); ctl.aoPrender = (p) => { if (!p && fase === 'jogo' && !toque) pausar(); };
   ctl.aoTecla = (e) => {
-    if (fase === 'jogo') { if (e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); agir(); } else if (e.code === 'KeyP' || (e.code === 'Escape' && !ctl.preso)) pausar(); }
+    if (fase === 'jogo') { if (e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); agir(); } else if (e.code === 'KeyP' || e.code === 'Tab' || (e.code === 'Escape' && !ctl.preso)) { e.preventDefault(); pausar(); } }
     else if (fase === 'restauro') { if (e.code === 'KeyR' && restauro.aberto) restauro.rodar(); else if (e.code === 'Space') { e.preventDefault(); if (mesa()) mesa().espreitar = true; } else if (e.code === 'Escape') mesa()?.fechar(); }
-    else if (fase === 'documento' && (e.code === 'Escape' || e.code === 'KeyE')) { e.preventDefault(); voltar(); } else if (fase === 'pausa' && e.code === 'Escape') voltar();
+    else if (fase === 'documento' && (e.code === 'Escape' || e.code === 'KeyE')) { e.preventDefault(); voltar(); } else if (fase === 'pausa' && (e.code === 'Escape' || e.code === 'KeyP')) voltar();
   };
   ctl.aoLargar = (e) => { if (e.code === 'Space') { if (fase === 'restauro') e.preventDefault(); restauro.espreitar = enigma.espreitar = false; } };
   const fim = new AbortController(), em = (s, ev, f) => $(s).addEventListener(ev, f, { signal: fim.signal });
@@ -312,12 +357,12 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   const aplicar = (o) => { Object.assign(opcoes, o); som.definirVolume(opcoes.volume); ctl.sens = opcoes.sensibilidade; r.toneMappingExposure = opcoes.brilho * 1.15; Object.assign(D, DIFICULDADES[opcoes.dificuldade]); };
 
   // Só existe com ?teste no endereço
-  const teste = new URLSearchParams(location.search).has('teste') ? { parado: false, avancar, desenhar, S, J, damas, cobertos, todos, ctl, restauro, enigma, soltar, renovar, abrirPorta, apanhar, som, set apagao(v) { apagao = v; }, get apagao() { return apagao; }, set proxApagao(v) { proxApagao = v; }, agir, renascer, alvos, get fase() { return fase; }, get alvo() { return alvo?.id; }, veFigura, r, cam, voltar, camara, rotas, livre } : null;
+  const teste = new URLSearchParams(location.search).has('teste') ? { parado: false, avancar, desenhar, S, J, damas, cobertos, todos, ctl, restauro, enigma, soltar, renovar, abrirPorta, apanhar, chamar, encenar, ambiente, garras, som, get morto() { return morto; }, set apagao(v) { apagao = v; }, get apagao() { return apagao; }, set proxApagao(v) { proxApagao = v; }, agir, renascer, alvos, get fase() { return fase; }, get alvo() { return alvo?.id; }, veFigura, r, cam, voltar, camara, rotas, livre } : null;
   if (teste) window.__figuras = teste;
 
   progresso(0.86, 'A acender as velas'); renovar(); interface_(); camara(); for (const id of S.abertas) abrirPorta(id); rotas.refazer();
   // Compila tudo com as figuras à vista, para não haver soluços quando a primeira aparece
-  for (const e of todos) { e.corpo.visible = true; e.por(...e.casa); } await r.compileAsync(cena, cam); desenhar(); for (const e of todos) e.adormecer(); soltar(true); proxApagao = D.apagao[0];
+  for (const e of todos) { e.corpo.visible = true; e.por(...e.casa); } garras.visible = vulto.visible = true; retratoPronto = retrato.inteira(1024); await r.compileAsync(cena, cam); desenhar(); for (const e of todos) e.adormecer(); garras.visible = vulto.visible = false; soltar(true); proxApagao = D.apagao[0];
   mostrar(null); ctl.ativo = true; $('#hud').hidden = false; progresso(1, ''); ctl.prender(); legenda(S.passo === 'vela' ? 'Palácio Avelar, novembro de 1987. Falta pouco para a meia-noite.' : 'A vela ficou acesa.', 6); requestAnimationFrame(ciclo);
   return { aplicar };
 }

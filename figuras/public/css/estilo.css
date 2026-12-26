@@ -87,7 +87,7 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 .folha { background: #dccfab radial-gradient(ellipse at 70% 20%, #e8dcbc, transparent 60%); color: #221a10; width: min(34rem, 100%); padding: clamp(1.5rem, 5vw, 3rem); box-shadow: 0 2rem 5rem #000; transform: rotate(-.6deg); }
 .folha h2 { font-style: italic; font-size: 1.9rem; margin-bottom: 1.2rem; }
 .folha p { margin-bottom: 1rem; font-size: 1.2rem; }
-#morte { background: #05070d; animation: azulejar .5s steps(6); }
+#morte { background: #05070d; }
 @keyframes azulejar { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 #fim { background: #03040a; }
 #fim-texto p { font-size: 1.35rem; opacity: 0; animation: surgir 1.4s forwards; }
@@ -140,7 +140,23 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 .perdida { min-height: 100dvh; display: grid; place-content: center; gap: 1.2rem; padding: 2rem; }
 .semjs { position: fixed; inset: auto 0 0; background: #14306f; padding: 1rem; text-align: center; }
 
-@media (pointer: coarse) { .tecla { display: none; } #acao kbd { display: none; } #acao { padding-left: 1rem; } #legenda { bottom: 30%; } }
+#pausa .painel { width: min(60rem, 100%); }
+#pausa { align-items: start; background: rgb(2 3 7 / .9); }
+#lembrete { position: absolute; left: max(1.5rem, env(safe-area-inset-left)); bottom: 1.3rem; margin: 0; font-size: 1rem; }
+.plano { display: grid; grid-template-columns: 1fr minmax(12rem, 19rem); gap: 2.5rem; margin-top: 1.6rem; }
+.plano h3 { margin-top: 0; }
+#planta { width: 100%; height: auto; }
+#missoes { padding: 0 0 0 1.4rem; margin: .8rem 0 0; display: grid; gap: .7rem; color: #aab3c4; }
+#missoes strong { font-weight: 400; }
+#missoes .feita strong { text-decoration: line-through; }
+#missoes .agora { color: var(--cal); font-size: 1.25rem; }
+#missoes .agora p { color: var(--chama); margin: .2rem 0 .3rem; font-size: 1.1rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#azulejada { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#morte .painel { position: relative; background: rgb(3 4 9 / .86); padding: clamp(1.4rem, 4vw, 2.6rem); opacity: 0; visibility: hidden; transition: opacity .8s; }
+#morte.escrito .painel { opacity: 1; visibility: visible; }
+@media (max-width: 700px) { .plano { grid-template-columns: 1fr; gap: 1.4rem; } #planta { max-width: 17rem; } }
+@media (pointer: coarse) { #lembrete { display: none; } .tecla { display: none; } #acao kbd { display: none; } #acao { padding-left: 1rem; } #legenda { bottom: 30%; } }
 @media (max-width: 760px), (max-aspect-ratio: 1 / 1) {
   .restauro { padding: .75rem; }
   .relogio { height: auto; width: min(38dvh, 70vw); max-width: none; }
