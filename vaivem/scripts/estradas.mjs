@@ -125,3 +125,31 @@ export async function rede([oeste, sul, este, norte]) {
   }
   return { encostar, nos: xs.length, arcos: arcos.length };
 }
+
+// Tira os pontos do traçado que não mudam a forma mais de 60 cm
+export function simples(l, tol = 0.6) {
+  const fica = new Uint8Array(l.length), pilha = [[0, l.length - 1]];
+  fica[0] = fica[l.length - 1] = 1;
+  while (pilha.length) {
+    const [a, b] = pilha.pop(), dx = (l[b][1] - l[a][1]) * KX, dy = (l[b][2] - l[a][2]) * KY, m = dx * dx + dy * dy;
+    let pior = tol, qual = 0;
+    for (let i = a + 1; i < b; i++) {
+      const px = (l[i][1] - l[a][1]) * KX, py = (l[i][2] - l[a][2]) * KY, t = m ? Math.max(0, Math.min(1, (px * dx + py * dy) / m)) : 0, d = Math.hypot(px - t * dx, py - t * dy);
+      if (d > pior) { pior = d; qual = i; }
+    }
+    if (qual) { fica[qual] = 1; pilha.push([a, qual], [qual, b]); }
+  }
+  return l.filter((_, i) => fica[i]);
+}
+// A distância de cada paragem, medida no traçado novo: perto de onde estava e em cima do sinal
+export function naRua({ pontos, troca }, d, [lng, lat], antes) {
+  let i = 1; while (i < troca.length - 1 && troca[i][0] < d) i++;
+  const [a, b] = [troca[i - 1], troca[i]], s0 = a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (d - a[0]) / (b[0] - a[0] || 1)));
+  let melhor = s0, m = Infinity;
+  for (let k = 1; k < pontos.length; k++) {
+    const [p, q] = [pontos[k - 1], pontos[k]]; if (q[2] < s0 - 60 || p[2] > s0 + 60) continue;
+    const dx = (q[0] - p[0]) * KX, dy = (q[1] - p[1]) * KY, x = (lng - p[0]) * KX, y = (lat - p[1]) * KY, t = Math.max(0, Math.min(1, (x * dx + y * dy) / (dx * dx + dy * dy || 1))), s = p[2] + (q[2] - p[2]) * t, c = Math.hypot(x - t * dx, y - t * dy) + Math.abs(s - s0) / 6;
+    if (s >= antes && c < m) { m = c; melhor = s; }
+  }
+  return Math.max(antes, melhor);
+}
