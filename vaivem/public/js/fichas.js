@@ -21,12 +21,13 @@ export const cartaoTitulo = (linha, destino) => el('h2', {}, placa(linha), ` ${d
 
 /** Um metro ou um comboio no mapa: tudo calculado pelo horário, e diz-se isso logo no início. */
 export function cartaoMetro(f, aSeguir, seguir, entrar) {
+  const dono = f.unir ? 'A UNIR não tem posições abertas' : f.comboio ? 'A CP não tem posições abertas' : 'O Metro do Porto não publica onde andam os veículos';
   const [dela, delas] = f.comboio ? ['comboio', 'gare'] : ['metro', 'estacao'];
   const caixa = document.createDocumentFragment();
-  caixa.append(el('h2', { id: 'ficha-nome', tabIndex: -1 }, placa(f.linha), ` ${f.destino}`), el('p', { className: 'tipo', textContent: `${f.numero ? `Comboio ${f.numero}. ` : ''}Pelo horário, ${f.agora}${f.tunel ? ', debaixo da terra' : ''}` }),
-    el('div', { className: 'acoes' }, el('button', { type: 'button', id: 'estou', className: 'principal', textContent: 'Estou neste', onclick: entrar }), el('button', { type: 'button', id: 'seguir', textContent: aSeguir ? 'Deixar de seguir' : 'Seguir no mapa', onclick: seguir }), ligar(`${dela}/${f.linha.id}`, 'Ver a linha toda')),
-    el('h3', { textContent: 'Próximas estações' }), el('ol', { className: 'percurso-linha' }, ...f.seguintes.map((p) => el('li', {}, (p.noMapa === false ? el : ligar)(...(p.noMapa === false ? ['div', {}] : [`${delas}/${p.id}`]), el('span', { textContent: p.nome }), el('small', { textContent: p.min < 1 ? 'agora' : `${p.min} min, ${p.hora}` }))))),
-    el('p', { className: 'nota', textContent: `Posição estimada. ${f.comboio ? 'A CP não tem posições abertas' : 'O Metro do Porto não publica onde andam os veículos'}: se este vier atrasado, o Vaivém não sabe.` }));
+  caixa.append(el('h2', { id: 'ficha-nome', tabIndex: -1 }, placa(f.linha), ` ${f.destino}`), el('p', { className: 'tipo', textContent: `${f.unir ? 'Autocarro da UNIR. ' : f.numero ? `Comboio ${f.numero}. ` : ''}Pelo horário, ${f.agora}${f.tunel ? ', debaixo da terra' : ''}` }),
+    el('div', { className: 'acoes' }, el('button', { type: 'button', id: 'estou', className: 'principal', textContent: 'Estou neste', onclick: entrar }), el('button', { type: 'button', id: 'seguir', textContent: aSeguir ? 'Deixar de seguir' : 'Seguir no mapa', onclick: seguir }), ...(f.unir ? [] : [ligar(`${dela}/${f.linha.id}`, 'Ver a linha toda')])),
+    el('h3', { textContent: f.unir ? 'Próximas paragens' : 'Próximas estações' }), el('ol', { className: 'percurso-linha' }, ...f.seguintes.map((p) => el('li', {}, (p.noMapa === false ? el : ligar)(...(p.noMapa === false ? ['div', {}] : [`${delas}/${p.id}`]), el('span', { textContent: p.nome }), el('small', { textContent: p.min < 1 ? 'agora' : `${p.min} min, ${p.hora}` }))))),
+    el('p', { className: 'nota', textContent: `Posição estimada. ${dono}: se este vier atrasado, o Vaivém não sabe.` }));
   caixa.querySelector('.percurso-linha').style.setProperty('--cor', f.linha.cor);
   return caixa;
 }

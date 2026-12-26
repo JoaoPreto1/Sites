@@ -1,7 +1,7 @@
 // Os autocarros da STCP no mapa: deslizam pelo traçado da linha entre uma leitura e a seguinte.
 import { acordar } from './acordar.js';
 import { continuar } from './continuar.js';
-import { solido as juntar, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
+import { solido as juntar, placas as fazerPlacas, em, tocado } from './pecas.js';
 
 export function autocarros(camada, mapa, rede, { movel, calmo }) {
   const { T, cena, camara, xz, chao } = camada;

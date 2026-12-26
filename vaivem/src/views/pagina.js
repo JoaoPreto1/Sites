@@ -179,7 +179,9 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
       </div>
       <div class="folha" role="tabpanel" id="folha-autocarros" aria-labelledby="aba-autocarros" hidden>
         <p class="estado" id="frota-estado" role="status">A ligar aos autocarros…</p>
-        <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros no mapa</span></label>
+        <p class="nota" id="unir-estado">Os autocarros da UNIR andam pelo horário.</p>
+        <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros da STCP no mapa</span></label>
+        <label class="troca"><input type="checkbox" id="ver-unir" checked><span>Mostrar autocarros da UNIR no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-metro" checked><span>Mostrar metro no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-comboios" checked><span>Mostrar comboios no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-vida" checked><span>Mostrar elétrico, barcos e vida nas ruas</span></label>
@@ -194,7 +196,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
         <h2>Comboios</h2>
         <p class="nota" id="comboios-estado">Posições estimadas pelo horário.</p>
         <div class="placas largas">${linhasComboio.map((l) => `<a href="/comboio/${l.id}" data-ir="comboio/${l.id}" aria-label="${esc(l.extenso)}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>
-        <h2>Autocarros</h2>
+        <h2>Autocarros da STCP</h2>
         <div class="placas" id="linhas">${linhas.filter((l) => l.padroes.length).toSorted((a, b) => a.noturna - b.noturna || a.nome.localeCompare(b.nome, 'pt', { numeric: true })).map((l) => `<a href="/linha/${l.id}" data-ir="linha/${l.id}" data-linha="${l.id}" aria-label="Linha ${esc(l.nome)}, ${esc(l.percurso)}">${placa(l)}</a>`).join('')}</div>
         <div class="tit atrasos-tit"><h2 id="atrasos-nome">Linhas mais atrasadas</h2><label class="so-leitor" for="atrasos-dia">Dia</label><select id="atrasos-dia"><option value="hoje">Hoje</option><option value="">Todos os dias</option>${['Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados', 'Domingos'].map((d, n) => `<option value="${(n + 1) % 7}">${d}</option>`).join('')}</select></div>
         <div id="atrasos"></div>

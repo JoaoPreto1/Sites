@@ -11,6 +11,7 @@ import { historiaEn } from '../data/historia-en.js';
 import { horarioDe, horarioTodo } from '../services/horario.service.js';
 import { enviarForte } from '../utils/comprimir.js';
 import { proximosMetro, redeMetro } from '../services/metro.service.js';
+import { redeUnir } from '../services/unir.service.js';
 import { proximosComboios, redeComboios } from '../services/comboios.service.js';
 import { tempoAgora } from '../services/tempo.service.js';
 import { atrasos } from '../services/atrasos.service.js';
@@ -104,7 +105,7 @@ const publico = new URL('../../public/', import.meta.url), versao = (f, onde) =>
 const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
-  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/mapa/monumentos', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/eletrico', '/api/historia']);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/mapa/monumentos', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/unir', '/api/eletrico', '/api/historia']);
 });
 
 // O Porto inteiro, quadrado a quadrado: edifícios, relevo e mapa de base
@@ -118,6 +119,7 @@ router.get('/instalar/mapa', (req, res) => {
   })();
   res.set('Cache-Control', 'no-cache').json(quadrados);
 });
+router.get('/unir', (req, res) => { res.set('Cache-Control', 'no-store').json(redeUnir()); });
 router.get('/comboios', (req, res) => { res.set('Cache-Control', 'no-store').json(redeComboios()); });
 router.get('/gares/:id/proximos', param('id').matches(/^[a-z0-9-]{1,60}$/).withMessage('Estação desconhecida.'), query('linha').optional().matches(/^\w{1,10}$/).withMessage('Linha desconhecida.'), validar, (req, res) => {
   const p = proximosComboios(req.dados.id, { linha: req.dados.linha });

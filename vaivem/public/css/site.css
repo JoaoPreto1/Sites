@@ -135,7 +135,7 @@ details[open] > summary::before { rotate: 45deg; }
 .percurso-linha { margin: 4px 0 0 7px; border-left: 5px solid var(--cor); }
 .percurso-linha li { position: relative; }
 .percurso-linha li::before { content: ""; position: absolute; left: -10px; top: 13px; width: 11px; height: 11px; border-radius: 50%; background: var(--papel); border: 2px solid var(--tinta); }
-.percurso-linha a { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 8px 18px; text-decoration: none; }
+.percurso-linha a, .percurso-linha li > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 8px 18px; text-decoration: none; }
 .percurso-linha a:hover { text-decoration: underline; }
 .percurso-linha small { flex: none; font-size: 13.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
 .foto { margin: 16px 0 0; }
