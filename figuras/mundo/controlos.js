@@ -5,7 +5,8 @@ export class Controlos {
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; if (!e.repeat) this.aoTecla(e); if (this.ativo) { this.teclas.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); } });
     addEventListener('keyup', (e) => { this.teclas.delete(e.code); this.aoLargar?.(e); });
     addEventListener('blur', () => { this.teclas.clear(); this.arrasta = null; });
-    document.addEventListener('pointerlockchange', () => this.aoPrender(this.preso));
+    // Só avisa quando foi o jogador a largar o rato, não quando o jogo o largou para abrir um papel
+    document.addEventListener('pointerlockchange', () => { const nosso = !this.preso && this.largado; this.largado = false; if (!nosso) this.aoPrender(this.preso); });
     addEventListener('mousemove', (e) => { if (!this.ativo) return; if (this.preso || this.arrasta === 'rato') { this.dx += e.movementX; this.dy += e.movementY; } });
     tela.addEventListener('mousedown', () => { if (!this.ativo || this.toque) return; if (this.preso) this.aoClique?.(); else { this.arrasta = 'rato'; this.prender(); } });
     addEventListener('mouseup', () => { if (this.arrasta === 'rato') this.arrasta = null; });
@@ -16,7 +17,7 @@ export class Controlos {
   }
   get preso() { return document.pointerLockElement === this.tela; }
   prender() { if (this.toque) return; try { this.tela.requestPointerLock()?.catch?.(() => {}); } catch { /* o arrastar com o rato continua a funcionar */ } }
-  soltar() { if (this.preso) document.exitPointerLock(); }
+  soltar() { if (this.preso) { this.largado = true; document.exitPointerLock(); } }
   ligarManipulo(base) {
     const bola = base.firstElementChild; let id = null;
     const mover = (e) => { const r = base.getBoundingClientRect(), m = r.width / 2; let x = (e.clientX - r.left - m) / m, y = (e.clientY - r.top - m) / m; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } this.manipulo = { x, y }; bola.style.transform = `translate(${x * m * 0.6}px,${y * m * 0.6}px)`; };

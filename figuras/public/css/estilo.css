@@ -62,7 +62,7 @@ form .botao { justify-self: start; }
 .topo { position: absolute; left: max(1.5rem, env(safe-area-inset-left)); top: max(1.3rem, env(safe-area-inset-top)); max-width: min(24rem, 60vw); }
 #objetivo.novo { animation: chegar 1.2s ease-out; }
 @keyframes chegar { from { color: var(--chama); transform: translateX(-.6rem); opacity: 0; } 40% { color: var(--chama); opacity: 1; transform: none; } }
-#pecas { color: var(--chama); }
+#pecas { color: var(--chama); white-space: pre-line; }
 #vela { position: absolute; right: max(1.8rem, env(safe-area-inset-right)); bottom: 1.8rem; width: 12px; height: 84px; border: 1px solid rgb(238 241 245 / .55); background: rgb(0 0 0 / .4); }
 #vela-nivel { position: absolute; inset: 1px; background: linear-gradient(#ffd9a0, #f0e4c6); transform-origin: bottom; }
 #vela.fraca { border-color: #ff8a5c; }
@@ -120,8 +120,15 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 .peca canvas { transition: transform .16s; }
 .peca.escolhida { outline: 3px solid var(--chama); outline-offset: 5px; }
 .nome { width: 100%; text-align: left; }
+.relogio { height: min(74dvh, 34rem); width: auto; max-width: 44vw; object-fit: contain; }
+.cravo { display: flex; gap: 3px; height: min(52dvh, 20rem); background: #120b06; padding: 1.2rem .8rem .8rem; box-shadow: 0 1.5rem 4rem #000; }
+.cravo .tecla-cravo { width: clamp(2.6rem, 6vw, 4.6rem); padding: 0 0 .9rem; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(#cfc4a6, #efe7d0); border-color: #6d5e48; color: #0b1020; font-size: 1.1rem; }
+.cravo .tecla-cravo:active { background: #c9a25c; }
 .restauro-acoes { display: grid; gap: .6rem; justify-items: stretch; }
 .restauro-acoes .botao { touch-action: none; }
+.restauro-acoes:has(.largo) { grid-template-columns: 1fr 1fr; }
+.restauro-acoes .largo { grid-column: 1 / -1; }
+.restauro-acoes:has(.largo) .botao { padding-inline: .5rem; }
 
 #toque button { position: absolute; pointer-events: auto; background: rgb(5 7 13 / .5); border: 1px solid rgb(238 241 245 / .5); border-radius: 50%; width: 76px; height: 76px; font-size: 1rem; }
 #botao-agir { right: 1.6rem; bottom: 8.5rem; }
@@ -136,6 +143,9 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 @media (pointer: coarse) { .tecla { display: none; } #acao kbd { display: none; } #acao { padding-left: 1rem; } #legenda { bottom: 30%; } }
 @media (max-width: 760px), (max-aspect-ratio: 1 / 1) {
   .restauro { padding: .75rem; }
+  .relogio { height: auto; width: min(38dvh, 70vw); max-width: none; }
+  .cravo { height: 34dvh; }
+  .cravo .tecla-cravo { width: 11vw; }
   .restauro-caixa { flex-direction: column; gap: .8rem; }
   .restauro-grelha { height: min(48dvh, 112vw); }
   .restauro-lado { width: min(30rem, 92vw); }
@@ -148,6 +158,9 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
   .restauro-acoes .botao { padding: .5rem .4rem; font-size: 1rem; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {
+  .cravo .tecla-cravo { width: 5.4vw; min-width: 0; }
+  .cravo { height: 60dvh; }
+  .restauro-caixa:has(.cravo) .restauro-lado { width: 44vw; }
   .restauro { padding: .6rem; }
   .restauro-caixa { flex-direction: row; gap: 1.5rem; }
   .restauro-grelha { height: calc(100dvh - 2rem); }
