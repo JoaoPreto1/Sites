@@ -1,5 +1,6 @@
 import { agua } from '/js/agua.js';
 import { casas } from './casas.js';
+import { entradas } from './entrar.js';
 import { sombras, molde } from './sombras.js';
 import { tabuleiros } from './pontes.js';
 import { abrirObra } from './obra.js';
@@ -106,7 +107,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   let volta = 0;
 
   // Os números dos autocarros vão numa camada à parte, por cima dos nomes do mapa
-  const cima = new T.Scene();
+  const cima = new T.Scene(), chegada = entradas([cena, cima], () => mapa?.triggerRepaint());
   const o = ml.MercatorCoordinate.fromLngLat(ORIGEM, 0), s = o.meterInMercatorCoordinateUnits();
   base.makeTranslation(o.x, o.y, 0).scale(new T.Vector3(s, -s, s)).multiply(new T.Matrix4().makeRotationX(Math.PI / 2));
   let compilado = false, sombra, rio, estado = { e: inicial, p: paleta };
@@ -157,6 +158,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       const forma = molde(T);
       const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(forma, x); a.visible = false; cena.add(a); return a; });
       amostras.push(...[amostras[0], amostras[3]].map((a) => { const i = new T.InstancedMesh(forma, a.material, 1); i.setColorAt(0, new T.Color()); i.visible = false; cena.add(i); return i; }));
+      chegada.ligar();
       const pronto = () => { if (compilado) return; compilado = true; m.triggerRepaint(); };
       r3.resetState(); Promise.all([r3.compileAsync(cena, camara), sombra.preparar(r3)]).then(pronto, pronto); r3.resetState(); setTimeout(pronto, 4000);
     },
@@ -184,6 +186,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     },
     // O retrato para as sombras faz-se antes de o mapa começar a desenhar
     prerender(gl, a) {
+      if (compilado) { r3.resetState(); chegada.preparar(r3, camara); r3.resetState(); }
       if (!compilado || mapa.getZoom() < 14) return;
       r3.resetState(); sombra.retratar(r3);
       rio.refletir(r3, camara, new T.Matrix4().fromArray(a.defaultProjectionData.mainMatrix).multiply(base), aVista());
