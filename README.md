@@ -72,7 +72,7 @@ O mais recente primeiro.
     <td>
       <p>📅 <strong>Sábado, 26 dez 2026</strong></p>
       <h3><a href="figuras/">A Sala das Figuras</a></h3>
-      <p>Um jogo de terror na primeira pessoa. Restauras painéis de azulejo de costas para a sala, enquanto uma dama de loiça se aproxima sempre que não a vês. Já se joga o primeiro de seis capítulos.</p>
+      <p>Um jogo de terror na primeira pessoa. Restauras painéis de azulejo de costas para a sala, enquanto três senhoras de loiça se aproximam sempre que não as vês. Já se joga o primeiro de seis capítulos.</p>
     </td>
   </tr>
   <tr>

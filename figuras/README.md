@@ -9,7 +9,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-0.188-1b3f91?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-7_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-9_a_passar-1f8a4c?style=flat-square)
 ![Capítulos](https://img.shields.io/badge/capítulos-1_de_6-c99a2e?style=flat-square)
 
 </div>
@@ -26,11 +26,15 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 
 ## O que já se joga
 
-- **Capítulo 1, a galeria:** atelier, galeria, biblioteca, corredor e sala de música, ligados numa volta completa.
-- **A Dama do leque:** contorna paredes e móveis para te apanhar, mas só anda quando não a vês. Se chegar perto, tens um instante para te virares.
-- **O restauro:** apanhas os azulejos, rodas e encaixas. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
+- **Capítulo 1, a galeria:** oito divisões. Atelier, galeria, biblioteca, corredor, sala de música, sala de jantar, quarto das crianças e sala dos espelhos. As últimas duas estão trancadas.
+- **Três senhoras de loiça:** só andam quando não as vês. D. Constança traz uma gaiola na cabeça. D. Mariana não tem cara e avança ao longe mesmo que a vejas. D. Leonor é a mais rápida.
+- **Os cobertos:** sete lençóis que mudam de sítio desde o início. Roubam-te a vela e, no fim, deixam de ser inofensivos.
+- **A chama:** às vezes apaga-se por um instante. Quem estava à tua frente fica mais perto.
+- **O restauro:** são quatro painéis. Apanhas os azulejos, rodas e encaixas. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
 - **A vela:** gasta-se, e mais depressa se correres. Às escuras vês pouco, e ela sabe.
-- **Investigar:** o nome da Dama está nos papéis da casa. Há quatro memórias escondidas que vão contar para o final.
+- **Enigmas:** um relógio parado e um cravo dão as chaves das portas trancadas. As pistas estão nos papéis da casa.
+- **Investigar:** cada senhora só descansa quando lhe dizes o nome certo. Há quatro memórias escondidas que vão contar para o final.
+- **A fuga:** o capítulo acaba com a galeria inteira para atravessar, com os cobertos todos lá.
 - **O resto:** gravação automática, três dificuldades, caderno com o que já leste, legendas dos sons e comandos para telemóvel.
 
 ## Comandos
@@ -42,7 +46,7 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | Correr | `Shift` | Botão Correr |
 | Pegar, ler, abrir | `E` ou clicar | Botão Agir |
 | Rodar a peça no restauro | `R` | Botão Rodar |
-| Olhar para trás no restauro | `Espaço`, sem largar | Botão, sem largar |
+| Olhar para trás no restauro e nos enigmas | `Espaço`, sem largar | Botão, sem largar |
 | Pausa e caderno | `Esc` ou `P` | Botão Pausa |
 
 ## O design
@@ -50,13 +54,16 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 - Só há duas luzes: a vela, quente, e a Lua, fria. O azul dos painéis só aparece onde bate o luar.
 - Os painéis são pintados por código, um a um, com paisagem, figura, cercadura e azulejos partidos.
 - No restauro, a sombra dela cresce por cima do painel à medida que se aproxima, para também se jogar sem som.
-- Não há ficheiros de áudio. O vento, os passos e a loiça a raspar são gerados no momento e ouvem-se do sítio certo.
+- Não há ficheiros de áudio. O vento, os passos, os gemidos e a loiça a raspar são gerados no momento, e o que se arrasta ouve-se do sítio certo. As cordas agudas crescem quando uma figura se aproxima.
+- Na sala dos espelhos há reflexos verdadeiros. O teu não aparece.
 
 ## Capturas
 
 | | |
 | --- | --- |
-| ![O atelier, o único sítio seguro](docs/atelier.jpg) | ![A biblioteca](docs/biblioteca.jpg) |
+| ![O atelier, o único sítio seguro](docs/atelier.jpg) | ![A sala de jantar, com o relógio parado](docs/jantar.jpg) |
+| ![D. Mariana no quarto das crianças](docs/quarto.jpg) | ![Os reflexos na sala dos espelhos](docs/espelhos.jpg) |
+| ![A fuga pela galeria](docs/fuga.jpg) | ![Apanhada por D. Leonor](docs/apanhada.jpg) |
 | ![A sala de música](docs/musica.jpg) | ![O restauro de um painel](docs/restauro.jpg) |
 
 ![No telemóvel](docs/telemovel.jpg)
@@ -68,7 +75,7 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | Jogo | three.js, JavaScript em módulos, Web Audio |
 | Servidor | Node.js, Express 5, helmet com CSP sem scripts inline, compression, express-rate-limit |
 | Gravação | `localStorage`, só no browser de quem joga. Não há contas |
-| Testes | `node --test`: páginas, mapa, alcance de todos os objetos e história |
+| Testes | `node --test`: páginas, mapa, portas trancadas, alcance de todos os objetos e história |
 
 ## Lighthouse
 

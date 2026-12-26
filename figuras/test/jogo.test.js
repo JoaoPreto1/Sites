@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
-import { livre, vista, salaEm, Caminhos } from '../mundo/mapa.js';
-import { DOCUMENTOS, PECAS, COTOS, NOMES, NOME_CERTO, OBJETIVOS } from '../mundo/historia.js';
+import { livre, vista, salaEm, Caminhos, TRANCADAS, trancar, destrancar } from '../mundo/mapa.js';
+import { DOCUMENTOS, PECAS, COTOS, NOMES, NOME_CERTO, OBJETIVOS, MELODIA, HORA_CERTA } from '../mundo/historia.js';
 
 const com = async (f) => { const s = app.listen(0); try { await f(`http://localhost:${s.address().port}`); } finally { s.close(); } };
 
@@ -21,10 +21,20 @@ test('robots, sitemap, jogo e página de erro', () => com(async (u) => {
 }));
 test('todas as salas se ligam a pé', () => {
   const c = new Caminhos(0.27); c.apontar(0, 5.5);
-  for (const [x, z] of [[0, -16], [0, -31], [4, -7.5], [8, -14], [4.5, -22]]) assert.ok(c.distancia(x, z) < 90, `${x}, ${z}`);
+  for (const [x, z] of [[0, -16], [0, -31], [4, -7.5], [8, -14], [4.5, -22], [15, -3], [15, -14], [12, -31]]) assert.ok(c.distancia(x, z) < 90, `${x}, ${z}`);
+});
+test('as portas trancadas fecham mesmo o caminho até serem abertas', () => {
+  TRANCADAS.forEach(trancar); const c = new Caminhos(0.27); c.apontar(0, 5.5); assert.equal(c.distancia(15, -17) < 200, false); assert.equal(c.distancia(12, -31) < 200, false); assert.ok(c.distancia(15, -3) < 90);
+  destrancar(TRANCADAS[0]); c.refazer(); c.apontar(0, 5.5); assert.ok(c.distancia(15, -17) < 90); assert.equal(c.distancia(12, -31) < 200, false);
+  TRANCADAS.slice(1).forEach(destrancar);
+});
+test('as chaves e os enigmas não ficam atrás da porta que abrem', () => {
+  assert.equal(salaEm(...[DOCUMENTOS.relojoeiro, DOCUMENTOS.ementa].map((d) => d.pos)[0].filter((_, i) => i !== 1)), 'musica'); assert.equal(salaEm(DOCUMENTOS.ementa.pos[0], DOCUMENTOS.ementa.pos[2]), 'jantar');
+  assert.match(DOCUMENTOS.ementa.texto.join(' '), /dez para as três/); assert.deepEqual(HORA_CERTA, { h: 2, m: 50 }); assert.equal(MELODIA.length, 5);
+  for (const id of ['irma']) assert.equal(salaEm(DOCUMENTOS[id].pos[0], DOCUMENTOS[id].pos[2]), 'espelhos');
 });
 test('cada objeto está dentro de uma sala e ao alcance', () => {
-  const pos = [...Object.values(DOCUMENTOS).map((d) => d.pos), ...Object.values(COTOS), ...PECAS[3].map((p) => p.pos), ...PECAS[7].map((p) => p.pos)];
+  const pos = [...Object.values(DOCUMENTOS).map((d) => d.pos), ...Object.values(COTOS), ...Object.values(PECAS).flat().map((p) => p.pos)];
   for (const [x, , z] of pos) { assert.ok(salaEm(x, z), `${x}, ${z}`); let perto = false; for (let a = 0; a < 6.3 && !perto; a += 0.3) for (const r of [0.6, 0.9, 1.2, 1.5]) if (livre(x + Math.cos(a) * r, z + Math.sin(a) * r, 0.27)) perto = true; assert.ok(perto, `inalcançável: ${x}, ${z}`); }
 });
 test('as paredes tapam a vista e as portas deixam ver', () => {
@@ -32,9 +42,10 @@ test('as paredes tapam a vista e as portas deixam ver', () => {
 });
 test('a Dama não consegue entrar no atelier', () => {
   const c = new Caminhos(0.34, (x, z) => z < 0.05); c.apontar(0, -0.5); const s = c.seguinte(0, -2);
-  assert.ok(s[1] < 0.05); for (let i = 0; i < c.ok.length; i++) if (c.ok[i]) assert.ok(c.centro(i % 43, (i / 43) | 0)[1] < 0.05);
+  assert.ok(s[1] < 0.05); for (let i = 0; i < c.ok.length; i++) if (c.ok[i]) assert.ok(c.centro(i % 67, (i / 67) | 0)[1] < 0.05);
 });
 test('a história está completa', () => {
-  assert.ok(NOMES.includes(NOME_CERTO)); assert.equal(Object.keys(OBJETIVOS).length, 8); assert.match(DOCUMENTOS.irma.texto.join(' '), /Leonor/);
-  for (const n of [3, 7]) assert.equal(new Set(PECAS[n].map((p) => p.celula)).size, PECAS[n].length);
+  for (const n of Object.values(NOME_CERTO)) assert.ok(NOMES.includes(n)); assert.equal(Object.keys(OBJETIVOS).length, 7);
+  assert.match(DOCUMENTOS.irma.texto.join(' '), /Leonor/); assert.match(DOCUMENTOS.menina.texto.join(' '), /Mariana/); assert.match(DOCUMENTOS.razao.texto.join(' '), /Constança/);
+  for (const n of [2, 3, 5, 7]) assert.equal(new Set(PECAS[n].map((p) => p.celula)).size, PECAS[n].length);
 });
