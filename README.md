@@ -4,7 +4,7 @@
 
 **Um site completo de cada vez, cada um com a data em que foi feito. Meta: 3 sites por semana.**
 
-![Sites feitos](https://img.shields.io/badge/sites_feitos-26-ff5a36?style=flat-square)
+![Sites feitos](https://img.shields.io/badge/sites_feitos-27-ff5a36?style=flat-square)
 ![Meta](https://img.shields.io/badge/meta-3_por_semana-1f8a4c?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -21,6 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
+| 27 | [A Sala das Figuras](figuras/) | Jogo de terror em 3D num palácio de azulejos, onde as figuras só se mexem quando não estás a olhar. Primeiro de seis capítulos | 26 dez 2026 | 3028 |
 | 26 | [Margem](margem/) | Os meus sites numa galeria 3D no meio de um lago, para percorrer a pé ou num avião de papel | 24 dez 2026 | 3027 |
 | 25 | [Tampo](tampo/) | Os meus projetos em cima de uma secretária em 3D, vistos por uma formiga ou por uma joaninha | 24 dez 2026 | 3026 |
 | 24 | [Boreal](boreal/) | Um vale do Ártico em 3D, com aurora, gelo e animais, para explorar a pé ou como uma coruja | 24 dez 2026 | 3025 |
@@ -54,7 +55,7 @@ Três sites por semana, de segunda a domingo.
 
 | Semana | Sites | Meta | Estado |
 |---|---|:---:|---|
-| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse, Cadeira Vazia, Boreal, Tampo, Margem | 7 / 3 | ✅ Cumprida |
+| 21 a 27 dez 2026 | Roque, Vaivém, Sinapse, Cadeira Vazia, Boreal, Tampo, Margem, A Sala das Figuras | 8 / 3 | ✅ Cumprida |
 | 7 a 13 dez 2026 | Turno | 1 / 3 | Ficou a meio |
 | 30 nov a 6 dez 2026 | Linha, Pulso, Lanternas | 3 / 3 | ✅ Cumprida |
 | 23 a 29 nov 2026 | Amparo, Fôlego, Pilha, Arriba, Zénite, Cume, Duelos | 7 / 3 | ✅ Cumprida |
@@ -66,6 +67,14 @@ Três sites por semana, de segunda a domingo.
 O mais recente primeiro.
 
 <table>
+  <tr>
+    <td width="50%"><a href="figuras/"><img src="figuras/docs/capa.jpg" alt="A Sala das Figuras" width="100%"></a></td>
+    <td>
+      <p>📅 <strong>Sábado, 26 dez 2026</strong></p>
+      <h3><a href="figuras/">A Sala das Figuras</a></h3>
+      <p>Um jogo de terror na primeira pessoa. Restauras painéis de azulejo de costas para a sala, enquanto uma dama de loiça se aproxima sempre que não a vês. Já se joga o primeiro de seis capítulos.</p>
+    </td>
+  </tr>
   <tr>
     <td width="50%"><a href="margem/"><img src="margem/docs/capa.jpg" alt="Margem" width="100%"></a></td>
     <td>
