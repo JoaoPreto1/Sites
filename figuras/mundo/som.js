@@ -29,6 +29,8 @@ export class Som {
     // Vento com um assobio que parece voz
     const v = this.fonte(true), a = this.filtro('bandpass', 340, 1.3), ag = this.ganho(0.07), b = this.filtro('bandpass', 640, 26), bg = this.ganho(0.32); this.onda(0.07, 170, a.frequency); this.onda(0.11, 130, b.frequency); this.onda(0.053, 0.2, bg.gain);
     v.connect(a).connect(ag).connect(this.geral); v.connect(b).connect(bg).connect(this.eco); v.start();
+    // Chuva nas janelas e no telhado
+    const ch = this.fonte(true), c1 = this.filtro('highpass', 1400, 0.4), c2 = this.filtro('lowpass', 5200, 0.4); this.chuva = this.ganho(0.02); ch.connect(c1).connect(c2).connect(this.chuva).connect(this.geral); ch.start(0, 0.7);
     // Cordas agudas e respiração: só aparecem quando há perigo
     this.cordas = this.ganho(0); const cf = this.filtro('bandpass', 1500, 0.8), tr = this.ganho(0.6); this.onda(11.3, 0.4, tr.gain); for (let i = 0; i < 9; i++) this.osc('sawtooth', 980 * 2 ** (i / 24) * (1 + Math.random() * 0.004), cf); cf.connect(tr).connect(this.cordas); this.cordas.connect(this.geral); this.cordas.connect(this.eco);
     this.folego = this.ganho(0); const r = this.fonte(true), rf = this.filtro('bandpass', 900, 1.6), rg = this.ganho(0.5); this.onda(0.42, 0.5, rg.gain); this.onda(0.42, 420, rf.frequency); r.connect(rf).connect(rg).connect(this.folego).connect(this.geral); r.start();
@@ -50,7 +52,7 @@ export class Som {
   perigo(k, calma) {
     if (!this.pronto) return; const t = this.c.currentTime; this.fundo.gain.setTargetAtTime(calma ? 0.025 : 0.05 + k * 0.07, t, 0.8); this.cordas.gain.setTargetAtTime(k * k * 0.085, t, 0.35); this.folego.gain.setTargetAtTime(Math.max(0, k - 0.35) * 0.3, t, 0.5);
     if (calma || t < this.proximo) return; this.proximo = t + ao(5, 13) * (1 - k * 0.4);
-    const l = ['arco', 'arco', 'pancada', 'gemido', 'vozes', 'emCima', 'range', 'coro']; let e; do e = l[Math.floor(Math.random() * l.length)]; while (e === this.anterior); this.anterior = e; this[e]();
+    const l = ['arco', 'arco', 'pancada', 'gemido', 'vozes', 'emCima', 'range', 'coro', 'cantiga', 'unhas', 'pingos']; let e; do e = l[Math.floor(Math.random() * l.length)]; while (e === this.anterior); this.anterior = e; this[e]();
   }
   // Uma voz com altura a deslizar, posta num lado qualquer
   desliza({ tipo = 'sawtooth', de, ate, vol, dur, f, q = 4, lado = ao(-0.9, 0.9), treme = 0, atraso = 0 }) {
@@ -65,6 +67,30 @@ export class Som {
   emCima() { for (let i = 0; i < 5; i++) setTimeout(() => { this.nota(66, 0.2, 0.2); this.sopro('lowpass', 190, 3, 0.5, 0.16, 0.7, undefined, -0.8 + i * 0.4); }, i * 560); }
   range() { const b = ao(150, 260); for (let i = 0; i < 4; i++) this.desliza({ de: b * (1 + i * 0.07), ate: b * (1.35 + i * 0.1), vol: 0.2, dur: 0.55, f: 1100, q: 9, lado: -0.5, atraso: i * 0.4, treme: 22 }); }
   coro() { for (const k of [1, 1.0595, 1.189, 1.498]) for (const f of [620, 1040]) this.desliza({ de: 220 * k, ate: 220 * k * 0.985, vol: 0.055, dur: 6, f, q: 6, treme: 3 }); }
+  // Uma criança a cantarolar a cantiga da caixa, desafinada e longe
+  cantiga() { const lado = ao(-0.8, 0.8); ['mi', 'sol', 'fá', 'ré', 'dó'].forEach((n, i) => { const f = NOTAS[n] * 1.5 * (1 - i * 0.012); for (const [b, v] of [[820, 0.16], [1500, 0.08]]) this.desliza({ tipo: 'triangle', de: f * 0.96, ate: f, vol: v, dur: 0.95, f: b, q: 3, lado, treme: 5, atraso: i * 0.8 }); }); }
+  unhas() { const lado = Math.random() < 0.5 ? -0.8 : 0.8; for (let i = 0; i < 4; i++) this.desliza({ de: ao(1700, 2300), ate: ao(2600, 3300), vol: 0.09, dur: 0.6, f: 3100, q: 12, lado, treme: 130, atraso: i * 0.13 }); }
+  pingos() { for (let i = 0; i < 5; i++) this.nota(ao(900, 1500), 0.05, 0.12, 'sine', i * ao(0.7, 1)); }
+  trovao() { for (let i = 0; i < 4; i++) setTimeout(() => this.sopro('lowpass', ao(90, 210), 0.8, ao(0.9, 1.6), ao(1.2, 2.8), 0.9, 48, ao(-0.5, 0.5)), i * ao(120, 420)); this.sopro('bandpass', 900, 0.5, 0.45, 0.35, 0.9, 200); }
+  // Um som de um só uso, vindo de um ponto da casa
+  em(x, z, atraso, { f, q = 1.4, vol, dur, tipo = 'lowpass' }) {
+    if (!this.pronto) return; const c = this.c, t = c.currentTime + atraso, s = this.fonte(), b = this.filtro(tipo, f, q), g = this.ganho(0), p = c.createPanner(); p.panningModel = 'HRTF'; p.refDistance = 2.4; p.rolloffFactor = 0.9; p.positionX.value = x; p.positionY.value = 0.1; p.positionZ.value = z;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b).connect(g).connect(p); p.connect(this.geral); const e = this.ganho(0.55); p.connect(e).connect(this.eco); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+  }
+  // Pés de loiça no escuro, de um sítio para outro. A correr, cada vez mais perto (ou a afastarem-se)
+  passos(de, para, n, dura) {
+    for (let i = 0; i < n; i++) { const k = i / Math.max(1, n - 1), x = de.x + (para.x - de.x) * k + (i % 2 ? 0.18 : -0.18), z = de.z + (para.z - de.z) * k, t = dura * (k * 0.94) + ao(0, 0.02); this.em(x, z, t, { f: 210, q: 2.2, vol: 2.6, dur: 0.17 }); this.em(x, z, t + 0.012, { f: 1900, q: 3, vol: 1.5, dur: 0.05, tipo: 'bandpass' }); if (i % 3 === 1) this.em(x, z, t + 0.05, { f: 3300, q: 7, vol: 0.8, dur: 0.1, tipo: 'bandpass' }); }
+  }
+  bafo(x, z, atraso = 0) { this.em(x, z, atraso, { f: 1150, q: 1.6, vol: 1.7, dur: 0.75, tipo: 'bandpass' }); this.em(x, z, atraso + 0.1, { f: 480, q: 4, vol: 1.6, dur: 0.6, tipo: 'bandpass' }); }
+  estala(v = 1) { for (let i = 0; i < 5; i++) { const t = i * ao(0.018, 0.05); this.nota(ao(700, 2600), 0.09 * v, 0.03, 'square', t, 0.001); } this.sopro('bandpass', 1500, 2, 0.7 * v, 0.06, 0.5); }
+  // Tudo se cala um instante antes do grito
+  silencio(s) { if (!this.pronto) return; const g = this.geral.gain, t = this.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(this.volume * 0.12, t, 0.03); g.setTargetAtTime(this.volume, t + s, 0.008); }
+  grito() {
+    if (!this.pronto) return; const c = this.c, t = c.currentTime, d = c.createWaveShaper(), curva = new Float32Array(512); for (let i = 0; i < 512; i++) curva[i] = Math.tanh(((i / 256) - 1) * 5); d.curve = curva; const g = this.ganho(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.75, t + 0.02); g.gain.setValueAtTime(0.75, t + 0.75); g.gain.exponentialRampToValueAtTime(0.001, t + 1.55); d.connect(g); g.connect(this.geral); g.connect(this.eco);
+    for (const [f, v] of [[520, 0.35], [787, 0.3], [1130, 0.24], [1490, 0.2]]) { const o = c.createOscillator(), og = this.ganho(v), m = c.createOscillator(), mg = this.ganho(f * 0.13); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.7, t); o.frequency.exponentialRampToValueAtTime(f * 1.75, t + 0.16); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 1.5); m.type = 'square'; m.frequency.value = ao(38, 71); m.connect(mg).connect(o.frequency); o.connect(og).connect(d); for (const q of [o, m]) { q.start(t); q.stop(t + 1.6); } }
+    this.sopro('bandpass', 2600, 0.6, 1.6, 1.3, 0.8, 700); this.nota(33, 1, 2.2, 'sine', 0, 0.004); this.nota(41, 0.8, 1.6, 'triangle', 0, 0.004);
+  }
+  arrastada() { for (let i = 0; i < 3; i++) setTimeout(() => this.sopro('bandpass', 420, 1.2, 0.9, 0.4, 0.7, 210), i * 260); this.nota(39, 0.7, 1.1, 'sine', 0.02); }
   sopro(tipo, f, q, vol, dur, eco = 0.3, f2, lado = 0) {
     if (!this.pronto) return; const t = this.c.currentTime, s = this.fonte(), b = this.filtro(tipo, f, q), g = this.ganho(0), p = this.c.createStereoPanner(); p.pan.value = lado;
     if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur);
