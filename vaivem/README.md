@@ -4,24 +4,25 @@
 
 # Vaivém
 
-**O Porto em 3D visto de cima, com os autocarros da STCP em direto, e o metro e os comboios pelo horário.**
+**O Porto em 3D visto de cima, com os autocarros da STCP em direto, e os da UNIR, o metro e os comboios pelo horário.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-101_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-107_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
 ![O Porto visto de cima, com telhados de telha, o Douro e a Ponte Luiz I](docs/capa.jpg)
 
-> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. O metro e os comboios andam pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
+> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. A UNIR, o metro e os comboios andam pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
 
 ## Funcionalidades
 
 **Autocarros**
 - Vê-los no mapa em 3D, com o número da linha. Tocar num mostra o destino e as próximas paragens, e dá para ir atrás dele.
+- Os da STCP têm a cor da linha e andam em direto. Os da UNIR são roxos, com número de quatro algarismos, e andam pelo horário. Cada rede tem o seu botão.
 - Andam pela via certa, travam e param nas paragens. A ficha separa o que as leituras confirmam ("parou", "sem parar") do que é estimado.
 - Ver as ruas com trânsito, a amarelo ou vermelho.
 - Abrir uma linha: percurso, paragens e próximas partidas.
@@ -110,6 +111,7 @@
 - Os avisos só tocam com o Vaivém aberto num separador.
 - O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
 - O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
+- A UNIR não tem posições em dados abertos: os autocarros andam pelo horário do Q.Horas, sem atrasos nem viagens que falhem. O horário foi recolhido uma vez, por isso é preciso voltar a correr o script quando mudar. As paragens da UNIR ainda não aparecem no mapa.
 - A CP também não tem posições em dados abertos. Os comboios andam pelo horário, sem atrasos, e o lado da via é o esquerdo.
 - O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os candeeiros, os carros parados e as luzes de Natal são ilustrativos.
 - Não há contagens públicas em direto de carros nem de pessoas: os contadores da Câmara nos dados abertos pararam. As filas vêm do atraso dos autocarros; o resto é uma estimativa pela hora, pelo dia e pela chuva. Os barcos também são estimados.
@@ -136,6 +138,10 @@
 | Seguir um autocarro | Ir de A a B |
 | --- | --- |
 | ![Autocarro da STCP em 3D com as próximas paragens](docs/autocarro.jpg) | ![Percurso do Dragão à Casa da Música, com o fio da viagem](docs/percurso.jpg) |
+
+| Autocarros da UNIR em Gaia, numa terça às 8h30 |
+| --- |
+| ![Gaia vista de cima, com os autocarros da UNIR a roxo e o metro D](docs/unir.jpg) |
 
 | Praça do Marquês | Igreja do Marquês |
 | --- | --- |
@@ -210,7 +216,7 @@
 
 ## Lighthouse
 
-Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 25 dez 2026 com o servidor local (a estátua é de dia 24). Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
+Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 25 dez 2026 com o servidor local (a estátua é de dia 24 e o início de dia 26). Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -232,7 +238,7 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. Quem mexer nos monumentos, em `scripts/monumentos/`, tem de correr `node scripts/monumentos.mjs` para os voltar a construir. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O da UNIR recolhe-se com `node scripts/unir.mjs pasta`, devagar, e demora uns dez minutos. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. Quem mexer nos monumentos, em `scripts/monumentos/`, tem de correr `node scripts/monumentos.mjs` para os voltar a construir. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
 
 ## API
 
@@ -245,6 +251,7 @@ npm test
 | GET | `/api/paragens/:id/proximos` | Os próximos autocarros numa paragem |
 | GET | `/api/metro` | Estações, linhas, traçados e partidas do metro |
 | GET | `/api/estacoes/:id/proximos` | Os próximos metros numa estação |
+| GET | `/api/unir` | Linhas, traçados e partidas da UNIR para hoje |
 | GET | `/api/comboios` | Estações, linhas, traçados e partidas dos comboios |
 | GET | `/api/gares/:id/proximos` | Os próximos comboios numa estação |
 | GET | `/api/eletrico` | O percurso do elétrico 1 e as horas aproximadas |
@@ -262,4 +269,4 @@ npm test
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id`, `/api/lugar/:id` e `/api/porta/:id` | A ficha e o desenho no mapa |
 
-Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
+Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário da UNIR: [Q.Horas](https://qhoras.unirmobilidade.pt/), da Área Metropolitana do Porto. Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
