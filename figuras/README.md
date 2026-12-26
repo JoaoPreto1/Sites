@@ -1,0 +1,95 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="" width="72">
+
+# A Sala das Figuras
+
+**Um jogo de terror em 3D, na primeira pessoa, num palácio de azulejos. Elas só se mexem quando não estás a olhar.**
+
+![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-0.188-1b3f91?style=flat-square&logo=threedotjs&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-7_a_passar-1f8a4c?style=flat-square)
+![Capítulos](https://img.shields.io/badge/capítulos-1_de_6-c99a2e?style=flat-square)
+
+</div>
+
+![Ecrã inicial: a galeria à noite, com a dama do leque ao fundo](docs/capa.jpg)
+
+> O palácio, as pessoas e a história são inventados. Neste momento joga-se o primeiro de seis capítulos.
+
+## A história
+
+Inês restaura azulejos. Em 1987 é contratada para recuperar sozinha a galeria do Palácio Avelar, em sete noites. O contrato pede-lhe que conte as figuras todas as manhãs. Têm de ser sempre doze.
+
+O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta tudo**, por isso lê só se não fores jogar.
+
+## O que já se joga
+
+- **Capítulo 1, a galeria:** atelier, galeria, biblioteca, corredor e sala de música, ligados numa volta completa.
+- **A Dama do leque:** contorna paredes e móveis para te apanhar, mas só anda quando não a vês. Se chegar perto, tens um instante para te virares.
+- **O restauro:** apanhas os azulejos, rodas e encaixas. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
+- **A vela:** gasta-se, e mais depressa se correres. Às escuras vês pouco, e ela sabe.
+- **Investigar:** o nome da Dama está nos papéis da casa. Há quatro memórias escondidas que vão contar para o final.
+- **O resto:** gravação automática, três dificuldades, caderno com o que já leste, legendas dos sons e comandos para telemóvel.
+
+## Comandos
+
+| | Computador | Telemóvel |
+| --- | --- | --- |
+| Andar | `W` `A` `S` `D` | Manípulo à esquerda |
+| Olhar | Rato, depois de clicar uma vez, ou setas | Arrastar o dedo |
+| Correr | `Shift` | Botão Correr |
+| Pegar, ler, abrir | `E` ou clicar | Botão Agir |
+| Rodar a peça no restauro | `R` | Botão Rodar |
+| Olhar para trás no restauro | `Espaço`, sem largar | Botão, sem largar |
+| Pausa e caderno | `Esc` ou `P` | Botão Pausa |
+
+## O design
+
+- Só há duas luzes: a vela, quente, e a Lua, fria. O azul dos painéis só aparece onde bate o luar.
+- Os painéis são pintados por código, um a um, com paisagem, figura, cercadura e azulejos partidos.
+- No restauro, a sombra dela cresce por cima do painel à medida que se aproxima, para também se jogar sem som.
+- Não há ficheiros de áudio. O vento, os passos e a loiça a raspar são gerados no momento e ouvem-se do sítio certo.
+
+## Capturas
+
+| | |
+| --- | --- |
+| ![O atelier, o único sítio seguro](docs/atelier.jpg) | ![A biblioteca](docs/biblioteca.jpg) |
+| ![A sala de música](docs/musica.jpg) | ![O restauro de um painel](docs/restauro.jpg) |
+
+![No telemóvel](docs/telemovel.jpg)
+
+## Tecnologias
+
+| Parte | O que usa |
+| --- | --- |
+| Jogo | three.js, JavaScript em módulos, Web Audio |
+| Servidor | Node.js, Express 5, helmet com CSP sem scripts inline, compression, express-rate-limit |
+| Gravação | `localStorage`, só no browser de quem joga. Não há contas |
+| Testes | `node --test`: páginas, mapa, alcance de todos os objetos e história |
+
+## Lighthouse
+
+Página inicial, medida em modo de produção. O jogo só é descarregado quando se carrega em Começar.
+
+| | Desempenho | Acessibilidade | Boas práticas | SEO |
+| --- | :-: | :-: | :-: | :-: |
+| Telemóvel | 100 | 100 | 100 | 100 |
+| Computador | 100 | 100 | 100 | 100 |
+
+## Como pôr a correr
+
+```bash
+cd figuras
+npm install
+npm start
+```
+
+Abre em <http://localhost:3028>. Depois de mexer em `mundo/`, `npm run jogo` volta a criar o ficheiro do jogo, e `npm test` corre os testes.
+
+| Endereço | O que devolve |
+| --- | --- |
+| `GET /` | Ecrã inicial e jogo |
+| `GET /robots.txt`, `GET /sitemap.xml` | Ficheiros para os motores de busca |
