@@ -17,6 +17,7 @@ export class Som {
   }
   definirVolume(v) { this.volume = v; if (this.pronto) this.geral.gain.setTargetAtTime(v, this.c.currentTime, 0.05); }
   pausar(p) { if (this.pronto) p ? this.c.suspend() : this.c.resume(); }
+  fechar() { if (this.pronto) { this.pronto = false; this.c.close(); } }
   fonte(loop = false) { const s = this.c.createBufferSource(); s.buffer = this.ruido; s.loop = loop; return s; }
   filtro(tipo, f, q = 1) { const b = this.c.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; return b; }
   ganho(v = 0) { const g = this.c.createGain(); g.gain.value = v; return g; }

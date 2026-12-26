@@ -1,5 +1,5 @@
-// Planta do capítulo 1, em metros. O norte é -z.
-export const SALAS = {
+// Plantas em metros. O norte é -z. Cada nível tem a sua e só uma está em uso de cada vez.
+const CASA_SALAS = {
   atelier: { x0: -4, x1: 4, z0: 0.3, z1: 7, alto: 3.5 },
   galeria: { x0: -2.6, x1: 2.6, z0: -32, z1: 0, alto: 5.2 },
   biblioteca: { x0: 3, x1: 10.6, z0: -9.8, z1: -2, alto: 4.2 },
@@ -13,7 +13,7 @@ export const SALAS = {
   arquivo: { x0: 19.4, x1: 29, z0: -32, z1: -22.4, alto: 3.6 },
 };
 // eixo: direção em que se atravessa
-export const PORTAS = [
+const CASA_PORTAS = [
   { x0: -0.8, x1: 0.8, z0: 0, z1: 0.3, eixo: 'z', alto: 2.4 },
   { x0: 2.6, x1: 3, z0: -6.7, z1: -5.3, eixo: 'x', alto: 2.5 },
   { x0: 2.6, x1: 3, z0: -22.7, z1: -21.3, eixo: 'x', alto: 2.5 },
@@ -33,13 +33,17 @@ export const obstaculos = [];
 export const obstaculo = (x0, x1, z0, z1, alto = true) => obstaculos.push({ x0, x1, z0, z1, alto });
 
 // Portas que começam trancadas e a chave que as abre
-export const TRANCADAS = [
+const CASA_TRANCADAS = [
   { id: 'quarto', chave: 'bronze', x: 14.7, z: -12.2, x0: 14, x1: 15.4, z0: -12.35, z1: -12.05, eixo: 'z' },
   { id: 'espelhosN', chave: 'prata', x: 14.7, z: -22.2, x0: 14, x1: 15.4, z0: -22.35, z1: -22.05, eixo: 'z' },
   { id: 'espelhosO', chave: 'prata', x: 10.8, z: -24, x0: 10.65, x1: 10.95, z0: -24.7, z1: -23.3, eixo: 'x' },
   { id: 'espelhosE', chave: 'prata', x: 19.2, z: -27.2, x0: 19.05, x1: 19.35, z0: -27.9, z1: -26.5, eixo: 'x' },
   { id: 'arquivo', chave: 'ferro', x: 24.2, z: -22.2, x0: 23.5, x1: 24.9, z0: -22.35, z1: -22.05, eixo: 'z' },
 ];
+export const CASA = { salas: CASA_SALAS, portas: CASA_PORTAS, trancadas: CASA_TRANCADAS, limites: [-4.2, -32.4, 97, 113] };
+export let SALAS = CASA.salas, PORTAS = CASA.portas, TRANCADAS = CASA.trancadas;
+let [X0, Z0, NX, NZ] = CASA.limites;
+export const definirMapa = (m) => { SALAS = m.salas; PORTAS = m.portas; TRANCADAS = m.trancadas ?? []; [X0, Z0, NX, NZ] = m.limites; obstaculos.length = 0; };
 export const trancar = (t) => { t.bloco = { x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, alto: true }; obstaculos.push(t.bloco); };
 export const destrancar = (t) => { const i = obstaculos.indexOf(t.bloco); if (i >= 0) obstaculos.splice(i, 1); };
 
@@ -69,9 +73,9 @@ export const vista = (ax, az, bx, bz) => {
 };
 
 // Campo de distâncias até um alvo. Quem persegue só tem de descer.
-const C = 0.35, X0 = -4.2, Z0 = -32.4, NX = 97, NZ = 113;
+const C = 0.35;
 export class Caminhos {
-  static NX = NX;
+  static get NX() { return NX; }
   constructor(raio, podeEntrar = () => true) {
     this.ok = new Uint8Array(NX * NZ); this.d = new Uint16Array(NX * NZ); this.fila = new Int32Array(NX * NZ); this.raio = raio; this.pode = podeEntrar; this.refazer();
   }

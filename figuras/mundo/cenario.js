@@ -1,8 +1,7 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { R, V, semear } from './util.js';
 import { SALAS, PORTAS, TRANCADAS, obstaculo, trancar } from './mapa.js';
+import { Obra, parede } from './obra.js';
 import { cabeca } from './corpo.js';
 import { Painel } from './azulejos.js';
 
@@ -30,43 +29,6 @@ export const feixe = (de, ate, r0, r1, cor, forca) => {
     fragmentShader: 'varying vec3 n,v;varying float h;uniform vec3 c;uniform float o;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),1.8);float a=e*pow(clamp(1.-h,0.,1.),1.1)*o*smoothstep(.3,1.6,length(v));gl_FragColor=vec4(c*a,a);}',
   });
   const o = new THREE.Mesh(g, m); o.position.copy(de); o.quaternion.setFromUnitVectors(V(0, 1, 0), ate.clone().sub(de).normalize()); return o;
-};
-
-class Obra {
-  constructor() { this.lotes = new Map(); }
-  por(zona, mat, geo) {
-    const k = zona + mat.uuid; if (!this.lotes.has(k)) this.lotes.set(k, { zona, mat, geos: [] });
-    this.lotes.get(k).geos.push(geo.index ? geo.toNonIndexed() : geo);
-  }
-  caixa(zona, mat, w, h, d, x, y, z, o = {}) {
-    const g = o.redondo ? new RoundedBoxGeometry(w, h, d, 2, o.redondo) : new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, m = mat.userData.metros;
-    if (!o.redondo) { const e = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < uv.count; i++) { const f = e[(i / 4) | 0]; uv.setXY(i, (uv.getX(i) * f[0]) / m + x * 0.13, (uv.getY(i) * f[1]) / m); } }
-    if (o.rx) g.rotateX(o.rx); if (o.rz) g.rotateZ(o.rz); if (o.ry) g.rotateY(o.ry);
-    g.translate(x, y, z); this.por(zona, mat, g);
-  }
-  forma(zona, mat, g, x, y, z, ry = 0) { if (ry) g.rotateY(ry); g.translate(x, y, z); this.por(zona, mat, g); }
-  fechar(cena) {
-    const grupos = {};
-    for (const { zona, mat, geos } of this.lotes.values()) {
-      const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = zona !== 'chao'; m.receiveShadow = true;
-      (grupos[zona] ??= new THREE.Group()).add(m);
-    }
-    for (const g of Object.values(grupos)) cena.add(g);
-    return grupos;
-  }
-}
-
-const parede = (o, zona, mat, eixo, fixo, a0, a1, alto, fora, vaos = []) => {
-  const E = 0.14, cortes = [a0, a1, ...vaos.flatMap((v) => [v.a0, v.a1])].sort((a, b) => a - b);
-  const bloco = (p, q, y0, y1) => {
-    if (q - p < 0.001 || y1 - y0 < 0.001) return;
-    const c = (p + q) / 2, w = q - p, h = y1 - y0, f = fixo + fora * E / 2;
-    if (eixo === 'x') o.caixa(zona, mat, w, h, E, c, y0 + h / 2, f); else o.caixa(zona, mat, E, h, w, f, y0 + h / 2, c);
-  };
-  for (let i = 0; i < cortes.length - 1; i++) {
-    const p = cortes[i], q = cortes[i + 1], v = vaos.find((k) => k.a0 <= p + 0.001 && k.a1 >= q - 0.001);
-    if (!v) bloco(p, q, 0, alto); else { bloco(p, q, 0, v.y0); bloco(p, q, v.y1, alto); }
-  }
 };
 
 const esperar = () => new Promise((r) => setTimeout(r));
