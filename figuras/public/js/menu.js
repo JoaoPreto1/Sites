@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const OPCOES = 'figuras.opcoes', GRAVACAO = 'figuras.cap1.v2';
+const OPCOES = 'figuras.opcoes', GRAVACAO = 'figuras.cap1.v3';
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const opcoes = { dificuldade: 'normal', volume: 0.8, brilho: 1, sensibilidade: 1, qualidade: 'auto', legendas: true, ...ler(OPCOES) };
 let jogo = null;

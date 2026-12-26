@@ -54,6 +54,17 @@ export const DOCUMENTOS = {
     'Treze lugares na parede. Doze encomendas.',
     'Perguntei ao mestre para quem era o último. Respondeu que essa pessoa ainda não tinha nascido.',
   ] },
+  jardineiro: { titulo: 'Caderno do jardineiro', pos: [20.9, 0.87, -2.55], texto: [
+    'O menino atirou a chave do arquivo ao tanque. Para o esvaziar é preciso acertar as três torneiras.',
+    'Ao todo são cinco voltas. A do meio não se abre nunca.',
+    'A do nascente leva mais uma volta do que a do poente.',
+    'À noite não venho cá. Há uma rosa que muda de vaso.',
+  ] },
+  registo: { titulo: 'Livro de registos do arquivo', pos: [27.95, 0.82, -23.9], memoria: true, texto: [
+    'Restauradores contratados pela casa: 1887, 1921, 1954, 1987.',
+    'À frente de cada ano há um nome. À frente de cada nome há um painel.',
+    'O último nome está escrito a tinta fresca. É o teu.',
+  ] },
   irma: { titulo: 'Carta por acabar', pos: [18.4, 0.01, -31.2], texto: [
     'Minha irmã Leonor,',
     'Guarda o leque que te dei e abre-o no retrato, para eu saber que és tu.',
@@ -62,37 +73,22 @@ export const DOCUMENTOS = {
   ] },
 };
 
-// Azulejos caídos de cada painel. Apanham-se por qualquer ordem.
+// Azulejos de cada painel. Os do painel 3 estão no chão. Os outros estão escondidos (ver esconderijos.js).
 export const PECAS = {
   3: [
     { id: 'a0', celula: 5, giro: 1, pos: [-1.95, 0.02, -5.2] },
     { id: 'a1', celula: 10, giro: 2, pos: [-1.7, 0.02, -6.9] },
     { id: 'a2', celula: 12, giro: 3, pos: [-2.1, 0.02, -6.2] },
   ],
-  2: [
-    { id: 'c0p', celula: 1, giro: 2, pos: [6.0, 0.82, -5.85] },
-    { id: 'c1p', celula: 6, giro: 1, pos: [9.3, 0.02, -7.7] },
-    { id: 'c2p', celula: 11, giro: 3, pos: [7.3, 0.565, -15.4] },
-    { id: 'c3p', celula: 14, giro: 1, pos: [14.75, 0.8, -4.7] },
-  ],
-  5: [
-    { id: 'm0', celula: 5, giro: 3, pos: [12.9, 0.97, -11.65] },
-    { id: 'm1', celula: 7, giro: 1, pos: [9.05, 0.02, -26.2] },
-    { id: 'm2', celula: 10, giro: 2, pos: [12.2, 0.62, -20.4] },
-    { id: 'm3', celula: 13, giro: 1, pos: [18.3, 0.02, -18.7] },
-  ],
-  7: [
-    { id: 'l0', celula: 1, giro: 2, pos: [7.45, 0.94, -24.95] },
-    { id: 'l1', celula: 6, giro: 1, pos: [17.8, 0.62, -20.4] },
-    { id: 'l2', celula: 9, giro: 3, pos: [13.9, 0.02, -26.2] },
-    { id: 'l3', celula: 11, giro: 1, pos: [11.6, 0.02, -31.3] },
-    { id: 'l4', celula: 14, giro: 2, pos: [16.1, 0.02, -28.8] },
-  ],
+  2: [['c0p', 1, 2], ['c1p', 6, 1], ['c2p', 11, 3], ['c3p', 14, 1], ['c4p', 9, 2]].map(([id, celula, giro]) => ({ id, celula, giro })),
+  5: [['m0', 5, 3], ['m1', 7, 1], ['m2', 10, 2], ['m3', 13, 1], ['m4', 2, 1]].map(([id, celula, giro]) => ({ id, celula, giro })),
+  7: [['l0', 1, 2], ['l1', 6, 1], ['l2', 9, 3], ['l3', 11, 1], ['l4', 14, 2], ['l5', 18, 3]].map(([id, celula, giro]) => ({ id, celula, giro })),
 };
 
 export const COTOS = {
   c0: [4.95, 0.81, -5.8], c1: [7.3, 0.01, -13.6], c2: [4.2, 0.5, -19.2], c3: [-2.1, 0.01, -26], c4: [2.1, 0.01, -18.4],
   c5: [11.9, 0.965, -11.6], c6: [15.95, 0.56, -16.4], c7: [18.4, 0.01, -23.2], c8: [11.6, 0.01, -28.4],
+  c9: [22.2, 0.87, -2.5], c10: [25.6, 0.01, -9.8], c11: [22.4, 0.01, -21.2], c12: [28.1, 0.82, -24.8], c13: [23.1, 0.01, -31.4],
 };
 export const NOMES = ['D. Mariana', 'D. Violante', 'D. Leonor', 'D. Constança', 'D. Inácia'];
 export const NOME_CERTO = { 2: 'D. Constança', 5: 'D. Mariana', 7: 'D. Leonor' };
@@ -104,6 +100,8 @@ export const SOSSEGO = {
 };
 
 export const HORA_CERTA = { h: 2, m: 50 };
+// Voltas de cada torneira: poente, meio, nascente
+export const VOLTAS = [2, 0, 3];
 export const MELODIA = ['mi', 'sol', 'fá', 'ré', 'dó'];
 
 export const FIM = [

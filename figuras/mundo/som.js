@@ -120,6 +120,7 @@ export class Som {
   chave() { [3100, 4200, 3700].forEach((f, i) => this.nota(f, 0.06, 0.25, 'sine', i * 0.07)); this.nota(58, 0.35, 2, 'triangle', 0.1); }
   porta() { this.range(); this.sopro('lowpass', 220, 4, 0.9, 1.8, 0.8, 90); this.nota(52, 0.4, 1.6, 'triangle', 1.5, 0.01); }
   trancada() { this.sopro('lowpass', 400, 2, 0.6, 0.09, 0.6); setTimeout(() => this.sopro('lowpass', 350, 2, 0.55, 0.09, 0.6), 130); }
+  revirar() { for (const a of [0, 0.22, 0.5, 0.78]) setTimeout(() => this.sopro('bandpass', 500 + Math.random() * 900, 1.4, 0.5, 0.16, 0.5), a * 1000); this.nota(70, 0.2, 0.5, 'triangle'); }
   tique() { this.sopro('bandpass', 2600, 6, 0.6, 0.03, 0.5); this.nota(190, 0.12, 0.08); }
   cravo(n, vol = 0.12) { const f = NOTAS[n]; for (const [k, v] of [[1, 1], [2, 0.6], [3, 0.4], [1.004, 0.7]]) this.nota(f * k, vol * v, 1.5, 'sawtooth', 0, 0.002); this.sopro('highpass', 4000, 1, 0.1, 0.02); }
   caixinha(notas, passo = 0.7) { notas.forEach((n, i) => { const f = NOTAS[n] * 4 * (1 - i * 0.006); this.nota(f, 0.13, 2.4, 'sine', i * passo); this.nota(f * 2.76, 0.035, 0.8, 'sine', i * passo); this.nota(f * 1.018, 0.05, 2, 'sine', i * passo + 0.03); }); }

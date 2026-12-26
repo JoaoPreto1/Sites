@@ -42,7 +42,7 @@ export const criarInimigos = (cena, M, reflete) => {
   };
   const osso = M.loica.clone(); osso.vertexColors = true; osso.color.set('#b9ab93');
   const tipos = [[{ boca: 0.3, inclina: 0.25 }, { boca: 0.8, inclina: -0.3, curva: 0.35 }, { alcance: 1, boca: 1.5, inclina: 0.2, curva: 0.4 }], [{ boca: 0.6, inclina: -0.45, curva: 0.3 }, { alcance: 0.7, boca: 1, inclina: 0.35, curva: 0.3 }, { alcance: 1.1, boca: 1.8, inclina: -0.25, curva: 0.45 }]].map((l) => l.map((o) => coberto(pano, osso, o)));
-  const cobertos = [['galeria', 0.3, -21], ['biblioteca', 9.6, -5.9], ['musica', 9.6, -20.4], ['musica', 4.2, -23.6], ['jantar', 12, -9.6], ['espelhos', 14.2, -31], ['espelhos', 18.2, -26]]
+  const cobertos = [['galeria', 0.3, -21], ['biblioteca', 9.6, -5.9], ['musica', 9.6, -20.4], ['musica', 4.2, -23.6], ['jantar', 12, -9.6], ['espelhos', 14.2, -31], ['espelhos', 18.2, -26], ['rouparia', 22.1, -20.7], ['rouparia', 26.2, -15.9], ['estufa', 26.4, -9.6], ['arquivo', 23.1, -25.2]]
     .map(([zona, x, z], i) => new Inimigo(cena, { tipo: 'coberto', zona, cara: 1.68, veloz: 0.75, casa: [x, z], reflete, poses: tipos[i % 2].map((p) => p.clone()) }));
   return { damas, cobertos, garras: garras(L) };
 };

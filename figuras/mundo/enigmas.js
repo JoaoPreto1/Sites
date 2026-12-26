@@ -1,4 +1,4 @@
-import { HORA_CERTA, MELODIA } from './historia.js';
+import { HORA_CERTA, MELODIA, VOLTAS } from './historia.js';
 import { tela } from './util.js';
 
 const el = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; };
@@ -43,6 +43,15 @@ export class Enigma {
       this.nota.textContent = feito.join(', '); if (feito.length === MELODIA.length) { t.querySelectorAll('button').forEach((b) => { b.disabled = true; }); setTimeout(() => { if (this.aberto) { this.fechar(); aoCerto(); } }, 700); }
     }));
     this.montar('O cravo', 'Falta-lhe a cantiga. São cinco notas.', t, []); t.querySelector('button').focus();
+  }
+  torneiras(aoCerto) {
+    const v = [1, 1, 1], t = el('div', 'torneiras');
+    const nomes = ['Poente', 'Meio', 'Nascente'], pintar = (b, i) => { b.firstChild.style.transform = `rotate(${v[i] * 90}deg)`; b.lastChild.textContent = `${nomes[i]}: ${v[i]}`; b.setAttribute('aria-label', `Torneira ${['do poente', 'do meio', 'do nascente'][i]}, ${v[i]} voltas`); };
+    nomes.forEach((n, i) => {
+      const b = botao('', 'torneira', () => { v[i] = (v[i] + 1) % 5; pintar(b, i); this.som.tique(); this.nota.textContent = v[i] ? 'A água mexe-se lá em baixo.' : 'Fechada.'; });
+      b.append(tela(200, 200, (g) => { g.translate(100, 100); g.strokeStyle = '#6b7078'; g.lineWidth = 20; g.beginPath(); g.arc(0, 0, 78, 0, 7); g.stroke(); g.strokeStyle = '#868c95'; g.lineWidth = 14; for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -74); g.stroke(); } g.fillStyle = '#b5482c'; g.beginPath(); g.arc(0, -78, 13, 0, 7); g.fill(); g.fillStyle = '#3a3e45'; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill(); }), el('span', '')); pintar(b, i); t.append(b);
+    });
+    this.montar('As três torneiras', 'Cada clique dá uma volta. Depois da quarta, fecha.', t, [botao('Abrir o ralo', 'largo', () => { if (v.every((n, i) => n === VOLTAS[i])) { this.fechar(); aoCerto(); } else { this.som.trancada(); this.nota.textContent = 'A água sobe em vez de descer. Não são estas as voltas.'; } })]); t.querySelector('button').focus();
   }
   fechar() { if (!this.aberto) return; this.aberto = false; this.espreitar = false; this.raiz.hidden = true; this.raiz.replaceChildren(); this.aoFechar(); }
 }

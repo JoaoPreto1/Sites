@@ -130,6 +130,11 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 .cravo { display: flex; gap: 3px; height: min(52dvh, 20rem); background: #120b06; padding: 1.2rem .8rem .8rem; box-shadow: 0 1.5rem 4rem #000; }
 .cravo .tecla-cravo { width: clamp(2.6rem, 6vw, 4.6rem); padding: 0 0 .9rem; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(#cfc4a6, #efe7d0); border-color: #6d5e48; color: #0b1020; font-size: 1.1rem; }
 .cravo .tecla-cravo:active { background: #c9a25c; }
+.torneiras { display: flex; gap: clamp(.6rem, 2vw, 1.6rem); }
+.torneiras .torneira { display: grid; justify-items: center; gap: .7rem; padding: 1rem; background: #14181f; border: 1px solid #454c58; color: var(--cal); }
+.torneiras canvas { width: clamp(4.6rem, 11vw, 9rem); height: auto; transition: transform .25s; }
+.pistas { margin: .5rem 0 0; padding-left: 1.1rem; font-size: 1.05rem; line-height: 1.35; }
+.pistas li { margin-bottom: .25rem; }
 .restauro-acoes { display: grid; gap: .6rem; justify-items: stretch; }
 .restauro-acoes .botao { touch-action: none; }
 .restauro-acoes:has(.largo) { grid-template-columns: 1fr 1fr; }
@@ -149,7 +154,7 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
 #pausa .painel { width: min(60rem, 100%); }
 #pausa { align-items: start; background: rgb(2 3 7 / .9); }
 #lembrete { position: absolute; left: max(1.5rem, env(safe-area-inset-left)); bottom: 1.3rem; margin: 0; font-size: 1rem; }
-.plano { display: grid; grid-template-columns: 1fr minmax(12rem, 19rem); gap: 2.5rem; margin-top: 1.6rem; }
+.plano { display: grid; grid-template-columns: 1fr minmax(15rem, 33rem); gap: 2.5rem; margin-top: 1.6rem; }
 .plano h3 { margin-top: 0; }
 #planta { width: 100%; height: auto; }
 #missoes { padding: 0 0 0 1.4rem; margin: .8rem 0 0; display: grid; gap: .7rem; color: #aab3c4; }
@@ -167,6 +172,9 @@ kbd { font: inherit; background: var(--cal); color: #0b1020; min-width: 1.7rem; 
   .restauro { padding: .75rem; }
   .relogio { height: auto; width: min(38dvh, 70vw); max-width: none; }
   .cravo { height: 34dvh; }
+  .torneiras { gap: .5rem; width: 100%; }
+  .torneiras .torneira { flex: 1 1 0; min-width: 0; padding: .7rem .2rem; font-size: 1rem; }
+  .torneiras canvas { width: 80%; }
   .cravo .tecla-cravo { width: 11vw; }
   .restauro-caixa { flex-direction: column; gap: .8rem; }
   .restauro-grelha { height: min(48dvh, 112vw); }
