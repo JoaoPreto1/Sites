@@ -36,7 +36,7 @@ A história segue por esta ordem, mas no menu **Níveis** pode abrir-se qualquer
 
 ### 1. O Palácio
 
-- **A Noiva e os lençóis:** quem te chegar às costas mata-te. Cada nome certo abre um pouco mais a cara da Noiva.
+- **A Noiva e as cópias:** há onze cópias, quase uma por sala, e a verdadeira persegue-te pela casa. Todas matam pelas costas. Cada nome certo abre um pouco mais a cara da Noiva.
 - **Azulejos escondidos:** há 30 sítios onde procurar, e 16 azulejos mudam de lugar em cada jogo novo. A única pista é uma charada.
 - **O restauro:** arrastas a peça para o buraco e rodas até encaixar, de costas para a sala. Podes parar e olhar por cima do ombro.
 - **Enigmas:** um relógio parado, um cravo e três torneiras dão as chaves das portas trancadas.

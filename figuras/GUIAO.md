@@ -26,6 +26,8 @@ A avó de Inês chamava-se Avelar. Escondeu-o toda a vida. O contrato não foi e
 | 2 | As caves | O Avesso | Baltasar, o ajudante do mestre. No painel 4 só ficou o retrato | É cego e ouve tudo | Rodar três manivelas e abrir o portão | Os doze foram cozidos no forno, e ele foi o que correu mal |
 | 3 | O cemitério | A Viúva | D. Violante Avelar, que pagou ao mestre | Segue a luz | Acender as lamparinas dos quatro filhos | O mestre quer a décima terceira pessoa, e pode ser uma neta. A avó de Inês fugiu por aqui em 1931 |
 
+As onze cópias da Noiva, no palácio, são as provas que o mestre cozeu antes de acertar com a verdadeira. Cada uma guarda a sua sala.
+
 ### Os filhos de D. Violante
 
 - **Duarte:** levado pelo mar.
