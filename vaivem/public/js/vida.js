@@ -1,10 +1,10 @@
 // O que dá vida ao rio e à marginal: rabelos, barcos de passeio e o elétrico da linha 1.
 // Os barcos são ilustrativos. O elétrico segue os carris verdadeiros, com horas aproximadas.
 import { acordar } from './acordar.js';
-import { solido, placas as fazerPlacas, em, tocado } from '/js/pecas.js';
-import { lugar } from '/js/metros.js';
-import { volta } from '/js/rio.js';
-import { barcos as quantosBarcos } from '/js/movimento.js';
+import { solido, placas as fazerPlacas, em, tocado } from './pecas.js';
+import { lugar } from './metros.js';
+import { volta } from './rio.js';
+import { barcos as quantosBarcos } from './movimento.js';
 
 // O meio do Douro, da Arrábida até depois do Freixo
 const RIO = [[-8.6400, 41.1475], [-8.6360, 41.1467], [-8.6320, 41.1451], [-8.6280, 41.1438], [-8.6240, 41.1429], [-8.6200, 41.1402], [-8.6160, 41.1391], [-8.6120, 41.13955], [-8.6080, 41.1404], [-8.6040, 41.1409], [-8.6000, 41.1411], [-8.5960, 41.1390], [-8.5920, 41.1388], [-8.5880, 41.1402], [-8.5840, 41.1417]];

@@ -1,12 +1,12 @@
-import { BASE } from '/js/base.js';
-import { favoritos } from '/js/favoritos.js';
-import { percursos } from '/js/percurso.js';
-import { folha as criarFolha, EM_PE } from '/js/folha.js';
-import { posicao as criarPosicao } from '/js/posicao.js';
-import { avisos as criarAvisos, descrever } from '/js/avisos.js';
+import { BASE } from './base.js';
+import { favoritos } from './favoritos.js';
+import { percursos } from './percurso.js';
+import { folha as criarFolha, EM_PE } from './folha.js';
+import { posicao as criarPosicao } from './posicao.js';
+import { avisos as criarAvisos, descrever } from './avisos.js';
 
 // Em inglês, o que os módulos escrevem é traduzido antes de se ver
-if (BASE) (await import('/js/ingles.js')).vigiar();
+if (BASE) (await import('./ingles.js')).vigiar();
 const $ = (s) => document.querySelector(s);
 const caixaMapa = $('#mapa'), q = $('#q'), lista = $('#resultados'), aviso = $('#aviso'), ficha = $('#ficha'), inicio = $('#inicio');
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,9 +19,12 @@ let bus, daUnir, metros, comboios, vivo, povo, luz, rede, redeDoMetro, redeDosCo
 let mapa, ml, estilos, monumentos, pino, atual = null, paleta, passeio = 0, pedido = 0;
 
 const dizer = (t = '') => { aviso.textContent = t; };
+let preso = false;
 async function buscar(url) {
-  const r = await fetch(url).catch(() => { avisarRede(true); throw Object.assign(new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'), { semServidor: true }); });
+  // Um servidor que não responde conta como estar sem ele
+  const r = await fetch(url, { signal: AbortSignal.timeout(preso ? 2500 : 7000) }).catch((e) => { preso = e.name === 'TimeoutError'; avisarRede(true); throw Object.assign(new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'), { semServidor: true }); });
   const j = await r.json();
+  preso = r.headers.has('X-Guardado');
   if (r.headers.get('X-Guardado')) { j.guardado = new Date(r.headers.get('X-Guardado')); avisarRede(true); } else if (url.startsWith('/api/autocarros')) avisarRede(false);
   if (!r.ok) throw new Error(j.erro);
   return j;
@@ -44,7 +47,7 @@ const pronto = (async () => {
   await arranque;
   const folha = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vendor/maplibre-gl.css' });
   document.head.prepend(folha);
-  [ml, estilos] = await Promise.all([import('/vendor/maplibre-gl.mjs'), import('/js/estilo.js')]);
+  [ml, estilos] = await Promise.all([import('/vendor/maplibre-gl.mjs'), import('./estilo.js')]);
   paleta = estilos.PALETAS[document.documentElement.classList.contains('noite') ? 'noite' : 'dia'];
   const v = voos[0];
   mapa = new ml.Map({
@@ -59,10 +62,10 @@ const pronto = (async () => {
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   window.__mapa = mapa;
   // O 3D vem a caminho enquanto o mapa abre, em vez de um ficheiro de cada vez no fim
-  const tresD = Promise.all([import('/vendor/three.min.js?v=6'), import('/js/monumentos.js')]);
+  const tresD = Promise.all([import('/vendor/three.min.js?v=6'), import('./monumentos.js')]);
   tresD.catch(() => {});
-  for (const f of ['luz', 'chuva', 'autocarros', 'metros', 'vida', 'modo-leve']) import(`/js/${f}.js`).catch(() => {});
-  window.__nitidez = (await import('/js/nitidez.js')).nitidez(mapa, movel, () => leve?.lento());
+  for (const f of ['luz', 'chuva', 'autocarros', 'metros', 'vida', 'modo-leve']) import(`./${f}.js`).catch(() => {});
+  window.__nitidez = (await import('./nitidez.js')).nitidez(mapa, movel, () => leve?.lento());
   mapa.on('rotate', agulha);
   mapa.on('pitch', agulha);
   mapa.on('click', tocar);
@@ -70,9 +73,10 @@ const pronto = (async () => {
   mapa.on('dragstart', (e) => { if (e.originalEvent && folha.pe.matches && folha.nivel() !== 'baixo') folha.por('baixo'); });
   mapa.on('dragstart', () => { largarSeguido(); passeio = 0; $('#passeio').textContent = 'Passeio por todos'; });
   for (const c of TOCAVEIS) { mapa.on('mouseenter', c, () => { mapa.getCanvas().style.cursor = 'pointer'; }); mapa.on('mouseleave', c, () => { mapa.getCanvas().style.cursor = ''; }); }
-  await new Promise((ok) => mapa.once('load', ok));
-  if (movel) (await import('/js/leve.js')).aliviar(mapa);
-  const { luzes } = await import('/js/luz.js');
+  // Se um pedaço do mapa ficar preso na rede, o resto não espera por ele
+  await new Promise((ok) => { mapa.once('load', ok); mapa.once('style.load', () => setTimeout(ok, 9000)); });
+  if (movel) (await import('./leve.js')).aliviar(mapa);
+  const { luzes } = await import('./luz.js');
   luz = luzes({ mapa, aoMudar(p) { paleta = p; if (atual?.linhas) mostrarFio(atual.linhas.map((pontos) => ({ pontos, cor: p.selecao }))); else if (!atual && aba === 'ir') viagem.repintar(); } });
   window.__luz = luz;
   caixaMapa.classList.add('pronto');
@@ -87,13 +91,19 @@ const pronto = (async () => {
   for (const l of mapa.getStyle().layers) if (l['source-layer'] === 'transportation_name') mapa.moveLayer(l.id, 'monumentos');
   mapa.addLayer(monumentos.placas);
   window.__monumentos = monumentos;
-  luz.ligar(monumentos, (await import('/js/chuva.js')).chuva(T, monumentos, mapa, { movel, calmo }));
-  const { ritmar, intervalo } = await import('/js/acordar.js');
+  luz.ligar(monumentos, (await import('./chuva.js')).chuva(T, monumentos, mapa, { movel, calmo }));
+  const { ritmar, intervalo } = await import('./acordar.js');
   if (movel) ritmar(() => intervalo(monumentos.mpp(), leve?.ligado));
-  leve = (await import('/js/modo-leve.js')).modoLeve({ caixa: $('#modo-leve'), nota: $('#leve-nota'), aoMudar(v) { monumentos.leve(v); window.__nitidez.leve(v); verTransportes(); } });
+  leve = (await import('./modo-leve.js')).modoLeve({ caixa: $('#modo-leve'), nota: $('#leve-nota'), aoMudar(v) { monumentos.leve(v); window.__nitidez.leve(v); verTransportes(); } });
   window.__leve = leve;
-  await Promise.all([ligarAutocarros(), ligarUnir(), ligarMetro(), ligarComboios(), ligarVida(), ligarHistoria()]);
+  await Promise.all([...[ligarAutocarros, ligarUnir, ligarMetro, ligarComboios].map((f) => insistir(f)), ligarVida(), ligarHistoria()]);
 })();
+// O que não abriu à primeira tenta-se outra vez, cada vez mais espaçado
+async function insistir(ligar, n = 0) {
+  if (await ligar() !== false) return contarNaCidade();
+  contarNaCidade();
+  setTimeout(() => insistir(ligar, n + 1), Math.min(60_000, 5000 * 2 ** n));
+}
 pronto.catch((e) => { console.error(e); $('#espera').textContent = 'O mapa não abriu. O teu browser precisa de WebGL ligado; a pesquisa continua a funcionar.'; });
 
 function agulha() {
@@ -118,7 +128,7 @@ function maisPerto(o) {
 }
 
 async function tocar(e) {
-  const { tocado } = await import('/js/pecas.js');
+  const { tocado } = await import('./pecas.js');
   if (document.body.classList.contains('limpo')) return limpar(false);
   const perto = maisPerto(e.point), p = perto?.p;
   if (viagem.aEscolher) { folha.mostrar(); return viagem.tocou([e.lngLat.lng, e.lngLat.lat], p?.nome); }
@@ -148,7 +158,7 @@ const viagem = percursos({
 // Paragens, estações e linhas também se fazem no aparelho, quando o servidor não responde ou demora
 const DO_APARELHO = /^(paragem|estacao|gare|linha|metro|comboio)\//;
 async function doAparelho(sitio) {
-  const h = await (await import('/js/ficha-local.js')).horarioDoAparelho();
+  const h = await (await import('./ficha-local.js')).horarioDoAparelho();
   return h?.ficha(sitio, { vivos: sitio.startsWith('paragem/') ? direta?.aChegar(sitio.slice(8)) : [] }) ?? null;
 }
 async function fichaDe(sitio) {
@@ -260,12 +270,12 @@ addEventListener('online', () => { avisarRede(false); if (bus) lerAutocarros(); 
 /** Uma ficha guardada traz horas velhas: refazem-se com o horário deste aparelho. */
 async function semRede(f) {
   if (!f.guardado) return;
-  const e = $('#passagens'), { seguintes, listaGuardada } = await import('/js/horario.js');
+  const e = $('#passagens'), { seguintes, listaGuardada } = await import('./horario.js');
   if (!e) { const o = $('#ficha-corpo .acoes'); if (['linha', 'metro', 'comboio'].includes(f.classe) && !$('#ficha-corpo .de-antes')) o?.after(Object.assign(document.createElement('p'), { className: 'nota de-antes', textContent: `Sem rede. As partidas são as que viste às ${f.guardado.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}.` })); return; }
   const h = await buscar(`/api/horario/${f.classe}/${f.id}`).catch(() => null);
   if (e.isConnected) e.replaceChildren(listaGuardada(h && seguintes(h), f.classe === 'gare'));
 }
-const guardarFavoritos = async () => { if (navigator.onLine) (await import('/js/horario.js')).guardarHorarios(favoritos.todos().map((f) => f.sitio)); };
+const guardarFavoritos = async () => { if (navigator.onLine) (await import('./horario.js')).guardarHorarios(favoritos.todos().map((f) => f.sitio)); };
 let convite;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; $('#instalar').hidden = false; });
 addEventListener('appinstalled', () => { $('#instalar').hidden = true; dizer('O Vaivém ficou instalado.'); });
@@ -275,8 +285,8 @@ $('#instalar').onclick = async () => {
 };
 // No iPhone não há convite: explica-se como se faz
 if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) $('#instalar').hidden = false;
-pronto.then(() => { if (movel) setTimeout(async () => { try { await (await import('/js/leve.js')).guardarPorto(mapa); } catch { /* tenta na próxima vez */ } }, 15_000); }, () => {});
-pronto.then(() => setTimeout(async () => { try { await (await import('/js/ficha-local.js')).guardarHorarioTodo(); } catch { /* tenta na próxima vez */ } }, movel ? 6000 : 12_000), () => {});
+pronto.then(() => { if (movel) setTimeout(async () => { try { await (await import('./leve.js')).guardarPorto(mapa); } catch { /* tenta na próxima vez */ } }, 15_000); }, () => {});
+pronto.then(() => setTimeout(async () => { try { await (await import('./ficha-local.js')).guardarHorarioTodo(); } catch { /* tenta na próxima vez */ } }, movel ? 6000 : 12_000), () => {});
 pronto.finally(() => navigator.serviceWorker?.register('/sw.js').then(guardarFavoritos).catch(() => {}));
 
 /* ---------- pesquisa ---------- */
@@ -375,7 +385,7 @@ async function mostrarGrupos() {
   $('#tirar-grupos').hidden = !ligados.size;
   try { localStorage.setItem(GRUPOS_CHAVE, JSON.stringify([...ligados.keys()])); } catch { /* vale até fechar a página */ }
   await pronto;
-  if (COM_HORAS.some((g) => ligados.has(g))) horas ??= await import('/js/aberto.js');
+  if (COM_HORAS.some((g) => ligados.has(g))) horas ??= await import('./aberto.js');
   let semHora = 0, fechados = 0;
   const ponto = (o, g) => {
     const e = COM_HORAS.includes(g) ? horas?.estado(o.horario) : null;
@@ -389,7 +399,7 @@ async function mostrarGrupos() {
   nota.textContent = !usa ? '' : abertos.checked ? `Escondi ${fechados} fechados e ${semHora} sem horário conhecido.` : 'Os que estão fechados aparecem mais apagados.';
   // As estátuas e as fontes em 3D só se descarregam quando alguém as liga
   const arte = ['estatuas', 'fontes'].filter((g) => ligados.get(g) || g === aberta);
-  if (arte.length || figuras) { figuras ??= import('/js/estatuas.js').then((m) => m.estatuas(monumentos)); const f = await figuras; for (const g of ['estatuas', 'fontes']) f.ver(g, ligados.get(g) ?? (g === aberta ? await lerGrupo(g) : null)); mapa.triggerRepaint(); }
+  if (arte.length || figuras) { figuras ??= import('./estatuas.js').then((m) => m.estatuas(monumentos)); const f = await figuras; for (const g of ['estatuas', 'fontes']) f.ver(g, ligados.get(g) ?? (g === aberta ? await lerGrupo(g) : null)); mapa.triggerRepaint(); }
 }
 async function ligarGrupo(g) {
   ligados.set(g, null);
@@ -471,7 +481,7 @@ function enquadrar([a, b, c, d]) {
 /* ---------- autocarros ---------- */
 async function ligarAutocarros() {
   try {
-    const m = await import('/js/autocarros.js');
+    const m = await import('./autocarros.js');
     rede = await buscar('/api/rede?v=3');
     bus = m.autocarros(monumentos, mapa, rede, { movel, calmo });
     window.__bus = bus;
@@ -483,7 +493,7 @@ async function ligarAutocarros() {
     clearInterval(relogioBus);
     relogioBus = setInterval(() => { if (!document.hidden) lerAutocarros(); }, 15_000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) lerAutocarros(); });
-  } catch (e) { $('#frota-estado').textContent = e.message; }
+  } catch (e) { console.error(e); $('#frota-estado').textContent = e.message; return false; }
 }
 // Um horário guardado de manhã serve à tarde, com o relógio do aparelho; de um dia para o outro, não
 function acertarHoras(d) {
@@ -495,7 +505,7 @@ function acertarHoras(d) {
 async function ligarUnir() {
   const estado = $('#unir-estado');
   try {
-    const [m, r] = await Promise.all([import('/js/unir.js'), buscar('/api/unir')]);
+    const [m, r] = await Promise.all([import('./unir.js'), buscar('/api/unir')]);
     if (acertarHoras(r)) return (estado.textContent = 'Sem rede, e o horário da UNIR de hoje não ficou guardado.');
     daUnir = m.unir(monumentos, mapa, r, { movel, calmo });
     window.__unir = daUnir;
@@ -503,12 +513,12 @@ async function ligarUnir() {
     const contar = () => { const n = daUnir.quantos(); estado.textContent = n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} da UNIR em viagem, em ${daUnir.quantasLinhas()} linhas, segundo o horário. As posições são estimadas e não contam com atrasos.` : 'A esta hora não há autocarros da UNIR em viagem, segundo o horário.'; };
     contar();
     setInterval(contar, 30_000);
-  } catch (e) { console.error(e); estado.textContent = `Os autocarros da UNIR não apareceram. ${e.message}`; }
+  } catch (e) { console.error(e); estado.textContent = `Os autocarros da UNIR não apareceram. ${e.message}`; return false; }
 }
 async function ligarMetro() {
   const estado = $('#metro-estado');
   try {
-    const m = await import('/js/metros.js');
+    const m = await import('./metros.js');
     redeDoMetro = await buscar('/api/metro');
     if (acertarHoras(redeDoMetro)) return (estado.textContent = 'Sem rede, e o horário do metro de hoje não ficou guardado.');
     metros = m.metros(monumentos, mapa, redeDoMetro, { movel, calmo });
@@ -521,19 +531,19 @@ async function ligarMetro() {
     contar();
     setInterval(contar, 30_000);
     if (atual?.classe === 'metro') marcar(atual, false);
-  } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; }
+  } catch (e) { console.error(e); estado.textContent = `O metro não apareceu. ${e.message}`; return false; }
 }
 let leve, rodas, zonasLentas = null;
 async function ligarVida() {
   const estado = $('#vida-estado');
   try {
-    const m = await import('/js/vida.js');
+    const m = await import('./vida.js');
     vivo = m.vida(monumentos, mapa, await buscar('/api/eletrico').then((d) => (acertarHoras(d), d)), { movel, calmo, luz: () => luz.estado() });
     window.__vida = vivo;
-    const e = await import('/js/estacoes.js'), festa = e.natal(monumentos, mapa, { luz: () => luz.estado(), calmo }), qual = $('#estacao-ano');
-    povo = (await import('/js/ruas.js')).ruas(monumentos, mapa, { movel, calmo, luz: () => luz.estado() });
+    const e = await import('./estacoes.js'), festa = e.natal(monumentos, mapa, { luz: () => luz.estado(), calmo }), qual = $('#estacao-ano');
+    povo = (await import('./ruas.js')).ruas(monumentos, mapa, { movel, calmo, luz: () => luz.estado() });
     window.__ruas = povo;
-    rodas = (await import('/js/trafego.js')).trafego(monumentos, mapa, { geometria: povo.carro, movel, calmo, luz: () => luz.estado(), autocarros: () => [...(bus?.posicoes() ?? []), ...(daUnir?.posicoes() ?? [])] });
+    rodas = (await import('./trafego.js')).trafego(monumentos, mapa, { geometria: povo.carro, movel, calmo, luz: () => luz.estado(), autocarros: () => [...(bus?.posicoes() ?? []), ...(daUnir?.posicoes() ?? [])] });
     window.__rodas = rodas; window.__nitidez.aberto();
     if (zonasLentas) rodas.zonas(zonasLentas);
     // Sem escolha, é a estação de hoje, e as luzes de Natal só na altura delas
@@ -548,7 +558,7 @@ async function ligarVida() {
 async function ligarComboios() {
   const estado = $('#comboios-estado');
   try {
-    const m = await import('/js/metros.js');
+    const m = await import('./metros.js');
     redeDosComboios = await buscar('/api/comboios');
     if (acertarHoras(redeDosComboios)) return (estado.textContent = 'Sem rede, e o horário dos comboios de hoje não ficou guardado.');
     comboios = m.metros(monumentos, mapa, redeDosComboios, { movel, calmo, comboio: true });
@@ -560,7 +570,7 @@ async function ligarComboios() {
     contar();
     setInterval(contar, 30_000);
     if (atual?.classe === 'comboio') marcar(atual, false);
-  } catch (e) { console.error(e); estado.textContent = `Os comboios não apareceram. ${e.message}`; }
+  } catch (e) { console.error(e); estado.textContent = `Os comboios não apareceram. ${e.message}`; return false; }
 }
 function abrirMetro(id) {
   const deles = [comboios, daUnir].find((c) => c?.tem(id)) ?? metros;
@@ -575,7 +585,7 @@ function abrirMetro(id) {
   aplicarFiltro();
   let dados;
   const desenhar = async () => {
-    const g = deles.ficha(id), { cartaoMetro } = await import('/js/fichas.js');
+    const g = deles.ficha(id), { cartaoMetro } = await import('./fichas.js');
     if (n !== pedido) return;
     if (!g) { dizer(`Este ${atual?.comboio ? 'comboio' : atual?.unir ? 'autocarro' : 'metro'} chegou ao fim da linha.`); return largar(); }
     const foco = document.activeElement?.id === 'seguir';
@@ -606,7 +616,7 @@ async function lerAutocarros() {
     // Longe do servidor, o telemóvel pergunta ele próprio à fonte
     const r = await buscar('/api/autocarros').catch(async (e) => {
       if (!rede?.padroes || !navigator.onLine) throw e;
-      direta ??= (await import('/js/frota-direta.js')).frotaDireta(rede, bus.tracos);
+      direta ??= (await import('./frota-direta.js')).frotaDireta(rede, bus.tracos);
       const d = await direta.lista().catch(() => { throw e; });
       avisarRede(true, true);
       return d;
@@ -618,10 +628,19 @@ async function lerAutocarros() {
     document.querySelectorAll('#linhas [data-linha]').forEach((a) => a.classList.toggle('parada', !conta.has(a.dataset.linha)));
     const n = r.veiculos.length;
     estado.textContent = (n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} da STCP na rua agora, em ${conta.size} linhas.` : 'Agora não há autocarros da STCP na rua.') + (r.outroHorario ? ' Hoje a STCP anda com um horário especial.' : n < 40 ? ' À noite e nos feriados há menos.' : '') + (r.atrasada ? ' A fonte está a falhar: estas posições podem ter alguns minutos.' : '');
+    contarNaCidade();
     if (atual?.classe === 'linha') naRua(atual.id);
     if (seguido && !bus.frota.has(seguido) && !metros?.tem(seguido) && !comboios?.tem(seguido) && !daUnir?.tem(seguido)) { dizer('Este autocarro deixou de enviar a posição.'); largar(); }
-  } catch (e) { estado.textContent = e.message; }
+  } catch (e) { estado.textContent = e.message; contarNaCidade(); }
 }
+// No canto do mapa: quantos autocarros andam na cidade. Um toque afasta e mostra-os todos
+function contarNaCidade() {
+  const e = $('#na-cidade'), n = ($('#ver-autocarros').checked && bus?.quantos || 0) + ($('#ver-unir').checked && daUnir?.quantos() || 0), t = n ? `${n} ${n === 1 ? 'autocarro' : 'autocarros'} na rua` : bus?.quantos === 0 && !daUnir ? 'A procurar autocarros' : 'Sem autocarros agora';
+  e.hidden = +$('#ano').value < 2026 || !($('#ver-autocarros').checked || $('#ver-unir').checked);
+  if (e.lastElementChild.textContent !== t) e.lastElementChild.textContent = t;
+  e.classList.toggle('nenhum', !n);
+}
+$('#na-cidade').onclick = () => { largarSeguido(); if (folha.pe.matches) folha.por('baixo'); mover({ center: [-8.617, 41.158], zoom: estreito.matches ? 12.1 : 13, pitch: 40, bearing: 0 }); if (bus) lerAutocarros(); };
 const naRua = (id) => { const e = $('#na-rua'); if (!e || !bus) return; const n = [...bus.frota.values()].filter((b) => b.linha.id === id).length; e.textContent = n ? `, ${n} na rua agora` : ', nenhum na rua agora'; };
 async function abrirAutocarro(id) {
   const n = ++pedido;
@@ -637,7 +656,7 @@ async function abrirAutocarro(id) {
     try {
       const f = await buscar(`/api/autocarros/${id}`).catch((e) => { const d = direta?.ficha(id); if (!d) throw e; return d; });
       if (n !== pedido) return;
-      const { cartaoAutocarro } = await import('/js/fichas.js');
+      const { cartaoAutocarro } = await import('./fichas.js');
       const aSeguir = seguido === id;
       dados = f; cartao(f);
       $('#ficha-corpo').replaceChildren(cartaoAutocarro(f, aSeguir, () => { seguido === id ? largarSeguido() : seguir(id); cartao(dados); $('#seguir').textContent = seguido ? 'Deixar de seguir' : 'Seguir no mapa'; }, () => entrarNo(id)));
@@ -654,7 +673,7 @@ async function entrarNo(id) {
   const quem = quemLeva(id);
   if (viagemDentro || !quem.olho(id)) return;
   largarSeguido();
-  const [{ entrar }, { cartaoTitulo }] = await Promise.all([import('/js/dentro.js'), import('/js/fichas.js')]);
+  const [{ entrar }, { cartaoTitulo }] = await Promise.all([import('./dentro.js'), import('./fichas.js')]);
   const b = quem === bus ? bus.frota.get(id) : quem.ficha(id);
   if (!b) return;
   document.body.classList.add('a-bordo');
@@ -673,7 +692,7 @@ async function entrarNo(id) {
 function cartao(f) {
   if (!seguido) return;
   const p = f.seguintes[0], c = $('#viagem');
-  import('/js/fichas.js').then(({ cartaoTitulo }) => { if (seguido) $('#viagem-linha').replaceChildren(...cartaoTitulo(f.linha, f.destino).childNodes); });
+  import('./fichas.js').then(({ cartaoTitulo }) => { if (seguido) $('#viagem-linha').replaceChildren(...cartaoTitulo(f.linha, f.destino).childNodes); });
   c.style.setProperty('--cor', f.linha.cor);
   const [nome, quanto] = p ? [p.nome, p.min < 1 ? 'a chegar' : `${p.min} min`] : ['Fim da linha', ''];
   if ($('#viagem-paragem').textContent !== nome) $('#viagem-paragem').textContent = nome;
@@ -724,6 +743,7 @@ function verTransportes() {
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));
   camadas(['paragens', 'paragens-nomes'], hoje);
+  contarNaCidade();
 }
 for (const id of ['#ver-transito', '#ver-metro', '#ver-comboios', '#ver-autocarros', '#ver-unir', '#ver-vida']) $(id).onchange = verTransportes;
 
@@ -772,7 +792,7 @@ function acertarAvisar() {
 /* ---------- linhas mais atrasadas ---------- */
 let lerAtrasos;
 async function abrirAtrasos() {
-  lerAtrasos ??= (await import('/js/atrasos.js')).painelAtrasos($('#atrasos'), $('#atrasos-dia'), buscar);
+  lerAtrasos ??= (await import('./atrasos.js')).painelAtrasos($('#atrasos'), $('#atrasos-dia'), buscar);
   lerAtrasos();
 }
 async function atrasoDaLinha(id) {
@@ -780,7 +800,7 @@ async function atrasoDaLinha(id) {
   try {
     const { horas } = await buscar(`/api/atrasos?linha=${id}`);
     if (!s?.isConnected || horas.every((v) => v === null)) return;
-    s.lastElementChild.replaceChildren((await import('/js/atrasos.js')).barras(horas));
+    s.lastElementChild.replaceChildren((await import('./atrasos.js')).barras(horas));
     s.hidden = false;
   } catch { /* a ficha vale sem o gráfico */ }
 }
@@ -815,7 +835,7 @@ function aplicarFiltro() {
   mapa.getSource('favoritos').setData({ type: 'FeatureCollection', features: l.filter((f) => f.centro && !/^(linha|metro|comboio)\//.test(f.sitio)).map((f) => ({ type: 'Feature', properties: { sitio: f.sitio, nome: f.nome }, geometry: { type: 'Point', coordinates: f.centro } })) });
 }
 async function listarFavoritos() {
-  const { listaFavoritos, listaAvisos } = await import('/js/fichas.js');
+  const { listaFavoritos, listaAvisos } = await import('./fichas.js');
   const a = avisar.todos();
   $('#lista-avisos').replaceChildren(...(a.length ? [Object.assign(document.createElement('h2'), { textContent: 'Avisos de chegada' }), listaAvisos(a, descrever, (x) => { avisar.tirar(x.id); dizer('Aviso tirado.'); })] : []));
   $('#lista-favoritos').replaceChildren(listaFavoritos(favoritos.todos(), (f) => { favoritos.trocar(f); dizer(`${f.nome} saiu dos favoritos.`); }));

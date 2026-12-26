@@ -1,6 +1,6 @@
 // Ir de A a B: cada caminho é um fio. A altura do fio são as subidas, a cor é a linha.
-import { tinta } from '/js/cor.js';
-import { favoritos } from '/js/favoritos.js';
+import { tinta } from './cor.js';
+import { favoritos } from './favoritos.js';
 
 const $ = (s) => document.querySelector(s);
 const LARG = 320, ALT = 74;

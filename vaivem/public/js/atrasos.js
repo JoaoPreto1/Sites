@@ -1,6 +1,6 @@
 // A tabela das linhas mais atrasadas e o gráfico por hora.
-import { BASE } from '/js/base.js';
-import { placa } from '/js/fichas.js';
+import { BASE } from './base.js';
+import { placa } from './fichas.js';
 const el = (tag, props = {}, ...f) => { const o = Object.assign(document.createElement(tag), props); o.append(...f); return o; };
 const sinal = (n) => (n > 0 ? `mais ${n}%` : n < 0 ? `menos ${-n}%` : 'o mesmo');
 

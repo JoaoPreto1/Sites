@@ -1,6 +1,6 @@
 // A luz do mapa: segue o sol verdadeiro do Porto e o tempo que faz, ou a hora que se escolher.
-import { sol, nascerEPor, PORTO } from '/js/sol.js';
-import { PALETAS, estilo, misturar } from '/js/estilo.js';
+import { sol, nascerEPor, PORTO } from './sol.js';
+import { PALETAS, estilo, misturar } from './estilo.js';
 
 const $ = (s) => document.querySelector(s), CHAVE = 'vaivem:luz';
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

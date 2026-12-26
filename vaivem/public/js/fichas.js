@@ -1,6 +1,6 @@
 // Bocados do painel que só o browser sabe desenhar.
-import { BASE } from '/js/base.js';
-import { tinta } from '/js/cor.js';
+import { BASE } from './base.js';
+import { tinta } from './cor.js';
 const el = (tag, props = {}, ...f) => { const o = Object.assign(document.createElement(tag), props); o.append(...f); return o; };
 export const placa = (l) => { const b = el('b', { className: 'placa', textContent: l.nome }); b.style.setProperty('--cor', l.cor); b.style.setProperty('--letra', tinta(l.cor)); return b; };
 const ligar = (sitio, ...f) => { const a = el('a', { href: `${BASE}/${sitio}` }, ...f); a.dataset.ir = sitio; return a; };

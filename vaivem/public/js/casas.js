@@ -1,5 +1,5 @@
-import { LER_SOMBRA, molde } from '/js/sombras.js';
-import { letreiros } from '/js/letreiros.js';
+import { LER_SOMBRA, molde } from './sombras.js';
+import { letreiros } from './letreiros.js';
 // Pede as casas quadrado a quadrado a um processo à parte e desenha as que estão perto do olhar.
 const N = 2 ** 14;
 const VERTICE = `

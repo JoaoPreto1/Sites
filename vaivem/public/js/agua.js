@@ -1,7 +1,7 @@
 // O Douro e o mar com ondas pequenas, o céu e as margens refletidos.
 // É um plano ao nível da água: onde há terra, o relevo fica mais alto e tapa-o.
 import { acordar } from './acordar.js';
-import { LER_SOMBRA } from '/js/sombras.js';
+import { LER_SOMBRA } from './sombras.js';
 const NIVEL = 0.4;
 
 export function agua(T, mapa, cena, { movel, calmo, sombra }) {

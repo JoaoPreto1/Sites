@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import { historiaEn } from '../data/historia-en.js';
 import { horarioDe, horarioTodo } from '../services/horario.service.js';
 import { enviarForte } from '../utils/comprimir.js';
+import { versao } from '../utils/versao.js';
 import { proximosMetro, redeMetro } from '../services/metro.service.js';
 import { redeUnir } from '../services/unir.service.js';
 import { proximosComboios, redeComboios } from '../services/comboios.service.js';
@@ -100,12 +101,12 @@ router.get('/horario/:classe/:id', param('classe').isIn(['paragem', 'estacao', '
   if (!h) return res.status(404).json({ erro: 'Não encontrámos essa paragem.' });
   res.set('Cache-Control', 'public, max-age=3600').json(h);
 });
-const publico = new URL('../../public/', import.meta.url), versao = (f, onde) => fs.readFileSync(new URL(onde, publico), 'utf8').match(new RegExp(`${f.replaceAll('.', '\\.')}(\\?v=\\d+)`))[1];
+const publico = new URL('../../public/', import.meta.url), versaoEm = (f, onde) => fs.readFileSync(new URL(onde, publico), 'utf8').match(new RegExp(`${f.replaceAll('.', '\\.')}(\\?v=\\d+)`))[1];
 // A versão de cada ficheiro é a que a página pede
-const VERSOES = { 'three.min.js': versao('three.min.js', 'js/app.js'), 'casas.worker.js': versao('casas.worker.js', 'js/casas.js') };
+const VERSOES = { 'three.min.js': versaoEm('three.min.js', 'js/app.js'), 'casas.worker.js': versaoEm('casas.worker.js', 'js/casas.js') };
 router.get('/instalar', (req, res) => {
   const de = (p, f = '') => fs.readdirSync(new URL(p, publico)).filter((n) => /\.(m?js|css|woff2)$/.test(n)).map((n) => `/${p}${n}${(f && VERSOES[n]) || ''}`);
-  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/'), ...de('js/'), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/mapa/monumentos', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/unir', '/api/eletrico', '/api/historia']);
+  res.set('Cache-Control', 'no-cache').json(['/', '/en', ...de('css/').map((n) => `/v/${versao()}${n}`), ...de('js/').map((n) => `/v/${versao()}${n}`), ...de('fonts/'), ...de('vendor/', 'v'), '/favicon.svg', '/manifesto.webmanifest', '/manifesto-en.webmanifest', '/mapa/pontes?v=4', '/mapa/monumentos', '/api/rede?v=3', '/api/metro', '/api/comboios', '/api/unir', '/api/eletrico', '/api/historia']);
 });
 
 // O Porto inteiro, quadrado a quadrado: edifícios, relevo e mapa de base

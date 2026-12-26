@@ -24,3 +24,17 @@ test('tudo o que a app guarda ao instalar existe mesmo', () => com(async (u) => 
   for (const i of m.icons) assert.ok(fs.existsSync(new URL(`../public${i.src}`, import.meta.url)));
 }));
 test('uma paragem que não existe não tem horário', () => com(async (u) => assert.equal((await fetch(`${u}/api/horario/paragem/nada`)).status, 404)));
+test('a página, o estilo e o código têm a mesma marca, e a app guarda-os juntos', () => com(async (u) => {
+  const html = await (await fetch(u)).text(), marcas = new Set([...html.matchAll(/\/v\/([0-9a-f]{10})\//g)].map((m) => m[1]));
+  assert.equal(marcas.size, 1);
+  const [m] = marcas, sw = await (await fetch(`${u}/sw.js`)).text(), l = await (await fetch(`${u}/api/instalar`)).json();
+  assert.ok(sw.includes(`vaivem-app-${m}`) && !sw.includes('MARCA\''));
+  assert.ok(l.includes(`/v/${m}/js/app.js`) && l.includes(`/v/${m}/css/site.css`) && !l.some((x) => x.startsWith('/js/')));
+  assert.match((await fetch(`${u}/v/${m}/js/app.js`)).headers.get('cache-control'), /immutable/);
+  assert.equal((await fetch(`${u}/v/0000000000/js/app.js`)).headers.get('cache-control'), 'no-store');
+  assert.equal((await fetch(`${u}/v/${m}/img/porto.webp`)).status, 404);
+}));
+test('os módulos chamam-se uns aos outros pelo caminho relativo, para virem todos da mesma versão', () => {
+  const p = new URL('../public/js/', import.meta.url);
+  for (const n of fs.readdirSync(p)) assert.doesNotMatch(fs.readFileSync(new URL(n, p), 'utf8'), /(import\(|from )['"`]\/js\//, n);
+});

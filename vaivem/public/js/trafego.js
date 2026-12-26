@@ -1,7 +1,7 @@
 // Os carros que andam nas ruas. Quantos são depende da hora e do dia; onde os autocarros vão lentos, formam fila.
 import { acordar } from './acordar.js';
-import { em } from '/js/pecas.js';
-import { carros as quantos } from '/js/movimento.js';
+import { em } from './pecas.js';
+import { carros as quantos } from './movimento.js';
 
 // Por tipo de rua: metros entre carros à hora de ponta e metros por segundo
 const RUAS = [[190, 6], [75, 9], [38, 11], [34, 20]], FILA = { 1: [50 / 3, 3], 2: [50 / 6, 0.9] };

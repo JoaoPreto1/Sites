@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import api from './routes/api.routes.js';
@@ -9,6 +10,7 @@ import paginas, { naoEncontrada } from './routes/paginas.routes.js';
 import { fichaNaLingua, naLingua } from './views/pagina.js';
 import { fichaDe } from './services/ficha.service.js';
 import { pastaForte } from './utils/comprimir.js';
+import { versao } from './utils/versao.js';
 
 // O telemóvel só vai lá quando não chega a este servidor
 const AUTOCARROS = 'https://broker.fiware.urbanplatform.portodigital.pt';
@@ -54,6 +56,12 @@ app.get(['/ficha/:classe/:id', '/en/ficha/:classe/:id'], async (req, res) => {
   if (!f) return res.status(404).json({ erro: 'Não encontrámos esse sítio.' });
   res.set('Cache-Control', 'no-cache').json({ html: fichaNaLingua(cru, ingles), id: f.id, nome: f.nome, classe: f.classe, tipo: f.tipo, centro: f.centro, caixa: f.caixa, cor: f.cor, camara: f.camara, ano: f.ano, ate: f.ate, tracos: f.sentidos?.map((s) => s.traco), linhas: f.classe === 'rua' ? f.linhas : undefined });
 });
+// Código e estilo com a marca da versão no endereço: o browser guarda-os e não volta a perguntar
+const PUBLICO = fileURLToPath(new URL('../public', import.meta.url));
+const fixos = express.static(PUBLICO, { index: false, cacheControl: false, setHeaders(res) { res.set('Cache-Control', res.locals.certa ? 'public, max-age=31536000, immutable' : 'no-store'); } });
+app.use('/v/:marca', (req, res, next) => { if (!/^\/(js|css)\/[\w-]+\.(js|css)$/.test(req.path)) return next(); res.locals.certa = req.params.marca === versao(); fixos(req, res, next); });
+const SW = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+app.get('/sw.js', (req, res) => res.type('text/javascript').set('Cache-Control', 'no-cache').send(SW.replace('MARCA', versao())));
 app.use('/vendor', pastaForte(fileURLToPath(new URL('../public/vendor', import.meta.url))));
 app.use('/mapa', mapa);
 app.use('/api', api);

@@ -10,6 +10,7 @@ import { tr, trHtml } from '../../public/js/ingles.js';
 import { linhas, origem } from '../data/stcp.js';
 import { linhas as linhasMetro, origem as origemMetro } from '../data/metro.js';
 import { linhas as linhasComboio, origem as origemComboio } from '../data/comboios.js';
+import { versao } from '../utils/versao.js';
 import { altura as alturaDoSol, PORTO } from '../../public/js/sol.js';
 
 
@@ -135,8 +136,8 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
 <link rel="apple-touch-icon" href="/img/icone-180.png">
 <meta name="apple-mobile-web-app-title" content="Vaivém">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
-<script type="module" src="/js/app.js"></script>
+<link rel="stylesheet" href="/v/${versao()}/css/site.css">
+<script type="module" src="/v/${versao()}/js/app.js"></script>
 </head>
 <body>
 <a class="saltar" href="#q">Saltar para a pesquisa</a>
@@ -238,6 +239,7 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
 <div id="alarme"></div>
 <div class="epoca" id="epoca" hidden><strong id="epoca-ano"></strong><button type="button">Voltar a hoje</button></div>
 
+<button type="button" id="na-cidade" class="na-cidade" hidden><i></i><span></span></button>
 <div class="comandos" role="group" aria-label="Comandos do mapa">
   <button type="button" id="norte" aria-label="Virar para norte">${i('<path d="m12 3 4.5 9h-9z" fill="currentColor"/><path d="m12 21 4.5-9h-9z"/>', ' id="agulha"')}</button>
   <button type="button" id="mais" aria-label="Aproximar">${i('<path d="M12 5v14M5 12h14"/>')}</button>

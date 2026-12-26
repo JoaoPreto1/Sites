@@ -301,7 +301,12 @@ details[open] > summary::before { rotate: 45deg; }
 @media (max-height: 500px) and (min-width: 561px) { .viagem { top: auto; bottom: 8px; left: 8px; width: 310px; padding: 12px 14px; } }
 
 /* Só a cidade */
-.limpo :is(.painel, .comandos, .painel-luz, .epoca, .viagem) { visibility: hidden; }
+.na-cidade { position: fixed; z-index: 1; top: 16px; left: 404px; min-height: 44px; padding: 0 16px 0 13px; display: flex; align-items: center; gap: 9px; border-radius: 12px; background: var(--papel); box-shadow: var(--sombra); font-weight: 600; font-size: 14.5px; }
+.na-cidade[hidden] { display: none; }
+.na-cidade i { width: 9px; height: 9px; border-radius: 50%; background: #1c9a55; } .na-cidade.nenhum i { background: var(--tinta-2); }
+@media (max-width: 560px), (max-width: 760px) and (min-height: 501px) { .na-cidade { left: 12px; top: calc(12px + env(safe-area-inset-top)); } }
+@media (max-height: 500px) { .na-cidade { display: none; } }
+.limpo :is(.painel, .na-cidade, .comandos, .painel-luz, .epoca, .viagem) { visibility: hidden; }
 .limpo .maplibregl-control-container { opacity: .55; }
 .limpo #mapa .maplibregl-ctrl-bottom-right { bottom: 0; }
 .sair-limpo { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: calc(26px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 20px; border-radius: 12px; background: var(--papel); box-shadow: var(--sombra); font-weight: 600; transition: opacity .8s; }

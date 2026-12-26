@@ -1,4 +1,4 @@
-import { agua } from '/js/agua.js';
+import { agua } from './agua.js';
 import { casas } from './casas.js';
 import { entradas } from './entrar.js';
 import { sombras, molde } from './sombras.js';

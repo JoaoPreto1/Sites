@@ -6,7 +6,7 @@ const PINTURA = ['#f2f2ef', '#d8dadc', '#9ea4a8', '#3f454b', '#1f2327', '#8f2f2b
 const PANOS = ['#f3ead6', '#b7433a', '#2f6a57', '#f3ead6', '#d8903d'], CHUVA = ['#26313b', '#8f2f2b', '#2d4f77', '#26313b', '#d9a441', '#4b6b57'];
 
 import { acordar } from './acordar.js';
-import { gente as quantaGente } from '/js/movimento.js';
+import { gente as quantaGente } from './movimento.js';
 // A zona dos bares, à volta das Galerias de Paris, em metros a partir da origem do mapa
 const NOITE = { lng: -8.6146, lat: 41.1476, raio: 230 };
 
