@@ -1,10 +1,17 @@
 // Zonas desenhadas ao pormenor: ruas com a largura e as faixas verdadeiras, passadeiras, jardins, sebes e árvores.
-// Começa pelo Marquês. Lê um extrato do OpenStreetMap: node scripts/pormenor.mjs caminho/para/osm.json
+// O Marquês tem jardim e adro próprios; o resto do Porto sai dos dados de cada rua.
+// Lê extratos do OpenStreetMap: node scripts/pormenor.mjs marques.json vias.json edificios.json
+// Corre depois de edificios.mjs, porque junta os carros, candeeiros e semáforos aos quadrados dos edifícios.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
+import { createHash } from 'node:crypto';
 import pc from 'polygon-clipping';
+import { GeoJSONVT } from '@maplibre/geojson-vt';
+import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { altitude } from '../src/services/relevo.service.js';
 
-const { elements } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const elements = [], jaHa = new Set();
+for (const f of process.argv.slice(2)) for (const e of JSON.parse(fs.readFileSync(f, 'utf8')).elements) { const k = e.type + e.id; if (!jaHa.has(k)) { jaHa.add(k); elements.push(e); } }
 const O = [-8.6047, 41.1609], KX = Math.cos(O[1] * Math.PI / 180) * 111320, KY = 111195, FAIXA = 3.2, LUGAR = 2.2, RAIO = 235;
 const xy = (g) => [(g.lon - O[0]) * KX, (O[1] - g.lat) * KY], ll = ([x, z]) => [+(O[0] + x / KX).toFixed(7), +(O[1] - z / KY).toFixed(7)];
 const vias = elements.filter((e) => e.type === 'way' && e.geometry).map((e) => ({ id: e.id, nos: e.geometry.map((g) => `${g.lon},${g.lat}`), t: e.tags ?? {}, l: e.geometry.map(xy) })), nos = elements.filter((e) => e.type === 'node' && e.tags).map((e) => ({ id: `${e.lon},${e.lat}`, t: e.tags, p: xy(e) }));
@@ -27,11 +34,16 @@ const linha = (t, l, w) => { if (!l) return; const k = `${t}|${(+w).toFixed(w < 
 const area = (t, p) => feitio.push({ type: 'Feature', properties: { t }, geometry: { type: 'Polygon', coordinates: p.map((r) => { const s = r.map(ll); return s[0].join() === s.at(-1).join() ? s : [...s, s[0]]; }) } });
 const semaforos = [], abrigos = [], objetos = { candeeiros: [], sebes: [], bancos: [] }, arvores = [], carros = [], postes = [];
 
+// Uma grelha para achar depressa o que está perto
+const grelha = (lado) => { const m = new Map(); return { por(x, z, o) { const k = `${Math.floor(x / lado)},${Math.floor(z / lado)}`; m.has(k) ? m.get(k).push(o) : m.set(k, [o]); }, *em(x, z) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) yield* m.get(`${Math.floor(x / lado) + i},${Math.floor(z / lado) + j}`) ?? []; } }; };
 /* ---------- ruas ---------- */
-// Todas as ruas de um quadrado de 1,8 km à volta do Marquês
-const QUADRO = [-900, -870, 930, 850], noQuadro = ([x, z]) => x > QUADRO[0] && z > QUADRO[1] && x < QUADRO[2] && z < QUADRO[3];
+// Da Foz a Campanhã e do rio à Circunvalação, em metros a partir do Marquês
+const QUADRO = [-7250, -2850, 4350, 2650], noQuadro = ([x, z]) => x > QUADRO[0] && z > QUADRO[1] && x < QUADRO[2] && z < QUADRO[3];
 const RUA = /^(primary|secondary|tertiary|residential|living_street|unclassified)(_link)?$/, ruas = vias.filter((v) => RUA.test(v.t.highway) && !v.t.tunnel && !v.t.bridge && !(v.t.layer < 0) && comp(v.l) > 1 && noQuadro(em(v.l, comp(v.l) / 2).p));
 const casas = vias.filter((v) => v.t.building && v.t.building !== 'roof' && !(v.t.layer > 0)).map((v) => v.l);
+const chaoCasas = grelha(60); for (const c of casas) { const X = c.map((p) => p[0]), Z = c.map((p) => p[1]); for (let x = Math.min(...X); ; x += 60) { for (let z = Math.min(...Z); ; z += 60) { chaoCasas.por(x, z, c); if (z > Math.max(...Z)) break; } if (x > Math.max(...X)) break; } }
+const naCasa = (p) => { for (const c of chaoCasas.em(...p)) if (dentro(p, c)) return true; return false; };
+const porNo = new Map(); for (const r of ruas) for (const n of r.nos) porNo.has(n) ? porNo.get(n).push(r) : porNo.set(n, [r]);
 const pontas = new Map(); for (const r of ruas) for (const n of [r.nos[0], r.nos.at(-1)]) pontas.set(n, (pontas.get(n) ?? 0) + 1);
 // Quantas ruas tocam em cada nó, mesmo a meio: é aí que há cruzamentos
 const toques = new Map(); for (const r of ruas) r.nos.forEach((n, i) => toques.set(n, (toques.get(n) ?? 0) + (i && i < r.nos.length - 1 ? 2 : 1)));
@@ -70,10 +82,11 @@ area('passeio', [[[-14, -47], [14, -111], [83, -99], [57, -30], [24, 68], [-52, 
 for (const r of ruas) linha('passeio', r.l, r.passeio);
 const servico = vias.filter((v) => v.t.highway === 'service' && v.l.every((p) => p[0] < 0 && p[0] > -140 && p[1] < 10 && p[1] > -90)); for (const r of servico) linha('cubo', r.l, 5);
 // Ruas só de peões, de casa a casa
-for (const v of vias.filter((v) => v.t.highway === 'pedestrian' && !v.t.tunnel && !v.t.bridge && !(v.t.layer < 0) && noQuadro(v.l[0]) && Math.hypot(...v.l[0]) > 130)) { if (v.nos[0] === v.nos.at(-1)) area('praca', [v.l]); else linha('cubo', v.l, 5); }
+const larguraPeoes = (l) => { const c = comp(l), w = []; for (let s = Math.min(5, c / 2); s < c; s += 8) { const o = em(l, s); w.push(parede(o.p, [-o.d[1], o.d[0]]) + parede(o.p, [o.d[1], -o.d[0]])); } const m = mediana(w); return m < 22 ? Math.max(3, m + 0.6) : 5; };
+for (const v of vias.filter((v) => v.t.highway === 'pedestrian' && !v.t.tunnel && !v.t.bridge && !(v.t.layer < 0) && noQuadro(v.l[0]) && Math.hypot(...v.l[0]) > 130)) { if (v.nos[0] === v.nos.at(-1)) area('praca', [v.l]); else linha('cubo', v.l, larguraPeoes(v.l)); }
 // Onde uma rua ganha uma faixa, alarga aos poucos
 for (const r of ruas) {
-  const fim = (k) => { const n = r.nos.at(k), o = toques.get(n) === 2 && ruas.find((q) => q !== r && (q.nos[0] === n || q.nos.at(-1) === n)); return o && o.w < r.w - 0.5 && comp(r.l) > 22 ? o.w : 0; };
+  const fim = (k) => { const n = r.nos.at(k), o = toques.get(n) === 2 && porNo.get(n)?.find((q) => q !== r && (q.nos[0] === n || q.nos.at(-1) === n)); return o && o.w < r.w - 0.5 && comp(r.l) > 22 ? o.w : 0; };
   const a = fim(0), b = fim(-1); r.miolo = a || b ? aparar(r.l, a ? 9 : 0, b ? 9 : 0) : r.l;
   for (const [w, l] of [[a, r.l], [b, [...r.l].reverse()]]) if (w) { const p = em(l, 0), q = em(l, 9), c = (o, h) => [o.p[0] - o.d[1] * h, o.p[1] + o.d[0] * h]; r.canto ??= []; r.canto.push((f) => [c(p, w / 2 + f), c(q, r.w / 2 + f), c(q, -r.w / 2 - f), c(p, -w / 2 - f)]); }
 }
@@ -82,12 +95,14 @@ const vizinhas = (p) => { const l = new Set(); for (const dx of [-10, 0, 10]) fo
 const passagens = nos.filter((n) => /^(crossing|traffic_signals)$/.test(n.t.highway) && (n.t.highway === 'crossing' || n.t.crossing) && n.t.crossing !== 'unmarked' && n.t['crossing:markings'] !== 'no' && noQuadro(n.p)), paragens = nos.filter((n) => n.t.highway === 'bus_stop' && noQuadro(n.p));
 const longeDe = (l, p, m) => l.every((n) => dist(n.p, p) > m);
 for (const r of ruas) { linha('lancil', r.miolo, r.w + 0.5); for (const c of r.canto ?? []) area('beira', [c(0.25)]); }
+const parados = grelha(12);
 for (const r of ruas) for (const [s, ha] of [[1, r.dir], [-1, r.esq]]) if (ha) {
   const l = aparar(r.l, 6.5, 6.5); if (!l) continue;
   const p = ladear(l, s * (r.w / 2 + LUGAR / 2)); linha(r.pedra ? 'lugares-pedra' : 'lugares', p, LUGAR + 0.2);
   for (let q = 3; q < comp(p) - 3; q += 5.7) {
     const o = em(p, q); if (sorte(q, r.id % 97) > 0.66 || !noQuadro(o.p) || !longeDe(passagens, o.p, 7) || !longeDe(paragens, o.p, 11)) continue;
-    if ([...vizinhas(o.p)].some((x) => x !== r && perto(o.p, x.l) < x.w / 2 + 2.4) || casas.some((x) => Math.abs(x[0][0] - o.p[0]) < 90 && Math.abs(x[0][1] - o.p[1]) < 90 && dentro(o.p, x))) continue;
+    if ([...vizinhas(o.p)].some((x) => x !== r && perto(o.p, x.l) < x.w / 2 + 2.4) || naCasa(o.p)) continue;
+    if ([...parados.em(...o.p)].some((x) => dist(x, o.p) < 2.6)) continue; parados.por(...o.p, o.p);
     const rumo = Math.atan2(-o.d[1], o.d[0]) + (r.sentido ? 0 : s > 0 ? 0 : Math.PI); carros.push([o.p, Math.atan2(Math.sin(rumo), Math.cos(rumo)), sorte(r.id % 89, q)]);
   }
 }
@@ -116,7 +131,7 @@ for (const r of ruas) {
 }
 const luzes = nos.filter((n) => n.t.highway === 'traffic_signals' && noQuadro(n.p));
 for (const n of passagens) {
-  const r = ruas.find((r) => r.nos.includes(n.id)); if (!r) continue;
+  const r = porNo.get(n.id)?.[0]; if (!r) continue;
   const i = r.nos.indexOf(n.id), a = r.l[Math.max(0, i - 1)], b = r.l[Math.min(r.l.length - 1, i + 1)], d = dist(a, b), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], h = r.w / 2, em2 = (x, z) => [n.p[0] + u[0] * x - u[1] * z, n.p[1] + u[1] * x + u[0] * z];
   linha(r.pedra ? 'remendo-pedra' : 'remendo', [em2(0, -h - (r.esq ? LUGAR : 0)), em2(0, h + (r.dir ? LUGAR : 0))], 4.4); linha('zebra', [em2(0, -h + 0.25), em2(0, h - 0.2)], 3.4);
   if (n.t.crossing !== 'traffic_signals' || luzes.some((x) => x !== n && dist(x.p, n.p) < 16)) continue;
@@ -126,7 +141,7 @@ for (const n of passagens) {
 // Semáforos dos carros: param antes do traço, do lado direito
 for (const n of luzes) {
   if (passagens.includes(n)) continue;
-  const r = ruas.find((r) => r.nos.includes(n.id)); if (!r) continue;
+  const r = porNo.get(n.id)?.[0]; if (!r) continue;
   const i = r.nos.indexOf(n.id), a = r.l[Math.max(0, i - 1)], b = r.l[Math.min(r.l.length - 1, i + 1)], d = dist(a, b), h = r.w / 2, sentidos = { forward: [1], backward: [-1] }[n.t['traffic_signals:direction']] ?? (r.sentido ? [1] : [1, -1]);
   for (const k of sentidos) { const u = [((b[0] - a[0]) / d) * k, ((b[1] - a[1]) / d) * k], em2 = (x, z) => [n.p[0] + u[0] * x - u[1] * z, n.p[1] + u[1] * x + u[0] * z]; linha('paragem', [em2(0, r.sentido ? -h + 0.2 : 0.1), em2(0, h - 0.2)], 0.4); semaforos.push([em2(0.7, h + 0.6), Math.atan2(-u[1], u[0])]); if (r.sentido && r.n > 1) semaforos.push([em2(0.7, -h - 0.6), Math.atan2(-u[1], u[0])]); }
 }
@@ -150,11 +165,12 @@ for (const [c, r] of discos) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) 
 
 /* ---------- candeeiros e paragens ---------- */
 { const c = comp(fecho); for (let s = 6; s < c; s += 18.4) { const { p, d } = em(fecho, s), n = [-d[1], d[0]], q = [1, -1].map((k) => [p[0] + n[0] * k * 1.2, p[1] + n[1] * k * 1.2]).find((k) => dentro(k, jardim)); if (q) objetos.candeeiros.push(q); } for (const [o, r] of discos) for (let i = 0; i < 4; i++) objetos.candeeiros.push([o[0] + Math.cos(i * 1.571 + 0.4) * r, o[1] + Math.sin(i * 1.571 + 0.4) * r]); }
+const plantados = grelha(12);
 for (const r of ruas) {
   const c = comp(r.l); let s1 = 1;
   for (let s = Math.min(14, c / 2); s < c - 6; s += 27) {
     const { p, d } = em(r.l, s); s1 = -s1; const o = (r.w / 2 + 0.7 + (s1 > 0 ? (r.dir ? LUGAR : 0) : r.esq ? LUGAR : 0)) * s1, q = [p[0] - d[1] * o, p[1] + d[0] * o];
-    if (noQuadro(q) && perto(q, fecho) > 4 && !dentro(q, jardim) && [...vizinhas(q)].every((x) => perto(q, x.l) > x.w / 2 + 0.3) && postes.every((x) => dist(x[0], q) > 9) && !casas.some((x) => Math.abs(x[0][0] - q[0]) < 120 && Math.abs(x[0][1] - q[1]) < 120 && dentro(q, x))) postes.push([q]);
+    if (noQuadro(q) && perto(q, fecho) > 4 && !dentro(q, jardim) && [...vizinhas(q)].every((x) => perto(q, x.l) > x.w / 2 + 0.3) && [...plantados.em(...q)].every((x) => dist(x, q) > 9) && !naCasa(q)) { postes.push([q]); plantados.por(...q, q); }
   }
 }
 for (const n of paragens.filter((n) => n.t.shelter === 'yes' || (n.t.shelter !== 'no' && Math.hypot(...n.p) < 130))) { let m = null; for (const r of vizinhas(n.p)) for (let s = 0; s < comp(r.l); s += 2) { const o = em(r.l, s), d = dist(o.p, n.p); if (!m || d < m.d) m = { d, o }; } if (!m) continue; const u = [m.o.p[0] - n.p[0], m.o.p[1] - n.p[1]]; abrigos.push([n.p, Math.atan2(u[0], u[1])]); }
@@ -176,15 +192,36 @@ if (adro) {
 
 /* ---------- guardar ---------- */
 const cota = async (p) => +(await altitude(...ll(p))).toFixed(2), ponto = async (p) => { const [a, b] = ll(p); return [a, b, await cota(p)]; };
-const saida = { chao: { type: 'FeatureCollection', features: feitio }, objetos: {
+const saida = { objetos: {
   fonte: await ponto(fonte), coreto: await ponto(coreto), respiro: await ponto([19.7, 2.9]), biblioteca: await ponto([17.3, -59.7]), quiosque: await ponto([8.4, 33.4]), elevador: await ponto([33.4, -22.3]),
   metro: await Promise.all([[45.6, -48.3], [-8.5, -0.9]].map(ponto)),
   candeeiros: await Promise.all(objetos.candeeiros.map(ponto)), bancos: await Promise.all(objetos.bancos.map(async ([p, r]) => [...await ponto(p), +r.toFixed(3)])),
   sebes: await Promise.all(objetos.sebes.map(async ([a, b]) => [...await ponto(a), ...await ponto(b)])),
 } };
 fs.writeFileSync(new URL('../dados/pormenor.json', import.meta.url), JSON.stringify(saida));
-// O que o desenho das casas precisa de saber: onde não pôr árvores e candeeiros ao acaso
-// Tudo em decímetros a partir do centro, e os rumos em milésimos, para ocupar pouco
+// O chão vai cortado em quadrados, para o telemóvel só ler o que tem à frente
+const cortes = new GeoJSONVT({ type: 'FeatureCollection', features: feitio }, { maxZoom: 16, indexMaxZoom: 0, tolerance: 1, extent: 8192, buffer: 128 }), pecas = [], indice = {}, [oeste, norte] = ll([QUADRO[0], QUADRO[1]]), [este, sul] = ll([QUADRO[2], QUADRO[3]]);
+let posto = 0;
+for (const z of [15, 16]) {
+  const n = 2 ** z, X = (g) => Math.floor(((g + 180) / 360) * n), Y = (l) => Math.floor(((1 - Math.asinh(Math.tan((l * Math.PI) / 180)) / Math.PI) / 2) * n);
+  for (let x = X(oeste); x <= X(este); x++) for (let y = Y(norte); y <= Y(sul); y++) {
+    const t = cortes.getTile(z, x, y); if (!t?.features.length) continue;
+    const b = zlib.gzipSync(fromGeojsonVt({ r: t }, { version: 2, extent: 8192 }), { level: 9 }); indice[`${z}/${x}/${y}`] = [posto, b.length]; pecas.push(b); posto += b.length;
+  }
+}
+const tudo = Buffer.concat(pecas);
+fs.writeFileSync(new URL('../dados/ruas.bin', import.meta.url), tudo);
+fs.writeFileSync(new URL('../dados/ruas.json', import.meta.url), JSON.stringify({ versao: createHash('sha1').update(tudo).digest('hex').slice(0, 8), caixa: [oeste, sul, este, norte], quadrados: indice }));
+{ const f = new URL('../public/js/estilo.js', import.meta.url), { versao, caixa } = JSON.parse(fs.readFileSync(new URL('../dados/ruas.json', import.meta.url))); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/export const PORMENOR = .*/, `export const PORMENOR = ${JSON.stringify({ v: versao, caixa })};`)); }
+// Carros, candeeiros, semáforos e abrigos vão com os edifícios do mesmo quadrado: posição nas unidades deles e rumos em milésimos
+const N14 = 2 ** 14, porQuadrado = new Map();
+for (const [nome, l] of Object.entries({ carros, postes, semaforos, abrigos })) for (const [p, ...o] of l) {
+  const [lng, lat] = ll(p), x = ((lng + 180) / 360) * N14, y = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * N14, k = `${Math.floor(x)}_${Math.floor(y)}`;
+  if (!porQuadrado.has(k)) porQuadrado.set(k, { carros: [], postes: [], semaforos: [], abrigos: [] });
+  porQuadrado.get(k)[nome].push(Math.round((x % 1) * 16384), Math.round((y % 1) * 16384), ...o.map((v) => Math.round(v * 1000)));
+}
+for (const f of fs.readdirSync(new URL('../dados/edificios/', import.meta.url))) { const u = new URL(`../dados/edificios/${f}`, import.meta.url), q = JSON.parse(zlib.gunzipSync(fs.readFileSync(u))), r = porQuadrado.get(f.split('.')[0]); delete q.r; if (r) q.r = r; fs.writeFileSync(u, zlib.gzipSync(JSON.stringify(q), { level: 9 })); }
+// O que o desenho das casas precisa de saber: onde não pôr árvores, carros e candeeiros ao acaso. As árvores vão em decímetros a partir do centro
 const dm = (l) => l.flatMap(([p, ...o]) => [Math.round(p[0] * 10), Math.round(p[1] * 10), ...o.map((v) => Math.round(v * 1000))]);
-fs.writeFileSync(new URL('./pormenor.json', import.meta.url), JSON.stringify({ centro: O, raio: RAIO - 25, quadro: QUADRO, arvores: dm(arvores), carros: dm(carros), postes: dm(postes), semaforos: dm(semaforos), abrigos: dm(abrigos) }));
-console.log({ feitio: feitio.length, ruas: ruas.length, zebras: juntas.get('zebra|3.4').geometry.coordinates.length, setas: feitio.filter((f) => f.properties.t === 'sinal').length, pedra: ruas.filter((r) => r.pedra).length, relvados: relvados.length, sebes: objetos.sebes.length, arvores: arvores.length, carros: carros.length, postes: postes.length, candeeiros: objetos.candeeiros.length, abrigos: abrigos.length, semaforos: semaforos.length, bancos: objetos.bancos.length, adro: !!adro, kb: Math.round(JSON.stringify(saida).length / 1024), cotas: [saida.objetos.fonte[2], saida.objetos.coreto[2], saida.objetos.quiosque[2]] });
+fs.writeFileSync(new URL('./pormenor.json', import.meta.url), JSON.stringify({ centro: O, raio: RAIO - 25, quadro: QUADRO, arvores: dm(arvores) }));
+console.log({ ruas: ruas.length, pedra: ruas.filter((r) => r.pedra).length, zebras: juntas.get('zebra|3.4').geometry.coordinates.length, setas: feitio.filter((f) => f.properties.t === 'sinal').length, carros: carros.length, postes: postes.length, semaforos: semaforos.length, abrigos: abrigos.length, quadrados: pecas.length, KB: Math.round(posto / 1024), maior: Math.max(...pecas.map((p) => p.length)) });

@@ -290,6 +290,9 @@ let zona = [0, 0, 0];
 // Neste quadrado as ruas têm as medidas verdadeiras: os carros parados e os candeeiros vêm já com sítio
 let naRua = () => false;
 const KX = Math.cos(pormenor.centro[1] * Math.PI / 180) * 111320, KY = 111195;
+// Carros, candeeiros, semáforos e abrigos deste quadrado, que vêm com os edifícios
+let daRua = {};
+function desta(nome, n) { const v = daRua[nome] ?? [], l = []; for (let i = 0; i < v.length; i += n) l.push([...zona.passar(v[i], v[i + 1]), ...v.slice(i + 2, i + n).map((o) => o / 1000)]); return l; }
 /** Os sítios de uma lista do pormenor que caem neste quadrado do mapa: x, z e o resto. */
 function daqui(lista, n) {
   const l = [];
@@ -375,7 +378,7 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
             if (x < 0 || y < 0 || x >= 4096 || y >= 4096 || ocupado(x, y) || ha.has(chave)) continue;
             ha.add(chave);
             const [X, Z] = paraMetros(x, y), Y = chao([X, Z]);
-            if (Y < 1.2 || naRua(X, Z)) break;
+            if (Y < 1.2 || (sub !== 'pedestrian' && naRua(X, Z))) break;
             prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X - nx * s * 0.5, Y + 4.8, Z - ny * s * 0.5, 0.26, 0.32, LUZ);
             sai.push(X - nx * s * 0.5, Y, Z - ny * s * 0.5);
             break;
@@ -385,14 +388,15 @@ function candeeiros(m, t, paraMetros, chao, porMetro, folga) {
       }
     }
   }
-  for (const [X, Z] of daqui(pormenor.postes, 2)) { const Y = chao([X, Z]); prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X, Y + 4.8, Z, 0.26, 0.32, LUZ); sai.push(X, Y, Z); }
+  // Com menos pormenor fica um candeeiro sim, um não
+  for (const [i, [X, Z]] of desta('postes', 2).entries()) { const Y = chao([X, Z]); if (Y < 1.2 || (folga > 1 && i % 2)) continue; prisma(m, X, Y - 0.3, Z, 0.09, 5.2, POSTE); prisma(m, X, Y + 4.8, Z, 0.26, 0.32, LUZ); sai.push(X, Y, Z); }
   // Semáforos: poste, caixa e as duas luzes viradas para quem vem
-  for (const [X, Z, r] of daqui(pormenor.semaforos, 3)) {
+  for (const [X, Z, r] of desta('semaforos', 3)) {
     const Y = chao([X, Z]), dx = -Math.cos(r) * 0.12, dz = Math.sin(r) * 0.12;
     prisma(m, X, Y - 0.3, Z, 0.06, 3.3, POSTE); prisma(m, X, Y + 2.3, Z, 0.2, 0.95, ESCURO_SEMAFORO); prisma(m, X + dx, Y + 2.9, Z + dz, 0.12, 0.2, VERMELHO); prisma(m, X + dx, Y + 2.42, Z + dz, 0.12, 0.2, VERDE_SEMAFORO);
   }
   // Abrigos das paragens: cobertura, vidro atrás, banco e o painel do lado
-  for (const [X, Z, r] of daqui(pormenor.abrigos, 3)) {
+  for (const [X, Z, r] of desta('abrigos', 3)) {
     const Y = chao([X, Z]), c = Math.cos(r), s = Math.sin(r), caixa = (x1, x2, z1, z2, a, b, k) => { const q = [[x1, z1], [x2, z1], [x2, z2], [x1, z2]].map(([x, z]) => [X + x * c + z * s, Z - x * s + z * c]); if (area(q) < 0) q.reverse(); bloco(m, q, Y + a, Y + b, k, k); };
     caixa(-2.05, 2.05, -0.8, 0.8, 2.4, 2.54, POSTE); caixa(-1.85, 1.85, -0.7, -0.64, 0.25, 2.3, VIDRO_ABRIGO); caixa(-1.2, 1.2, -0.5, -0.15, 0.4, 0.48, BANCO_ABRIGO); caixa(1.9, 2.02, -0.6, 0.6, 0, 2.1, VERMELHO); for (const x of [-1.9, 1.85]) caixa(x, x + 0.08, -0.7, -0.62, -0.3, 2.4, POSTE);
   }
@@ -454,7 +458,7 @@ function vida(t, paraMetros, chao, porMetro, centro, muito) {
       if (caminho && comprido > 30) ao(24, (x, y, dx, dy, h) => { const s = h < 0.25 ? 1 : -1, o = (1.7 * s) / porMetro, X = x - dy * o, Y = y + dx * o; if (h < 0.42 && livre(X, Y) && !fora(X, Y) && b[em(X, Y)] < 20) parado(BANCO, X, Y, Math.atan2(-dy, dx) + (s > 0 ? Math.PI : 0), 0, h); });
     }
   }
-  for (const [X, Z, r, h] of daqui(pormenor.carros, 4)) { const dx = Math.cos(r) * 2.6, dz = -Math.sin(r) * 2.6; sai.push(CARRO, X, chao([X, Z]), Z, r, Math.atan2(chao([X + dx, Z + dz]) - chao([X - dx, Z - dz]), 5.2), 0, h); }
+  for (const [X, Z, r, h] of desta('carros', 4)) { if (chao([X, Z]) < 1.2) continue; const dx = Math.cos(r) * 2.6, dz = -Math.sin(r) * 2.6; sai.push(CARRO, X, chao([X, Z]), Z, r, Math.atan2(chao([X + dx, Z + dz]) - chao([X - dx, Z - dz]), 5.2), 0, h); }
   return new Float32Array(sai);
 }
 // Por onde andam os carros: número de pontos, tipo (0 rua, 1 média, 2 grande, 3 via rápida), sentido, e os pontos em metros
@@ -494,8 +498,8 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
   const nome = `/casas-prontas/${x}/${y}/${detalhe ? 'pc' : 'leve'}${self.location.search}&mapa=${encodeURIComponent(url)}`, feita = await abrirPronta(nome);
   if (feita) return self.postMessage({ chave, pronta: true, ...feita.dados }, feita.memoria);
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=8`), altitudes(x, y)]);
-    const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a } = edificios.ok ? await edificios.json() : { e: [], a: [] };
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=9`), altitudes(x, y)]);
+    const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a, r = {} } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);
     const chao = ([mx, mz]) => alt((mx - x0) / lado, (mz - z0) / lado);
@@ -512,7 +516,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
       if (!apoio) b[1] = 0;
     }
     const letreiros = [], ORIGEM = { marques: [-8.6058, 41.1614] };
-    igrejas = []; altos = []; zona = [...pontoDe(pormenor.centro), pormenor.raio]; { const [a, b, c, d] = pormenor.quadro, [x1, z1] = pontoDe([pormenor.centro[0] + a / KX, pormenor.centro[1] - b / KY]), [x2, z2] = pontoDe([pormenor.centro[0] + c / KX, pormenor.centro[1] - d / KY]); naRua = (x, z) => x > x1 && z > z1 && x < x2 && z < z2; } zona.de = pontoDe; zona.ca = (x, z) => x >= x0 && z >= z0 && x < x0 + lado && z < z0 + lado;
+    igrejas = []; altos = []; zona = [...pontoDe(pormenor.centro), pormenor.raio]; { const [a, b, c, d] = pormenor.quadro, [x1, z1] = pontoDe([pormenor.centro[0] + a / KX, pormenor.centro[1] - b / KY]), [x2, z2] = pontoDe([pormenor.centro[0] + c / KX, pormenor.centro[1] - d / KY]); naRua = (x, z) => x > x1 && z > z1 && x < x2 && z < z2; } zona.de = pontoDe; zona.passar = passar; daRua = r; zona.ca = (x, z) => x >= x0 && z >= z0 && x < x0 + lado && z < z0 + lado;
     passarDe = (_, o) => { const [bx, bz] = pontoDe(ORIGEM[o] ?? [-8.62915, 41.15586]); return ([a, b]) => [bx + a, bz + b]; };
     for (const b of e) casa(m, b, passar, chao, perto, longeDoCentro, detalhe, letreiros);
     const placas = porLetreiros(m, letreiros, t, paraMetros);
