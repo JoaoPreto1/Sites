@@ -13,7 +13,7 @@ import { FIGURAS } from './azulejos.js';
 import { criarInimigos } from './inimigos.js';
 import { Ambiente } from './ambiente.js';
 import { missoes, planta } from './missoes.js';
-import { Painel } from './azulejos.js';
+import { Painel, PUZZLE } from './azulejos.js';
 import { Som } from './som.js';
 import { Restauro } from './restauro.js';
 import { Enigma } from './enigmas.js';
@@ -22,8 +22,8 @@ import {  DOCUMENTOS, PECAS, COTOS, NOME_CERTO, SOSSEGO, MELODIA, FIM } from './
 
 const GRAVACAO = 'figuras.cap1.v2', PAINEIS = [3, 2, 5, 7], SENHORAS = [2, 5, 7];
 const DIFICULDADES = {
-  calmo: { veloz: 0.85, graca: 3, vela: 600, regresso: 100, apagao: [45, 80] },
-  normal: { veloz: 1.25, graca: 2.1, vela: 420, regresso: 100, apagao: [28, 50] },
+  calmo: { meigos: true, veloz: 0.95, graca: 3, vela: 600, regresso: 100, apagao: [45, 80] },
+  normal: { veloz: 1.6, graca: 1.5, vela: 420, regresso: 100, apagao: [18, 34] },
   terror: { veloz: 2, graca: 1, vela: 240, regresso: 70, apagao: [14, 28], todas: true },
 };
 const NOVO = () => ({ passo: 'vela', vela: 100, pecas: [], feitas: { 2: [], 3: [], 5: [], 7: [] }, nomes: [], chaves: [], abertas: [], docs: [], cotos: [], mortes: 0, tempo: 0 });
@@ -116,7 +116,7 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   const interface_ = () => {
     const atual = missoes(S).find((m) => !m.feita); $('#objetivo').textContent = atual?.titulo ?? ''; $('#pecas').textContent = atual?.dica ?? ''; $('#vela').hidden = S.passo === 'vela';
   };
-  const passar = (p) => { S.passo = p; interface_(); $('#objetivo').classList.remove('novo'); void $('#objetivo').offsetWidth; $('#objetivo').classList.add('novo'); gravar(); respirar(6); };
+  const passar = (p) => { S.passo = p; interface_(); $('#objetivo').classList.remove('novo'); void $('#objetivo').offsetWidth; $('#objetivo').classList.add('novo'); gravar(); respirar(4); };
   // Uns segundos de sossego quando a missão muda, para dar tempo de a ler
   const respirar = (s) => { for (const e of todos) if (e.ativa) e.espera = Math.max(e.espera, s); proxApagao = Math.max(proxApagao, s + 6); };
   const mostrar = (id) => { for (const e of ['documento', 'pausa', 'morte', 'fim']) $(`#${e}`).hidden = e !== id; $('#hud').classList.toggle('longe', !!id); };
@@ -210,11 +210,11 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
     if (S.vela < 96) add('castical', V(-2.4, 1.05, 3.25), 'Trocar a vela', () => { S.vela = 100; som.acende(); gravar(); legenda('Vela nova.', 2); }, 2.1);
     for (const n of PAINEIS) for (const p of PECAS[n]) if (!S.pecas.includes(p.id)) add(p.id, objetos.get(p.id).position, 'Apanhar o azulejo', () => {
       S.pecas.push(p.id); som.azulejo(true); renovar(); if (n === 3 && S.passo === 'contrato') passar('tres'); else { interface_(); gravar(); }
-      const falta = PECAS[n].filter((k) => !S.pecas.includes(k.id)).length; legenda(falta ? `Um bocado do painel ${n}. Faltam ${falta}.` : `Já tens todos os do painel ${n}.`, 4);
+      const falta = PECAS[n].filter((k) => !S.pecas.includes(k.id)).length; legenda(`Azulejo do painel ${n}. ${falta ? `Falta${falta > 1 ? 'm' : ''} ${falta}. ` : 'Já os tens todos. '}Leva-o ao painel ${n}, na parede ${paineis[n].lado < 0 ? 'esquerda' : 'direita'} da galeria.`, 5);
     });
     for (let n = 1; n <= 12; n++) {
-      const pn = paineis[n], pos = V(pn.x, 1.35, pn.z), senhora = SENHORAS.includes(n), falta = n === 3 ? ['contrato', 'tres'].includes(S.passo) : senhora && S.passo === 'damas' && !S.nomes.includes(n);
-      if (falta) { const tenho = PECAS[n].some((p) => S.pecas.includes(p.id)); add(`p${n}`, pos, tenho ? `Reparar o painel ${n}` : `Ver o painel ${n}`, () => { if (!tenho) { legenda('Faltam azulejos. Estão espalhados pela casa.', 3); return; } abrirRestauro(n); }, 2.2); }
+      const pn = paineis[n], pos = V(pn.x, 1.35, pn.z), senhora = SENHORAS.includes(n), falta = n === 3 ? ['contrato', 'tres'].includes(S.passo) : senhora && ['contrato', 'tres', 'damas'].includes(S.passo) && !S.nomes.includes(n);
+      if (falta) { const tenho = PECAS[n].some((p) => S.pecas.includes(p.id)), porPor = PECAS[n].some((p) => S.pecas.includes(p.id) && !S.feitas[n].includes(p.id)); add(`p${n}`, pos, porPor ? `Colocar os azulejos no painel ${n}` : tenho ? `Reparar o painel ${n}` : `Ver o painel ${n}`, () => { if (!tenho) { legenda('Faltam azulejos. Estão espalhados pela casa.', 3); return; } abrirRestauro(n); }, 2.2); }
       else add(`p${n}`, pos, `Ver o painel ${n}`, () => legenda(FIGURAS[n].texto, 5.5), 2.2);
     }
     // Portas trancadas, relógio, caixa de música e cravo
@@ -235,21 +235,21 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   };
   const abrirRestauro = (n) => {
     const p = paineis[n]; parar('restauro'); legendaFim = 0; J.x = p.x - p.lado * 1.15; J.z = p.z; J.yaw = (-p.lado * Math.PI) / 2; J.pitch = -0.08; J.giro = 0; $('#hud').classList.add('longe');
-    restauro.tenho = S.pecas; restauro.abrir(n, p.painel, [...S.feitas[n]], { aoColocar: colocada(n), aoNome: nomeDito(n) });
+    restauro.tenho = S.pecas; restauro.abrir(n, p.painel, [...S.feitas[n]], { aoColocar: colocada(n), aoNome: nomeDito(n), podeNome: S.passo === 'damas' });
   };
 
   /* ---------- ciclo ---------- */
   const dir = V(0, 0, 0), aux = V(0, 0, 0), proj = V(0, 0, 0);
   const veFigura = (e) => {
-    if (apagao > 0) return false; const d = Math.hypot(e.x - J.x, e.z - J.z), sala = salaEm(e.x, e.z), longe = temVela() ? (sala === 'galeria' ? 40 : 14) : sala === 'galeria' ? 6 : 2.2;
+    if (apagao > 0) return false; const d = Math.hypot(e.x - J.x, e.z - J.z), sala = salaEm(e.x, e.z), longe = temVela() ? (sala === 'galeria' ? 24 : 9) : sala === 'galeria' ? 6 : 2.2;
     if (d > (e.tipo === 'mariana' ? Math.min(longe, 6.5) : longe)) return false;
     const px = -(e.z - J.z) / (d || 1), pz = (e.x - J.x) / (d || 1); let noEcra = false;
-    for (const l of [-0.45, 0, 0.45]) for (const y of [0.1, 0.9, 1.8]) { proj.set(e.x + px * l, y, e.z + pz * l).project(cam); if (proj.z < 1 && Math.abs(proj.x) < 1.03 && Math.abs(proj.y) < 1.03) noEcra = true; }
+    for (const l of [-0.45, 0, 0.45]) for (const y of [0.1, 0.9, 1.8]) { proj.set(e.x + px * l, y, e.z + pz * l).project(cam); if (proj.z < 1 && Math.abs(proj.x) < 0.94 && Math.abs(proj.y) < 1.03) noEcra = true; }
     return noEcra && [-0.35, 0, 0.35].some((l) => vista(J.x, J.z, e.x + px * l, e.z + pz * l));
   };
   const atualizarFigura = (e, dt, fator) => {
     e.mexe = false; if (!e.ativa) return; e.susto -= dt; if (e.espera > 0) { e.espera -= dt; return; }
-    const d = Math.hypot(e.x - J.x, e.z - J.z), mortal = !e.pano || fugaFinal(), refugio = J.z > 0.1;
+    const d = Math.hypot(e.x - J.x, e.z - J.z), mortal = !e.pano || fugaFinal() || !D.meigos, refugio = J.z > 0.1;
     if (veFigura(e)) {
       if (!e.vista && e.desde > 0.5) { if (d < 4 && e.susto <= 0) { som.avistada(e.pano ? 0.6 : 1); e.susto = 12; medo = Math.max(medo, 0.9); } e.desde = 0; }
       e.vista = true; e.graca = Math.min(D.graca, e.graca + dt * 0.8);
@@ -259,12 +259,12 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
     e.vista = false;
     if (e.pano && salaEm(J.x, J.z) !== e.zona) { e.fora += dt; if (e.fora > 5) { e.fora = 0; e.olharPara(J.x, J.z); e.pose(Math.random() < 0.5 ? 0 : 1); const c = SALAS[e.zona]; if (Math.hypot((c.x0 + c.x1) / 2 - J.x, (c.z0 + c.z1) / 2 - J.z) > 7) { const x = c.x0 + 1 + Math.random() * (c.x1 - c.x0 - 2), z = c.z0 + 1 + Math.random() * (c.z1 - c.z0 - 2); if (rotas.livreAqui(x, z) && !vista(J.x, J.z, x, z)) { e.por(x, z); e.olharPara(J.x, J.z); } } } return; } e.fora = 0;
     if (!refugio && d < 1.15 && vista(J.x, J.z, e.x, e.z)) {
-      if (!e.aviso) { const lado = anguloCurto(Math.atan2(-(e.x - J.x), -(e.z - J.z)) - J.yaw); som.bafo(e.x, e.z); legenda(Math.abs(lado) > 2.2 ? 'Está mesmo atrás de ti. Vira-te!' : lado > 0 ? 'Está à tua esquerda. Olha!' : 'Está à tua direita. Olha!', 1.8); e.aviso = true; e.pose(2); } e.graca -= dt; medo = 1; if (e.graca <= 0) { if (mortal) { apanhar(e); return; } tocar(e); }
+      if (!e.aviso) { const lado = anguloCurto(Math.atan2(-(e.x - J.x), -(e.z - J.z)) - J.yaw); som.bafo(e.x, e.z); legenda(Math.abs(lado) > 2.2 ? 'Está mesmo atrás de ti. Vira-te!' : lado > 0 ? 'Está à tua esquerda. Olha!' : 'Está à tua direita. Olha!', 1.8); e.aviso = true; e.pose(2); if (!S.avisado) { S.avisado = true; e.graca = Math.max(e.graca, 3); } } e.graca -= dt; medo = 1; if (e.graca <= 0) { if (mortal) { apanhar(e); return; } tocar(e); }
     } else {
       e.aviso = false; const s = rotas.seguinte(e.x, e.z);
       if (s && rotas.distancia(e.x, e.z) > 0.3) {
-        const perto = d < 1.6 && !refugio, ax = perto ? J.x : s[0], az = perto ? J.z : s[1], k = Math.hypot(ax - e.x, az - e.z) || 1, v = Math.min(k, D.veloz * e.veloz * fator * (temVela() ? 1 : 1.35) * dt), nx = e.x + ((ax - e.x) / k) * v, nz = e.z + ((az - e.z) / k) * v;
-        const tapada = todos.some((o) => o !== e && o.ativa && Math.hypot(o.x - nx, o.z - nz) < 0.75 && Math.hypot(o.x - nx, o.z - nz) < Math.hypot(o.x - e.x, o.z - e.z)), foraDaZona = e.pano && salaEm(nx, nz) !== e.zona;
+        const perto = d < 1.6 && !refugio, ax = perto ? J.x : s[0], az = perto ? J.z : s[1], k = Math.hypot(ax - e.x, az - e.z) || 1, v = Math.min(k, D.veloz * e.veloz * fator * (!e.pano && rotas.distancia(e.x, e.z) > 12 ? 1.5 : 1) * (temVela() ? 1 : 1.35) * dt), nx = e.x + ((ax - e.x) / k) * v, nz = e.z + ((az - e.z) / k) * v;
+        const tapada = todos.some((o) => o !== e && o.ativa && o.pano === e.pano && Math.hypot(o.x - nx, o.z - nz) < 0.75 && Math.hypot(o.x - nx, o.z - nz) < Math.hypot(o.x - e.x, o.z - e.z)), foraDaZona = e.pano && salaEm(nx, nz) !== e.zona;
         if (!tapada && !foraDaZona) { e.x = nx; e.z = nz; e.mexe = true; e.desde += v; if (e.desde > 0.5) e.pose(d < 3.4 ? 2 : d < 9 ? 1 : (Math.floor(e.x * 3 + e.z * 2) & 1)); }
       }
     }
@@ -301,14 +301,19 @@ export async function iniciar({ novo, opcoes, progresso, aoSair }) {
   };
   const luzes = (dt) => {
     const tem = temVela() && !apagao, f = reduzir ? 1 : 0.9 + 0.07 * Math.sin(t * 9.1) + 0.05 * Math.sin(t * 23.7) + (medo > 0.5 ? 0.12 * Math.sin(t * 31) * medo : 0), k = S.vela < 18 ? 0.45 + (S.vela / 18) * 0.55 : 1;
-    mao.visible = S.passo !== 'vela'; luzVela.intensity = suave(luzVela.intensity, tem ? 9.4 * f * k : 0, apagao ? 40 : 9, dt); aux.set(0.2, -0.02, -0.38).applyMatrix4(cam.matrixWorld); luzVela.position.copy(aux);
+    // Junto a uma parede a chama baixa, para não encandear
+    let frente = 0.4; while (frente < 1.8 && livre(J.x - Math.sin(J.yaw) * frente, J.z - Math.cos(J.yaw) * frente, 0.05)) frente += 0.1; const junto = limitar(((frente - 0.3) / 1.5) ** 1.5, 0.07, 1);
+    mao.visible = S.passo !== 'vela'; luzVela.intensity = suave(luzVela.intensity, tem ? 9.4 * f * k * junto : 0, apagao ? 40 : 9, dt); aux.set(0.2, -0.02, -0.38).applyMatrix4(cam.matrixWorld); luzVela.position.copy(aux);
     cera.scale.y = 0.25 + (S.vela / 100) * 0.75; chama.position.y = 0.05 + 0.15 * cera.scale.y + 0.03; chama.visible = tem; chama.scale.set(0.034 * (0.95 + f * 0.1), 0.075 * f * k, 1); mao.position.y = -0.33 + Math.sin(J.bob) * (reduzir ? 0 : 0.006);
     chamas.forEach((c, i) => { c.scale.y = 0.085 * (0.93 + 0.08 * Math.sin(t * 8 + i * 2)); }); luzMesa.intensity = 9 * (0.95 + 0.05 * Math.sin(t * 7)); $('#vela-nivel').style.transform = `scaleY(${S.vela / 100})`; $('#vela').classList.toggle('fraca', S.vela < 18);
     r.toneMappingExposure = opcoes.brilho * 1.15 * (apagao ? 0.025 : 1); ambiente.atualizar(dt, J, cam, luzVela.position, luzVela.intensity / 9, fase === 'jogo' && J.z < 0 && !apagao);
     if (som.chuva) som.chuva.gain.value = salaEm(J.x, J.z) === 'galeria' ? 0.05 : 0.018;
     ceu.intensity = suave(ceu.intensity, tem || S.passo === 'vela' ? 0.36 : 0.5, 2, dt);
   };
+  // Os buracos para os quais já tens a peça brilham na parede
+  const brilhos = PAINEIS.flatMap((n) => PECAS[n].map((p) => { const { width: w, height: h } = paineis[n].mesh.geometry.parameters, l = (PUZZLE.peca / 2048) * w, m = new THREE.Mesh(new THREE.PlaneGeometry(l, l), new THREE.MeshBasicMaterial({ color: '#ffb35c', transparent: true, depthWrite: false })); m.position.set(((PUZZLE.x + ((p.celula % 4) + 0.5) * PUZZLE.peca) / 2048 - 0.5) * w, (0.5 - (PUZZLE.y + (Math.floor(p.celula / 4) + 0.5) * PUZZLE.peca) / 1024) * h, 0.02); paineis[n].mesh.add(m); return { m, n, id: p.id }; }));
   const procurar = () => {
+    for (const b of brilhos) { b.m.visible = S.pecas.includes(b.id) && !S.feitas[b.n].includes(b.id) && fase !== 'morte'; b.m.material.opacity = apagao ? 0 : 0.3 + 0.16 * Math.sin(t * 3); }
     alvo = null; if (fase !== 'jogo') { $('#acao').hidden = true; return; } cam.getWorldDirection(dir); let m = 0.84;
     for (const a of alvos()) { aux.copy(a.p).sub(cam.position); const d = aux.length(); if (Math.hypot(aux.x, aux.z) > a.raio) continue; const k = aux.dot(dir) / d; if (k > m && vista(J.x, J.z, a.p.x - Math.sign(aux.x) * 0.05, a.p.z - Math.sign(aux.z) * 0.05)) { m = k; alvo = a; } }
     $('#clica').hidden = toque || ctl.preso; $('#acao').hidden = !alvo; if (alvo) { $('#acao-texto').textContent = alvo.texto; }

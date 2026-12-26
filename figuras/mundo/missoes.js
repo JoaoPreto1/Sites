@@ -1,4 +1,5 @@
 import { SALAS, PORTAS, TRANCADAS, salaEm } from './mapa.js';
+import { LUGAR_PAINEL } from './cenario.js';
 import { PECAS, DOCUMENTOS } from './historia.js';
 
 export const NOME_SALA = { atelier: 'atelier', galeria: 'galeria', biblioteca: 'biblioteca', corredor: 'corredor', musica: 'sala de música', jantar: 'sala de jantar', quarto: 'quarto das crianças', espelhos: 'sala dos espelhos' };
@@ -54,6 +55,8 @@ export const planta = (c, J, S, missao) => {
     g.fillStyle = alvo ? '#ffd9a0' : '#dfe4ec'; g.font = '19px Newsreader, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const cx = X((s.x0 + s.x1) / 2), cy = Z((s.z0 + s.z1) / 2), deitado = k === 'galeria' || k === 'corredor';
     g.save(); g.translate(cx, cy); if (deitado) g.rotate(-Math.PI / 2); const t = NOME_SALA[k].split(' das ').length > 1 ? NOME_SALA[k].split(/ (?=das)/) : [NOME_SALA[k]]; t.forEach((q, i) => g.fillText(q, 0, (i - (t.length - 1) / 2) * 23)); g.restore();
   }
+  // Os painéis por reparar, com o número. A laranja, aqueles para os quais já tens peças
+  for (const n of [2, 3, 5, 7]) { const l = LUGAR_PAINEL[n], tens = PECAS[n].some((p) => S.pecas.includes(p.id) && !S.feitas[n].includes(p.id)); g.fillStyle = tens ? '#ffbe64' : 'rgba(238,241,245,.75)'; g.beginPath(); g.arc(X(l.x) - Math.sign(l.x) * 15, Z(l.z), 12, 0, 7); g.fill(); g.fillStyle = '#0b0e16'; g.font = '17px Newsreader, serif'; g.fillText(n, X(l.x) - Math.sign(l.x) * 15, Z(l.z) + 1); }
   for (const p of PORTAS) { const tr = TRANCADAS.find((q) => Math.abs(q.x - (p.x0 + p.x1) / 2) < 0.6 && Math.abs(q.z - (p.z0 + p.z1) / 2) < 0.6), fechada = tr && !S.abertas.includes(tr.id); g.fillStyle = fechada ? '#c9483a' : '#0b0e16'; g.fillRect(X(p.x0) - 2, Z(p.z0) - 2, (p.x1 - p.x0) * e + 4, (p.z1 - p.z0) * e + 4); }
   g.save(); g.translate(X(J.x), Z(J.z)); g.rotate(-J.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#05070d'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 11); g.lineTo(0, 5); g.lineTo(-11, 11); g.closePath(); g.fill(); g.stroke(); g.restore();
   c.setAttribute('aria-label', `Planta da casa. Estás ${COM_ARTIGO[salaEm(J.x, J.z)] ?? 'numa passagem'}. ${missao?.salas ? `Tens de ir ${lista(missao.salas.map((k) => COM_ARTIGO[k])).replace(/\bno\b/g, 'ao').replace(/\bna\b/g, 'à')}.` : ''}`);
