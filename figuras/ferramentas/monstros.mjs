@@ -8,7 +8,7 @@ const CORES = { molhado: [0.46, 0.35, 0.19], cabelo: [0.006, 0.005, 0.005], pele
 const seg = (p, a, b) => { const v = b.map((q, i) => q - a[i]), w = p.map((q, i) => q - a[i]), l = v.reduce((s, q) => s + q * q, 0) || 1, h = Math.max(0, Math.min(1, v.reduce((s, q, i) => s + q * w[i], 0) / l)); return Math.hypot(...w.map((q, i) => q - v[i] * h)); };
 const pasta = new URL('../public/jogo/monstros/', import.meta.url); mkdirSync(pasta, { recursive: true });
 
-for (const [nome, fazer] of Object.entries({ noiva, avesso, viuva })) {
+for (const [nome, fazer] of Object.entries({ noiva, 'noiva-leve': () => noiva(1.6), avesso, viuva })) {
   const t0 = Date.now(), G = fazer(), esq = G.userData.esqueleto, ids = Object.keys(esq), lotes = {}, olhos = [], luzes = []; G.updateMatrixWorld(true);
   G.traverse((o) => {
     let dono = o; while (dono && !dono.userData.osso) dono = dono.parent; const osso = dono?.userData.osso ?? 'raiz';

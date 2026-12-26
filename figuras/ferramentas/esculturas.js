@@ -1,4 +1,4 @@
-// Modela os três monstros. Corre-se com `npm run monstros`, que guarda o resultado em public/jogo/monstros.
+// Modela os três monstros e a versão leve da Noiva. Corre-se com `npm run monstros`, que guarda o resultado em public/jogo/monstros.
 import * as THREE from 'three';
 import { unir, tirar, bola, ovo, osso, cadeia, esculpir } from '../mundo/esculpir.js';
 import { fbm, R, semear } from '../mundo/util.js';
@@ -24,7 +24,8 @@ const M_pele=(r=.42)=>r<.31?'molhado':'pele';
 const grupo=(pai,osso)=>{const g=new THREE.Group();g.userData.osso=osso;pai.add(g);return g};
 
 /* 1. A Noiva de Loiça: porcelana pintada, a cara aberta ao meio como uma concha */
-export const noiva=()=>{semear(5);const G=new THREE.Group(),brL_=[[-.15,1.46,0],[-.3,1.2,.06],[-.27,.98,.3]],brR_=[[.15,1.46,0],[.33,1.24,.1],[.21,1.22,.4]];
+// k > 1: versão leve, para as cópias que enchem a casa. A cara fica quase igual.
+export const noiva=(k=1)=>{const kc=k>1?1.3:1,kb=k>1?1.5:1;semear(5);const G=new THREE.Group(),brL_=[[-.15,1.46,0],[-.3,1.2,.06],[-.27,.98,.3]],brR_=[[.15,1.46,0],[.33,1.24,.1],[.21,1.22,.4]];
  const loica=(p,n,ao)=>{let c=[.82,.83,.8];const s=fbm(p[0]*9+2,p[1]*9+p[2]*7,4);c=c.map(x=>x*(.72+s*.45));
   const an=Math.atan2(p[0],p[2]);if(p[1]<1.02){const fila=(p[1]*3.6)%1,u=an*8/6.2832+Math.floor(p[1]*3.6)*.5,x=((u%1)+1)%1-.5,y=fila-.5,r=Math.hypot(x,y),t=Math.atan2(y,x);const flor=Math.abs(r-.26-.1*Math.cos(t*6))<.045||r<.09||Math.abs(y+.44)<.035;if(flor)c=mix(c,[.03,.13,.72],.93)}else if(p[1]<1.42&&Math.abs(p[0])<.16){const w=Math.abs(Math.sin(p[1]*60+Math.cos(an*5)*3));if(w<.2)c=mix(c,[.03,.13,.72],.9)}
   const q=Math.abs(fbm(p[0]*7+11,p[1]*7+p[2]*9,3)-.5);if(q<.0045)c=[.05,.035,.03];if(n[1]<-.3||ao<.5)c=mix(c,[.09,.05,.04],.6);return c.map(x=>x*(.1+.9*ao*ao))};
@@ -36,18 +37,18 @@ export const noiva=()=>{semear(5);const G=new THREE.Group(),brL_=[[-.15,1.46,0],
   // saia: um sino oco e partido
   if(y<1.2){const h=T((1.12-y)/1.1),r=.105+.43*Math.pow(h,.8)+.022*Math.sin(an*11)*h+.008*Math.sin(an*27)*h,q=Math.hypot(p[0],p[2]*1.12);let s=Math.abs(q-r)*.72-.009;s=Math.max(s,y-1.14);const bico=.2+.17*Math.abs(((an*2.1+9)%1)-.5)*2+.13*Math.sin(an*3+1)+.05*Math.sin(an*13);s=Math.max(s,(bico-y)*.6);const bur=bola(p,[.27,.62,.27],.13+.03*Math.sin(an*31));s=Math.max(s,-bur*.8);d=unir(d,s,.02)}
   return d};
- G.add(malha(esculpir(corpo,[-.62,.0,-.6],[.62,1.72,.6],.0085,loica),M,[['raiz',[0,.1,0],[0,.95,0],.2],['tronco',[0,1.2,0],[0,1.5,0],.1]]));
- G.add(malha(esculpir(bra,[-.45,.6,-.1],[.45,1.56,.75],.0055,loica),M,BR));
+ G.add(malha(esculpir(corpo,[-.62,.0,-.6],[.62,1.72,.6],.0085*k,loica),M,[['raiz',[0,.1,0],[0,.95,0],.2],['tronco',[0,1.2,0],[0,1.5,0],.1]]));
+ G.add(malha(esculpir(bra,[-.45,.6,-.1],[.45,1.56,.75],.0055*kb,loica),M,BR));
  // dentro da saia: pernas de osso e sombra
- const pern=conjunto([...cad([[-.09,1,0],[-.12,.55,.05],[-.1,.06,-.02],[-.11,.02,.12]],[.045,.024,.018,.014],.02),...cad([[.09,1,0],[.1,.56,.0],[.14,.06,.04],[.17,.02,.17]],[.045,.024,.018,.014],.02)],.02);G.add(malha(esculpir(pern,[-.2,-.01,-.1],[.24,1.08,.26],.011,pele([.33,.13,.1])),M_pele(.3,.8),'raiz'));
+ const pern=conjunto([...cad([[-.09,1,0],[-.12,.55,.05],[-.1,.06,-.02],[-.11,.02,.12]],[.045,.024,.018,.014],.02),...cad([[.09,1,0],[.1,.56,.0],[.14,.06,.04],[.17,.02,.17]],[.045,.024,.018,.014],.02)],.02);G.add(malha(esculpir(pern,[-.2,-.01,-.1],[.24,1.08,.26],.011*k,pele([.33,.13,.1])),M_pele(.3,.8),'raiz'));
  // cabeça: duas metades que se afastam e, no meio, o que lá estava
  const cab=new THREE.Group();cab.position.set(0,1.74,.03);cab.userData.osso='cabeca';cab.rotation.set(.04,0,0);cab.scale.setScalar(1.22);G.add(cab);
  const inteira=(p)=>{let d=ovo(p,[0,.01,-.005],[.074,.1,.086]);d=unir(d,ovo(p,[0,-.06,.02],[.046,.052,.055]),.04);d=unir(d,osso(p,[0,.02,.08],[0,-.022,.098],.006,.0105),.014);for(const s of [-1,1]){d=tirar(d,ovo(p,[s*.03,.014,.088],[.019,.0125,.02]),.008);d=unir(d,ovo(p,[s*.037,-.024,.062],[.021,.018,.02]),.018)}d=unir(d,ovo(p,[0,-.052,.079],[.02,.0085,.009]),.006);return d};
  const pint=(p,n,ao)=>{let c=[.86,.85,.81].map(x=>x*(.78+.35*fbm(p[0]*30,p[1]*30,3)));const ex=Math.abs(p[0])-.03,ey=p[1]-.014;if(p[2]>.03){const r=Math.hypot(ex/1.5,ey);if(r<.0115)c=[.012,.012,.02];if(Math.abs(ey-.027+ex*ex*9)<.0022&&Math.abs(ex)<.02)c=[.04,.09,.36];if(Math.hypot(p[0]*.55,p[1]+.052)<.0105)c=[.3,.018,.02];if(Math.abs(ex+.002)<.0022&&ey<-.01&&ey>-.075)c=mix(c,[.03,.06,.3],.85)}const q=Math.abs(fbm(p[0]*22+4,p[1]*22+p[2]*20,3)-.5);if(q<.006)c=[.05,.03,.03];const lag=Math.abs(Math.abs(p[0])-.031-.003*Math.sin(p[1]*120));if(p[1]<.004&&p[1]>-.1&&p[2]>.03&&lag<.0042)c=[.012,.01,.016];return c.map(x=>x*(.12+.88*ao))};
  const fenda=(y,z)=>.004*Math.sin(y*160)+.005*Math.sin(y*71+z*40);
- for(const s of [-1,1]){const f=(p)=>{let d=Math.abs(inteira(p)+.0045)-.0045;d=Math.max(d,-(s*p[0])+s*fenda(p[1],p[2])+.0015);if(s>0)d=Math.max(d,-(bola(p,[.06,.07,.04],.036)+.005*Math.sin(p[1]*210+p[2]*160)));return d};const g=esculpir(f,[-.09,-.13,-.11],[.09,.13,.12],.0031,pint),m=malha(g,M),e=new THREE.Group();e.userData.osso=s<0?'metadeE':'metadeD';m.position.set(0,0,.08);e.position.set(s*.002,0,-.08);e.add(m);cab.add(e)}
+ for(const s of [-1,1]){const f=(p)=>{let d=Math.abs(inteira(p)+.0045)-.0045;d=Math.max(d,-(s*p[0])+s*fenda(p[1],p[2])+.0015);if(s>0)d=Math.max(d,-(bola(p,[.06,.07,.04],.036)+.005*Math.sin(p[1]*210+p[2]*160)));return d};const g=esculpir(f,[-.09,-.13,-.11],[.09,.13,.12],.0031*kc,pint),m=malha(g,M),e=new THREE.Group();e.userData.osso=s<0?'metadeE':'metadeD';m.position.set(0,0,.08);e.position.set(s*.002,0,-.08);e.add(m);cab.add(e)}
  const carne=(p)=>{let d=ovo(p,[0,0,.0],[.044,.09,.072]);d+=Math.sin(p[1]*190+Math.sin(p[0]*90)*2)*.0022+(fbm(p[0]*50,p[1]*50+p[2]*30,3)-.5)*.011;d=tirar(d,ovo(p,[0,-.026,.07],[.0165,.052,.045]),.008);d=tirar(d,bola(p,[.001,.05,.062],.0135),.004);return d};
- cab.add(malha(esculpir(carne,[-.07,-.11,-.09],[.07,.11,.09],.003,pele([.42,.05,.04],{extra:(p,n,c)=>mix(c,[.012,.002,.002],ss(.056,.03,p[2]))})),M_pele(.16,1)));
+ cab.add(malha(esculpir(carne,[-.07,-.11,-.09],[.07,.11,.09],.003*kb,pele([.42,.05,.04],{extra:(p,n,c)=>mix(c,[.012,.002,.002],ss(.056,.03,p[2]))})),M_pele(.16,1)));
  const o=olho(.0145,'#7f98a8',.3);o.position.set(.001,.05,.06);cab.add(o);dentes(cab,[0,-.026,.073],.0155,.048,11,.0085,{abre:1.2,raio:.003,recuo:.006,afia:1});
  for(let i=0;i<5;i++){const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1,-.4,.3,1].map((x,k)=>new THREE.Vector3(x*.05+.0,-.075+i*.034+R(-.008,.008),.062+(k%3?.018:.0)+R(-.004,.004)))),6,.0013,4);cab.add(malha(g,M_pele(.2,1)));g.setAttribute('color',new THREE.Float32BufferAttribute(new Array(g.attributes.position.count*3).fill(0).map((_,i)=>i%3?.02:.22),3))}
  G.userData={esqueleto:{raiz:[null,[0,0,0]],tronco:['raiz',[0,1.1,0]],cabeca:['tronco',[0,1.64,.015]],metadeE:['cabeca',[0,1.74,-.068]],metadeD:['cabeca',[0,1.74,-.068]],bracoE:['tronco',brL_[0]],anteE:['bracoE',brL_[1]],maoE:['anteE',brL_[2]],bracoD:['tronco',brR_[0]],anteD:['bracoD',brR_[1]],maoD:['anteD',brR_[2]]}};return G};

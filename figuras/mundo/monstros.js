@@ -43,17 +43,22 @@ const VEUS = {
 
 export class Monstro {
   constructor(cena, nome, cab, reflete = false) {
-    semear(77); this.nome = nome; this.corpo = new THREE.Group(); this.o = {}; this.base = {}; const ossos = [], lugar = {};
+    if (!cab.pecas) semear(77); this.nome = nome; this.corpo = new THREE.Group(); this.o = {}; this.base = {}; const ossos = [], lugar = {};
     for (const [k, pai, p] of cab.ossos) { const b = new THREE.Bone(); b.name = k; lugar[k] = p; b.position.set(...(pai ? p.map((v, i) => v - lugar[pai][i]) : p)); (pai ? this.o[pai] : this.corpo).add(b); this.o[k] = b; this.base[k] = b.position.clone(); ossos.push(b); }
-    this.corpo.updateMatrixWorld(true); this.esqueleto = new THREE.Skeleton(ossos); const ids = cab.ossos.map((q) => q[0]), pecas = cab.geos.map(({ g, mat }) => [g, new THREE.MeshPhysicalMaterial({ vertexColors: true, ...MATERIAIS[mat] })]);
-    for (const e of cab.olhos) { const t = texOlho(e.cor, e.pup); pecas.push([prender(new THREE.SphereGeometry(e.r, 24, 18).applyQuaternion(new THREE.Quaternion(...e.q)).translate(...e.p), ids.indexOf(e.osso)), new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.12, clearcoat: 1, emissive: '#2c241d', emissiveMap: t })]); }
-    for (const e of cab.luzes) pecas.push([prender(new THREE.SphereGeometry(e.r * 1.3, 10, 8).translate(...e.p), ids.indexOf(e.osso)), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.5) })]);
-    if (VEUS[nome]) { const [g, m, k] = VEUS[nome](); pecas.push([prender(g, ids.indexOf(k)), m]); }
-    this.malhas = pecas.map(([g, m]) => { const s = new THREE.SkinnedMesh(g, m); s.castShadow = s.receiveShadow = true; s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, 0), 1.75); this.corpo.add(s); s.bind(this.esqueleto, new THREE.Matrix4()); return s; });
+    this.corpo.updateMatrixWorld(true); this.esqueleto = new THREE.Skeleton(ossos); const ids = cab.ossos.map((q) => q[0]);
+    // Vários monstros do mesmo ficheiro partilham malhas e materiais
+    this.malhas = (cab.pecas ??= this.vestir(nome, cab, ids)).map(([g, m]) => { const s = new THREE.SkinnedMesh(g, m); s.castShadow = s.receiveShadow = true; s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, 0), 1.75); this.corpo.add(s); s.bind(this.esqueleto, new THREE.Matrix4()); return s; });
     cena.add(this.corpo);
     // No chão polido vê-se de pernas para o ar: as mesmas malhas e o mesmo esqueleto, espelhados
     if (reflete) { this.reflexo = new THREE.Group(); this.reflexo.scale.y = -1; for (const s of this.malhas) { const c = new THREE.SkinnedMesh(s.geometry, s.material); c.bindMode = THREE.DetachedBindMode; c.bind(this.esqueleto, new THREE.Matrix4()); c.frustumCulled = false; this.reflexo.add(c); } this.reflexo.visible = false; cena.add(this.reflexo); }
     this.t = 0; this.fase = 0; this.abre = 0; this.corpo.visible = false;
+  }
+  vestir(nome, cab, ids) {
+    const pecas = cab.geos.map(({ g, mat }) => [g, new THREE.MeshPhysicalMaterial({ vertexColors: true, ...MATERIAIS[mat], ...(mat === 'loica' ? cab.loica : null) })]);
+    for (const e of cab.olhos) { const t = texOlho(e.cor, e.pup); pecas.push([prender(new THREE.SphereGeometry(e.r, 24, 18).applyQuaternion(new THREE.Quaternion(...e.q)).translate(...e.p), ids.indexOf(e.osso)), new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.12, clearcoat: 1, emissive: '#2c241d', emissiveMap: t })]); }
+    for (const e of cab.luzes) pecas.push([prender(new THREE.SphereGeometry(e.r * 1.3, 10, 8).translate(...e.p), ids.indexOf(e.osso)), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.5) })]);
+    if (VEUS[nome]) { const [g, m, k] = VEUS[nome](); pecas.push([prender(g, ids.indexOf(k)), m]); }
+    return pecas;
   }
   rodar(osso, x = 0, y = 0, z = 0) { this.o[osso]?.rotation.set(x, y, z); }
   // Roda um osso até apontar para um ponto do próprio corpo (coordenadas do modelo)
@@ -64,16 +69,16 @@ export class Monstro {
 
 // A Noiva: parada enquanto a vês. Cada vez que voltas a olhar, está noutra pose e com a cara mais aberta.
 export class Noiva extends Monstro {
-  constructor(cena, cab, reflete) {
+  constructor(cena, cab, reflete, dados) {
     super(cena, 'noiva', cab, reflete);
-    Object.assign(this, { tipo: 'noiva', painel: 2, pano: false, zona: null, casa: [17, -10.6], x: 17, z: -10.6, veloz: 1, ativa: false, mexe: false, vista: false, graca: 1, desde: 0, espera: 0, olhada: 0, fora: 0, susto: 0, cara: 1.74 }); this.pose(0); this.expressao(0);
+    Object.assign(this, { copia: false, jeito: 0, tipo: 'noiva', painel: 2, zona: null, casa: [17, -10.6], x: 17, z: -10.6, veloz: 1, ativa: false, mexe: false, vista: false, graca: 1, desde: 0, espera: 0, olhada: 0, fora: 0, susto: 0, cara: 1.74, ...dados }); this.pose(0); this.expressao(0);
   }
   pose(n) {
     this.atual = n; const P = [
       { tronco: [0, 0, 0], bracoE: [0, 0, 0], anteE: [0, 0, 0], bracoD: [0.5, 0, 0], anteD: [0.5, 0, 0], cab: [0.1, 0, 0.12] },
       { tronco: [0.13, 0.12, 0.05], bracoE: [-0.75, 0, -0.1], anteE: [-0.35, 0, 0.1], bracoD: [0.25, 0, 0.1], anteD: [0.2, 0, 0], cab: [-0.05, 0.1, -0.35] },
       { tronco: [0.24, 0, 0], bracoE: [-1.25, 0.1, 0.12], anteE: [-0.5, 0, 0.1], bracoD: [-0.55, 0, -0.1], anteD: [-0.4, 0, 0], cab: [-0.22, 0, 0.3] },
-    ][n]; for (const k of ['tronco', 'bracoE', 'anteE', 'bracoD', 'anteD']) this.rodar(k, ...P[k]); this.cab = P.cab; this.expressao(this.abre, this.tomba ?? 0, this.ergue ?? 0);
+    ][n]; for (const k of ['tronco', 'bracoE', 'anteE', 'bracoD', 'anteD']) this.rodar(k, ...P[k]); this.cab = [P.cab[0], P.cab[1] + this.jeito * 0.3, P.cab[2] + this.jeito * 0.35]; this.expressao(this.abre, this.tomba ?? 0, this.ergue ?? 0);
   }
   expressao(abre, tomba = 0, ergue = 0) {
     this.abre = abre; this.tomba = tomba; this.ergue = ergue; const k = 0.03 + abre * 0.42, c = this.cab ?? [0, 0, 0]; this.rodar('cabeca', c[0] + ergue, c[1], c[2] + tomba);

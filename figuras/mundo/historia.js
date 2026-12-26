@@ -15,7 +15,7 @@ export const DOCUMENTOS = {
     'A senhora Inês Valadas fica encarregada de recuperar os doze painéis da galeria em sete noites. Trabalhará sozinha.',
     'Todas as manhãs contará as figuras e escreverá o número no caderno. Se o número não for doze, não sairá do atelier até anoitecer.',
     'Comece pelo painel 3. Os azulejos caídos estão no chão, em frente.',
-    'Não levante os lençóis. Não são móveis.',
+    'Há noivas de loiça espalhadas pela casa. Não são decoração. Não lhes vire as costas.',
   ] },
   avo: { titulo: 'Postal da avó', pos: [3.2, 0.93, 3.3], memoria: true, texto: [
     'Inês, disseste ao telefone que ias trabalhar para o Norte, para uma casa grande com azulejos.',

@@ -53,51 +53,10 @@ export const materiaisLoica = () => {
   };
 };
 
-// Duas formas da mesma malha: a do repouso e a da boca aberta
-const comMorph = (a, b) => { for (const k of ['position', 'normal', 'color']) if (a.attributes[k] && b.attributes[k]) a.morphAttributes[k] = [b.attributes[k]]; return a; };
 const pintar = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const junta = (lista) => mergeGeometries(lista.map((g) => { const n = g.index ? g.toNonIndexed() : g; return n.attributes.color ? n : pintar(n, [1, 1, 1]); }));
 const tubo = (pts, n, r, s) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, r, s);
 const esfera = (r, p) => new THREE.SphereGeometry(r, 14, 12).translate(p.x, p.y, p.z);
-
-const dedosDe = (pele, mao, dir, dedos) => {
-  const lado = Math.abs(dir.y) > 0.8 ? V(0, 0, 1) : V(1, 0, 0);
-  for (let f = 0; f < 5; f++) { const s = f - 2, a = mao.clone().addScaledVector(lado, s * 0.013), n1 = a.clone().addScaledVector(dir, dedos * 0.45).addScaledVector(lado, s * 0.02).add(V(0, 0.028, 0)), b = n1.clone().addScaledVector(dir, dedos * (f % 4 ? 0.62 : 0.4)).addScaledVector(lado, s * 0.008).add(V(0, -0.055, 0)); pele.push(tubo([a, n1], 4, 0.0075, 6), esfera(0.0105, n1), new THREE.CylinderGeometry(0.0012, 0.0072, n1.distanceTo(b), 7).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(n1).normalize())).translate((n1.x + b.x) / 2, (n1.y + b.y) / 2, (n1.z + b.z) / 2)); }
-};
-
-// Duas filas de dentes à volta da boca, que acompanham a abertura
-const dentes = (boca) => {
-  semear(5); const l = [], w = 0.076 * (0.15 + 0.17 * boca), h = (0.05 + 0.3 * boca) * (1.2 + 0.22 * boca) * 0.128, fundo = Math.max(0.3, 1 - 0.36 * (0.1 + 0.85 * boca)), cy = (-0.5 - boca * 0.12) * (1.2 + 0.22 * boca) * 0.135;
-  for (let fila = 0; fila < 2; fila++) for (let i = 0; i < 24; i++) { const a = ((i + fila * 0.5) / 24) * 6.283, e = 1 - fila * 0.2, comp = R(0.006, 0.0155) * (0.55 + boca * 0.45), R0 = 0.135 * (1.2 + 0.22 * boca), y = Math.max(-0.88 * R0, cy + Math.sin(a) * h * e), yy = Math.abs(y) / R0, lx = 0.8 * 0.0972 * (1 - 0.42 * yy) * Math.sqrt(1 - yy * yy), tx = Math.max(-lx, Math.min(lx, Math.cos(a) * w * e)); l.push(pintar(new THREE.ConeGeometry(0.0027, comp, 7).translate(0, comp * 0.35, 0).rotateZ(a + Math.PI / 2).rotateX(R(-0.3, 0.3)).translate(tx, y, 0.1215 * Math.sqrt(1 - yy * yy) * fundo - fila * 0.012), fila ? [0.4, 0.27, 0.16] : [0.78, 0.66, 0.44])); }
-  const g = junta(l); g.computeVertexNormals(); return g;
-};
-
-export const coberto = (mat, matMao, { alcance = 0, boca = 0.5, inclina = 0, curva = 0.2 }) => {
-  semear(19 + Math.round(boca * 10)); const PE = 2.02;
-  const molde = (boca) => { const g = new THREE.LatheGeometry(new THREE.SplineCurve([[0.4, 0], [0.31, 0.45], [0.24, 0.95], [0.225, 1.3], [0.2, 1.5], [0.085, 1.62], [0.082, 1.72], [0.108, 1.84], [0.1, 1.94], [0.068, 2.0], [0.001, PE]].map((a) => new THREE.Vector2(...a))).getPoints(150), 190, Math.PI), p = g.attributes.position, cor = [];
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1; const a = Math.atan2(x, z), d = Math.max(0, 1 - y / 1.62), prega = Math.sin(a * 9 + fbm(a * 2 + 9, y, 2) * 5) * 0.5 + Math.sin(a * 21 + y * 2) * 0.25, f = 1 + (0.05 + d * 0.2) * prega; x *= f * (y > 1.25 && y < 1.6 ? 1.12 : 1); z *= f * 0.8; k -= 0.28 * Math.max(0, -prega);
-    if (z > 0) {
-      const olho = G(Math.abs(x), y, 0.038, 1.865, 0.021, 0.026), b = G(x, y, 0, 1.745 - boca * 0.02, 0.022 + boca * 0.004, 0.016 + boca * 0.034), nariz = G(x, y, 0, 1.815, 0.012, 0.03), face = G(Math.abs(x), y, 0.055, 1.77, 0.02, 0.045);
-      z += nariz * 0.022 - olho * 0.05 - b * 0.075 - face * 0.022; k -= Math.min(0.975, suaveEntre(0.2, 0.7, olho) + suaveEntre(0.25, 0.6, b) + face * 0.25);
-      // Manchas a escorrer
-      for (const [q, ate] of [[-0.036, 1.42], [0.041, 1.2], [0.004, 1.0]]) if (y < (q === 0.004 ? 1.73 : 1.85) && y > ate) k *= 1 - 0.75 * Math.exp(-(((x - q - Math.sin(y * 15 + q * 90) * 0.006) / (0.007 + (1.85 - y) * 0.022)) ** 2)) * suaveEntre(ate, ate + 0.35, y);
-    }
-    k *= (0.25 + 0.75 * suaveEntre(0, 0.75, y)) * (0.72 + 0.4 * fbm(a * 4 + 3, y * 4, 3));
-    const t = inclina * suaveEntre(1.5, 1.72, y); let nx = x * Math.cos(t) - (y - 1.6) * Math.sin(t) * (y > 1.5 ? 1 : 0), ny = y < 0.05 ? y + 0.09 * Math.max(0, Math.sin(a * 9) + Math.sin(a * 4)) : y - Math.abs(x * Math.sin(t)); 
-    const c = curva * suaveEntre(1, 1.5, y), h = ny - 1.1; if (y > 1) { const z0 = z; z = z0 * Math.cos(c) + h * Math.sin(c); ny = 1.1 + h * Math.cos(c) - z0 * Math.sin(c); }
-    k = Math.max(0.015, k); p.setXYZ(i, nx, ny, z); const sg = z > 0 ? Math.min(0.8, G(x, y, 0, 1.68 - boca * 0.03, 0.06, 0.12) + G(x, y, 0.01, 1.45, 0.05, 0.2) * 0.6) : 0; cor.push(k, k * (0.97 - sg * 0.55), k * (0.9 - sg * 0.6));
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.computeVertexNormals(); return g; };
-  const m = new THREE.Mesh(comMorph(molde(boca), molde(boca + 2)), mat), pele = [], manga = []; const o = new THREE.Group();
-  for (const q of [-1, 1]) {
-    const ombro = V(q * 0.17, 1.4, 0.1), mao = alcance ? V(q * 0.17, 1.3 + q * 0.06, 0.24 + alcance * 0.42) : V(q * 0.3, 0.72, 0.16), cot = ombro.clone().lerp(mao, 0.5).add(V(q * 0.07, -0.05, -0.02)); 
-    const t = tubo([ombro, cot, mao.clone().lerp(cot, 0.25)], 20, 0.05, 14), tp = t.attributes.position; for (let i = 0; i < tp.count; i++) { const u = Math.floor(i / 15) / 20; tp.setY(i, tp.getY(i) - (tp.getY(i) < 1.4 ? 0 : 0) - (i % 15 > 6 ? u * (alcance ? 0.13 : 0.02) : 0)); } t.computeVertexNormals(); manga.push(pintar(t, [0.6, 0.58, 0.54]));
-    pele.push(tubo([cot, mao], 6, 0.018, 8)); dedosDe(pele, mao, mao.clone().sub(cot).normalize(), 0.27);
-  }
-  for (const [geo, material] of [[junta(pele), matMao], [junta(manga), mat]]) { const n = new THREE.Mesh(geo, material); n.castShadow = n.receiveShadow = true; o.add(n); }
-  m.castShadow = m.receiveShadow = true; o.add(m); return o;
-};
 
 // As mãos que te tapam os lados do ecrã quando és apanhado. Ficam presas à câmara
 export const garras = (M) => {
