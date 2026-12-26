@@ -72,57 +72,6 @@ const dentes = (boca) => {
   const g = junta(l); g.computeVertexNormals(); return g;
 };
 
-// tipo: mariana (cara partida, rosa), constanca (gaiola na cabeça), leonor (leque e boca rasgada)
-export const dama = (M, tipo, { maos, rosto = {}, boca = 0.1, curva = 0, dedos = 0.24 }) => {
-  semear(71);
-  const pano = [], pele = [], cabelo = [], madeixas = [], ferro = [], pontos = [], extra = [], centro = V(0, 1.81, 0.03);
-  const perfil = [[0.52, 0], [0.5, 0.1], [0.43, 0.4], [0.33, 0.78], [0.17, 1.02], [0.115, 1.1], [0.14, 1.27], [0.185, 1.39], [0.11, 1.47], [0.042, 1.53], [0.03, 1.63], [0.034, 1.75]];
-  const g = new THREE.LatheGeometry(new THREE.SplineCurve(perfil.map((a) => new THREE.Vector2(...a))).getPoints(64), 150, Math.PI), p = g.attributes.position, cor = [];
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z), d = Math.max(0, 1 - y / 1.05), k = 1 + d * (0.1 * Math.sin(a * 11 + y * 2) + 0.06 * Math.sin(a * 23 + 3)); 
-    p.setXYZ(i, x * k * (y > 1.15 && y < 1.46 ? 1.12 : 1), y < 0.06 ? y + 0.12 * Math.max(0, Math.sin(a * 17) + Math.sin(a * 7)) : y, z * k * 0.88);
-    const s = suaveEntre(0, 0.55, y) * 0.75 + 0.25, tinta = y > 1.1 ? 1 - 0.8 * suaveEntre(0.35, 0.6, fbm(a * 3 + 9, y * 5, 3)) * suaveEntre(1.05, 1.45, y) : 1; cor.push(s * tinta, s * tinta, s * tinta * 1.04);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.computeVertexNormals(); pano.push(g);
-
-  const forma = { lagrimas: 1, buraco: tipo === 'constanca' ? 0.5 : 0, oca: tipo === 'mariana' }, grande = Math.max(1.15, boca + 0.25);
-  const cara = comMorph(cabeca({ boca, ...forma }).scale(0.135, 0.135, 0.135), cabeca({ boca: grande, ...forma }).scale(0.135, 0.135, 0.135));
-  if (tipo !== 'mariana') for (const q of tipo === 'constanca' ? [-1] : [-1, 1]) pontos.push(new THREE.SphereGeometry(0.0036, 8, 6).translate(q * 0.034, 0.013, 0.074));
-  // De dentro da cara oca de Mariana saem dedos. À gaiola de Constança agarram-se mãos mais pequenas
-  if (tipo === 'mariana') for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + R(0.4), r = 0.045 + R(0.02), de = V(Math.cos(a) * r * 0.4, -0.015 + Math.sin(a) * r * 0.5, -0.02), meio = V(Math.cos(a) * r, -0.015 + Math.sin(a) * r * 1.15, 0.075), fim = V(Math.cos(a) * (r + 0.036), -0.02 + Math.sin(a) * (r + 0.05), 0.085 + R(0.03)); extra.push(tubo([de, meio, fim], 9, 0.0062, 6), esfera(0.0075, meio), new THREE.ConeGeometry(0.0055, 0.02, 6).rotateX(1.9).translate(fim.x, fim.y, fim.z + 0.006)); }
-  if (tipo === 'constanca') for (const [a, y] of [[0.75, -0.12], [-0.6, -0.05], [2.2, 0.02], [-2.4, -0.1], [0.15, -0.2]]) { const m = V(Math.sin(a) * 0.19, y, Math.cos(a) * 0.19); extra.push(tubo([V(Math.sin(a) * 0.06, y - 0.12, Math.cos(a) * 0.05), V(Math.sin(a) * 0.13, y - 0.09, Math.cos(a) * 0.13), m], 9, 0.009, 7)); dedosDe(extra, m, V(Math.sin(a) * 0.25, 0.95, Math.cos(a) * 0.25).normalize(), 0.075); }
-  // Peruca desfeita, com madeixas caídas para a frente
-  const peruca = new THREE.SphereGeometry(1, 60, 40), pp = peruca.attributes.position;
-  for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i), a = Math.atan2(x, z), k = 1 + 0.09 * Math.sin(a * 13 + y * 7) + 0.14 * (fbm(x * 3 + 5, y * 3 + z, 3) - 0.5); pp.setXYZ(i, x * k * 0.118 + y * 0.03, y * (tipo === 'constanca' ? 0.12 : 0.17), z * k * 0.118); }
-  peruca.computeVertexNormals(); cabelo.push(peruca.rotateX(-0.25).translate(0, tipo === 'constanca' ? 0.085 : 0.125, -0.062));
-  for (let i = 0; i < 130; i++) { const a = R(-1.9, 1.9) + (R() < 0.5 ? Math.PI : 0), frente = Math.cos(a) > 0.2, x = Math.sin(a) * 0.1, z = Math.cos(a) * 0.1, l = R(0.25, 0.8); if (frente && Math.abs(x) < 0.05 && R() < 0.9) continue; madeixas.push(tubo([V(x * 0.7, 0.13, z * 0.7), V(x * 1.12, 0.05, z * 1.18), V(x * 1.25 + R(-0.02, 0.02), -l * 0.45, z * 1.2), V(x * 1.4 + R(-0.05, 0.05), -l, z * 1.15 + R(-0.03, 0.03))], 9, 0.0028, 4)); }
-  if (tipo === 'constanca') {
-    for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283, c = Math.cos(a), s = Math.sin(a); ferro.push(tubo([V(c * 0.2, -0.2, s * 0.2), V(c * 0.205, 0.05, s * 0.205), V(c * 0.15, 0.24, s * 0.15), V(0, 0.33, 0)], 14, 0.005, 5)); }
-    for (const [y, r] of [[-0.2, 0.2], [-0.02, 0.205], [0.15, 0.186]]) ferro.push(new THREE.TorusGeometry(r, 0.0065, 6, 40).rotateX(Math.PI / 2).translate(0, y, 0)); ferro.push(new THREE.TorusGeometry(0.03, 0.006, 6, 16).translate(0, 0.36, 0));
-  }
-  maos.forEach((m, i) => {
-    const q = i ? 1 : -1, ombro = V(q * 0.185, 1.4, 0), mao = V(...m), cot = ombro.clone().lerp(mao, 0.48).add(V(q * 0.13, 0.02, -0.07)), pulso = cot.clone().lerp(mao, 0.45);
-    pano.push(tubo([ombro, cot, pulso], 22, 0.042, 12), esfera(0.052, ombro)); pele.push(tubo([pulso, mao], 6, 0.019, 9), esfera(0.03, mao), esfera(0.034, cot));
-    dedosDe(pele, mao, mao.clone().sub(cot).normalize(), dedos);
-  });
-  const d = V(...maos[1]);
-  if (tipo === 'leonor') { const leque = new THREE.RingGeometry(0.03, 0.27, 44, 1, 0.35, 2.45), lp = leque.attributes.position; for (let i = 0; i < lp.count; i++) { lp.setZ(i, (i % 2) * 0.014); if (i > 44 && R() < 0.16) lp.setXYZ(i, lp.getX(i) * 0.7, lp.getY(i) * 0.7, 0); } leque.computeVertexNormals(); pano.push(leque.translate(d.x, d.y + 0.02, d.z + 0.06)); }
-  if (tipo === 'mariana') { pele.push(pintar(tubo([d.clone().add(V(0, -0.12, 0.04)), d.clone().add(V(0.01, 0.16, 0.06))], 6, 0.004, 5), [0.03, 0.05, 0.03])); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.006 + i * 0.0019; pele.push(pintar(new THREE.SphereGeometry(0.02, 9, 7).scale(1, 0.75, 0.45).rotateY(-a + 1.57).translate(d.x + 0.01 + Math.cos(a) * r, d.y + 0.18 - i * 0.0012, d.z + 0.06 + Math.sin(a) * r), [0.42, 0.012, 0.016])); } }
-
-  const grupo = new THREE.Group(), malha = (geo, m, onde) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = m !== M.ponto; onde.add(o); return o; };
-  for (const [l, m] of [[pano, M.pano], [pele, M.pele]]) {
-    const geo = junta(l), q = geo.attributes.position;
-    // Dobra o tronco para a frente a partir da cintura
-    if (curva) { for (let i = 0; i < q.count; i++) { const y = q.getY(i), z = q.getZ(i), a = curva * suaveEntre(0.95, 1.3, y), c = Math.cos(a), s = Math.sin(a), h = y - 1.02; if (y > 0.95) q.setXYZ(i, q.getX(i), 1.02 + h * c - z * s, z * c + h * s); } geo.computeVertexNormals(); }
-    malha(geo, m, grupo);
-  }
-  // A cabeça é uma peça à parte: roda e abre a boca sozinha
-  const cab = new THREE.Group(), h = centro.y - 1.02; cab.name = 'cabeca'; cab.position.set(0, 1.02 + h * Math.cos(curva) - centro.z * Math.sin(curva), centro.z * Math.cos(curva) + h * Math.sin(curva)); cab.rotation.set((rosto.x ?? 0) + curva * 0.4, rosto.y ?? 0, rosto.z ?? 0); cab.userData.z = cab.rotation.z; cab.userData.x = cab.rotation.x;
-  malha(cara, M.pele, cab); malha(junta(cabelo), M.cabelo, cab); malha(junta(madeixas), M.cabelo, cab).name = 'madeixas'; if (tipo !== 'mariana') malha(comMorph(dentes(boca), dentes(grande)), M.dente, cab); if (ferro.length) malha(junta(ferro), M.ferro, cab); if (pontos.length) malha(junta(pontos), M.ponto, cab); if (extra.length) malha(junta(extra), M.pele, cab).name = 'extra';
-  grupo.add(cab); grupo.scale.setScalar(1.12); return grupo;
-};
-
-// Alguém debaixo de um lençol, com as mãos de fora. O pano está sujo onde deviam estar os olhos e a boca
 export const coberto = (mat, matMao, { alcance = 0, boca = 0.5, inclina = 0, curva = 0.2 }) => {
   semear(19 + Math.round(boca * 10)); const PE = 2.02;
   const molde = (boca) => { const g = new THREE.LatheGeometry(new THREE.SplineCurve([[0.4, 0], [0.31, 0.45], [0.24, 0.95], [0.225, 1.3], [0.2, 1.5], [0.085, 1.62], [0.082, 1.72], [0.108, 1.84], [0.1, 1.94], [0.068, 2.0], [0.001, PE]].map((a) => new THREE.Vector2(...a))).getPoints(150), 190, Math.PI), p = g.attributes.position, cor = [];

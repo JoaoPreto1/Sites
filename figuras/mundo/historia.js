@@ -1,4 +1,4 @@
-// Tudo o que se lê no capítulo 1, e onde está cada coisa.
+// Tudo o que se lê no nível 1, e onde está cada coisa.
 export const OBJETIVOS = {
   vela: 'Pega na vela que está em cima da mesa',
   contrato: 'Lê o contrato e repara o painel 3',
