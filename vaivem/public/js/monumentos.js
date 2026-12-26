@@ -153,7 +153,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
     ruas: () => bairro?.ruas() ?? [], vias: () => bairro?.vias() ?? [],
     casas: () => bairro?.quantos() ?? 0,
-    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
+    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; r3.debug.checkShaderErrors = location.search === '?erros'; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
       // Os programas da placa gráfica preparam-se à parte, sem prender a página
       const forma = molde(T);
       const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(forma, x); a.visible = false; cena.add(a); return a; });
