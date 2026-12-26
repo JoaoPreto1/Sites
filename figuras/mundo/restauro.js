@@ -1,4 +1,4 @@
-import { PECAS, NOMES, NOME_CERTO } from './historia.js';
+import { PECAS, NOMES, RETRATO } from './historia.js';
 import { PUZZLE } from './azulejos.js';
 import { tela } from './util.js';
 
@@ -56,10 +56,10 @@ export class Restauro {
   }
   verFim() {
     if (this.feitas.length < PECAS[this.n].length) { if (!this.tabuleiro.children.length) this.nota.textContent = 'Ainda faltam peças. Procura-as pela casa.'; return; }
-    if (this.n !== 7) return;
+    if (this.n === 3) return;
     [...this.grelha.children].forEach((c, i) => c.replaceChildren(this.painel.peca(i))); this.grelha.classList.add('inteira');
-    this.titulo.textContent = 'Diz-lhe o nome'; this.nota.textContent = 'O retrato está inteiro. Quem é a senhora do leque?';
-    this.tabuleiro.replaceChildren(...NOMES.map((n) => { const b = el('button', 'botao nome', n); b.type = 'button'; b.addEventListener('click', () => { const certo = n === NOME_CERTO; if (!certo) { b.disabled = true; this.nota.textContent = 'O nome fica no ar. Atrás de ti, a loiça estala.'; } this.aoNome(certo); }); return b; }));
+    this.titulo.textContent = 'Diz-lhe o nome'; this.nota.textContent = `O retrato está inteiro. ${RETRATO[this.n]}`;
+    this.tabuleiro.replaceChildren(...NOMES.map((n) => { const b = el('button', 'botao nome', n); b.type = 'button'; b.addEventListener('click', () => { if (!this.aoNome(n)) { b.disabled = true; this.nota.textContent = 'Não é esse o nome. Atrás de ti, a loiça estala.'; } }); return b; }));
     this.acoes.firstChild.hidden = true; this.tabuleiro.querySelector('button').focus();
   }
   fechar() { if (!this.aberto) return; this.aberto = false; this.espreitar = false; this.raiz.hidden = true; this.raiz.replaceChildren(); this.aoFechar(); }
