@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A Sala das Figuras: jogo de terror em 3D no browser</title>
-<meta name="description" content="Restauras azulejos num palácio fechado. Todas as noites falta uma figura na parede, e elas só se mexem quando não estás a olhar. Joga grátis no browser.">
+<meta name="description" content="Jogo de terror em 3D com três níveis: um palácio de azulejos, as caves e um cemitério. Três monstros, três regras e três finais. Joga grátis no browser.">
 <link rel="canonical" href="{{SITE}}/">
 <meta name="theme-color" content="#05070d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:title" content="A Sala das Figuras">
-<meta property="og:description" content="Um jogo de terror num palácio de azulejos. Elas só se mexem quando não estás a olhar.">
+<meta property="og:description" content="Três níveis, três monstros e uma regra para cada um. Joga no browser.">
 <meta property="og:url" content="{{SITE}}/">
 <meta property="og:image" content="{{SITE}}/img/capa-1600.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,6 +31,7 @@
     <div class="menu">
       <button type="button" id="continuar" hidden>Continuar</button>
       <button type="button" id="comecar">Começar</button>
+      <button type="button" data-abre="niveis">Níveis</button>
       <button type="button" data-abre="opcoes">Opções</button>
       <button type="button" data-abre="como">Como se joga</button>
     </div>
@@ -38,30 +39,50 @@
   </div>
 </main>
 
+<dialog id="niveis" aria-labelledby="niveis-t">
+  <h2 id="niveis-t">Níveis</h2>
+  <ol class="niveis">
+    <li><img src="/img/nivel1.webp" width="640" height="360" alt="A Noiva de Loiça, com a cara aberta ao meio" loading="lazy"><div><h3>O Palácio</h3><p><strong>A Noiva de Loiça.</strong> Só se mexe quando não a vês. Repara os painéis e descobre três nomes.</p><button type="button" class="botao" data-nivel="1">Jogar</button> <button type="button" class="botao fraco" data-nivel="1" data-continuar hidden>Continuar</button></div></li>
+    <li><img src="/img/nivel2.webp" width="640" height="360" alt="O Avesso, de gatas, com a cabeça pendurada ao contrário" loading="lazy"><div><h3>As Caves</h3><p><strong>O Avesso.</strong> É cego e caça pelo som. Roda três manivelas ruidosas sem seres apanhada.</p><button type="button" class="botao" data-nivel="2">Jogar</button> <button type="button" class="botao fraco" data-nivel="2" data-continuar hidden>Continuar</button></div></li>
+    <li><img src="/img/nivel3.webp" width="640" height="360" alt="A Viúva, muito alta e de véu negro, entre as campas" loading="lazy"><div><h3>O Cemitério</h3><p><strong>A Viúva.</strong> Segue a luz da tua vela. Encontra as campas dos quatro filhos e escolhe o final.</p><button type="button" class="botao" data-nivel="3">Jogar</button> <button type="button" class="botao fraco" data-nivel="3" data-continuar hidden>Continuar</button></div></li>
+  </ol>
+  <p>A história segue por esta ordem, e as memórias que encontras nos três níveis contam para o final.</p>
+  <button type="button" class="botao" data-fecha>Fechar</button>
+</dialog>
+
 <dialog id="como" aria-labelledby="como-t">
   <h2 id="como-t">Como se joga</h2>
-  <p>As figuras só se mexem quando não as vês. Se uma te tapar o caminho, olha para ela até a chama tremer: quando a luz volta, já está noutro sítio.</p>
-  <p>Quem te chegar às costas mata-te, seja senhora ou lençol. Quando sentires a respiração, vira-te logo. Só na dificuldade Calma é que os lençóis apenas roubam a vela.</p>
+  <p>São três níveis, e cada um tem a sua regra. Carrega em Tab para a releres.</p>
+  <h3>1. O Palácio</h3>
+  <p>A Noiva e os lençóis só se mexem quando não os vês. Se uma figura te tapar o caminho, olha para ela até a chama tremer: quando a luz volta, já está noutro sítio.</p>
+  <p>Quem te chegar às costas mata-te, seja a Noiva ou um lençol. Quando sentires a respiração, vira-te logo. Só na dificuldade Calma é que os lençóis apenas roubam a vela.</p>
   <p>Leva cada azulejo ao painel com o mesmo número, na galeria. Os buracos brilham quando tens a peça. Arrasta-a para o buraco e clica nela até ficar direita. Para restaurares um painel, ou mexeres num relógio, tens de lhes virar as costas. Vai olhando para trás.</p>
+  <h3>2. As Caves</h3>
+  <p>O Avesso é cego, mas ouve tudo. Anda devagar, não pises loiça partida, esconde-te nos armários e atira pratos para o levares para longe.</p>
+  <h3>3. O Cemitério</h3>
+  <p>A Viúva segue a luz. Precisas da vela para ler as campas. Se ela te vir, apaga-a e dá a volta por trás de uma sebe.</p>
   <table>
     <thead><tr><th scope="col">Ação</th><th scope="col">Computador</th><th scope="col">Telemóvel</th></tr></thead>
     <tbody>
       <tr><th scope="row">Andar</th><td>W A S D</td><td>Manípulo à esquerda</td></tr>
       <tr><th scope="row">Olhar</th><td>Rato ou setas</td><td>Arrastar o dedo</td></tr>
       <tr><th scope="row">Correr</th><td>Shift (gasta mais vela)</td><td>Botão Correr</td></tr>
+      <tr><th scope="row">Andar devagar (níveis 2 e 3)</th><td>C, sem largar</td><td>Botão Devagar</td></tr>
+      <tr><th scope="row">Atirar um prato (nível 2)</th><td>Q</td><td>Botão Atirar</td></tr>
+      <tr><th scope="row">Apagar ou acender a vela (nível 3)</th><td>F</td><td>Botão Vela</td></tr>
       <tr><th scope="row">Pegar, ler, abrir</th><td>E ou clicar</td><td>Botão Agir</td></tr>
       <tr><th scope="row">Olhar para trás no restauro</th><td>Espaço, sem largar</td><td>Botão, sem largar</td></tr>
       <tr><th scope="row">Missões e mapa (o jogo pára)</th><td>Tab, Esc ou P</td><td>Botão Missões</td></tr>
     </tbody>
   </table>
-  <p>Carrega em Tab para veres as missões e o mapa: o jogo pára enquanto lês. O atelier é seguro: elas não entram lá. O jogo grava sozinho neste browser.</p>
+  <p>Carrega em Tab para veres as missões e o mapa: o jogo pára enquanto lês. O atelier, no palácio, e a casa do coveiro, no cemitério, são seguros. O jogo grava sozinho neste browser.</p>
   <button type="button" class="botao" data-fecha>Fechar</button>
 </dialog>
 
 <dialog id="opcoes" aria-labelledby="opcoes-t">
   <h2 id="opcoes-t">Opções</h2>
   <form method="dialog">
-    <label>Dificuldade<select name="dificuldade"><option value="calmo">Calma: ela é lenta e a vela dura mais</option><option value="normal" selected>Normal</option><option value="terror">Terror: rápida, com pouca vela</option></select></label>
+    <label>Dificuldade<select name="dificuldade"><option value="calmo">Calma: os monstros são lentos e as pistas dizem a sala</option><option value="normal" selected>Normal</option><option value="terror">Terror: mais rápidos, com menos tempo</option></select></label>
     <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05" value="0.8"></label>
     <label>Brilho<input type="range" name="brilho" min="0.7" max="1.8" step="0.05" value="1"></label>
     <label>Velocidade a olhar<input type="range" name="sensibilidade" min="0.3" max="2.5" step="0.1" value="1"></label>
@@ -81,7 +102,8 @@
 <div id="jogo" hidden>
   <div id="mundo"></div>
   <div id="hud" hidden>
-    <div class="topo"><p id="objetivo" role="status"></p><p id="pecas"></p></div>
+    <div class="topo"><p id="objetivo" role="status"></p><p id="pecas"></p><p id="bolso"></p></div>
+    <div id="sinal" hidden><b></b><i><span></span></i></div>
     <div id="vela" hidden><span id="vela-nivel"></span></div>
     <span class="mira" aria-hidden="true"></span>
     <button type="button" id="acao" hidden><kbd>E</kbd><span id="acao-texto"></span></button>
@@ -91,6 +113,8 @@
       <div id="manipulo"><span></span></div>
       <button type="button" id="botao-agir">Agir</button>
       <button type="button" id="botao-correr" aria-pressed="false">Correr</button>
+      <button type="button" id="botao-devagar" aria-pressed="false" hidden>Devagar</button>
+      <button type="button" id="botao-especial" hidden></button>
       <button type="button" id="botao-pausa">Missões</button>
     </div>
   </div>
@@ -100,11 +124,14 @@
   <section id="pausa" class="camada" hidden><div class="painel">
     <h2>Pausa</h2>
     <div class="acoes"><button type="button" class="botao" id="continuar-jogo">Continuar</button><button type="button" class="botao fraco" data-abre="opcoes">Opções</button><button type="button" class="botao fraco" id="sair-jogo">Gravar e sair</button></div>
+    <p id="regra" hidden></p>
+    <p class="tecla">Tab fecha. As setas andam entre os botões.</p>
     <div class="plano"><div><h3>Missões</h3><ol id="missoes"></ol></div><canvas id="planta" width="690" height="745" role="img" aria-label="Planta da casa"></canvas></div>
     <h3>Caderno</h3><p id="memorias"></p><ul id="caderno"></ul>
   </div></section>
   <section id="morte" class="camada" hidden><canvas id="azulejada" width="1024" height="512" aria-hidden="true"></canvas><div class="painel"><h2>Ficaste na parede.</h2><p>Mas ainda não secaste. Os azulejos, as chaves e os nomes continuam contigo.</p><div class="acoes"><button type="button" class="botao" id="outra-vez">Acender a vela</button><button type="button" class="botao fraco" id="morte-sair">Sair</button></div></div></section>
-  <section id="fim" class="camada" hidden><div class="painel"><div id="fim-texto"></div><h2>Fim do primeiro capítulo</h2><p id="fim-resumo"></p><p>O segundo, «A cozinha e as caves», ainda está a ser feito.</p><button type="button" class="botao" id="fim-sair">Voltar ao início</button></div></section>
+  <section id="fim" class="camada" hidden><div class="painel"><div id="fim-texto"></div><h2 id="fim-titulo"></h2><p id="fim-resumo"></p><p id="fim-nota"></p><div class="acoes"><button type="button" class="botao" id="fim-seguinte" hidden></button><button type="button" class="botao fraco" id="fim-sair">Voltar ao início</button></div></div></section>
+  <section id="escolha" class="camada" hidden><div class="painel"><h2>O espaço vazio tem a tua altura.</h2><p>Atrás de ti, a porta começa a ceder. Os doze olham para a tua boca.</p><p id="escolha-nota"></p><div class="acoes" id="escolha-botoes"></div></div></section>
 </div>
 <div id="carregar" hidden role="status"><p id="carregar-texto">A abrir o palácio</p><div class="barra"><span></span></div></div>
 <noscript><p class="semjs">O jogo precisa de JavaScript para funcionar.</p></noscript>
