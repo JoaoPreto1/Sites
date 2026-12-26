@@ -27,9 +27,12 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 ## O que já se joga
 
 - **Capítulo 1, a galeria:** oito divisões. Atelier, galeria, biblioteca, corredor, sala de música, sala de jantar, quarto das crianças e sala dos espelhos. As últimas duas estão trancadas.
-- **Três senhoras de loiça:** só andam quando não as vês. D. Constança traz uma gaiola na cabeça. D. Mariana não tem cara e avança ao longe mesmo que a vejas. D. Leonor é a mais rápida.
+- **Três senhoras de loiça:** só andam quando não as vês. D. Constança traz uma gaiola na cabeça. D. Mariana não tem cara e avança ao longe mesmo que a vejas. D. Leonor é a mais rápida. Persegue-te uma de cada vez, a da missão em que vais. Na dificuldade Terror podem andar todas à solta.
 - **Os cobertos:** sete lençóis que mudam de sítio desde o início. Roubam-te a vela e, no fim, deixam de ser inofensivos.
-- **A chama:** às vezes apaga-se por um instante. Quem estava à tua frente fica mais perto.
+- **A chama:** às vezes apaga-se. No escuro ouves passos a correr e, quando a luz volta, a figura está mais perto, mas nunca em cima de ti.
+- **As caras:** se olhares muito tempo para uma figura, a cabeça tomba e a boca vai abrindo. Se ela tiver de sair do caminho, reaparece longe.
+- **Ser apanhado:** a câmara vira-se à força, tudo se cala, ela atira-se a ti e acabas pintado na parede. A partir da segunda vez podes saltar a cena.
+- **Missões e mapa:** `Tab` pára o jogo e mostra o que falta fazer, em que salas, e a planta da casa com as portas trancadas.
 - **O restauro:** são quatro painéis. Apanhas os azulejos, rodas e encaixas. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
 - **A vela:** gasta-se, e mais depressa se correres. Às escuras vês pouco, e ela sabe.
 - **Enigmas:** um relógio parado e um cravo dão as chaves das portas trancadas. As pistas estão nos papéis da casa.
@@ -47,7 +50,7 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | Pegar, ler, abrir | `E` ou clicar | Botão Agir |
 | Rodar a peça no restauro | `R` | Botão Rodar |
 | Olhar para trás no restauro e nos enigmas | `Espaço`, sem largar | Botão, sem largar |
-| Pausa e caderno | `Esc` ou `P` | Botão Pausa |
+| Missões, mapa e caderno | `Tab`, `Esc` ou `P` | Botão Missões |
 
 ## O design
 
@@ -55,6 +58,7 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 - Os painéis são pintados por código, um a um, com paisagem, figura, cercadura e azulejos partidos.
 - No restauro, a sombra dela cresce por cima do painel à medida que se aproxima, para também se jogar sem som.
 - Não há ficheiros de áudio. O vento, os passos, os gemidos e a loiça a raspar são gerados no momento, e o que se arrasta ouve-se do sítio certo. As cordas agudas crescem quando uma figura se aproxima.
+- Há trovoada, chuva nas janelas, nevoeiro junto ao chão, pó no ar e marcas nas paredes. Com movimento reduzido no sistema, a câmara não abana e os clarões são suaves.
 - Na sala dos espelhos há reflexos verdadeiros. O teu não aparece.
 
 ## Capturas
@@ -64,7 +68,8 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | ![O atelier, o único sítio seguro](docs/atelier.jpg) | ![A sala de jantar, com o relógio parado](docs/jantar.jpg) |
 | ![D. Mariana no quarto das crianças](docs/quarto.jpg) | ![Os reflexos na sala dos espelhos](docs/espelhos.jpg) |
 | ![A fuga pela galeria](docs/fuga.jpg) | ![Apanhada por D. Leonor](docs/apanhada.jpg) |
-| ![A sala de música](docs/musica.jpg) | ![O restauro de um painel](docs/restauro.jpg) |
+| ![As missões e o mapa](docs/missoes.jpg) | ![A sala de música](docs/musica.jpg) |
+| ![O restauro de um painel](docs/restauro.jpg) | |
 
 ![No telemóvel](docs/telemovel.jpg)
 
