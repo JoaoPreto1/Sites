@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Sala das Figuras: jogo de terror em 3D no browser</title>
+<meta name="description" content="Restauras azulejos num palácio fechado. Todas as noites falta uma figura na parede, e elas só se mexem quando não estás a olhar. Joga grátis no browser.">
+<link rel="canonical" href="{{SITE}}/">
+<meta name="theme-color" content="#05070d">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="A Sala das Figuras">
+<meta property="og:description" content="Um jogo de terror num palácio de azulejos. Elas só se mexem quando não estás a olhar.">
+<meta property="og:url" content="{{SITE}}/">
+<meta property="og:image" content="{{SITE}}/img/capa-1600.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="/img/capa-1600.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="/img/capa-tel.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="stylesheet" href="/css/estilo.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"A Sala das Figuras","url":"{{SITE}}/","image":"{{SITE}}/img/capa-1600.webp","description":"Jogo de terror em 3D, na primeira pessoa, num palácio de azulejos.","inLanguage":"pt-PT","genre":["Terror","Enigmas"],"playMode":"SinglePlayer","gamePlatform":"Browser","applicationCategory":"Game","operatingSystem":"Qualquer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="module" src="/js/menu.js"></script>
+</head>
+<body>
+<main id="capa">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="/img/capa-tel.webp" width="780" height="1688"><img class="fundo" src="/img/capa-1600.webp" width="1600" height="900" alt="Galeria escura com painéis de azulejo e, ao fundo, uma dama de loiça azul e branca" fetchpriority="high"></picture>
+  <div class="entrada">
+    <h1>A Sala das Figuras</h1>
+    <p class="mote">Ontem eram doze na parede.<br>Hoje contaste onze.</p>
+    <div class="menu">
+      <button type="button" id="continuar" hidden>Continuar</button>
+      <button type="button" id="comecar">Começar</button>
+      <button type="button" data-abre="opcoes">Opções</button>
+      <button type="button" data-abre="como">Como se joga</button>
+    </div>
+    <p class="aviso">Tem sustos, escuridão e sons fortes. Joga com auscultadores.</p>
+  </div>
+</main>
+
+<dialog id="como" aria-labelledby="como-t">
+  <h2 id="como-t">Como se joga</h2>
+  <p>As figuras são de loiça e só se mexem quando não as vês. Para restaurares um painel tens de lhes virar as costas. Vai olhando para trás.</p>
+  <table>
+    <thead><tr><th scope="col">Ação</th><th scope="col">Computador</th><th scope="col">Telemóvel</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Andar</th><td>W A S D</td><td>Manípulo à esquerda</td></tr>
+      <tr><th scope="row">Olhar</th><td>Rato ou setas</td><td>Arrastar o dedo</td></tr>
+      <tr><th scope="row">Correr</th><td>Shift (gasta mais vela)</td><td>Botão Correr</td></tr>
+      <tr><th scope="row">Pegar, ler, abrir</th><td>E ou clicar</td><td>Botão Agir</td></tr>
+      <tr><th scope="row">Olhar para trás no restauro</th><td>Espaço, sem largar</td><td>Botão, sem largar</td></tr>
+      <tr><th scope="row">Pausa e caderno</th><td>Esc ou P</td><td>Botão Pausa</td></tr>
+    </tbody>
+  </table>
+  <p>O atelier é seguro: elas não entram lá. O jogo grava sozinho neste browser.</p>
+  <button type="button" class="botao" data-fecha>Fechar</button>
+</dialog>
+
+<dialog id="opcoes" aria-labelledby="opcoes-t">
+  <h2 id="opcoes-t">Opções</h2>
+  <form method="dialog">
+    <label>Dificuldade<select name="dificuldade"><option value="calmo">Calma: ela é lenta e a vela dura mais</option><option value="normal" selected>Normal</option><option value="terror">Terror: rápida, com pouca vela</option></select></label>
+    <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05" value="0.8"></label>
+    <label>Brilho<input type="range" name="brilho" min="0.7" max="1.8" step="0.05" value="1"></label>
+    <label>Velocidade a olhar<input type="range" name="sensibilidade" min="0.3" max="2.5" step="0.1" value="1"></label>
+    <label>Imagem<select name="qualidade"><option value="auto" selected>Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>
+    <label class="linha"><input type="checkbox" name="legendas" checked>Escrever os sons no ecrã</label>
+    <p class="nota">A mudança de imagem só se aplica quando voltas a entrar no jogo.</p>
+    <button class="botao">Guardar</button>
+  </form>
+</dialog>
+
+<dialog id="confirmar" aria-labelledby="confirmar-t">
+  <h2 id="confirmar-t">Começar de novo?</h2>
+  <p>Perdes o que tens gravado.</p>
+  <div class="acoes"><button type="button" class="botao" id="confirmar-sim">Começar de novo</button><button type="button" class="botao fraco" data-fecha>Voltar</button></div>
+</dialog>
+
+<div id="jogo" hidden>
+  <div id="mundo"></div>
+  <div id="hud" hidden>
+    <div class="topo"><p id="objetivo" role="status"></p><p id="pecas"></p></div>
+    <div id="vela" hidden><span id="vela-nivel"></span></div>
+    <span class="mira" aria-hidden="true"></span>
+    <button type="button" id="acao" hidden><kbd>E</kbd><span id="acao-texto"></span></button>
+    <p id="clica" hidden>Clica para olhar em volta com o rato</p>
+    <div id="toque" hidden>
+      <div id="manipulo"><span></span></div>
+      <button type="button" id="botao-agir">Agir</button>
+      <button type="button" id="botao-correr" aria-pressed="false">Correr</button>
+      <button type="button" id="botao-pausa">Pausa</button>
+    </div>
+  </div>
+  <p id="legenda" role="status"></p>
+  <section id="restauro" hidden aria-label="Restauro"></section>
+  <section id="documento" class="camada" hidden><article class="folha"><h2></h2><div id="documento-texto"></div><button type="button" class="botao escuro" id="fechar-documento">Pousar</button></article></section>
+  <section id="pausa" class="camada" hidden><div class="painel">
+    <h2>Pausa</h2>
+    <div class="acoes"><button type="button" class="botao" id="continuar-jogo">Continuar</button><button type="button" class="botao fraco" data-abre="opcoes">Opções</button><button type="button" class="botao fraco" id="sair-jogo">Gravar e sair</button></div>
+    <h3>Caderno</h3><p id="memorias"></p><ul id="caderno"></ul>
+  </div></section>
+  <section id="morte" class="camada" hidden><div class="painel"><h2>Ficaste na parede.</h2><p>Os azulejos que já encontraste continuam contigo.</p><div class="acoes"><button type="button" class="botao" id="outra-vez">Acender a vela</button><button type="button" class="botao fraco" id="morte-sair">Sair</button></div></div></section>
+  <section id="fim" class="camada" hidden><div class="painel"><div id="fim-texto"></div><h2>Fim do primeiro capítulo</h2><p id="fim-resumo"></p><p>O segundo, «A cozinha e as caves», ainda está a ser feito.</p><button type="button" class="botao" id="fim-sair">Voltar ao início</button></div></section>
+</div>
+<div id="carregar" hidden role="status"><p id="carregar-texto">A abrir o palácio</p><div class="barra"><span></span></div></div>
+<noscript><p class="semjs">O jogo precisa de JavaScript para funcionar.</p></noscript>
+</body>
+</html>
