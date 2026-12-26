@@ -26,9 +26,14 @@ router.get('/casas/:x/:y', (req, res) => {
   fs.readFile(f, (erro, b) => (erro ? res.status(404).json({ erro: 'Não temos edifícios para aí.' }) : guardar(res).set('Content-Encoding', 'gzip').type('json').send(b)));
 });
 const pontes = fs.readFileSync(new URL('pontes.json', pasta));
-// O chão das zonas desenhadas ao pormenor
-const { chao } = JSON.parse(fs.readFileSync(new URL('pormenor.json', pasta))), CHAO = Buffer.from(JSON.stringify(chao));
-router.get('/pormenor/chao', (req, res) => { res.set('Cache-Control', 'public, max-age=31536000, immutable'); enviarForte(req, res, 'pormenor-chao', CHAO); });
+// As ruas com as medidas verdadeiras, em quadrados que já vêm comprimidos
+const RUAS = JSON.parse(fs.readFileSync(new URL('ruas.json', pasta))), CHAO = fs.readFileSync(new URL('ruas.bin', pasta));
+router.get('/ruas/:z/:x/:y', (req, res) => {
+  const q = RUAS.quadrados[`${req.params.z}/${req.params.x}/${req.params.y}`];
+  res.set('Cache-Control', req.query.v === RUAS.versao ? 'public, max-age=31536000, immutable' : 'no-cache');
+  if (!q) return res.status(204).end();
+  res.set('Content-Encoding', 'gzip').type('application/x-protobuf').send(CHAO.subarray(q[0], q[0] + q[1]));
+});
 // Os monumentos já construídos. O índice diz a versão de cada um, por isso os ficheiros podem ficar guardados para sempre
 const MONUMENTOS = fs.readFileSync(new URL('monumentos/indice.json', pasta)), nomes = new Set(Object.keys(JSON.parse(MONUMENTOS).obras));
 router.get('/monumentos', (req, res) => { res.set('Cache-Control', 'no-cache'); enviarForte(req, res, 'monumentos', MONUMENTOS); });

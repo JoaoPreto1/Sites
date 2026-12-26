@@ -1,6 +1,6 @@
 // Guarda a app, o mapa por onde se andou e os horários dos favoritos, para abrir sem rede. Também mostra os avisos de chegada.
 // O servidor põe a versão no nome: cada uma guarda a sua página e o seu código, e nunca se misturam
-const APP = 'vaivem-app-MARCA', MAPA = 'vaivem-mapa-1', HORAS = 'vaivem-horas-1', TILES = 'https://tiles.openfreemap.org', LIMITE = 900;
+const APP = 'vaivem-app-MARCA', MAPA = 'vaivem-mapa-1', HORAS = 'vaivem-horas-1', TILES = 'https://tiles.openfreemap.org', LIMITE = 1600;
 self.addEventListener('install', (e) => {
   // A versão nova só toma conta quando a antiga já não está aberta. Sem a página e o código todos, não se instala
   e.waitUntil((async () => {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (e) => {
   const p = e.request, u = new URL(p.url);
   if (p.method !== 'GET' || (u.origin !== location.origin && u.origin !== TILES)) return;
   if (p.mode === 'navigate') return e.respondWith(daRede(APP, p, 3500).catch(async () => (await caches.match(u.pathname.startsWith('/en') ? '/en' : '/')) ?? Response.error()));
-  if (u.origin === TILES || /^\/mapa\/(relevo|casas|monumentos)\//.test(u.pathname)) return e.respondWith(doMapa(p));
+  if (u.origin === TILES || /^\/mapa\/(relevo|casas|monumentos|ruas)\//.test(u.pathname)) return e.respondWith(doMapa(p));
   if (u.pathname.startsWith('/api/horario/')) return e.respondWith(daRede(HORAS, p));
   if (/^\/(en\/)?ficha\//.test(u.pathname) || /^\/api\/(rede|metro|comboios|unir|eletrico|historia)$/.test(u.pathname)) return e.respondWith(daRede(HORAS, p, 6000));
   if (u.pathname.startsWith('/v/')) return e.respondWith(caches.match(p, { ignoreVary: true }).then((r) => r ?? daRede(APP, p)));

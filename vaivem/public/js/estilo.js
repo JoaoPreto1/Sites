@@ -58,13 +58,15 @@ const NOME = ['coalesce', ['get', 'name:pt'], ['get', 'name']];
 const altura = ['coalesce', ['get', 'render_height'], 6];
 export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25, p.casa, 70, p.casaAlta];
 
+// Versão e limites das ruas ao pormenor (dados/ruas.json); scripts/pormenor.mjs acerta esta linha
+export const PORMENOR = {"v":"a26a809f","caixa":[-8.6912064,41.137068,-8.5527962,41.1865306]};
 // Largura em metros, seja qual for a aproximação
 const metros = ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.278], 22, ['*', ['get', 'w'], 71.2]];
 const pormenor = (p) => {
   const z = 15.2, tons = Object.fromEntries(Object.entries({ passeio: 'passeio', praca: 'praca', cubo: 'cubo', lancil: 'lancil', beira: 'lancil', lugares: 'lugares', 'lugares-pedra': 'pedra', estrada: 'asfalto', alcatrao: 'asfalto', pedra: 'pedra', empedrado: 'pedra', remendo: 'asfalto', 'remendo-pedra': 'pedra', jardim: 'passeio', saibro: 'saibro', relvado: 'relvado', branca: 'branca' }).map(([t, c]) => [t, p[c]]));
   // Peças seguidas da mesma forma vão na mesma camada, cada uma com a sua cor: menos camadas, menos trabalho para o telemóvel
   const cor = (t) => (t.length > 1 ? ['match', ['get', 't'], ...t.slice(1).flatMap((x) => [x, tons[x]]), tons[t[0]]] : tons[t[0]] ?? p.traco);
-  const camada = (forma, tipo, t, min, paint, layout = {}) => ({ id: `pormenor-${tipo}-${t[0]}`, type: tipo, source: 'pormenor', minzoom: min, filter: ['all', ['==', ['geometry-type'], forma], ['in', ['get', 't'], ['literal', t]]], layout, paint });
+  const camada = (forma, tipo, t, min, paint, layout = {}) => ({ id: `pormenor-${tipo}-${t[0]}`, type: tipo, source: 'pormenor', 'source-layer': 'r', minzoom: min, filter: ['all', ['==', ['geometry-type'], forma], ['in', ['get', 't'], ['literal', t]]], layout, paint });
   const cheio = (...t) => camada('Polygon', 'fill', t, z, { 'fill-color': cor(t) });
   const risco = (t, { min = z, cap = 'butt', traco, c = cor(t) } = {}) => camada('LineString', 'line', t, min, { 'line-color': c, 'line-width': metros, ...(traco && { 'line-dasharray': traco }) }, { 'line-cap': cap, 'line-join': 'round', ...(t.length > 1 && { 'line-sort-key': ['match', ['get', 't'], ...t.slice(1).flatMap((x, i) => [x, i + 1]), 0] }) });
   return [
@@ -85,7 +87,7 @@ export function estilo(p) {
     version: 8, transition: { duration: 0, delay: 0 },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
-      pormenor: { type: 'geojson', data: `${self.location.origin}/mapa/pormenor/chao?v=4`, tolerance: 0.05, maxzoom: 17 },
+      pormenor: { type: 'vector', tiles: [`${self.location.origin}/mapa/ruas/{z}/{x}/{y}?v=${PORMENOR.v}`], bounds: PORMENOR.caixa, minzoom: 15, maxzoom: 16 },
       omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       relevo: { ...relevo, attribution: 'Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>' },
       encostas: relevo,

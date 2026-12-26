@@ -22,7 +22,7 @@ const dizer = (t = '') => { aviso.textContent = t; };
 let preso = false;
 async function buscar(url) {
   // Um servidor que não responde conta como estar sem ele
-  const r = await fetch(url, { signal: AbortSignal.timeout(preso ? 2500 : 7000) }).catch((e) => { preso = e.name === 'TimeoutError'; avisarRede(true); throw Object.assign(new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'), { semServidor: true }); });
+  const r = await fetch(url, { signal: AbortSignal.timeout(preso ? 5000 : 12_000) }).catch((e) => { preso = e.name === 'TimeoutError'; avisarRede(true); throw Object.assign(new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.'), { semServidor: true }); });
   const j = await r.json();
   preso = r.headers.has('X-Guardado');
   if (r.headers.get('X-Guardado')) { j.guardado = new Date(r.headers.get('X-Guardado')); avisarRede(true); } else if (url.startsWith('/api/autocarros')) avisarRede(false);
@@ -74,6 +74,9 @@ const pronto = (async () => {
   mapa.on('dragstart', () => { largarSeguido(); passeio = 0; $('#passeio').textContent = 'Passeio por todos'; });
   for (const c of TOCAVEIS) { mapa.on('mouseenter', c, () => { mapa.getCanvas().style.cursor = 'pointer'; }); mapa.on('mouseleave', c, () => { mapa.getCanvas().style.cursor = ''; }); }
   // Se um pedaço do mapa ficar preso na rede, o resto não espera por ele
+  // No telemóvel as faixas e passadeiras entram só no fim, quando a página já responde
+  const ruas = (v) => { for (const l of mapa.getStyle().layers) if (l.source === 'pormenor') mapa.setLayoutProperty(l.id, 'visibility', v); };
+  if (movel) { mapa.once('style.load', () => ruas('none')); pronto.finally(() => setTimeout(() => ruas('visible'), 1200)); }
   await new Promise((ok) => { mapa.once('load', ok); mapa.once('style.load', () => setTimeout(ok, 9000)); });
   if (movel) (await import('./leve.js')).aliviar(mapa);
   const { luzes } = await import('./luz.js');
