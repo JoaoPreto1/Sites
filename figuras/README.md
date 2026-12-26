@@ -4,43 +4,61 @@
 
 # A Sala das Figuras
 
-**Um jogo de terror em 3D, na primeira pessoa, num palácio de azulejos. Elas só se mexem quando não estás a olhar.**
+**Um jogo de terror em 3D, na primeira pessoa. Três níveis, três monstros e uma regra para cada um.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22+-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-0.188-1b3f91?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-11_a_passar-1f8a4c?style=flat-square)
-![Capítulos](https://img.shields.io/badge/capítulos-1_de_6-c99a2e?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-13_a_passar-1f8a4c?style=flat-square)
+![Níveis](https://img.shields.io/badge/níveis-3-c99a2e?style=flat-square)
 
 </div>
 
-![Ecrã inicial: a galeria à noite, com a dama do leque ao fundo](docs/capa.jpg)
+![Ecrã inicial: a galeria à noite, com a Noiva de Loiça à frente](docs/capa.jpg)
 
-> O palácio, as pessoas e a história são inventados. Neste momento joga-se o primeiro de seis capítulos.
+> O palácio, as pessoas e a história são inventados.
 
 ## A história
 
 Inês restaura azulejos. Em 1987 é contratada para recuperar sozinha a galeria do Palácio Avelar, em sete noites. O contrato pede-lhe que conte as figuras todas as manhãs. Têm de ser sempre doze.
 
-O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta tudo**, por isso lê só se não fores jogar.
+O [guião](GUIAO.md) tem a história completa e os três finais. **Conta tudo**, por isso lê só se não fores jogar.
 
-## O que já se joga
+## Os três níveis
 
-- **Capítulo 1, a galeria:** onze divisões. Atelier, galeria, biblioteca, corredor, sala de música, sala de jantar, quarto das crianças, sala dos espelhos, estufa, rouparia e arquivo. O quarto, os espelhos e o arquivo estão trancados.
-- **Três senhoras de loiça:** só andam quando não as vês. D. Constança traz uma gaiola na cabeça. D. Mariana não tem cara e avança ao longe mesmo que a vejas. D. Leonor é a mais rápida. Persegue-te uma de cada vez, a da missão em que vais. Na dificuldade Terror podem andar todas à solta.
-- **Azulejos escondidos:** há 30 sítios onde procurar, como gavetas, armários, vasos e tábuas soltas. Dezasseis azulejos calham em sítios diferentes em cada jogo novo, e a única pista é uma charada. Na dificuldade Calma, o mapa diz também em que sala estão. Nos outros sítios pode haver um coto de vela, nada, ou uma mão.
-- **A tua mão:** a direita segura o castiçal e treme quando tens medo. A esquerda estica-se quando apanhas ou procuras alguma coisa.
-- **Os cobertos:** onze lençóis que mudam de sítio desde o início. Cada um fica na sua sala e também te apanha. Só na dificuldade Calma é que se limitam a roubar a vela, até à fuga final.
-- **A chama:** às vezes apaga-se. No escuro ouves passos a correr e, quando a luz volta, a figura está mais perto, mas nunca em cima de ti.
-- **As caras:** se olhares muito tempo para uma figura, a cabeça tomba e a boca vai abrindo. Se ela tiver de sair do caminho, reaparece longe.
-- **Ser apanhado:** a câmara vira-se à força, tudo se cala, ela atira-se a ti e acabas pintado na parede. A partir da segunda vez podes saltar a cena.
-- **Missões e mapa:** `Tab` pára o jogo e mostra o que falta fazer, as charadas dos azulejos e a planta da casa com as portas trancadas.
-- **O restauro:** são quatro painéis. Encontras os azulejos por qualquer ordem e os buracos onde servem brilham na parede. Arrastas a peça para o sítio e rodas até encaixar. Para isso ficas de costas para a sala. Podes parar e olhar por cima do ombro.
-- **A vela:** gasta-se, e mais depressa se correres. Às escuras vês pouco, e ela sabe.
-- **Enigmas:** um relógio parado, um cravo e três torneiras dão as chaves das portas trancadas. As pistas estão nos papéis da casa.
-- **Investigar:** cada senhora só descansa quando lhe dizes o nome certo. Há cinco memórias escondidas que vão contar para o final.
-- **A fuga:** o capítulo acaba com a galeria inteira para atravessar, com sete cobertos à espera.
-- **O resto:** gravação automática, três dificuldades, caderno com o que já leste, legendas dos sons e comandos para telemóvel.
+| | Mapa | Monstro | A regra | O objetivo |
+| --- | --- | --- | --- | --- |
+| 1 | **O Palácio**, com onze divisões | **A Noiva de Loiça** | Só anda quando não a vês | Reparar quatro painéis, descobrir três nomes e fugir pela galeria |
+| 2 | **As Caves**, com dez divisões | **O Avesso** | É cego e caça pelo som | Encontrar o cabo de ferro, rodar três manivelas ruidosas e correr para o portão |
+| 3 | **O Cemitério**, ao ar livre, e a capela | **A Viúva** | Segue a luz da vela | Acender as lamparinas dos quatro filhos e escolher um de três finais |
+
+A história segue por esta ordem, mas no menu **Níveis** pode abrir-se qualquer um.
+
+### 1. O Palácio
+
+- **A Noiva e os lençóis:** quem te chegar às costas mata-te. Cada nome certo abre um pouco mais a cara da Noiva.
+- **Azulejos escondidos:** há 30 sítios onde procurar, e 16 azulejos mudam de lugar em cada jogo novo. A única pista é uma charada.
+- **O restauro:** arrastas a peça para o buraco e rodas até encaixar, de costas para a sala. Podes parar e olhar por cima do ombro.
+- **Enigmas:** um relógio parado, um cravo e três torneiras dão as chaves das portas trancadas.
+
+### 2. As Caves
+
+- **O barulho conta:** um medidor mostra o que fazes ouvir. Correr e pisar loiça partida chama o Avesso.
+- **Enganá-lo:** apanhas pratos e atira-los para longe, ou escondes-te num armário até ele desistir.
+- **As manivelas:** chiam enquanto as rodas. Podes parar a meio, esconder-te e voltar.
+- **A chave da carvoaria:** está numa pipa. O ano certo sai de contas espalhadas por dois papéis.
+
+### 3. O Cemitério
+
+- **A vela denuncia-te:** precisas dela para ler as campas, mas a Viúva vê-a ao longe. Apagas e acendes quando quiseres.
+- **Doze campas com nome:** mudam de sítio em cada jogo novo, e só quatro são dos filhos dela. Acender a errada chama-a.
+- **Os finais:** um deles só se abre com seis das nove memórias escondidas nos três níveis.
+
+### Em todos
+
+- **Ser apanhado:** a câmara vira-se à força e o monstro atira-se a ti. Não perdes o que já fizeste, e a partir da segunda vez podes saltar a cena.
+- **Missões e mapa:** `Tab` pára o jogo e mostra a regra do nível, o que falta fazer, as pistas e a planta.
+- **O resto:** gravação automática por nível, três dificuldades, caderno com o que já leste, legendas dos sons e comandos para telemóvel.
 
 ## Comandos
 
@@ -49,6 +67,9 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | Andar | `W` `A` `S` `D` | Manípulo à esquerda |
 | Olhar | Rato, depois de clicar uma vez, ou setas | Arrastar o dedo |
 | Correr | `Shift` | Botão Correr |
+| Andar devagar (níveis 2 e 3) | `C`, sem largar | Botão Devagar |
+| Atirar um prato (nível 2) | `Q` | Botão Atirar |
+| Apagar e acender a vela (nível 3) | `F` | Botão Vela |
 | Pegar, ler, abrir | `E` ou clicar | Botão Agir |
 | Rodar a peça no restauro | `R` | Botão Rodar |
 | Olhar para trás no restauro e nos enigmas | `Espaço`, sem largar | Botão, sem largar |
@@ -56,7 +77,8 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 
 ## O design
 
-- Só há duas luzes: a vela, quente, e a Lua, fria. O azul dos painéis só aparece onde bate o luar.
+- Cada nível tem a sua luz: a vela e o luar no palácio, as brasas nas caves e a Lua cheia no cemitério.
+- Os três monstros são esculpidos por código, com pele, dentes e ossos próprios. `npm run monstros` volta a criá-los.
 - Os painéis são pintados por código, um a um, com paisagem, figura, cercadura e azulejos partidos.
 - No restauro, a sombra dela cresce por cima do painel à medida que se aproxima, para também se jogar sem som.
 - Não há ficheiros de áudio. O vento, os passos, os gemidos e a loiça a raspar são gerados no momento, e o que se arrasta ouve-se do sítio certo. As cordas agudas crescem quando uma figura se aproxima.
@@ -67,13 +89,18 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 
 | | |
 | --- | --- |
-| ![O atelier, o único sítio seguro](docs/atelier.jpg) | ![A sala de jantar, com o relógio parado](docs/jantar.jpg) |
-| ![D. Mariana no quarto das crianças](docs/quarto.jpg) | ![Os reflexos na sala dos espelhos](docs/espelhos.jpg) |
-| ![A fuga pela galeria](docs/fuga.jpg) | ![Apanhada por D. Leonor](docs/apanhada.jpg) |
-| ![As missões e o mapa](docs/missoes.jpg) | ![A sala de música](docs/musica.jpg) |
+| ![A escolha de níveis](docs/niveis.jpg) | ![A Noiva de Loiça, com a cara aberta](docs/noiva.jpg) |
+| ![O Avesso na passagem das caves](docs/avesso.jpg) | ![A Viúva entre os jazigos](docs/viuva.jpg) |
+| ![A galeria, com a vela na mão](docs/mao.jpg) | ![A fuga pela galeria](docs/fuga.jpg) |
 | ![O restauro de um painel](docs/restauro.jpg) | ![A mão que procura na gaveta](docs/procurar.jpg) |
-| ![A estufa, com o tanque e as torneiras](docs/estufa.jpg) | ![A rouparia, entre lençóis estendidos](docs/rouparia.jpg) |
-| ![D. Leonor no arquivo](docs/arquivo.jpg) | ![A galeria, com a vela na mão](docs/mao.jpg) |
+| ![A Noiva no quarto das crianças](docs/quarto.jpg) | ![Os reflexos na sala dos espelhos](docs/espelhos.jpg) |
+| ![O atelier, onde estás a salvo](docs/atelier.jpg) | ![A sala de jantar, com o relógio parado](docs/jantar.jpg) |
+| ![A sala de música](docs/musica.jpg) | ![A estufa, com o tanque e as torneiras](docs/estufa.jpg) |
+| ![A rouparia, entre lençóis estendidos](docs/rouparia.jpg) | ![A Noiva no arquivo](docs/arquivo.jpg) |
+| ![A cozinha das caves](docs/cozinha.jpg) | ![A adega, com as pipas datadas](docs/adega.jpg) |
+| ![A fornalha](docs/fornalha.jpg) | ![Dentro do armário, a ver pelas frestas](docs/armario.jpg) |
+| ![O cemitério ao luar](docs/cemiterio.jpg) | ![Uma campa lida à luz da vela](docs/campa.jpg) |
+| ![A capela e o último painel](docs/capela.jpg) | ![Apanhada pela Noiva](docs/apanhada.jpg) |
 
 ![No telemóvel](docs/telemovel.jpg)
 
@@ -84,7 +111,7 @@ O [guião](GUIAO.md) tem os seis capítulos, o mapa e os três finais. **Conta t
 | Jogo | three.js, JavaScript em módulos, Web Audio |
 | Servidor | Node.js, Express 5, helmet com CSP sem scripts inline, compression, express-rate-limit |
 | Gravação | `localStorage`, só no browser de quem joga. Não há contas |
-| Testes | `node --test`: páginas, mapa, portas trancadas, alcance de todos os objetos e história |
+| Testes | `node --test`: páginas, os três mapas, portas trancadas, alcance de todos os objetos e história |
 
 ## Lighthouse
 

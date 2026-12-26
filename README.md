@@ -21,7 +21,7 @@ Cada site é um negócio inventado, com um design só seu. Quase todos têm back
 
 | | Site | O que é | Feito a | Porta |
 |---|---|---|---|:-:|
-| 27 | [A Sala das Figuras](figuras/) | Jogo de terror em 3D num palácio de azulejos, onde as figuras só se mexem quando não estás a olhar. Primeiro de seis capítulos | 26 dez 2026 | 3028 |
+| 27 | [A Sala das Figuras](figuras/) | Jogo de terror em 3D com três níveis: um palácio de azulejos, as caves e um cemitério, cada um com o seu monstro | 26 dez 2026 | 3028 |
 | 26 | [Margem](margem/) | Os meus sites numa galeria 3D no meio de um lago, para percorrer a pé ou num avião de papel | 24 dez 2026 | 3027 |
 | 25 | [Tampo](tampo/) | Os meus projetos em cima de uma secretária em 3D, vistos por uma formiga ou por uma joaninha | 24 dez 2026 | 3026 |
 | 24 | [Boreal](boreal/) | Um vale do Ártico em 3D, com aurora, gelo e animais, para explorar a pé ou como uma coruja | 24 dez 2026 | 3025 |
@@ -72,7 +72,7 @@ O mais recente primeiro.
     <td>
       <p>📅 <strong>Sábado, 26 dez 2026</strong></p>
       <h3><a href="figuras/">A Sala das Figuras</a></h3>
-      <p>Um jogo de terror na primeira pessoa. Restauras painéis de azulejo de costas para a sala, enquanto três senhoras de loiça se aproximam sempre que não as vês. Já se joga o primeiro de seis capítulos.</p>
+      <p>Um jogo de terror na primeira pessoa, com três níveis. A Noiva de Loiça só anda quando não a vês, o Avesso caça pelo som e a Viúva segue a luz da tua vela.</p>
     </td>
   </tr>
   <tr>
