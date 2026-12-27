@@ -4,6 +4,9 @@
 import fs from 'node:fs';
 import { lerGtfs, carris } from './carris.mjs';
 
+// O servidor manda escrever noutra pasta, para confirmar o horário antes de o usar
+const SAIDA = `${process.env.SAIDA ?? 'dados'}/comboios.json`;
+
 const FONTE = 'https://publico.cp.pt/gtfs/gtfs.zip';
 const tabela = lerGtfs(process.argv[2] ? fs.readFileSync(process.argv[2]) : Buffer.from(await (await fetch(FONTE, { headers: { 'User-Agent': 'mapa-3d/0.1' } })).arrayBuffer()));
 
@@ -78,6 +81,6 @@ const saida = lista.map((p) => {
   return { linha: p.linha, tipo: p.tipo, origem: p.origem, destino: p.destino, traco: quais.get(igual), paragens: p.paragens, dist: dist.map(Math.round), perfis: p.perfis, partidas: p.partidas.sort((a, b) => a[0] - b[0]).flatMap(([h, f, n, dias]) => { const k = hexa(dias); if (!calendarios.has(k)) calendarios.set(k, calendarios.size); return [h, f, n, calendarios.get(k)]; }) };
 });
 const porExtenso = (d) => new Date(d).toLocaleDateString('pt-PT', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' });
-fs.writeFileSync('dados/comboios.json', JSON.stringify({ origem: `horário oficial da CP, de ${porExtenso(inicio)} a ${porExtenso(inicio + (quantos - 1) * DIA)}`, inicio: new Date(inicio).toISOString().slice(0, 10).replaceAll('-', ''), dias: quantos, calendarios: [...calendarios.keys()], linhas: LINHAS.map(([id, nome, percurso, cor, extenso]) => [id, nome, percurso, cor, extenso]), estacoes, padroes: saida, tracos, tipos }));
-console.log(saida.length, 'percursos', saida.reduce((s, p) => s + p.partidas.length / 4, 0), 'comboios', calendarios.size, 'calendários', (fs.statSync('dados/comboios.json').size / 1e6).toFixed(2), 'MB');
+fs.writeFileSync(SAIDA, JSON.stringify({ origem: `horário oficial da CP, de ${porExtenso(inicio)} a ${porExtenso(inicio + (quantos - 1) * DIA)}`, inicio: new Date(inicio).toISOString().slice(0, 10).replaceAll('-', ''), dias: quantos, calendarios: [...calendarios.keys()], linhas: LINHAS.map(([id, nome, percurso, cor, extenso]) => [id, nome, percurso, cor, extenso]), estacoes, padroes: saida, tracos, tipos }));
+console.log(saida.length, 'percursos', saida.reduce((s, p) => s + p.partidas.length / 4, 0), 'comboios', calendarios.size, 'calendários', (fs.statSync(SAIDA).size / 1e6).toFixed(2), 'MB');
 console.log(estacoes.map((e) => e[1]).join(', '));

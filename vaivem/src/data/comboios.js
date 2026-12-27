@@ -1,7 +1,7 @@
-import fs from 'node:fs';
+import { lerHorario } from './horarios.js';
 import { relogio } from './stcp.js';
 
-const cru = JSON.parse(fs.readFileSync(new URL('../../dados/comboios.json', import.meta.url), 'utf8'));
+const cru = lerHorario('comboios');
 
 // O mapa só chega até à Granja, à Trofa e a Valongo; mais longe a estação existe, mas não se mostra
 const noMapa = ([x, y]) => x > -8.82 && x < -8.46 && y > 41.07 && y < 41.39;

@@ -1,7 +1,6 @@
-import fs from 'node:fs';
+import { lerHorario } from './horarios.js';
 
-
-const cru = JSON.parse(fs.readFileSync(new URL('../../dados/stcp.json', import.meta.url), 'utf8'));
+const cru = lerHorario('stcp');
 
 export const origem = cru.origem;
 export const paragens = cru.paragens.map(([id, nome, lng, lat], i) => ({ i, id: id.toLowerCase(), codigo: id, nome, centro: [lng, lat], passam: [] }));

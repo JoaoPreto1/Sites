@@ -77,6 +77,8 @@ export async function rede([oeste, sul, este, norte]) {
       if (d > dist.get(u)[0]) continue;
       for (const i of saem[u]) { const e = arcos[i], v = d + e.d * (1 + e.custo * 0.15); if (v < LONGE && v < (dist.get(e.q)?.[0] ?? Infinity)) { dist.set(e.q, [v, i]); fila.push([v, e.q]); } }
     }
+    // Só os últimos: guardar os caminhos todos passava dos 700 MB
+    if (guardados.size > 2500) guardados.clear();
     guardados.set(n, dist);
     return dist;
   };

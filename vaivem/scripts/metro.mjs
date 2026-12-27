@@ -4,6 +4,9 @@
 import fs from 'node:fs';
 import { lerGtfs, carris } from './carris.mjs';
 
+// O servidor manda escrever noutra pasta, para confirmar o horário antes de o usar
+const SAIDA = `${process.env.SAIDA ?? 'dados'}/metro.json`;
+
 const FONTE = 'https://www.metrodoporto.pt/metrodoporto/uploads/document/file/794/google_transit.zip';
 const zip = process.argv[2] ? fs.readFileSync(process.argv[2]) : Buffer.from(await (await fetch(FONTE, { headers: { 'User-Agent': 'mapa-3d/0.1' } })).arrayBuffer());
 const tabela = lerGtfs(zip);
@@ -51,5 +54,5 @@ const saida = lista.map((p) => {
   return { linha: p.linha, sentido: p.sentido, paragens: p.paragens, dist: dist.map(Math.round), perfis: p.perfis, partidas: Object.fromEntries(Object.entries(p.partidas).map(([s, l]) => [s, l.sort((a, b) => a[0] - b[0]).flat()])) };
 });
 const porExtenso = (d) => `${+d.slice(6)}/${+d.slice(4, 6)}/${d.slice(0, 4)}`;
-fs.writeFileSync('dados/metro.json', JSON.stringify({ origem: `horário oficial do Metro do Porto, de ${porExtenso(calendario[0][0])} a ${porExtenso(calendario[0][1])}`, estacoes, linhas, padroes: saida, tracos, tipos, calendario, excecoes }));
-console.log(linhas, (fs.statSync('dados/metro.json').size / 1e6).toFixed(2), 'MB');
+fs.writeFileSync(SAIDA, JSON.stringify({ origem: `horário oficial do Metro do Porto, de ${porExtenso(calendario[0][0])} a ${porExtenso(calendario[0][1])}`, estacoes, linhas, padroes: saida, tracos, tipos, calendario, excecoes }));
+console.log(linhas, (fs.statSync(SAIDA).size / 1e6).toFixed(2), 'MB');

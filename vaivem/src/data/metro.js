@@ -1,7 +1,7 @@
-import fs from 'node:fs';
+import { lerHorario } from './horarios.js';
 import { relogio } from './stcp.js';
 
-const cru = JSON.parse(fs.readFileSync(new URL('../../dados/metro.json', import.meta.url), 'utf8'));
+const cru = lerHorario('metro');
 
 export const origem = cru.origem;
 export const estacoes = cru.estacoes.map(([id, nome, lng, lat], i) => ({ i, id, nome, centro: [lng, lat], passam: [] }));

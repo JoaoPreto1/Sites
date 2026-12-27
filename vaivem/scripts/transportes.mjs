@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { rede, simples, naRua } from './estradas.mjs';
 
+// O servidor manda escrever noutra pasta, para confirmar o horário antes de o usar
+const SAIDA = `${process.env.SAIDA ?? 'dados'}/stcp.json`;
+
 const CATALOGO = 'https://dadosabertos.cm-porto.pt/api/3/action/package_search?q=stcp%20gtfs&rows=20';
 let zip;
 if (process.argv[2]) zip = fs.readFileSync(process.argv[2]);
@@ -27,8 +30,17 @@ for (let i = 0, p = zip.readUInt32LE(fim + 16); i < zip.readUInt16LE(fim + 10); 
 }
 const campos = (l) => (l.includes('"') ? [...l.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]) : l.split(','));
 function* tabela(nome) {
-  const linhas = ficheiros[nome].toString('utf8').replace(/^\uFEFF/, '').split(/\r?\n/), cab = campos(linhas[0]);
-  for (let i = 1; i < linhas.length; i++) if (linhas[i]) { const c = campos(linhas[i]); yield Object.fromEntries(cab.map((k, j) => [k, c[j]])); }
+  // Linha a linha, a partir dos bytes: o ficheiro das passagens é grande e partido de uma vez gastava centenas de MB
+  const b = ficheiros[nome];
+  let cab;
+  for (let i = 0, n; i < b.length; i = n + 1) {
+    n = b.indexOf(10, i); if (n < 0) n = b.length;
+    const l = b.toString('utf8', i, n).replace(/^\uFEFF|\r$/g, '');
+    if (!l) continue;
+    const c = campos(l);
+    if (!cab) cab = c; else { const o = {}; for (let j = 0; j < cab.length; j++) o[cab[j]] = c[j]; yield o; }
+  }
+  delete ficheiros[nome];
 }
 
 const PEQUENAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'à', 'ao']);
@@ -51,11 +63,13 @@ const usados = new Set(Object.values(calendario));
 
 const viagens = {};
 for (const t of tabela('trips.txt')) if (usados.has(t.service_id)) viagens[t.trip_id] = { t, h: [] };
-for (const s of tabela('stop_times.txt')) if (s.stop_id in pos) viagens[s.trip_id]?.h.push([+s.stop_sequence, pos[s.stop_id], seg(s.departure_time), +s.shape_dist_traveled]);
+for (const s of tabela('stop_times.txt')) if (s.stop_id in pos) viagens[s.trip_id]?.h.push(+s.stop_sequence, pos[s.stop_id], seg(s.departure_time), +s.shape_dist_traveled);
 
 // Um padrão é um caminho com as mesmas paragens. Um perfil são os tempos entre elas.
 const padroes = new Map(), versoes = new Set();
-for (const { t, h } of Object.values(viagens)) {
+for (const { t, h: plano } of Object.values(viagens)) {
+  const h = [];
+  for (let i = 0; i < plano.length; i += 4) h.push(plano.slice(i, i + 4));
   h.sort((a, b) => a[0] - b[0]);
   const chave = `${t.shape_id};${h.map((x) => x[1]).join()}`;
   let p = padroes.get(chave);
@@ -85,8 +99,8 @@ const saida = [...padroes.values()].map((p) => {
   return { linha: p.linha, sentido: p.sentido, destino: p.destino, traco: idTraco[p.traco], codigos: [...p.codigos], paragens: p.paragens, dist, perfis: p.perfis, partidas: Object.fromEntries(Object.entries(p.partidas).map(([s, l]) => [nomesServico.indexOf(s), l.sort((a, b) => a[0] - b[0]).flat()])) };
 });
 const tipo = (s) => (/^UTIL/.test(s) ? 'util' : /^SAB/.test(s) ? 'sabado' : 'domingo');
-fs.writeFileSync('dados/stcp.json', JSON.stringify({ origem, paragens, linhas, padroes: saida, tracos: listaTracos, unicos, servicos: nomesServico.map(tipo), versoes: nomesServico.map((s) => [...versoes].find((v) => v.startsWith(s + '#')).split('#')[1]), calendario: Object.fromEntries(Object.entries(calendario).map(([d, s]) => [d, nomesServico.indexOf(s)])) }));
-console.log(origem, 'paragens', paragens.length, 'linhas', linhas.length, 'padrões', saida.length, 'traçados', listaTracos.length, (fs.statSync('dados/stcp.json').size / 1e6).toFixed(2), 'MB');
+fs.writeFileSync(SAIDA, JSON.stringify({ origem, paragens, linhas, padroes: saida, tracos: listaTracos, unicos, servicos: nomesServico.map(tipo), versoes: nomesServico.map((s) => [...versoes].find((v) => v.startsWith(s + '#')).split('#')[1]), calendario: Object.fromEntries(Object.entries(calendario).map(([d, s]) => [d, nomesServico.indexOf(s)])) }));
+console.log(origem, 'paragens', paragens.length, 'linhas', linhas.length, 'padrões', saida.length, 'traçados', listaTracos.length, (fs.statSync(SAIDA).size / 1e6).toFixed(2), 'MB');
 const porCodigo = {}; for (const p of saida) for (const c of p.codigos) (porCodigo[c] ??= []).push(p.traco);
 console.log('códigos', Object.keys(porCodigo).length, 'com mais de um padrão', Object.entries(porCodigo).filter(([, l]) => l.length > 1).slice(0, 12));
 console.log(paragens.filter((_, i) => i % 260 === 0).map((p) => p[1]), linhas.slice(5, 12).map((l) => l[2]));
