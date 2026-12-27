@@ -181,6 +181,8 @@ ${cabeca({ titulo, descricao, caminho, dados, ingles })}
       <div class="folha" role="tabpanel" id="folha-autocarros" aria-labelledby="aba-autocarros" hidden>
         <p class="estado" id="frota-estado" role="status">A ligar aos autocarros…</p>
         <p class="nota" id="unir-estado">Os autocarros da UNIR andam pelo horário.</p>
+        <label class="troca"><input type="checkbox" id="so-transportes" aria-describedby="so-explica"><span>Só transportes</span></label>
+        <p class="nota" id="so-explica">Mapa plano, sem casas. Abre mais depressa e poupa bateria.</p>
         <label class="troca"><input type="checkbox" id="ver-autocarros" checked><span>Mostrar autocarros da STCP no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-unir" checked><span>Mostrar autocarros da UNIR no mapa</span></label>
         <label class="troca"><input type="checkbox" id="ver-metro" checked><span>Mostrar metro no mapa</span></label>

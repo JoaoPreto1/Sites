@@ -176,7 +176,7 @@ void main() {
   gl_FragColor = vec4(mix(mix(dia, escuro, noite), nevoa, smoothstep(2.0 - denso * 0.75, 6.5 - denso * 2.0, vD) * (0.85 + denso * 0.07)), 1.0);
 }`;
 
-export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra }) {
+export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra, plano = false }) {
   const material = new T.ShaderMaterial({ vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: T.DoubleSide, defines: movel ? { LEVE: 1 } : {}, uniforms: { ...sombra.uniformes, estacao: { value: 1 }, noite: { value: 0 }, janelas: { value: 0 }, quente: { value: 0 }, claro: { value: 1 }, denso: { value: 0 }, dirSol: { value: new T.Vector3(-0.6, 1, 0.75).normalize() }, nevoa: { value: new T.Vector3() }, longe: { value: 1000 } } });
   const processo = new Worker('/vendor/casas.worker.js?v=29');
   // De noite, cada candeeiro é uma mancha quente no chão e um ponto de luz em cima
@@ -189,7 +189,7 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   });
   const CANTOS = [[-1, -1], [1, -1], [1, 1], [-1, 1]], acesos = new T.Group();
   let verLuzes = true;
-  acesos.renderOrder = 5; acesos.userData.reflete = true; cena.add(acesos);
+  acesos.renderOrder = 5; acesos.userData.reflete = acesos.userData.enfeite = true; cena.add(acesos);
   const acender = (l) => {
     const n = l.length / 3, pos = new Float32Array(n * 24), canto = new Float32Array(n * 16), qual = new Float32Array(n * 8), ind = new Uint32Array(n * 12);
     for (let i = 0; i < n; i++) for (let q = 0; q < 2; q++) CANTOS.forEach(([a, b], k) => { const v = i * 8 + q * 4 + k; pos.set(q ? [l[i * 3], l[i * 3 + 1] + 4.95, l[i * 3 + 2]] : [l[i * 3] + a * 8, l[i * 3 + 1] + 0.45, l[i * 3 + 2] + b * 8], v * 3); canto.set([a, b], v * 2); qual[v] = q; if (!k) ind.set([v, v + 1, v + 2, v, v + 2, v + 3], (i * 2 + q) * 6); });
@@ -239,8 +239,9 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   }
 
   let agora = 0;
+  let parado = plano;
   function escolher() {
-    if (mapa.getZoom() < 14) return;
+    if (parado || mapa.getZoom() < 14) return;
     const c = mapa.getCenter(), rad = (mapa.getBearing() * Math.PI) / 180, frente = Math.sin((mapa.getPitch() * Math.PI) / 180) * 0.75;
     const cx = ((c.lng + 180) / 360) * N + Math.sin(rad) * frente, cy = ((1 - Math.asinh(Math.tan((c.lat * Math.PI) / 180)) / Math.PI) / 2) * N - Math.cos(rad) * frente;
     // Os que estão à vista na parte de baixo do ecrã vão primeiro: são os que se veem de perto
@@ -265,8 +266,8 @@ export function casas(T, mapa, cena, { ox, oy, s }, { luz, nevoa, movel, sombra 
   mapa.on('move', () => { if (!espera) espera = setTimeout(() => { espera = 0; escolher(); }, 350); });
   escolher();
   let vezes = 1;
-  return { pintar, ruas: () => [...quadrados.values()].filter((q) => q.rua?.length).map((q) => q.rua), vias: () => [...quadrados.values()].filter((q) => q.vias?.length).map((q) => q.vias), estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
-    grupo.visible = mapa.getZoom() >= 14;
+  return { pintar, plano(v) { parado = v; for (const q of quadrados.values()) if (q.placas) q.placas.visible = !v; escolher(); }, ruas: () => [...quadrados.values()].filter((q) => q.rua?.length).map((q) => q.rua), vias: () => [...quadrados.values()].filter((q) => q.vias?.length).map((q) => q.vias), estacao(v) { material.uniforms.estacao.value = v; }, longe(v) { vezes = v; }, candeeiros(v) { verLuzes = v; }, antes(m) {
+    grupo.visible = !parado && mapa.getZoom() >= 14;
     acesos.visible = grupo.visible && verLuzes && luzes.uniforms.noite.value > 0; luzes.uniforms.ecra.value = mapa.getCanvas().clientHeight / mapa.getCanvas().clientWidth;
     // Distância da câmara ao centro do ecrã, para a névoa começar mais longe do que isso
     const c = mapa.getCenter(), x = (c.lng + 180) / 360, y = (1 - Math.asinh(Math.tan((c.lat * Math.PI) / 180)) / Math.PI) / 2;

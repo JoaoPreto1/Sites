@@ -72,7 +72,7 @@ router.get('/autocarros', async (req, res) => {
   if (f.falhou) return res.status(503).json({ erro: 'A STCP não está a dizer onde andam os autocarros. Tenta daqui a pouco.' });
   res.set('Cache-Control', 'no-store').json({
     atrasada: f.atrasada, outroHorario: f.outroHorario,
-    veiculos: f.veiculos.map((b) => [b.id, b.linha.id, b.padrao?.destino ?? '', b.padrao?.traco ?? -1, b.sAgora === null ? -1 : Math.round(b.sAgora), +b.v.toFixed(1), +b.centro[0].toFixed(5), +b.centro[1].toFixed(5), b.rumo ?? 0]),
+    veiculos: f.veiculos.map((b) => [b.id, b.linha.id, b.padrao?.destino ?? '', b.padrao?.traco ?? -1, b.sAgora === null ? -1 : Math.round(b.sAgora), +b.v.toFixed(1), +b.centro[0].toFixed(5), +b.centro[1].toFixed(5), b.rumo ?? 0, b.linha.cor]),
   });
 });
 router.get('/transito', async (req, res) => { await frotaAgora(); res.set('Cache-Control', 'no-store').json(transitoAgora()); });

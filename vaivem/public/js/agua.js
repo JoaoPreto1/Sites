@@ -39,7 +39,7 @@ void main() {
   gl_FragColor = vec4(cor, vista * (1. - smoothstep(5000., 12000., d)));
 }`,
   }));
-  o.renderOrder = -2; o.frustumCulled = false; cena.add(o);
+  o.renderOrder = -2; o.frustumCulled = false; o.userData.enfeite = true; cena.add(o);
   const rgb = (v, h) => v.set(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
   let inv = new T.Matrix4(), olho4 = new T.Vector3();
   // O que se vê na água: casas, monumentos, pontes e barcos

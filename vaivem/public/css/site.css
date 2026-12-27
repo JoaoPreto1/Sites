@@ -427,3 +427,4 @@ details[open] > summary::before { rotate: 45deg; }
 .procura:has(#limpar:not([hidden])) .lingua, [data-folha="baixo"] .lingua { display: none; }
 .estacao-ano { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 14.5px; }
 .estacao-ano select { min-height: 44px; }
+.so-transportes .comandos #vista { display: none; }

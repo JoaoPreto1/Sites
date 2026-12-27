@@ -8,7 +8,8 @@ import { pintar } from './pinturas.js';
 import { ORIGEM, RAD, xz, lnglat } from './metrico.js';
 
 // O mapa em 3D: os monumentos, as pontes, as casas, a água e as sombras, tudo na mesma cena e em metros reais.
-export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
+export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel, plano: aPlano = false }) {
+  let plano = aPlano;
   const cena = new T.Scene(), camara = new T.Camera(), base = new T.Matrix4();
   const mat = (cor, extra = {}) => new T.MeshLambertMaterial({ color: cor, ...extra });
   const sol = new T.DirectionalLight('#fff6e6', 2.3), ceu = new T.HemisphereLight('#eaf3fa', '#9aa3a8', 1.7);
@@ -41,7 +42,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     juntarPontes(); mapa?.triggerRepaint();
   }).catch((e) => console.error(e));
   // Vai buscar as que já se notam no ecrã, a começar pela mais perto do meio, duas de cada vez
-  let anoAtual, ultimaProcura = 0;
+  let anoAtual, ultimaProcura = 0, leve = false;
   const procurar = () => {
     const agora = performance.now();
     if (!receitas || pedidas.size > 1 || agora - ultimaProcura < 120) return;
@@ -57,6 +58,7 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
   const terreno = (x, z) => mapa.queryTerrainElevation(lnglat(x, z));
   /** Altura do chão, ou do tabuleiro para quem vai em cima de uma ponte: precisa da direção (veículos) ou da altura que se espera (a pé). */
   const chao = (x, z, y = null, dir = null, trilho = false) => {
+    if (plano) return 0;
     const p = pontes && (dir || y !== null) ? pontes.altura(x, z, { y, dir, trilho }) : null;
     if (p !== null) return p + 0.15;
     const h = terreno(x, z) ?? y ?? 0;
@@ -148,12 +150,14 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
     // Visto de dentro de um autocarro: sem placas no ar e com a névoa mais longe
     dentro(sim) { cima.visible = !sim; fita.material.visible = !sim; bairro.longe(sim ? 9 : 1); mapa.triggerRepaint(); },
     limpo(sim) { cima.visible = !sim; fita.material.visible = !sim; mapa.triggerRepaint(); },
-    leve(v) { sombra.leve(v); rio.leve(v); mapa.triggerRepaint(); },
+    plano(v) { plano = v; bairro.plano(v); sombra.leve(v || leve); rio.leve(v || leve); sombra.velho(); tracar(); mapa.triggerRepaint(); },
+    pronta: () => compilado,
+    leve(v) { leve = v; v ||= plano; sombra.leve(v); rio.leve(v); mapa.triggerRepaint(); },
     candeeiros(v) { bairro?.candeeiros(v); mapa?.triggerRepaint(); },
     estacao(v) { bairro?.estacao(v); mapa?.triggerRepaint(); },
     ruas: () => bairro?.ruas() ?? [], vias: () => bairro?.vias() ?? [],
     casas: () => bairro?.quantos() ?? 0,
-    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; r3.debug.checkShaderErrors = location.search === '?erros'; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
+    onAdd(m, gl) { mapa = m; r3 = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); r3.autoClear = false; r3.debug.checkShaderErrors = location.search === '?erros'; sombra = sombras(T, m, camada, cena, { movel }); bairro = casas(T, m, cena, { ox: o.x, oy: o.y, s }, { luz: estado, nevoa: estado.p.nevoa, movel, sombra, plano }); rio = agua(T, m, cena, { movel, calmo: matchMedia('(prefers-reduced-motion: reduce)'), sombra }); luz(estado.e, estado.p);
       // Os programas da placa gráfica preparam-se à parte, sem prender a página
       const forma = molde(T);
       const amostras = [mat('#fff'), mat('#fff', { side: T.DoubleSide }), mat('#fff', { side: T.DoubleSide, flatShading: true }), mat('#fff', { vertexColors: true })].map((x) => { const a = new T.Mesh(forma, x); a.visible = false; cena.add(a); return a; });
@@ -167,8 +171,8 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       bairro.antes(a.defaultProjectionData.mainMatrix);
       // O que já está dentro da névoa não se desenha: ficava a flutuar e gastava bateria
       const M = a.defaultProjectionData.mainMatrix, fundo = Math.max(1700, bairro.alcance() * 6);
-      for (const [id, q] of obras) if (q.c && !id.startsWith('ponte')) { const p = (q.meio ??= q.caixa.getCenter(new T.Vector3()).applyMatrix4(base)); q.grupo.visible = !q.fora && M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15] < fundo; }
-      if (mapa.getZoom() >= 12.5) procurar();
+      for (const [id, q] of obras) if (q.c && !id.startsWith('ponte')) { const p = (q.meio ??= q.caixa.getCenter(new T.Vector3()).applyMatrix4(base)); q.grupo.visible = !plano && !q.fora && M[3] * p.x + M[7] * p.y + M[11] * p.z + M[15] < fundo; }
+      if (!plano && mapa.getZoom() >= 12.5) procurar();
       camara.projectionMatrix.fromArray(a.defaultProjectionData.mainMatrix).multiply(base);
       const e = mpp();
       fita.material.uniforms.meia.value = Math.max(1.3, e * 2.6); fita.material.uniforms.passo.value = Math.max(9, e * 13);
@@ -176,18 +180,22 @@ export function camadaMonumentos(T, ml, { luz: inicial, paleta, movel }) {
       // Enquanto o mapa se mexe no telemóvel, a vida da cidade reparte-se pelas imagens para não o travar
       volta++;
       if (movel && mapa.isMoving() && !mapa.isZooming()) cada.forEach((f, i) => { if ((volta + i) % 3 === 0) f(e); }); else for (const f of cada) f(e);
-      rio.antes(camara, aVista());
+      rio.antes(camara, !plano && aVista());
       // De longe só se veem as placas dos números
       if (mapa.getZoom() < 12.5) return;
-      if (perto) perto.visible = mapa.getZoom() >= 14;
+      if (perto) perto.visible = !plano && mapa.getZoom() >= 14;
       r3.resetState();
-      sombra.desenhar(r3);
+      if (!plano) { sombra.desenhar(r3); r3.render(cena, camara); return; }
+      // Mapa plano: água, luzes e estátuas ficam de fora, só andam os transportes
+      const fora = cena.children.filter((o) => o.visible && (o.userData.enfeite || o.userData.sombra));
+      for (const o of fora) o.visible = false;
       r3.render(cena, camara);
+      for (const o of fora) o.visible = true;
     },
     // O retrato para as sombras faz-se antes de o mapa começar a desenhar
     prerender(gl, a) {
       if (compilado) { r3.resetState(); chegada.preparar(r3, camara); r3.resetState(); }
-      if (!compilado || mapa.getZoom() < 14) return;
+      if (!compilado || plano || mapa.getZoom() < 14) return;
       r3.resetState(); sombra.retratar(r3);
       rio.refletir(r3, camara, new T.Matrix4().fromArray(a.defaultProjectionData.mainMatrix).multiply(base), aVista());
       r3.resetState();

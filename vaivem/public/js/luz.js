@@ -38,6 +38,7 @@ export function luzes({ mapa, aoMudar, dizer }) {
     if (modo === 'noite') return calcular({ alt: -25, az: 300, minuto: 1290, tempo: t });
     return calcular({ ...sol(m0 + m * 60000, ...PORTO), minuto: m, tempo: t });
   }
+  let plano = false;
   function pintar(obrigar = false) {
     const e = estado(), u = ultima;
     const mudou = obrigar || !u || Math.abs(e.k - u.k) > 0.03 || Math.abs(e.quente - u.quente) > 0.05 || Math.abs(e.nuvens - u.nuvens) > 0.05 || e.escuro !== u.escuro || e.nevoeiro !== u.nevoeiro || e.chuva !== u.chuva || Math.abs(e.az - u.az) > 1.5 || Math.abs(e.alt - u.alt) > 0.7 || Math.abs(e.janelas - u.janelas) > 0.02;
@@ -50,7 +51,7 @@ export function luzes({ mapa, aoMudar, dizer }) {
     mapa.setTerrain(null);
     for (const l of novo.layers) for (const [c, v] of Object.entries(l.paint)) if (JSON.stringify(mapa.getPaintProperty(l.id, c)) !== JSON.stringify(v)) mapa.setPaintProperty(l.id, c, v);
     mapa.setSky(novo.sky);
-    mapa.setTerrain(novo.terrain);
+    if (!plano) mapa.setTerrain(novo.terrain);
     mapa.setLight(novo.light);
     camada?.luz(e, p);
     cair?.(e.chuva, e.escuro, (simulado ?? tempo)?.vento ?? 0, (simulado ?? tempo)?.de);
@@ -88,6 +89,6 @@ export function luzes({ mapa, aoMudar, dizer }) {
   setInterval(() => { if (!document.hidden) lerTempo(); }, 10 * 60_000);
   pintar(true);
   lerTempo();
-  return { pintar, ligar(c, chuva) { camada = c; cair = chuva; pintar(true); }, simular(t) { simulado = t; pintar(true); }, hora(m) { modo = 'agora'; minuto = m; mostrar(); pintar(true); }, estado: agora };
+  return { pintar, ligar(c, chuva) { camada = c; cair = chuva; pintar(true); }, simular(t) { simulado = t; pintar(true); }, hora(m) { modo = 'agora'; minuto = m; mostrar(); pintar(true); }, estado: agora, plano(v) { plano = v; pintar(true); } };
 }
 export { PALETAS };

@@ -32,7 +32,7 @@ export function natal(camada, mapa, { luz, calmo }) {
   const luzes = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: u,
     vertexShader: 'attribute vec3 sitio; attribute vec4 tinta; uniform float lado, hora, noite; varying vec2 vC; varying vec3 vT; void main() { vC = position.xy; float f = sitio.x * 1.7 + sitio.z * 2.3; vT = tinta.rgb * (.72 + .28 * sin(hora * 2.2 + f)); vec4 p = projectionMatrix * vec4(sitio, 1.); vec4 r = projectionMatrix * vec4(sitio + vec3(0., 1., 0.), 1.); float m = max(length(r.xy / r.w - p.xy / p.w), .0024); p.xy += position.xy * vec2(lado, 1.) * m * tinta.a * mix(.6, 3., noite) * p.w; gl_Position = p; }',
     fragmentShader: 'uniform float noite; varying vec2 vC; varying vec3 vT; void main() { float d = 1. - min(1., length(vC)); gl_FragColor = vec4(vT * mix(d * .7, d * d * 1.1 + smoothstep(.62, .85, d), noite), 1.); }' }));
-  luzes.frustumCulled = false; luzes.renderOrder = 6; grupo.add(luzes); grupo.visible = false; cena.add(grupo);
+  luzes.frustumCulled = false; luzes.renderOrder = 6; grupo.add(luzes); grupo.visible = false; grupo.userData.enfeite = true; cena.add(grupo);
   let ligado = false;
   camada.cada.push(() => {
     const [cx, cz] = xz(mapa.getCenter().toArray());

@@ -112,7 +112,7 @@ export function estatuas(camada) {
       l.forEach((o, i) => { const s = sorte(o.id), [x, z] = xz(o.centro), e = 0.9 + s * 0.3; malha.setMatrixAt(i, m.compose(new T.Vector3(x, o.chao, z), q.setFromAxisAngle(cima, s * 6.28), new T.Vector3(e, e, e))); });
       malha.frustumCulled = false; tudo.add(malha);
     }
-    cena.add(tudo);
+    tudo.userData.enfeite = true; cena.add(tudo);
     return tudo;
   };
   // De longe não se veem: poupa trabalho

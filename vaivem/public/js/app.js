@@ -49,9 +49,9 @@ const pronto = (async () => {
   document.head.prepend(folha);
   [ml, estilos] = await Promise.all([import('/vendor/maplibre-gl.mjs'), import('./estilo.js')]);
   paleta = estilos.PALETAS[document.documentElement.classList.contains('noite') ? 'noite' : 'dia'];
-  const v = voos[0];
+  const v = voos[0], { lembrado } = await import('./so-transportes.js'), plano = lembrado(), simples = movel || plano;
   mapa = new ml.Map({
-    container: caixaMapa, style: estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
+    container: caixaMapa, style: simples ? { ...estilos.estilo(paleta), terrain: undefined } : estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
     minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: !movel || devicePixelRatio < 2 }, ...(movel && { clickTolerance: 7, fadeDuration: 600 }),
     locale: { 'Map.Title': 'Mapa 3D do Porto' },
   });
@@ -62,6 +62,7 @@ const pronto = (async () => {
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   window.__mapa = mapa;
   // O 3D vem a caminho enquanto o mapa abre, em vez de um ficheiro de cada vez no fim
+  if (simples) mostrarCedo();
   const tresD = Promise.all([import('/vendor/three.min.js?v=6'), import('./monumentos.js')]);
   tresD.catch(() => {});
   for (const f of ['luz', 'chuva', 'autocarros', 'metros', 'vida', 'modo-leve']) import(`./${f}.js`).catch(() => {});
@@ -76,19 +77,19 @@ const pronto = (async () => {
   // Se um pedaço do mapa ficar preso na rede, o resto não espera por ele
   // No telemóvel as faixas e passadeiras entram só no fim, quando a página já responde
   const ruas = (v) => { for (const l of mapa.getStyle().layers) if (l.source === 'pormenor') mapa.setLayoutProperty(l.id, 'visibility', v); };
-  if (movel) { mapa.once('style.load', () => ruas('none')); pronto.finally(() => setTimeout(() => ruas('visible'), 1200)); }
+  if (movel) { mapa.once('style.load', () => ruas('none')); pronto.finally(() => setTimeout(() => { if (!transportes?.ligado) ruas('visible'); }, 1200)); }
   await new Promise((ok) => { mapa.once('load', ok); mapa.once('style.load', () => setTimeout(ok, 9000)); });
   if (movel) (await import('./leve.js')).aliviar(mapa);
   const { luzes } = await import('./luz.js');
+  if (simples) await aberto;
   luz = luzes({ mapa, aoMudar(p) { paleta = p; if (atual?.linhas) mostrarFio(atual.linhas.map((pontos) => ({ pontos, cor: p.selecao }))); else if (!atual && aba === 'ir') viagem.repintar(); } });
   window.__luz = luz;
-  caixaMapa.classList.add('pronto');
+  if (plano) luz.plano(true);
+  mostrarMapa();
   if (movel) $('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show');
-  $('#espera').textContent = '';
-  setTimeout(() => $('.capa')?.closest('picture').remove(), 1200);
   agulha();
   const [T, mon] = await tresD;
-  monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel });
+  monumentos = mon.camadaMonumentos(T, ml, { luz: luz.estado(), paleta, movel, plano });
   mapa.addLayer(monumentos, 'paragens');
   // Os nomes das ruas ficam no chão: nem casas nem autocarros são tapados por eles
   for (const l of mapa.getStyle().layers) if (l['source-layer'] === 'transportation_name') mapa.moveLayer(l.id, 'monumentos');
@@ -96,11 +97,36 @@ const pronto = (async () => {
   window.__monumentos = monumentos;
   luz.ligar(monumentos, (await import('./chuva.js')).chuva(T, monumentos, mapa, { movel, calmo }));
   const { ritmar, intervalo } = await import('./acordar.js');
-  if (movel) ritmar(() => intervalo(monumentos.mpp(), leve?.ligado));
+  if (movel) ritmar(() => intervalo(monumentos.mpp(), leve?.ligado || transportes?.ligado));
+  const { soTransportes: m2 } = await import('./so-transportes.js');
   leve = (await import('./modo-leve.js')).modoLeve({ caixa: $('#modo-leve'), nota: $('#leve-nota'), aoMudar(v) { monumentos.leve(v); window.__nitidez.leve(v); verTransportes(); } });
   window.__leve = leve;
+  transportes = m2({ mapa, caixa: $('#so-transportes'), monumentos, luz, aoMudar() { verTransportes(); aplicarFiltro(); agulha(); } });
+  window.__so = transportes;
+  if (plano) transportes.por(true, { guardar: false });
   await Promise.all([...[ligarAutocarros, ligarUnir, ligarMetro, ligarComboios].map((f) => insistir(f)), ligarVida(), ligarHistoria()]);
 })();
+// O mapa mostra-se logo que tem ruas, com os autocarros em pontos; as casas entram depois, à vista
+let aberto = null, tirarCedo = null, transportes;
+function mostrarMapa() {
+  if (caixaMapa.classList.contains('pronto')) return;
+  caixaMapa.classList.add('pronto');
+  $('#espera').textContent = '';
+  setTimeout(() => $('.capa')?.closest('picture').remove(), 1200);
+}
+function mostrarCedo() {
+  const lista = fetch('/api/autocarros', { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null), modulo = import('./cedo.js');
+  aberto = new Promise((ok) => {
+    const ver = () => { if (!mapa.isSourceLoaded('omt') || !mapa.areTilesLoaded()) return; mapa.off('render', ver); mostrarMapa(); ok(); };
+    mapa.once('style.load', async () => {
+      mapa.on('render', ver); setTimeout(() => { mostrarMapa(); ok(); }, 5000);
+      const [r, m] = await Promise.all([lista, modulo]);
+      if (r?.veiculos && !bus?.quantos) tirarCedo = m.cedo(mapa, r.veiculos);
+    });
+  });
+}
+// Os pontos saem quando os autocarros a sério já se podem desenhar
+function largarCedo() { if (!tirarCedo) return; if (!monumentos.pronta()) return void setTimeout(largarCedo, 150); tirarCedo(); tirarCedo = null; }
 // O que não abriu à primeira tenta-se outra vez, cada vez mais espaçado
 async function insistir(ligar, n = 0) {
   if (await ligar() !== false) return contarNaCidade();
@@ -142,7 +168,7 @@ async function tocar(e) {
   const el = vivo?.tocar(e.point);
   if (el) return dizer(`Elétrico 1 para ${el.destino}, ${el.parado ? `parado em ${el.paragem}` : `a caminho de ${el.paragem}`}. Horas aproximadas.`);
   if (p) return ir(p.sitio);
-  const m = monumentos?.tocar(e.point);
+  const m = !transportes?.ligado && monumentos?.tocar(e.point);
   if (m && historia.some((h) => h.id === m)) return ir(`historia/${m}`, { ficar: true });
   try {
     const { id } = await buscar(`/api/perto?lng=${e.lngLat.lng.toFixed(6)}&lat=${e.lngLat.lat.toFixed(6)}`);
@@ -624,7 +650,7 @@ async function lerAutocarros() {
       avisarRede(true, true);
       return d;
     });
-    bus.atualizar(r.veiculos);
+    bus.atualizar(r.veiculos); largarCedo();
     if (!r.direta) lerTransito();
     const conta = new Map();
     for (const v of r.veiculos) conta.set(v[1], (conta.get(v[1]) ?? 0) + 1);
@@ -676,6 +702,8 @@ async function entrarNo(id) {
   const quem = quemLeva(id);
   if (viagemDentro || !quem.olho(id)) return;
   largarSeguido();
+  // Lá de dentro vê-se a cidade: precisa das casas
+  if (transportes?.ligado) transportes.por(false, { mexer: false });
   const [{ entrar }, { cartaoTitulo }] = await Promise.all([import('./dentro.js'), import('./fichas.js')]);
   const b = quem === bus ? bus.frota.get(id) : quem.ficha(id);
   if (!b) return;
@@ -741,7 +769,8 @@ function verTransportes() {
   daUnir?.ver(v('#ver-unir'));
   metros?.ver(v('#ver-metro'));
   comboios?.ver(v('#ver-comboios'));
-  vivo?.ver(v('#ver-vida')); povo?.ver(v('#ver-vida') && !leve?.ligado); rodas?.ver(v('#ver-vida') && !leve?.ligado); monumentos?.candeeiros(v('#ver-vida'));
+  const so = transportes?.ligado;
+  vivo?.ver(v('#ver-vida') && !so); povo?.ver(v('#ver-vida') && !leve?.ligado && !so); rodas?.ver(v('#ver-vida') && !leve?.ligado && !so); monumentos?.candeeiros(v('#ver-vida') && !so);
   camadas(['gares', 'gares-nomes'], v('#ver-comboios'));
   camadas(['metro', 'metro-tunel', 'estacoes', 'estacoes-nomes'], v('#ver-metro'));
   camadas(['transito'], v('#ver-transito'));
