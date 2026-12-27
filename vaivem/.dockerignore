@@ -1,0 +1,6 @@
+node_modules
+guardado
+docs
+test
+.env
+.env.*
