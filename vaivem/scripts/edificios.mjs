@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { GRANDES, moderno } from './grandes.mjs';
+import { FACHADAS, RUAS } from './fachadas.mjs';
 
 
 const N = 2 ** 14, X0 = 7795, X1 = 7802, Y0 = 6130, Y1 = 6136, G = 16384;
@@ -22,9 +23,10 @@ async function osm(nome, pedido) {
   }
   throw new Error('O OpenStreetMap não respondeu. Tenta mais tarde.');
 }
-const [brutos, outros] = await Promise.all([
+const [brutos, outros, eixos] = await Promise.all([
   osm('edif', `[out:json][timeout:75][maxsize:900000000];(way[building](${caixa});way["building:part"](${caixa});relation[building](${caixa});relation["building:part"](${caixa}););out geom qt;`),
   osm('outros', `[out:json][timeout:60];(node[natural=tree](${caixa});way[natural=tree_row](${caixa}););out geom qt;`),
+  osm('vias', `[out:json][timeout:60];way[highway][name~"^(${RUAS.map((r) => r.nome).join('|')})$"](${caixa});out geom qt;`),
 ]);
 
 /* ---------- plantas ---------- */
@@ -180,6 +182,18 @@ function esqueleto(b) {
   } catch { falhas++; return null; }
 }
 
+// Casas com a fachada tirada de fotografias, e as das ruas de que se conhece o tom
+const frentes = RUAS.map((r) => ({ ...r, l: eixos.filter((v) => v.tags?.name === r.nome && v.geometry?.every((g) => g.lat > r.entre[0] && g.lat < r.entre[1])).map((v) => v.geometry.map(ponto)) }));
+const ateRua = (p, l) => { let m = Infinity; for (let i = 1; i < l.length; i++) { const [a, c] = [l[i - 1], l[i]], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t)); } return m; };
+let vistas = 0;
+function fachadaDe(b) {
+  const f = FACHADAS[String(b.id).replace(/^\D+/, '')]; if (f) return f;
+  if (b.k !== CASA || b.parte || b.t['building:colour']) return null;
+  const meios = b.r.map((p, i) => { const q = b.r[(i + 1) % b.r.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
+  const r = frentes.find((o) => o.l.some((l) => Math.abs(l[0][0] - b.c[0]) < 1500 && meios.some((p) => ateRua(p, l) < 9))), h = Math.floor(sorteDe(b.id) * 9973);
+  return r ? [r.tons[h % r.tons.length], r.desenhos[h % r.desenhos.length]] : null;
+}
+
 const quadrados = new Map();
 for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) quadrados.set(`${x}_${y}`, { e: [], a: [] });
 const tipos = {}; let letreiros = 0;
@@ -213,8 +227,10 @@ for (const b of casas) {
     const f = esqueleto(b);
     if (f) reg.push(f.vertices.flatMap((v) => [Math.round((v[0] - qx * LADO) / M), Math.round((v[1] - qy * LADO) / M), Math.round(v[2] * 10)]), f.polygons);
   }
+  const vista = fachadaDe(b);
+  if (vista) { while (reg.length < 12) reg.push(0); reg[5] = cor(vista[0]); reg.push({ f: vista[1] }); vistas++; }
   // O que é só destes edifícios: cor da marca, letreiro, desenho próprio e o que tem em cima
-  if (m) { while (reg.length < 12) reg.push(0); if (m.cor && !reg[5]) reg[5] = cor(m.cor); if (m.teto) reg[6] = cor(m.teto); const x = {}; if (m.marca) x.m = m.marca; if (m.letreiro) x.l = m.letreiro; if (g?.obra) x.o = g.obra; if (g?.relva) x.r = 1; if ((b.claraboia && !b.chapa) || m.estufa) x.v = 1; if (g?.lugares) x.p = 1; if (Object.keys(x).length) reg.push(x); tipos[m.k] = (tipos[m.k] ?? 0) + 1; if (x.l) letreiros++; }
+  else if (m) { while (reg.length < 12) reg.push(0); if (m.cor && !reg[5]) reg[5] = cor(m.cor); if (m.teto) reg[6] = cor(m.teto); const x = {}; if (m.marca) x.m = m.marca; if (m.letreiro) x.l = m.letreiro; if (g?.obra) x.o = g.obra; if (g?.relva) x.r = 1; if ((b.claraboia && !b.chapa) || m.estufa) x.v = 1; if (g?.lugares) x.p = 1; if (Object.keys(x).length) reg.push(x); tipos[m.k] = (tipos[m.k] ?? 0) + 1; if (x.l) letreiros++; }
   q.e.push(reg);
   conta.total++; if (L !== null || H !== null) conta.medidos++;
 }
@@ -227,5 +243,6 @@ for (const e of outros) {
 fs.mkdirSync('dados/edificios', { recursive: true });
 let bytes = 0;
 for (const [k, q] of quadrados) { const z = zlib.gzipSync(JSON.stringify(q), { level: 9 }); bytes += z.length; fs.writeFileSync(`dados/edificios/${k}.json.gz`, z); }
+console.log(vistas, 'fachadas de fotografias');
 console.log('modernos', JSON.stringify(tipos), letreiros, 'letreiros');
 console.log(`${conta.total} edifícios (${conta.medidos} com altura ou andares no mapa), ${contornos} contornos postos de lado, ${esqueletos} telhados calculados, ${falhas} sem solução, ${nArvores} árvores, ${(bytes / 1048576).toFixed(1)} MB`);

@@ -153,7 +153,8 @@ function casa(m, [k, base, alto, forma, rh, corParede, corTelhado, , marcas, lin
   const andares = k === IGREJA || k === NOBRE ? Math.max(1, Math.round(altura / 8)) : k === NAVE || k === CHAPA ? Math.max(1, Math.round(altura / 6)) : k === LOJA ? Math.max(1, Math.round(altura / 5)) : Math.max(1, Math.round(altura / ANDAR));
   const paleta = TONS[k] ?? (k === PREDIO || alto > 19 || k === NAVE || k === PUBLICO || s > 420 || marcas & 4 ? ALTOS : longeDoCentro(centro) ? FORA : CENTRO);
   const fachada = corParede ? hex(corParede) : k === RUINA ? cor('#a59c8c') : granito ? GRANITO : k === IGREJA ? cor('#f1ede3') : paleta[Math.floor(h0 * paleta.length)];
-  const cega = parede(k === COBERTO ? ANEXO : k), pe = k === COBERTO ? topo - 0.5 : base ? piso : min - 1.5, vPe = ((pe - (topo - altura)) / altura) * andares;
+  // 18 a 21 são casas com a fachada tirada de fotografias
+  const cega = parede(k === COBERTO ? ANEXO : x.f ? 17 + x.f : k), pe = k === COBERTO ? topo - 0.5 : base ? piso : min - 1.5, vPe = ((pe - (topo - altura)) / altura) * andares;
   const telha = jardim || x.r ? RELVA : corTelhado ? hex(corTelhado) : forma === 0 ? PLANOS[Math.floor(h1 * PLANOS.length)] : TELHAS[Math.floor(h1 * TELHAS.length)];
   if (k === IGREJA && !x.o && !base && s > 60 && altura > 3.2) igrejas.push({ r, fora, topo, min, altura, tom: fachada, telha, s, W, h: h0, sobe: rh || Math.min(W * 0.36, 6) });
   else if (altura > 9) altos.push([centro, topo]);
@@ -498,7 +499,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
   const nome = `/casas-prontas/${x}/${y}/${detalhe ? 'pc' : 'leve'}${self.location.search}&mapa=${encodeURIComponent(url)}`, feita = await abrirPronta(nome);
   if (feita) return self.postMessage({ chave, pronta: true, ...feita.dados }, feita.memoria);
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=10`), altitudes(x, y)]);
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=12`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a, r = {} } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);
