@@ -498,7 +498,7 @@ self.onmessage = async ({ data: { chave, x, y, url, origem: [ox, oy, s], limite,
   const nome = `/casas-prontas/${x}/${y}/${detalhe ? 'pc' : 'leve'}${self.location.search}&mapa=${encodeURIComponent(url)}`, feita = await abrirPronta(nome);
   if (feita) return self.postMessage({ chave, pronta: true, ...feita.dados }, feita.memoria);
   try {
-    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=9`), altitudes(x, y)]);
+    const [resposta, edificios, alt] = await Promise.all([fetch(url), fetch(`/mapa/casas/${x}/${y}?v=10`), altitudes(x, y)]);
     const t = new VectorTile(new PbfReader(new Uint8Array(await resposta.arrayBuffer()))), { e, a, r = {} } = edificios.ok ? await edificios.json() : { e: [], a: [] };
     const lado = 1 / N / s, x0 = (x / N - ox) / s, z0 = (y / N - oy) / s, porMetro = lado / 4096;
     const paraMetros = (px, py) => [x0 + px * porMetro, z0 + py * porMetro], passar = (px, py) => paraMetros(px / 4, py / 4);

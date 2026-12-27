@@ -1,6 +1,6 @@
 // Guarda a app, o mapa por onde se andou e os horários dos favoritos, para abrir sem rede. Também mostra os avisos de chegada.
 // O servidor põe a versão no nome: cada uma guarda a sua página e o seu código, e nunca se misturam
-const APP = 'vaivem-app-MARCA', MAPA = 'vaivem-mapa-1', HORAS = 'vaivem-horas-1', TILES = 'https://tiles.openfreemap.org', LIMITE = 1600;
+const APP = 'vaivem-app-MARCA', MAPA = 'vaivem-mapa-1', HORAS = 'vaivem-horas-1', TILES = 'https://tiles.openfreemap.org', LIMITE = 2600;
 self.addEventListener('install', (e) => {
   // A versão nova só toma conta quando a antiga já não está aberta. Sem a página e o código todos, não se instala
   e.waitUntil((async () => {

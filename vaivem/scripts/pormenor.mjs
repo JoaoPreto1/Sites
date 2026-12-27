@@ -37,8 +37,8 @@ const semaforos = [], abrigos = [], objetos = { candeeiros: [], sebes: [], banco
 // Uma grelha para achar depressa o que está perto
 const grelha = (lado) => { const m = new Map(); return { por(x, z, o) { const k = `${Math.floor(x / lado)},${Math.floor(z / lado)}`; m.has(k) ? m.get(k).push(o) : m.set(k, [o]); }, *em(x, z) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) yield* m.get(`${Math.floor(x / lado) + i},${Math.floor(z / lado) + j}`) ?? []; } }; };
 /* ---------- ruas ---------- */
-// Da Foz a Campanhã e do rio à Circunvalação, em metros a partir do Marquês
-const QUADRO = [-7250, -2850, 4350, 2650], noQuadro = ([x, z]) => x > QUADRO[0] && z > QUADRO[1] && x < QUADRO[2] && z < QUADRO[3];
+// De Leça a Campanhã e da Senhora da Hora a Santo Ovídio, em metros a partir do Marquês
+const QUADRO = [-9830, -5600, 4700, 7150], noQuadro = ([x, z]) => x > QUADRO[0] && z > QUADRO[1] && x < QUADRO[2] && z < QUADRO[3];
 const RUA = /^(primary|secondary|tertiary|residential|living_street|unclassified)(_link)?$/, ruas = vias.filter((v) => RUA.test(v.t.highway) && !v.t.tunnel && !v.t.bridge && !(v.t.layer < 0) && comp(v.l) > 1 && noQuadro(em(v.l, comp(v.l) / 2).p));
 const casas = vias.filter((v) => v.t.building && v.t.building !== 'roof' && !(v.t.layer > 0)).map((v) => v.l);
 const chaoCasas = grelha(60); for (const c of casas) { const X = c.map((p) => p[0]), Z = c.map((p) => p[1]); for (let x = Math.min(...X); ; x += 60) { for (let z = Math.min(...Z); ; z += 60) { chaoCasas.por(x, z, c); if (z > Math.max(...Z)) break; } if (x > Math.max(...X)) break; } }

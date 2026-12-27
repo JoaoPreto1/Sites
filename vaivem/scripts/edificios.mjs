@@ -1,4 +1,4 @@
-// Vai buscar ao OpenStreetMap a planta, os andares, o telhado e a cor de cada edifício do Porto e da margem de Gaia,
+// Vai buscar ao OpenStreetMap a planta, os andares, o telhado e a cor de cada edifício do Porto, de Matosinhos e de Gaia,
 // e as árvores que estão no mapa. Guarda tudo em quadrados pequenos em dados/edificios.
 // Uso: node scripts/edificios.mjs [pasta com edif.json e outros.json já descarregados]
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import zlib from 'node:zlib';
 import { GRANDES, moderno } from './grandes.mjs';
 
 
-const N = 2 ** 14, X0 = 7795, X1 = 7802, Y0 = 6131, Y1 = 6135, G = 16384;
+const N = 2 ** 14, X0 = 7795, X1 = 7802, Y0 = 6130, Y1 = 6136, G = 16384;
 const tx = (lng) => ((lng + 180) / 360) * N, ty = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * N;
 const lngDe = (x) => (x / N) * 360 - 180, latDe = (y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / N))) * 180) / Math.PI;
 // Metros por quadrado, à latitude do Porto

@@ -61,7 +61,7 @@ const altura = ['coalesce', ['get', 'render_height'], 6];
 export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25, p.casa, 70, p.casaAlta];
 
 // Versão e limites das ruas ao pormenor (dados/ruas.json); scripts/pormenor.mjs acerta esta linha
-export const PORMENOR = {"v":"a26a809f","caixa":[-8.6912064,41.137068,-8.5527962,41.1865306]};
+export const PORMENOR = {"v":"24226af5","caixa":[-8.7219907,41.0965985,-8.54862,41.211262]};
 // Largura em metros, seja qual for a aproximação
 const metros = ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.278], 22, ['*', ['get', 'w'], 71.2]];
 const pormenor = (p) => {
