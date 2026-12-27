@@ -53,7 +53,9 @@ const doisCarris = (c) => { c.paint['line-gap-width'] = ['interpolate', ['expone
 const larg = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 12, a, 15, b, 19, c, 20, c * 2.8, 22, c * 11];
 const RUAS = classe('minor', 'service', 'tertiary');
 const GRANDES = classe('secondary', 'primary', 'trunk', 'motorway');
-const NOME = ['coalesce', ['get', 'name:pt'], ['get', 'name']];
+const INTEIRO = ['to-string', ['coalesce', ['get', 'name:pt'], ['get', 'name']]];
+// «Freguesia de São Mamede de Infesta» ocupava meio ecrã e tapava os autocarros
+const NOME = ['case', ['==', ['slice', INTEIRO, 0, 13], 'Freguesia de '], ['slice', INTEIRO, 13], INTEIRO];
 
 const altura = ['coalesce', ['get', 'render_height'], 6];
 export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25, p.casa, 70, p.casaAlta];
@@ -146,7 +148,7 @@ export function estilo(p) {
       nome('nomes-grandes', 'transportation_name', 12.8, classe('secondary', 'primary', 'trunk', 'motorway'), { 'symbol-placement': 'line', 'text-size': 13, 'symbol-spacing': 420 }),
       nome('nomes-agua', 'water_name', 11, classe('ocean', 'sea', 'bay', 'river'), { 'text-size': 15, 'text-letter-spacing': 0.12, 'text-font': ['Noto Sans Italic'] }, { 'text-color': p.textoAgua, 'text-halo-width': 0 }),
       nome('nomes-rio', 'waterway', 12, ['==', ['get', 'class'], 'river'], { 'symbol-placement': 'line', 'text-size': 16, 'text-letter-spacing': 0.2, 'symbol-spacing': 700, 'text-font': ['Noto Sans Italic'] }, { 'text-color': p.textoAgua, 'text-halo-width': 0 }),
-      nome('nomes-zonas', 'place', 11, classe('suburb', 'quarter', 'neighbourhood', 'city', 'town'), { 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], ['city', 'town'], 17, 'suburb', 14.5, 12.5], 'text-max-width': 8 }, { 'text-opacity': ['interpolate', ['linear'], ['zoom'], 15.6, 1, 16.4, 0] }),
+      nome('nomes-zonas', 'place', 11, classe('suburb', 'quarter', 'neighbourhood', 'city', 'town'), { 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, ['match', ['get', 'class'], ['city', 'town'], 14, 'suburb', 12, 11], 14, ['match', ['get', 'class'], ['city', 'town'], 17, 'suburb', 14.5, 12.5]], 'text-max-width': 8 }, { 'text-opacity': ['interpolate', ['linear'], ['zoom'], 15.6, 1, 16.4, 0] }),
       { id: 'paragens-nomes', type: 'symbol', source: 'paragens', minzoom: 16.4, layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': p.paragem, 'text-halo-color': p.halo, 'text-halo-width': 1.6 } },
       { id: 'estacoes-nomes', type: 'symbol', source: 'estacoes', minzoom: 13.8, layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': p.texto, 'text-halo-color': p.halo, 'text-halo-width': 1.8 } },
       { id: 'gares-nomes', type: 'symbol', source: 'gares', minzoom: 13.2, layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': p.texto, 'text-halo-color': p.halo, 'text-halo-width': 2 } },
