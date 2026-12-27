@@ -10,13 +10,13 @@
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-6-396cb2?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-0.188-c35f3a?style=flat-square&logo=threedotjs&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-109_a_passar-1f8a4c?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-112_a_passar-1f8a4c?style=flat-square)
 
 </div>
 
 ![O Porto visto de cima, com telhados de telha, o Douro e a Ponte Luiz I](docs/capa.jpg)
 
-> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. A UNIR, o metro e os comboios andam pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site.
+> As ruas, as pontes, os lugares e a planta dos edifícios são verdadeiros e vêm do OpenStreetMap. A posição dos autocarros e os horários são os da STCP, nos dados abertos do Porto. A UNIR, o metro e os comboios andam pelo horário oficial, por isso a posição é estimada. A cor das fachadas, as janelas e parte das árvores são inventadas pelo site, menos na Ribeira e em alguns prédios das Flores e de Santa Catarina, que seguem fotografias.
 
 ## Funcionalidades
 
@@ -26,6 +26,9 @@
 - Andam pela via certa, travam e param nas paragens. A ficha separa o que as leituras confirmam ("parou", "sem parar") do que é estimado.
 - Ver as ruas com trânsito, a amarelo ou vermelho.
 - Abrir uma linha: percurso, paragens e próximas partidas.
+
+**Só transportes**
+- Um mapa plano, sem casas, para quando só interessa o autocarro. Gasta menos bateria, e o browser lembra-se da escolha. "Estou neste" volta ao 3D.
 
 **Metro**
 - As linhas e os metros em 3D, por cima da Ponte Luiz I e por baixo da cidade. Tocar num mostra as próximas estações, e dá para ir atrás dele.
@@ -84,6 +87,7 @@
 - Chuva e nevoeiro no mapa quando os há no aeroporto do Porto.
 
 **No telemóvel**
+- O mapa abre simples, com os autocarros em pontos, e as casas entram a seguir.
 - O painel arrasta-se e tem três alturas: só a pesquisa, meio ecrã ou ecrã inteiro. Com o telemóvel deitado, encolhe para uma barra.
 - Ao seguir um autocarro fica só um cartão com a linha, a próxima paragem e os minutos. O botão do olho esconde tudo e deixa só a cidade.
 - Instala-se como app e guarda o Porto inteiro no aparelho, em Wi-Fi. Se o servidor estiver desligado, o mapa abre na mesma e os autocarros vêm diretamente dos dados abertos do Porto. As paragens, estações e linhas também abrem, com o horário de duas semanas guardado no aparelho. A pesquisa e os percursos precisam do servidor.
@@ -100,18 +104,19 @@
 - A posição dos autocarros chega com cerca de um minuto de atraso. O site calcula o que andaram entretanto, por isso é aproximada: as travagens e as paragens entre leituras são simuladas.
 - O trânsito é medido pelo andamento dos autocarros face ao horário, nos últimos 15 minutos. Só há informação nas ruas por onde passaram.
 - Se a STCP mudar de horário a meio da validade, os horários podem não bater certo. A página da paragem avisa.
-- Dos 85 498 edifícios, 13 579 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
+- Dos 107 405 edifícios, 14 835 têm altura ou número de andares no OpenStreetMap. Nos outros a altura é calculada pelos vizinhos, pela área e pelo tipo, por isso é aproximada.
 - O relevo público não distingue bem o rio, os cais e as pontes. Foi corrigido à volta deles, e algumas rampas curtas ficaram mais inclinadas do que são.
-- As passadeiras, os semáforos, as setas e o número de faixas das ruas do Porto são do OpenStreetMap, tal como o jardim do Marquês. Onde o mapa não os regista, também aqui não aparecem. As árvores, os candeeiros, os carros parados, o desenho exato das marcas no chão e a largura das ruas que não a trazem no mapa são aproximados, e as medidas da igreja foram tiradas de fotografias.
+- As passadeiras, os semáforos, as setas e o número de faixas das ruas são do OpenStreetMap, tal como o jardim do Marquês. Onde o mapa não os regista, também aqui não aparecem. As árvores, os candeeiros, os carros parados, o desenho exato das marcas no chão e a largura das ruas que não a trazem no mapa são aproximados, e as medidas da igreja foram tiradas de fotografias.
 - No Parque do Covelo, os caminhos, os muros, os bancos e a planta da casa em ruínas são do OpenStreetMap. A altura das paredes, o lado da fachada e a forma dos baloiços são aproximados.
+- Na Ribeira, a cor e as varandas de cada casa vêm de fotografias de 2012 e 2025, por aproximação, e algumas já podem ter mudado. Nas Flores e em Santa Catarina só dez edifícios foram reconhecidos; os outros levam os tons que se veem na rua.
 - As estátuas são aproximadas: nem todas têm a pose e a direção certas.
 - Os shoppings, as torres e as lojas têm a planta verdadeira. As cores, os materiais e o sítio dos letreiros são aproximados, e só alguns foram feitos a partir de fotografias.
 - Os monumentos são versões simplificadas, com alturas tiradas de fotografias, e o sítio exato da Ponte das Barcas é aproximado.
-- O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai de 7 de setembro a 31 de dezembro de 2026.
+- O Metro do Porto não publica onde andam os veículos. Se um vier atrasado, o site não sabe. O horário usado vai até 31 de dezembro de 2026; enquanto não sair outro, usa-se o do mesmo dia da semana, com um aviso.
 - Os avisos só tocam com o Vaivém aberto num separador.
 - O atraso é o tempo a mais que os autocarros levam entre leituras, face ao horário, passado para uma viagem inteira. Não é a diferença para a hora marcada em cada paragem.
 - O tempo é medido no aeroporto, a uns 11 km do centro, de meia em meia hora.
-- A UNIR não tem posições em dados abertos: os autocarros andam pelo horário do Q.Horas, sem atrasos nem viagens que falhem. O horário foi recolhido uma vez, por isso é preciso voltar a correr o script quando mudar. As paragens da UNIR ainda não aparecem no mapa.
+- A UNIR não tem posições em dados abertos: os autocarros andam pelo horário do Q.Horas, sem atrasos nem viagens que falhem. O horário foi recolhido uma vez, por isso é preciso voltar a correr o script quando mudar: é o único que não se atualiza sozinho. As paragens da UNIR ainda não aparecem no mapa.
 - A CP também não tem posições em dados abertos. Os comboios andam pelo horário, sem atrasos, e o lado da via é o esquerdo.
 - O elétrico segue os carris verdadeiros, mas a STCP não põe o horário nos dados abertos: as horas são aproximadas. Os candeeiros, os carros parados e as luzes de Natal são ilustrativos.
 - Não há contagens públicas em direto de carros nem de pessoas: os contadores da Câmara nos dados abertos pararam. As filas vêm do atraso dos autocarros; o resto é uma estimativa pela hora, pelo dia e pela chuva. Os barcos também são estimados.
@@ -122,10 +127,10 @@
 - As cores são as da cidade: telha, granito, calçada, jardins e o azul do Douro.
 - Cada casa é feita a partir da planta verdadeira, com o telhado calculado para essa forma, fachada, janelas e portas. Ao anoitecer, algumas janelas acendem.
 - Numa encosta, cada fachada conta os andares a partir da rua que tem à frente, como nas casas do Porto.
-- Algumas casas têm varanda de ferro e azulejo, e os muros das encostas são de granito. Quais têm o quê é inventado.
+- Algumas casas têm varanda de ferro e azulejo, e os muros das encostas são de granito. Quais têm o quê é inventado, menos nas ruas feitas a partir de fotografias.
 - As 617 pontes e viadutos têm tabuleiro e pilares, e ligam às ruas e aos carris dos dois lados.
 - As ruas têm passeio e asfalto, e as maiores têm o traço ao meio.
-- A zona do Marquês está desenhada rua a rua: jardim com sebes, fonte e coreto, passeios com lancil, passadeiras, setas, semáforos, abrigos e a igreja com as duas torres e a escadaria. As outras ruas do Porto, da Foz a Campanhã, têm a largura, o piso (asfalto ou paralelos), as faixas, os lugares de estacionamento e as passadeiras de cada uma.
+- A zona do Marquês está desenhada rua a rua: jardim com sebes, fonte e coreto, passeios com lancil, passadeiras, setas, semáforos, abrigos e a igreja com as duas torres e a escadaria. As outras ruas do Porto, de Matosinhos, da Senhora da Hora e de Gaia até Santo Ovídio têm a largura, o piso (asfalto ou paralelos), as faixas, os lugares de estacionamento e as passadeiras de cada uma.
 - O Parque do Covelo tem a casa em ruínas, os muros de pedra, o parque infantil, o anfiteatro e o café.
 - Os Clérigos, a Sé, a Serra do Pilar, São Bento, o Palácio da Bolsa, São Francisco, a Lello, a Câmara, Serralves, o Bolhão, o Carmo, o Coliseu, a Câmara de Gaia, o antigo Palácio de Cristal, o Castelo do Queijo, as pontes, a Casa da Música, o Dragão e o Pavilhão Rosa Mota foram desenhados à parte.
 - Os shoppings e os edifícios grandes não são casas em ponto grande: o NorteShopping tem o estacionamento no telhado, o El Corte Inglés é de vidro verde, e o Mercado do Bom Sucesso tem a abóbada curva. O Silo Auto, o Planetário e o Terminal de Cruzeiros também têm forma própria.
@@ -142,6 +147,10 @@
 | Autocarros da UNIR em Gaia, numa terça às 8h30 |
 | --- |
 | ![Gaia vista de cima, com os autocarros da UNIR a roxo e o metro D](docs/unir.jpg) |
+
+| Ribeira, com as cores das fotografias | Gaia, junto a Santo Ovídio |
+| --- | --- |
+| ![Casas da Ribeira com as cores verdadeiras e varandas](docs/fachadas.jpg) | ![Avenida, rotundas e metro em Gaia, com faixas e passadeiras](docs/gaia.jpg) |
 
 | Praça do Marquês | Igreja do Marquês |
 | --- | --- |
@@ -203,9 +212,9 @@
 | --- | --- | --- | --- |
 | ![Só a pesquisa, com o mapa à vista](docs/painel-tel.jpg) | ![Cartão da viagem no telemóvel](docs/viagem-tel.jpg) | ![História em inglês no telemóvel](docs/ingles-tel.jpg) | ![Rua de Santa Catarina, 312, no telemóvel](docs/porta-tel.jpg) |
 
-| Paragem | Aviso | De noite | História | Modo leve |
-| --- | --- | --- | --- | --- |
-| ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) | ![Ribeira sem sombras, pessoas nem carros](docs/leve-tel.jpg) |
+| Só transportes | Paragem | Aviso | De noite | História | Modo leve |
+| --- | --- | --- | --- | --- | --- |
+| ![Mapa plano com o metro e as ruas](docs/so-tel.jpg) | ![Próximos autocarros numa paragem, no telemóvel](docs/paragem-tel.jpg) | ![Escolher a hora do aviso, no telemóvel](docs/aviso-tel.jpg) | ![Autocarros à noite no telemóvel](docs/noite-tel.jpg) | ![Linha do tempo no telemóvel](docs/historia-tel.jpg) | ![Ribeira sem sombras, pessoas nem carros](docs/leve-tel.jpg) |
 
 ## Tecnologias
 
@@ -220,7 +229,7 @@
 
 ## Lighthouse
 
-Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 25 dez 2026 com o servidor local (a estátua é de dia 24 e o início de dia 26). Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
+Desempenho, acessibilidade, boas práticas e SEO. Lighthouse 12, medido a 25 dez 2026 com o servidor local (a estátua é de dia 24 e o início e a linha 500 no telemóvel de dia 27). Primeiro aparece uma imagem da cidade; o 3D arranca ao primeiro gesto ou passados 3,5 segundos.
 
 | Página | Telemóvel | Computador |
 | --- | :-: | :-: |
@@ -242,7 +251,19 @@ npm run dev        # http://localhost:3022
 npm test
 ```
 
-`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/transportes.mjs` vai buscar o horário mais recente da STCP. O da UNIR recolhe-se com `node scripts/unir.mjs pasta`, devagar, e demora uns dez minutos. O do metro descarrega-se em [metrodoporto.pt](https://www.metrodoporto.pt/pages/337) e lê-se com `node scripts/metro.mjs google_transit.zip`. O da CP lê-se com `node scripts/comboios.mjs`, e o percurso do elétrico com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. Quem mexer nos monumentos, em `scripts/monumentos/`, tem de correr `node scripts/monumentos.mjs` para os voltar a construir. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+`npm run dados` volta a recolher as ruas e os lugares, `node scripts/esculturas.mjs` as estátuas e as fontes, `node scripts/sitios.mjs` as lojas e os serviços, `node scripts/diaadia.mjs` o dia a dia e os números de porta, e `node scripts/monumentos.mjs` os monumentos. Os horários da STCP, do metro e da CP entram sozinhos: o servidor procura-os de seis em seis horas e guarda-os em `guardado/horarios`. `npm run horarios` procura logo. O da UNIR recolhe-se com `node scripts/unir.mjs pasta`, devagar, e demora uns dez minutos. O percurso do elétrico recolhe-se com `node scripts/eletrico.mjs`. Os edifícios e as pontes refazem-se com `node scripts/edificios.mjs` e `node scripts/relevo.mjs`, a partir de uma recolha do OpenStreetMap. Quem mexer nos monumentos, em `scripts/monumentos/`, tem de correr `node scripts/monumentos.mjs` para os voltar a construir. As leituras dos atrasos ficam em `guardado/`, fora do Git. Não há contas nem palavras-passe.
+
+## Num alojamento
+
+O `Dockerfile` leva só o que o site usa. Num serviço que aceite Docker, escolhe-se a pasta `vaivem` e definem-se estas variáveis:
+
+| Variável | Para quê |
+| --- | --- |
+| `SITE_URL` | O endereço público, com `https://` |
+| `PORT` | A porta, se o serviço não a definir sozinho |
+| `HORARIOS=nao` | Só com menos de 1 GB de memória: preparar o horário da STCP gasta até 700 MB. Assim os horários não se atualizam sozinhos |
+
+O site a servir usa menos de 400 MB. Para as leituras dos atrasos e os horários novos sobreviverem a um reinício, `guardado/` tem de ficar num disco permanente.
 
 ## API
 
@@ -273,4 +294,4 @@ npm test
 | GET | `/mapa/casas/:x/:y`, `/mapa/pontes` e `/mapa/relevo/:z/:x/:y` | Edifícios, pontes e relevo para o mapa |
 | GET | `/api/rua/:id`, `/api/lugar/:id` e `/api/porta/:id` | A ficha e o desenho no mapa |
 
-Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário da UNIR: [Q.Horas](https://qhoras.unirmobilidade.pt/), da Área Metropolitana do Porto. Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
+Posições e horários: [STCP e dados abertos do Porto](https://dadosabertos.cm-porto.pt). Horário da UNIR: [Q.Horas](https://qhoras.unirmobilidade.pt/), da Área Metropolitana do Porto. Horário do metro: [Metro do Porto](https://www.metrodoporto.pt/pages/337). Horário dos comboios: [CP](https://publico.cp.pt/gtfs/gtfs.zip). Tempo: [Aviation Weather Center](https://aviationweather.gov/data/metar/). Cores das fachadas: fotografias de [Diego Delso](https://commons.wikimedia.org/wiki/File:Cais_da_Ribeira,_Oporto,_Portugal,_2012-05-09,_DD_10.JPG) (CC BY-SA 3.0), [Jakub Hałun](https://commons.wikimedia.org/wiki/File:View_of_Porto_old_town_from_Cais_de_Gaia_with_Porto_Cathedral,_20250605_1614_9873.jpg) (CC BY 4.0) e outras da Wikimedia Commons. Dados do mapa © [contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL. Fotografias da história: Wikimedia Commons, com o autor e a licença em cada ficha e em [`src/data/fotos.js`](src/data/fotos.js).
