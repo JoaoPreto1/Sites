@@ -55,7 +55,7 @@ const RUAS = classe('minor', 'service', 'tertiary');
 const GRANDES = classe('secondary', 'primary', 'trunk', 'motorway');
 const INTEIRO = ['to-string', ['coalesce', ['get', 'name:pt'], ['get', 'name']]];
 // «Freguesia de São Mamede de Infesta» ocupava meio ecrã e tapava os autocarros
-const NOME = ['case', ['==', ['slice', INTEIRO, 0, 13], 'Freguesia de '], ['slice', INTEIRO, 13], INTEIRO];
+const NOME = ['case', ['in', ['slice', INTEIRO, 0, 13], ['literal', ['Freguesia de ', 'Freguesia da ', 'Freguesia do ']]], ['slice', INTEIRO, 13], INTEIRO];
 
 const altura = ['coalesce', ['get', 'render_height'], 6];
 export const corCasas = (p) => ['interpolate', ['linear'], altura, 0, p.casa, 25, p.casa, 70, p.casaAlta];
