@@ -49,7 +49,7 @@ const pronto = (async () => {
   document.head.prepend(folha);
   [ml, estilos] = await Promise.all([import('/vendor/maplibre-gl.mjs'), import('./estilo.js')]);
   paleta = estilos.PALETAS[document.documentElement.classList.contains('noite') ? 'noite' : 'dia'];
-  const v = voos[0], { lembrado } = await import('./so-transportes.js'), plano = lembrado(), simples = movel || plano;
+  const v = voos[0], [{ lembrado }, { aquecer }] = await Promise.all([import('./so-transportes.js'), import('./aquecer.js')]), plano = lembrado(), simples = movel || plano;
   mapa = new ml.Map({
     container: caixaMapa, style: simples ? { ...estilos.estilo(paleta), terrain: undefined } : estilos.estilo(paleta), center: v.centro, zoom: v.camara[0], pitch: v.camara[1], bearing: v.camara[2],
     minZoom: 11, maxZoom: 19, maxPitch: 78, maxBounds: [[-8.84, 41.06], [-8.44, 41.40]], attributionControl: false, canvasContextAttributes: { antialias: !movel || devicePixelRatio < 2 }, ...(movel && { clickTolerance: 7, fadeDuration: 600 }),
@@ -62,6 +62,7 @@ const pronto = (async () => {
   mapa.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
   window.__mapa = mapa;
   // O 3D vem a caminho enquanto o mapa abre, em vez de um ficheiro de cada vez no fim
+  const relevoPronto = simples && !plano ? aquecer(mapa) : null;
   if (simples) mostrarCedo();
   const tresD = Promise.all([import('/vendor/three.min.js?v=6'), import('./monumentos.js')]);
   tresD.catch(() => {});
@@ -82,6 +83,7 @@ const pronto = (async () => {
   if (movel) (await import('./leve.js')).aliviar(mapa);
   const { luzes } = await import('./luz.js');
   if (simples) await aberto;
+  await relevoPronto?.();
   luz = luzes({ mapa, aoMudar(p) { paleta = p; if (atual?.linhas) mostrarFio(atual.linhas.map((pontos) => ({ pontos, cor: p.selecao }))); else if (!atual && aba === 'ir') viagem.repintar(); } });
   window.__luz = luz;
   if (plano) luz.plano(true);
